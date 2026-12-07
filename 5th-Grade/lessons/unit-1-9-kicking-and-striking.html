@@ -170,24 +170,90 @@
         <button class="pl-btn run" data-run="beside" disabled>▶ Plant BESIDE</button>
         <button class="pl-btn run" data-run="ahead" disabled>▶ Plant AHEAD</button>
       </div>
-      <svg viewBox="0 0 800 300" role="img" aria-label="A drawn side view of a kicker, a soccer ball, and a target zone to the right; the plant foot position changes each trial">
+      <svg viewBox="0 0 800 300" role="img" aria-label="A drawn night-stadium side view of a kicker in a purple jersey, a soccer ball, and a glowing target zone to the right; the plant foot position changes each trial">
         <defs>
-          <linearGradient id="plG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17345c"/><stop offset="1" stop-color="#0d1b33"/></linearGradient>
-          <radialGradient id="plB" cx=".35" cy=".3" r="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9c6d4"/></radialGradient>
+          <linearGradient id="plG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#101f3f"/><stop offset=".7" stop-color="#17345c"/><stop offset="1" stop-color="#1b3f6e"/>
+          </linearGradient>
+          <linearGradient id="plPitch" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a6b3c"/><stop offset="1" stop-color="#1a4426"/>
+          </linearGradient>
+          <radialGradient id="plB" cx=".35" cy=".28" r="1.05">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef2f6"/><stop offset="1" stop-color="#aebccb"/>
+          </radialGradient>
+          <radialGradient id="plGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#FFD166" stop-opacity=".22"/><stop offset="1" stop-color="#FFD166" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="plBeam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#bfe3ff" stop-opacity=".28"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/>
+          </linearGradient>
         </defs>
+        <!-- night sky -->
         <rect width="800" height="300" fill="url(#plG)"/>
-        <rect y="252" width="800" height="48" fill="#1e4d2b"/>
-        <line y1="252" x2="800" y2="252" stroke="#2f7a43" stroke-width="3"/>
-        <!-- target zone -->
-        <g><rect x="640" y="140" width="110" height="112" rx="10" fill="none" stroke="#FFD166" stroke-width="3.5" stroke-dasharray="9 7"/><text x="695" y="128" fill="#FFD166" font-size="15" font-weight="700" text-anchor="middle" font-family="inherit">TARGET</text></g>
+        <g fill="#cfe2ff">
+          <circle cx="92" cy="38" r="1.6"/><circle cx="200" cy="22" r="1.2"/><circle cx="318" cy="48" r="1.5"/>
+          <circle cx="430" cy="20" r="1.2"/><circle cx="548" cy="40" r="1.6"/><circle cx="700" cy="26" r="1.2"/>
+          <circle cx="760" cy="60" r="1.4"/><circle cx="40" cy="70" r="1.2"/>
+        </g>
+        <!-- stands silhouette -->
+        <path d="M0 210 L0 150 L70 150 L70 170 L150 170 L150 150 L230 150 L230 172 L310 172 L310 154 L420 154 L420 174 L520 174 L520 156 L620 156 L620 176 L800 176 L800 210 Z" fill="#0b1830"/>
+        <g fill="#2c466f" opacity=".8">
+          <rect x="20" y="180" width="10" height="7" rx="1.5"/><rect x="48" y="180" width="10" height="7" rx="1.5"/>
+          <rect x="170" y="182" width="10" height="7" rx="1.5"/><rect x="250" y="184" width="10" height="7" rx="1.5"/>
+          <rect x="340" y="184" width="10" height="7" rx="1.5"/><rect x="450" y="186" width="10" height="7" rx="1.5"/>
+          <rect x="560" y="186" width="10" height="7" rx="1.5"/><rect x="660" y="188" width="10" height="7" rx="1.5"/>
+        </g>
+        <!-- floodlights -->
+        <g>
+          <path d="M60 14 L36 110 L132 110 Z" fill="url(#plBeam)"/>
+          <rect x="56" y="12" width="8" height="96" fill="#243b61"/>
+          <rect x="42" y="4" width="36" height="12" rx="4" fill="#31507f"/>
+          <g fill="#eaf4ff"><circle cx="50" cy="10" r="3"/><circle cx="60" cy="10" r="3"/><circle cx="70" cy="10" r="3"/></g>
+        </g>
+        <g>
+          <path d="M744 14 L672 110 L768 110 Z" fill="url(#plBeam)" transform="translate(-14 0)"/>
+          <rect x="736" y="12" width="8" height="96" fill="#243b61"/>
+          <rect x="722" y="4" width="36" height="12" rx="4" fill="#31507f"/>
+          <g fill="#eaf4ff"><circle cx="730" cy="10" r="3"/><circle cx="740" cy="10" r="3"/><circle cx="750" cy="10" r="3"/></g>
+        </g>
+        <!-- pitch with stripes -->
+        <rect y="210" width="800" height="90" fill="url(#plPitch)"/>
+        <g fill="#ffffff" opacity=".05">
+          <path d="M0 210 H130 L90 300 H0 Z"/><path d="M260 210 H390 L370 300 H220 Z"/><path d="M520 210 H650 L660 300 H500 Z"/>
+        </g>
+        <path d="M0 210 H800" stroke="#3f8a55" stroke-width="3"/>
+        <path d="M0 252 H800" stroke="#ffffff" stroke-width="2" opacity=".18"/>
+        <!-- target zone with glow -->
+        <g>
+          <rect x="618" y="118" width="154" height="156" fill="url(#plGlow)"/>
+          <rect x="640" y="140" width="110" height="112" rx="10" fill="none" stroke="#FFD166" stroke-width="3.5" stroke-dasharray="9 7"/>
+          <rect x="663" y="118" width="64" height="18" rx="9" fill="#FFD166"/>
+          <text x="695" y="131" fill="#1b2440" font-size="12" font-weight="800" text-anchor="middle" font-family="inherit">TARGET</text>
+        </g>
         <!-- trajectory trace -->
         <path id="plTrace" d="" fill="none" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="5 6" opacity="0"/>
-        <!-- kicker -->
+        <!-- kicker: purple kit, mid-swing -->
         <g id="plKicker">
-          <circle cx="180" cy="168" r="15" fill="#f6c89f"/>
-          <path d="M180 183 q-14 3 -16 34 l8 1 q6 -17 8 -17 q2 0 8 17 l8 -1 q-2 -31 -16 -34z" fill="#A53E97"/>
-          <rect id="plPlant" x="164" y="216" width="9" height="30" rx="4" fill="#dce3ea"/>
-          <rect id="plSwing" x="183" y="216" width="9" height="30" rx="4" fill="#55C8E8"/>
+          <ellipse cx="186" cy="250" rx="30" ry="6" fill="#000" opacity=".3"/>
+          <!-- arms -->
+          <path d="M172 192 q-13 8 -12 24" stroke="#A53E97" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M190 192 q14 6 16 20" stroke="#A53E97" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle cx="160" cy="217" r="3.8" fill="#f6c89f"/><circle cx="207" cy="213" r="3.8" fill="#f6c89f"/>
+          <!-- torso + shorts -->
+          <path d="M170 185 q11 -6 22 0 q6 18 2 34 q-14 5 -26 0 q-4 -16 2 -34z" fill="#A53E97"/>
+          <path d="M170 185 q11 -6 22 0 l-1.5 7 q-9.5 4 -19 0 z" fill="#8a2f7e"/>
+          <path d="M168 217 q13 5 26 0 l-1.5 13 q-11.5 4 -23 0 z" fill="#5c1f54"/>
+          <text x="181" y="208" font-size="11" font-weight="900" fill="#fff" text-anchor="middle" font-family="inherit">9</text>
+          <!-- legs: plant (moves) + swing -->
+          <rect id="plPlant" x="164" y="216" width="9" height="32" rx="4.5" fill="#dce3ea"/>
+          <rect id="plSwing" x="183" y="216" width="9" height="32" rx="4.5" fill="#55C8E8"/>
+          <!-- socks/boots hint -->
+          <path d="M164 242 h9 M183 242 h9" stroke="#0E5568" stroke-width="4"/>
+          <!-- head -->
+          <circle cx="181" cy="168" r="15" fill="#f6c89f"/>
+          <path d="M167 163 q7 -12 27 -6 q3 -7 -7 -9 q-16 -4 -21 7 q-2 5 1 8z" fill="#2d1c12"/>
+          <circle cx="187" cy="168" r="2" fill="#2d3748"/>
+          <path d="M190 175 q3 1.5 5.5 -.5" stroke="#b07a52" stroke-width="1.7" fill="none" stroke-linecap="round"/>
         </g>
         <!-- ball -->
         <g id="plBallG">
