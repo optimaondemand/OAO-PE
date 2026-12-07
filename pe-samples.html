@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Optima Academy Online · PE Sample Lessons — Mission: Move!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--binary:#0E1C42;--bitstream:#55C8E8;--pink:#A53E97;--green:#76C043;--teal:#0E5568;
+    --ink:#1b2440;--muted:#5b668a;--line:#e3e8f2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',sans-serif;color:var(--ink);background:
+    radial-gradient(1100px 500px at 80% -10%, rgba(85,200,232,.18), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(165,62,151,.12), transparent 55%),
+    #f2f8fc;padding:0 18px 56px}
+  .wrap{max-width:880px;margin:0 auto}
+  header{display:flex;align-items:center;gap:16px;padding:30px 0 10px}
+  header img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(14,28,66,.18))}
+  .brand .n{font-family:'Archivo',sans-serif;font-weight:900;font-size:24px;color:var(--binary);line-height:1.05}
+  .brand .s{font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+  .hero{margin:18px 0 26px;background:linear-gradient(135deg,var(--binary),#1b3a74);border-radius:24px;
+    padding:30px 30px 26px;color:#fff;position:relative;overflow:hidden}
+  .hero::after{content:'⚽';position:absolute;right:-14px;bottom:-26px;font-size:130px;opacity:.12;transform:rotate(-12deg)}
+  .hero .tag{display:inline-block;background:rgba(85,200,232,.2);border:1px solid rgba(85,200,232,.5);
+    color:#bfeafb;font-weight:800;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    padding:6px 14px;border-radius:999px;margin-bottom:12px}
+  .hero h1{font-family:'Archivo',sans-serif;font-weight:900;font-size:clamp(26px,5vw,38px);line-height:1.1}
+  .hero h1 em{font-style:normal;color:var(--bitstream)}
+  .hero p{margin-top:10px;max-width:560px;color:#c9d6ee;font-size:15.5px;line-height:1.55}
+  .ekg{display:block;width:100%;margin-top:18px}
+  .ekg path{fill:none;stroke:var(--green);stroke-width:2.5;opacity:.9}
+  .cards{display:grid;gap:14px}
+  .card{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:#fff;
+    border:1.5px solid var(--line);border-radius:18px;padding:18px 20px;text-decoration:none;color:inherit;
+    transition:transform .15s, box-shadow .15s}
+  .card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(14,28,66,.12)}
+  .gr{width:64px;height:64px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:'Archivo',sans-serif;font-weight:900;color:#fff}
+  .gr .g{font-size:22px;line-height:1}
+  .gr .l{font-size:9.5px;letter-spacing:.08em;font-weight:700;opacity:.9}
+  .c3 .gr{background:linear-gradient(145deg,#f0a13a,#d97c1a)} .c4 .gr{background:linear-gradient(145deg,#D96A4B,#b84f33)}
+  .c5 .gr{background:linear-gradient(145deg,var(--green),#4e8c28)} .c6 .gr{background:linear-gradient(145deg,var(--bitstream),#2a9cc4)}
+  .c78 .gr{background:linear-gradient(145deg,var(--pink),#7a2a70)}
+  .card h2{font-family:'Archivo',sans-serif;font-weight:900;font-size:17.5px;color:var(--binary)}
+  .card .d{font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:3px}
+  .card .d b{color:var(--teal)}
+  .go{font-weight:800;font-size:13px;color:var(--teal);white-space:nowrap;border:2px solid #cfe6ee;
+    border-radius:999px;padding:9px 16px;background:#f3fafd}
+  .card:hover .go{background:var(--teal);color:#fff;border-color:var(--teal)}
+  @media(max-width:620px){.card{grid-template-columns:auto 1fr}.go{display:none}}
+  .note{margin-top:22px;background:#fff;border:1.5px dashed #cfe6ee;border-radius:16px;padding:16px 18px;
+    font-size:13.5px;color:var(--muted);line-height:1.55}
+  .note b{color:var(--binary)}
+  footer{margin-top:28px;text-align:center;font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="oao-logo.png" alt="Optima Academy Online owl logo"/>
+    <div class="brand">
+      <div class="n">Optima Academy Online</div>
+      <div class="s">Mission: Move! · Physical Education</div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="tag">Sample lessons · Grades 3–8</span>
+    <h1>PE that students <em>play</em>, not just read</h1>
+    <p>Five sample lessons from our Mission: Move! PE courses — one per grade band. Every lesson pairs reading
+      and video with a built-for-the-lesson interactive lab, so students predict, test, and move. Tap any card
+      to open the full lesson; no login needed.</p>
+    <svg class="ekg" viewBox="0 0 800 44" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 22 H180 L196 22 L206 6 L218 38 L228 22 H390 L406 22 L416 4 L430 40 L440 22 H620 L634 22 L644 8 L656 36 L666 22 H800"/>
+    </svg>
+  </section>
+
+  <div class="cards">
+    <a class="card c3" href="3rd-Grade/lessons/unit-1-9-kicking-striking.html">
+      <div class="gr"><span class="g">3</span><span class="l">GRADE</span></div>
+      <div>
+        <h2>Kicking &amp; Striking — with the Penalty Kick Aim Lab</h2>
+        <div class="d">Five movement stations plus a shoot-out lab: pick a part of your foot, pick a corner, and
+          discover why <b>inside of the foot = aim</b> and <b>laces = power</b>.</div>
+      </div><span class="go">Open lesson →</span>
+    </a>
+    <a class="card c4" href="4th-Grade/lessons/week-17-kicking-and-striking.html">
+      <div class="gr"><span class="g">4</span><span class="l">GRADE</span></div>
+      <div>
+        <h2>Kicking &amp; Striking: Power Meets Precision — with the Target Trainer</h2>
+        <div class="d">Coach voice clips, predict-then-check cards, and a lab where students tune <b>power and
+          balance</b> to hit a cone, a hoop, and a goal.</div>
+      </div><span class="go">Open lesson →</span>
+    </a>
+    <a class="card c5" href="5th-Grade/lessons/unit-1-9-kicking-and-striking.html">
+      <div class="gr"><span class="g">5</span><span class="l">GRADE</span></div>
+      <div>
+        <h2>Power From the Ground Up — with the Plant-Foot Physics Lab</h2>
+        <div class="d">Students predict which plant-foot position makes the best kick, run all three trials,
+          and watch the <b>trajectories prove it</b> — then test it with a real ball.</div>
+      </div><span class="go">Open lesson →</span>
+    </a>
+    <a class="card c6" href="6th-Grade/lessons/lesson-1-1/intro.html">
+      <div class="gr"><span class="g">6</span><span class="l">GRADE</span></div>
+      <div>
+        <h2>Sport Scientist in Training — Body Systems &amp; Heart-Rate Lab</h2>
+        <div class="d">A cinematic mission briefing into an X-ray body systems lab, then a hands-on experiment:
+          <b>measure resting pulse, move for 60 seconds, measure again</b>.</div>
+      </div><span class="go">Open lesson →</span>
+    </a>
+    <a class="card c78" href="7th8th-Grade/lessons/week-1-intro.html">
+      <div class="gr"><span class="g">7–8</span><span class="l">GRADE</span></div>
+      <div>
+        <h2>Junior Exercise Physiologist — with the Reaction Time Lab</h2>
+        <div class="d">Evidence over hype: students build an investigation, drag a training timeline, log real
+          baselines, and <b>measure their own nervous system in milliseconds</b>.</div>
+      </div><span class="go">Open lesson →</span>
+    </a>
+  </div>
+
+  <div class="note">
+    <b>A natural fit for soccer programs:</b> the grade 3–5 lessons teach kicking and striking mechanics —
+    plant foot, contact point, follow-through, aim — while grades 6–8 build the sport-science habits
+    (baselines, heart-rate zones, reaction time) that young athletes use for the rest of their careers.
+    Lessons work on any device, including phones and tablets.
+  </div>
+
+  <footer>Optima Academy Online · Mission: Move! K-8 Physical Education · optimaed.com</footer>
+</div>
+</body>
+</html>
