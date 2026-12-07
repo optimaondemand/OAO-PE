@@ -1,0 +1,22 @@
+/* Target Trainer lab · Week 17 · shares the pe-studio look */
+.pelab .card{overflow:hidden}
+.pelab .lab-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:6px 0 10px}
+.pelab .lab-group{min-width:200px;flex:1}
+.pelab .lab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.pelab .lab-targets{display:flex;gap:8px;flex-wrap:wrap}
+.pelab .lab-t{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s}
+.pelab .lab-t[aria-pressed="true"]{border-color:#D96A4B;background:#fdf1ec;box-shadow:0 2px 0 #D96A4B}
+.pelab .lab-t .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.pelab input[type="range"]{width:100%;accent-color:#D96A4B}
+.pelab .lab-pow{font-weight:800;color:#D96A4B}
+.pelab .lab-balance{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,#e8b84b 0 30%,#7fb069 30% 70%,#e8b84b 70% 100%);border:2px solid #d8cfc4}
+.pelab .lab-balance .mk{position:absolute;top:-6px;width:10px;height:38px;border-radius:6px;background:#3d3731;left:0}
+.pelab .lab-kick{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#D96A4B;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #a84a31;transition:transform .1s}
+.pelab .lab-kick:active{transform:translateY(3px)}
+.pelab .lab-kick:disabled{opacity:.5;cursor:default}
+.pelab svg.lab-field{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.pelab .lab-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.pelab .lab-fb.hit{border-color:#7fb069;background:#f3f8ef}
+.pelab .lab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #7fb069;background:#f3f8ef;font-weight:700}
+.pelab .lab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+@media (prefers-reduced-motion: reduce){.pelab *{transition:none!important}}

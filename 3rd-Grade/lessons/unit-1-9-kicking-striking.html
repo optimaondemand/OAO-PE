@@ -98,5 +98,161 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Penalty Kick Aim Lab (self-contained) ═══ -->
+<style>
+  #kicklab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #kicklab .kl-card{background:#fff;border:3px solid #2b6cb0;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(43,108,176,.15)}
+  #kicklab .kl-tag{display:inline-block;background:#2b6cb0;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #kicklab h2{font-family:'Fredoka',sans-serif;color:#1a365d;font-size:24px;margin:0 0 6px}
+  #kicklab .kl-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 14px}
+  #kicklab .kl-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  #kicklab .kl-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#1a365d;font-size:14px;margin-top:6px}
+  #kicklab .kl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s}
+  #kicklab .kl-pick[aria-pressed="true"]{border-color:#2b6cb0;background:#ebf4ff;color:#1a365d;box-shadow:0 3px 0 #2b6cb0}
+  #kicklab .kl-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#48bb78,#2f855a);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #22543d;transition:transform .1s}
+  #kicklab .kl-go:active{transform:translateY(3px)}
+  #kicklab .kl-go:disabled{opacity:.5;cursor:default}
+  #kicklab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #kicklab .kl-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #ed8936;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #kicklab .kl-fb.good{background:#f0fff4;border-color:#48bb78}
+  #kicklab .kl-done{display:none;margin-top:12px;background:#ebf4ff;border:2.5px solid #2b6cb0;border-radius:12px;padding:12px 14px;font-weight:700;color:#1a365d}
+  #kicklab .kl-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#kicklab *{transition:none!important}}
+</style>
+<section id="kicklab" aria-label="Penalty Kick Aim Lab">
+  <div class="kl-card">
+    <span class="kl-tag">⚽ Bonus Lab · You're the Kicker</span>
+    <h2>Penalty Kick Aim Lab</h2>
+    <p class="kl-sub"><strong>Before you kick:</strong> which part of your foot do you think is best for <em>aiming</em>? Pick a part of your foot, pick where to aim, then tap <strong>KICK!</strong> and watch what happens. Try all three parts of your foot to finish the lab.</p>
+    <div class="kl-row" role="group" aria-label="Part of foot">
+      <span class="kl-lbl">1 · Kick with which part of your foot?</span>
+      <button class="kl-pick" data-foot="inside" aria-pressed="false">🦶 Inside of foot</button>
+      <button class="kl-pick" data-foot="laces" aria-pressed="false">👟 Laces (top)</button>
+      <button class="kl-pick" data-foot="toe" aria-pressed="false">🩴 Toe poke</button>
+    </div>
+    <div class="kl-row" role="group" aria-label="Aim">
+      <span class="kl-lbl">2 · Aim where?</span>
+      <button class="kl-pick" data-aim="0" aria-pressed="false">⬅️ Left corner</button>
+      <button class="kl-pick" data-aim="1" aria-pressed="false">⬆️ Middle</button>
+      <button class="kl-pick" data-aim="2" aria-pressed="false">➡️ Right corner</button>
+    </div>
+    <button class="kl-go" id="klGo" disabled>KICK! ⚽</button>
+    <svg viewBox="0 0 800 420" role="img" aria-label="A drawn soccer field with a goal, a goalie, and a ball on the penalty spot">
+      <defs>
+        <linearGradient id="klSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ec8f5"/><stop offset="1" stop-color="#cdeafc"/></linearGradient>
+        <linearGradient id="klGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc24a"/><stop offset="1" stop-color="#3f9d2f"/></linearGradient>
+        <radialGradient id="klBall" cx=".35" cy=".3" r="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c8d2dc"/></radialGradient>
+      </defs>
+      <rect width="800" height="190" fill="url(#klSky)"/>
+      <rect y="190" width="800" height="230" fill="url(#klGrass)"/>
+      <rect y="190" width="800" height="28" fill="#5ab23e" opacity=".5"/>
+      <rect y="250" width="800" height="30" fill="#5ab23e" opacity=".35"/>
+      <rect y="316" width="800" height="34" fill="#5ab23e" opacity=".25"/>
+      <!-- goal -->
+      <g stroke="#ffffff" stroke-width="7" fill="none">
+        <path d="M200 90 L200 215 M600 90 L600 215 M197 90 L603 90"/>
+      </g>
+      <g stroke="#e8eef4" stroke-width="1.4" opacity=".85">
+        <path d="M210 100 H592 M210 118 H592 M210 136 H592 M210 154 H592 M210 172 H592 M210 190 H592 M210 206 H592"/>
+        <path d="M222 92 V212 M244 92 V212 M266 92 V212 M288 92 V211 M310 92 V211 M332 92 V211 M354 92 V211 M376 92 V211 M398 92 V211 M420 92 V211 M442 92 V211 M464 92 V211 M486 92 V211 M508 92 V211 M530 92 V212 M552 92 V212 M574 92 V212"/>
+      </g>
+      <!-- target zones -->
+      <g id="klZones" font-family="Fredoka,sans-serif" font-size="20" text-anchor="middle" opacity=".9">
+        <circle cx="255" cy="150" r="30" fill="#fff" opacity=".25"/><circle cx="255" cy="150" r="30" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="7 6"/>
+        <circle cx="400" cy="150" r="30" fill="#fff" opacity=".25"/><circle cx="400" cy="150" r="30" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="7 6"/>
+        <circle cx="545" cy="150" r="30" fill="#fff" opacity=".25"/><circle cx="545" cy="150" r="30" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="7 6"/>
+      </g>
+      <!-- goalie -->
+      <g id="klGoalie">
+        <circle cx="400" cy="140" r="16" fill="#f6c89f"/>
+        <path d="M400 156 q-16 4 -18 34 l8 2 q8 -18 10 -18 q2 0 10 18 l8 -2 q-2 -30 -18 -34z" fill="#e53e3e"/>
+        <rect x="388" y="188" width="9" height="26" rx="4" fill="#2d3748"/>
+        <rect x="403" y="188" width="9" height="26" rx="4" fill="#2d3748"/>
+        <path d="M384 162 q-14 -2 -22 10" stroke="#e53e3e" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M416 162 q14 -2 22 10" stroke="#e53e3e" stroke-width="9" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- kicker -->
+      <g id="klKicker">
+        <circle cx="330" cy="300" r="14" fill="#f6c89f"/>
+        <path d="M330 314 q-13 3 -15 30 l7 1 q6 -15 8 -15 q2 0 8 15 l7 -1 q-2 -27 -15 -30z" fill="#2b6cb0"/>
+        <rect x="320" y="343" width="8" height="24" rx="4" fill="#2d3748"/>
+        <rect x="333" y="343" width="8" height="24" rx="4" fill="#1a365d" id="klLeg"/>
+      </g>
+      <!-- ball -->
+      <g id="klBallG">
+        <ellipse id="klShadow" cx="400" cy="382" rx="22" ry="6" fill="#1a365d" opacity=".25"/>
+        <circle id="klBallC" cx="400" cy="362" r="17" fill="url(#klBall)" stroke="#8a97a5" stroke-width="1.5"/>
+        <path id="klBallP" d="M400 352 l9 7 -3.5 11 h-11 l-3.5 -11z" fill="#2d3748" transform-origin="400 362"/>
+      </g>
+      <text id="klSign" x="400" y="40" font-family="Fredoka,sans-serif" font-size="26" font-weight="600" fill="#1a365d" text-anchor="middle"></text>
+    </svg>
+    <div class="kl-fb" id="klFb" aria-live="polite">Pick a part of your foot and a place to aim, then KICK!</div>
+    <div class="kl-count" id="klCount">Foot parts tried: 0 of 3</div>
+    <div class="kl-done" id="klDone">🏆 <strong>Lab complete!</strong> You discovered the kicker's secret: <strong>inside of the foot = aim</strong>, <strong>laces = power</strong>, and <strong>toe = luck</strong>. Real soccer players pick the part of their foot <em>on purpose</em> — and they always plant their other foot beside the ball, pointing at the target. Now try it with a real ball!</div>
+  </div>
+</section>
+<script>
+(function(){
+  var foot=null,aim=null,busy=false,tried={};
+  var $=function(id){return document.getElementById(id)};
+  var go=$('klGo'),fb=$('klFb'),count=$('klCount'),done=$('klDone'),
+      ball=$('klBallC'),pent=$('klBallP'),shadow=$('klShadow'),goalie=$('klGoalie'),sign=$('klSign');
+  var zones=[{x:255,n:'left corner'},{x:400,n:'middle'},{x:545,n:'right corner'}];
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ready(){go.disabled=!(foot&&aim!==null)||busy}
+  document.querySelectorAll('#kicklab .kl-pick').forEach(function(b){
+    b.addEventListener('click',function(){
+      var grp=b.dataset.foot!==undefined?'foot':'aim';
+      document.querySelectorAll('#kicklab .kl-pick[data-'+grp+']').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      if(grp==='foot')foot=b.dataset.foot;else aim=+b.dataset.aim;
+      ready();
+    });
+  });
+  function animBall(tx,ty,ms,fn){
+    var x0=400,y0=362,t0=null;
+    if(reduce){set(1);if(fn)fn();return}
+    function set(p){
+      var x=x0+(tx-x0)*p, y=y0+(ty-y0)*p-110*Math.sin(Math.PI*p)*(foot==='inside'?0.6:1);
+      var r=17-9*p;
+      ball.setAttribute('cx',x);ball.setAttribute('cy',y);ball.setAttribute('r',r);
+      pent.setAttribute('transform','translate('+(x-400)+','+(y-362)+') rotate('+(p*540)+') scale('+(r/17)+')');
+      shadow.setAttribute('cx',x);shadow.setAttribute('rx',22-12*p);shadow.setAttribute('opacity',.25*(1-p*.7));
+    }
+    function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/ms,1);set(p);if(p<1)requestAnimationFrame(step);else if(fn)fn()}
+    requestAnimationFrame(step);
+  }
+  function resetBall(){ball.setAttribute('cx',400);ball.setAttribute('cy',362);ball.setAttribute('r',17);
+    pent.removeAttribute('transform');shadow.setAttribute('cx',400);shadow.setAttribute('rx',22);shadow.setAttribute('opacity',.25);
+    goalie.removeAttribute('transform');sign.textContent=''}
+  go.addEventListener('click',function(){
+    if(busy)return;busy=true;go.disabled=true;sign.textContent='';
+    var land=aim, text='', score=false;
+    if(foot==='laces' && Math.random()<0.35){land=Math.max(0,Math.min(2,aim+(Math.random()<0.5?-1:1)))}
+    if(foot==='toe'){land=Math.floor(Math.random()*3)}
+    var dive=Math.floor(Math.random()*3);
+    var z=zones[land];
+    goalie.setAttribute('transform','translate('+((zones[dive].x-400)*0.85)+',0)');
+    animBall(z.x, 150, 850, function(){
+      var saved=(dive===land);
+      if(foot==='toe'){
+        text='🩴 Toe poke! The ball went to the '+z.n+' — but you aimed '+zones[aim].n+'! A toe kick is hard to control because such a tiny part of your foot touches the ball.';
+      }else if(foot==='laces'){
+        text=(land===aim?'👟 BOOM — laces give you the most power, and this one stayed on target! ':'👟 BOOM — big power, but it drifted to the '+z.n+'. Laces are for power; they can be a little wild. ');
+      }else{
+        text='🦶 Inside of the foot — the flat part touches a lot of the ball, so it went right where you aimed: the '+z.n+'. ';
+      }
+      if(foot!=='toe'){ text+= saved?'The goalie guessed right and saved it — aim for the corners next time!':'GOOOAL! 🥅 The goalie dove the wrong way.' }
+      sign.textContent = (!saved && foot!=='toe') ? 'GOAL! 🎉' : (saved?'SAVED!':'WILD!');
+      fb.textContent=text;fb.className='kl-fb'+((!saved&&foot!=='toe')?' good':'');
+      tried[foot]=true;var n=Object.keys(tried).length;
+      count.textContent='Foot parts tried: '+n+' of 3';
+      if(n>=3){done.style.display='block'}
+      setTimeout(function(){resetBall();busy=false;ready()},reduce?50:1200);
+    });
+  });
+})();
+</script>
 </body>
 </html>

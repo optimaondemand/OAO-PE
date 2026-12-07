@@ -141,6 +141,127 @@
       </div>
     </div>
 
+    <div class="act" id="plantlab">
+      <span class="act-tag">🧪 Coach's Lab · Plant-Foot Physics</span>
+      <h4>Test the plant foot — don't take our word for it</h4>
+      <div class="act-sub"><strong>Predict first:</strong> which plant-foot position makes the best kick — behind the ball, beside it, or ahead of it? Lock in your prediction, then run all three and watch the physics.</div>
+      <style>
+        #plantlab .pl-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #plantlab .pl-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #plantlab .pl-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #plantlab .pl-btn.run{border-color:#55C8E8;color:#0E5568}
+        #plantlab .pl-btn:disabled{opacity:.45;cursor:default}
+        #plantlab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #plantlab .pl-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #plantlab .pl-fb.good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #plantlab .pl-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #plantlab .pl-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#plantlab *{transition:none!important}}
+      </style>
+      <div class="pl-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="pl-btn" data-pred="behind" aria-pressed="false">Behind the ball</button>
+        <button class="pl-btn" data-pred="beside" aria-pressed="false">Beside the ball</button>
+        <button class="pl-btn" data-pred="ahead" aria-pressed="false">Ahead of the ball</button>
+      </div>
+      <div class="pl-row" role="group" aria-label="Run a trial">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the trial →</span>
+        <button class="pl-btn run" data-run="behind" disabled>▶ Plant BEHIND</button>
+        <button class="pl-btn run" data-run="beside" disabled>▶ Plant BESIDE</button>
+        <button class="pl-btn run" data-run="ahead" disabled>▶ Plant AHEAD</button>
+      </div>
+      <svg viewBox="0 0 800 300" role="img" aria-label="A drawn side view of a kicker, a soccer ball, and a target zone to the right; the plant foot position changes each trial">
+        <defs>
+          <linearGradient id="plG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17345c"/><stop offset="1" stop-color="#0d1b33"/></linearGradient>
+          <radialGradient id="plB" cx=".35" cy=".3" r="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b9c6d4"/></radialGradient>
+        </defs>
+        <rect width="800" height="300" fill="url(#plG)"/>
+        <rect y="252" width="800" height="48" fill="#1e4d2b"/>
+        <line y1="252" x2="800" y2="252" stroke="#2f7a43" stroke-width="3"/>
+        <!-- target zone -->
+        <g><rect x="640" y="140" width="110" height="112" rx="10" fill="none" stroke="#FFD166" stroke-width="3.5" stroke-dasharray="9 7"/><text x="695" y="128" fill="#FFD166" font-size="15" font-weight="700" text-anchor="middle" font-family="inherit">TARGET</text></g>
+        <!-- trajectory trace -->
+        <path id="plTrace" d="" fill="none" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="5 6" opacity="0"/>
+        <!-- kicker -->
+        <g id="plKicker">
+          <circle cx="180" cy="168" r="15" fill="#f6c89f"/>
+          <path d="M180 183 q-14 3 -16 34 l8 1 q6 -17 8 -17 q2 0 8 17 l8 -1 q-2 -31 -16 -34z" fill="#A53E97"/>
+          <rect id="plPlant" x="164" y="216" width="9" height="30" rx="4" fill="#dce3ea"/>
+          <rect id="plSwing" x="183" y="216" width="9" height="30" rx="4" fill="#55C8E8"/>
+        </g>
+        <!-- ball -->
+        <g id="plBallG">
+          <ellipse id="plShadow" cx="220" cy="250" rx="16" ry="5" fill="#000" opacity=".35"/>
+          <circle id="plBall" cx="220" cy="236" r="13" fill="url(#plB)" stroke="#8a97a5" stroke-width="1.4"/>
+        </g>
+        <text id="plLabel" x="400" y="40" fill="#dce3ea" font-size="19" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+      </svg>
+      <div class="pl-fb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="pl-done" id="plDone"></div>
+      <p class="pl-note">A drawn model, not to scale — then grab a real ball and test it outside, exactly like the Mission Log asks.</p>
+      <script>
+      (function(){
+        var pred=null,tried={},busy=false;
+        var lab=document.getElementById('plantlab');
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('.pl-fb'),doneEl=$('#plDone'),plant=$('#plPlant'),ball=$('#plBall'),shadow=$('#plShadow'),
+            trace=$('#plTrace'),label=$('#plLabel');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var cases={
+          behind:{px:138,lx:430,peak:150,name:'BEHIND',
+            msg:'⬆️ Plant foot behind the ball → your body leans <b>back</b>, your foot hits the ball’s bottom, and the kick balloons high and short. Looks dramatic, misses the target.'},
+          beside:{px:196,lx:695,peak:70,name:'BESIDE',
+            msg:'🎯 Plant foot beside the ball → your body is balanced over it, your foot strikes the middle, and the ball drives low and straight into the target. This is the leverage sweet spot.'},
+          ahead:{px:246,lx:330,peak:18,name:'AHEAD',
+            msg:'🐌 Plant foot ahead of the ball → you’re reaching backward, the swing gets cramped, and the kick comes off weak and stubbed. No room for the leg to whip through.'}
+        };
+        lab.querySelectorAll('[data-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.pred;
+            lab.querySelectorAll('[data-run]').forEach(function(r){r.disabled=false});
+            fb.innerHTML='Prediction locked: <b>'+pred+'</b>. Now run all three trials and see if the physics agrees with you.';
+          });
+        });
+        function setBall(x,y,p){
+          ball.setAttribute('cx',x);ball.setAttribute('cy',y);
+          shadow.setAttribute('cx',x);shadow.setAttribute('opacity',.35*(1-.7*p));
+        }
+        lab.querySelectorAll('[data-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;busy=true;
+            var c=cases[b.dataset.run];
+            plant.setAttribute('x',c.px);
+            label.textContent='Plant foot: '+c.name;
+            trace.setAttribute('opacity',0);
+            setBall(220,236,0);
+            var x0=220,y0=236,t0=null,ms=900;
+            function curve(q){return{x:x0+(c.lx-x0)*q,y:y0-c.peak*Math.sin(Math.PI*q)}}
+            function fin(){
+              var d='M '+x0+' '+y0;for(var i=1;i<=20;i++){var pt=curve(i/20);d+=' L '+pt.x.toFixed(1)+' '+pt.y.toFixed(1)}
+              trace.setAttribute('d',d);trace.setAttribute('opacity',.8);
+              tried[b.dataset.run]=true;
+              var hit=b.dataset.run==='beside';
+              fb.innerHTML=c.msg;fb.className='pl-fb'+(hit?' good':'');
+              if(Object.keys(tried).length>=3){
+                var right=pred==='beside';
+                doneEl.style.display='block';
+                doneEl.innerHTML=(right?'🏅 Your prediction was right!':'🔬 Your prediction said <b>'+pred+'</b> — the evidence said <b>beside</b>. That’s science: the test wins.')+
+                  ' <b>Beside the ball</b> gives your body the leverage to drive it low, straight, and strong. Now do the real-world version in the Mission Log below: three kicks, three plant positions, and write down what your body tells you.';
+              }
+              setTimeout(function(){busy=false},reduce?0:200);
+            }
+            if(reduce){var pt=curve(1);setBall(pt.x,pt.y,1);fin();return}
+            (function step(t){
+              if(!t0)t0=t;var q=Math.min((t-t0)/ms,1);var pt=curve(q);setBall(pt.x,pt.y,Math.sin(Math.PI*q));
+              if(q<1)requestAnimationFrame(step);else fin();
+            })(performance.now());
+          });
+        });
+      })();
+      </script>
+    </div>
+
     <div class="callout co-science">
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>Cristiano Ronaldo's free kicks fly at over <strong>70 mph</strong> because his kicking leg moves at about <strong>20 meters per second</strong> at the moment of contact. That speed doesn't come from leg strength alone — it comes from a perfectly timed hip rotation, called the <span class="hl-term">hip-to-knee separation</span>. His hips start rotating before his knee straightens, which whips the foot through at maximum speed. Same physics as a baseball pitch or a tennis serve.</p>

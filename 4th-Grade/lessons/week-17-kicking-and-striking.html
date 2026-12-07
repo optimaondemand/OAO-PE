@@ -6,6 +6,7 @@
 <title>Mission: Move! — Week 17: Kicking &amp; Striking</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="pe-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-w17">
 <script src="pe-intro.js"
@@ -224,6 +225,68 @@
       </div>
     </section>
 
+    <!-- TARGET TRAINER LAB -->
+    <section class="section pelab" id="lab">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>Coach's Lab · Power meets precision — for real</span>
+      <h2>Target Trainer</h2>
+      <div class="card">
+        <p>Time to use everything from Checkpoints 2 and 4. Three targets, three distances. Pick a target, set your <strong>power</strong>, and watch the swinging <strong>balance marker</strong> — press KICK when it's in the green center. Hit all three targets to pass the lab.</p>
+        <div class="lab-ctl">
+          <div class="lab-group">
+            <span class="lab-lbl">1 · Pick your target</span>
+            <div class="lab-targets">
+              <button class="lab-t" data-t="cone" aria-pressed="false">🔶 Cone<span class="d">10 steps away</span></button>
+              <button class="lab-t" data-t="hoop" aria-pressed="false">⭕ Hoop<span class="d">20 steps away</span></button>
+              <button class="lab-t" data-t="goal" aria-pressed="false">🥅 Goal<span class="d">30 steps away</span></button>
+            </div>
+          </div>
+          <div class="lab-group">
+            <span class="lab-lbl">2 · Set your power: <span class="lab-pow">5</span> / 10</span>
+            <input type="range" id="labPow" min="1" max="10" value="5" aria-label="Kick power from 1 to 10"/>
+          </div>
+          <div class="lab-group">
+            <span class="lab-lbl">3 · Balance — kick in the green!</span>
+            <div class="lab-balance" aria-hidden="true"><div class="mk"></div></div>
+          </div>
+          <button class="lab-kick" disabled>KICK ⚽</button>
+        </div>
+        <svg class="lab-field" viewBox="0 0 800 360" role="img" aria-label="A drawn practice field seen from the side: a kicker on the left, then a cone, a hoop, and a goal at increasing distances">
+          <defs>
+            <linearGradient id="labSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f7"/><stop offset="1" stop-color="#e9f6fd"/></linearGradient>
+            <linearGradient id="labGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc63f"/><stop offset="1" stop-color="#5a9e2f"/></linearGradient>
+            <radialGradient id="labB" cx=".35" cy=".3" r="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c8d2dc"/></radialGradient>
+          </defs>
+          <rect width="800" height="260" fill="url(#labSky)"/>
+          <rect y="260" width="800" height="100" fill="url(#labGr)"/>
+          <ellipse cx="400" cy="262" rx="420" ry="10" fill="#4e8c28" opacity=".5"/>
+          <!-- distance ticks -->
+          <g font-family="inherit" font-size="13" fill="#4e6e33" text-anchor="middle" font-weight="700">
+            <text x="300" y="350">10 steps</text><text x="510" y="350">20 steps</text><text x="720" y="350">30 steps</text>
+          </g>
+          <!-- kicker -->
+          <g>
+            <circle cx="120" cy="246" r="13" fill="#f6c89f"/>
+            <path d="M120 259 q-12 3 -14 28 l7 1 q5 -14 7 -14 q2 0 7 14 l7 -1 q-2 -25 -14 -28z" fill="#2E5E8C"/>
+            <rect x="111" y="286" width="7" height="22" rx="3.5" fill="#3d3731"/>
+            <rect x="123" y="286" width="7" height="22" rx="3.5" fill="#1d3f63"/>
+          </g>
+          <!-- cone -->
+          <g><path d="M288 300 l12 -34 l12 34 z" fill="#e8762c"/><rect x="282" y="300" width="36" height="7" rx="3" fill="#c75f1d"/><path d="M294 285 h12" stroke="#fff" stroke-width="4"/></g>
+          <!-- hoop -->
+          <g><ellipse cx="510" cy="302" rx="34" ry="9" fill="none" stroke="#d94f8c" stroke-width="6"/></g>
+          <!-- goal -->
+          <g stroke="#fff" stroke-width="5" fill="none"><path d="M690 230 V305 M750 230 V305 M688 230 H752"/><path d="M694 240 H746 M694 255 H746 M694 270 H746 M694 285 H746 M700 232 V303 M712 232 V303 M724 232 V303 M736 232 V303" stroke-width="1.3" opacity=".9"/></g>
+          <!-- selected ring + ball -->
+          <circle id="labRing" cx="300" cy="305" r="42" fill="none" stroke="#D96A4B" stroke-width="3.5" stroke-dasharray="8 7" style="opacity:0"/>
+          <ellipse id="labShadow" cx="120" cy="312" rx="16" ry="5" fill="#1a365d" opacity=".25"/>
+          <circle id="labBall" cx="120" cy="300" r="12" fill="url(#labB)" stroke="#8a97a5" stroke-width="1.4"/>
+        </svg>
+        <div class="lab-fb" aria-live="polite">Pick a target to open the lab. Hint: think back to Checkpoint 4 — <em>sometimes a soft touch beats a hard blast.</em></div>
+        <div class="lab-score">Targets hit: 0 of 3</div>
+        <div class="lab-done">🏆 <strong>Lab passed!</strong> You just proved the big idea with your own feet: <em>power</em> gets the ball there, but <em>balance and control</em> decide where "there" is. Next time you're on a real field, pick your power on purpose — don't just blast it.</div>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Words to know · tap to flip</span>
@@ -273,5 +336,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="pe-lab.js"></script>
 </body>
 </html>
