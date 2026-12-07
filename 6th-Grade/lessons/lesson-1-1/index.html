@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="color-scheme" content="light"/>
+<title>Mission Move · Unit 1.1 — Sport Scientist in Training</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Archivo:wght@700;900&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../../assets/lesson.css"/>
+<script src="../../assets/lesson.js" defer></script>
+<style>
+  /* ============ Lab-specific styles, scoped per section ============ */
+  :root{--binary:#0E1C42;--bitstream:#55C8E8;--gold:#C7922C;--purple:#67308F;--pink:#A53E97;
+    --green:#76C043;--orange:#F78F1E;--teal:#0E5568;--bone:#e9ddc2;--ink:#1b2440;--muted:#5b668a;--line:#e3e8f2}
+
+  /* ---- Body Systems Lab ---- */
+  #systems .stage{display:grid;grid-template-columns:238px 1fr;gap:18px;align-items:start}
+  @media(max-width:700px){#systems .stage{grid-template-columns:1fr}}
+  #systems .figwrap{background:radial-gradient(130% 90% at 50% 10%,#16305f,#0b1835 70%);
+    border-radius:20px;padding:14px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(120,170,240,.12)}
+  #systems .figwrap::before{content:"";position:absolute;inset:0;opacity:.5;
+    background:radial-gradient(60% 40% at 50% 8%,rgba(85,200,232,.18),transparent 70%)}
+  #systems .scanner{position:absolute;left:0;right:0;height:38%;top:-40%;z-index:4;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(85,200,232,.22),transparent)}
+  #systems .figwrap.scan .scanner{animation:scan6 1.1s ease-in-out}
+  @keyframes scan6{0%{top:-40%}100%{top:100%}}
+  #systems svg.body{display:block;width:auto;max-width:100%;height:420px;margin:0 auto;position:relative;z-index:2}
+  #systems .sil{fill:rgba(130,170,230,.09);stroke:rgba(150,190,245,.28);stroke-width:1.5}
+  #systems .ov{opacity:0;transition:opacity .4s;pointer-events:none}
+  #systems .ov.show{opacity:1}
+  #systems .dimmed .sil{stroke:rgba(150,190,245,.16)}
+  #ov-cardio .organ{fill:#ff5fa8;stroke:#ffd0e8;stroke-width:1.2}
+  #ov-cardio .vessel{stroke:#ff7bb8;stroke-width:2;fill:none;stroke-linecap:round;stroke-dasharray:320;stroke-dashoffset:320}
+  #ov-cardio.show .vessel{animation:flow6 1.1s .15s forwards ease-out}
+  #ov-cardio.show .organ{transform-origin:100px 112px;animation:beat6 1s .5s infinite}
+  @keyframes flow6{to{stroke-dashoffset:0}}
+  @keyframes beat6{0%,100%{transform:scale(1)}15%{transform:scale(1.16)}30%{transform:scale(1)}45%{transform:scale(1.09)}}
+  #ov-resp .lung{fill:#55C8E8;stroke:#bfeeff;stroke-width:1.2;opacity:.92}
+  #ov-resp .air{stroke:#bfeeff;stroke-width:2;fill:none;stroke-linecap:round}
+  #ov-resp.show .lung{transform-origin:100px 118px;animation:breathe6 2.6s .3s infinite ease-in-out}
+  @keyframes breathe6{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+  #ov-musc .m{fill:#F78F1E;opacity:.85}
+  #ov-musc.show .m{animation:flex6 1.8s .2s infinite ease-in-out}
+  @keyframes flex6{0%,100%{opacity:.7}50%{opacity:.95}}
+  #ov-skel .bone{stroke:var(--bone);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  #ov-nerv .brain{fill:#76C043;stroke:#d6f0bd;stroke-width:1.2}
+  #ov-nerv .nerve{stroke:#9fe06a;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-dasharray:6 7}
+  #ov-nerv.show .nerve{animation:zip6 1s linear infinite}
+  @keyframes zip6{to{stroke-dashoffset:-26}}
+  #systems .tagline{position:absolute;left:12px;right:12px;bottom:10px;z-index:5;text-align:center;
+    color:#bcd6f5;font-size:11.5px;font-weight:700;letter-spacing:.04em;min-height:14px}
+  #systems .xchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  #systems .xchip{display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:#fff;
+    border:1.5px solid var(--line);border-radius:999px;padding:8px 13px;font:inherit;font-weight:700;
+    font-size:13.5px;color:var(--ink);transition:.16s}
+  #systems .xchip:hover{transform:translateY(-1px);border-color:var(--bitstream)}
+  #systems .xchip .d{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+  #systems .xchip.active{color:#fff;border-color:transparent}
+  #systems .xcard{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px;min-height:250px}
+  #systems .placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;color:var(--muted);height:230px;gap:8px}
+  #systems .placeholder .big{font-size:34px}
+  #systems .info .top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  #systems .info .ic{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex-shrink:0}
+  #systems .info h3{font-family:'Archivo',sans-serif;font-size:21px;color:var(--binary);line-height:1.1}
+  #systems .info .badge6{display:inline-block;font-weight:800;font-size:12px;color:#fff;border-radius:999px;padding:4px 11px;margin-top:4px}
+  #systems .info .job{font-size:14.5px;line-height:1.55;color:#2c3550;margin:12px 0 4px}
+  #systems .block{border-radius:12px;padding:11px 14px;margin-top:10px;font-size:13.5px;line-height:1.5}
+  #systems .block .lbl{font-weight:800;font-size:11px;letter-spacing:.09em;text-transform:uppercase;margin-bottom:3px}
+  #systems .block.train{background:#fff6ea}#systems .block.train .lbl{color:#b15c00}
+  #systems .block.fact{background:#eef7ff}#systems .block.fact .lbl{color:var(--teal)}
+  #systems .xprog{margin-top:12px;font-size:13px;color:var(--teal);font-weight:700}
+  #systems .xprog .bar{height:7px;border-radius:999px;background:#dde8f3;margin-top:6px;overflow:hidden}
+  #systems .xprog .fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#A53E97,#55C8E8,#76C043);transition:.4s}
+  #systems .sprintbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:12px;
+    font:inherit;font-family:'Archivo',sans-serif;font-weight:900;font-size:15px;cursor:pointer;color:#fff;border:none;
+    border-radius:14px;padding:13px;background:linear-gradient(100deg,#A53E97,#F78F1E);
+    box-shadow:0 8px 22px rgba(165,62,151,.32);transition:transform .08s}
+  #systems .sprintbtn:active{transform:scale(.98)}
+  #systems .sprintbtn:disabled{opacity:.6;cursor:default;box-shadow:none}
+  #systems .sim{display:none}
+  #systems .sim.on{display:block}
+  #systems .gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+  @media(max-width:420px){#systems .gauges{grid-template-columns:1fr}}
+  #systems .g{background:#0E1C42;border-radius:14px;padding:12px;color:#eaf2ff}
+  #systems .g .gl{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#9fb6d8;font-weight:700}
+  #systems .g .gv{font-family:'Archivo',sans-serif;font-weight:900;font-size:26px;line-height:1.05;margin-top:3px}
+  #systems .g .gv .u{font-size:12px;color:var(--bitstream);font-weight:700;margin-left:2px}
+  #systems .g .gbar{height:6px;border-radius:999px;background:rgba(255,255,255,.15);margin-top:8px;overflow:hidden}
+  #systems .g .gf{height:100%;width:0;border-radius:999px;transition:width .25s linear}
+  #systems .g.hr6 .gf{background:#ff6fb0}#systems .g.br6 .gf{background:var(--bitstream)}#systems .g.mu6 .gf{background:var(--orange)}
+  #systems .commentary{background:#f4f8ff;border:1px solid #dbe8fb;border-radius:12px;padding:12px 14px;margin-top:10px;
+    font-size:14px;color:var(--binary);font-weight:600;line-height:1.45;min-height:46px}
+  #systems .trackwrap{margin-top:10px}
+  #systems .track{height:10px;border-radius:999px;background:#e3ebf6;overflow:hidden}
+  #systems .track .run{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#55C8E8,#76C043)}
+  #systems .simreset{margin-top:10px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;border-radius:10px;
+    padding:8px 14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+
+  /* ---- Heart-rate labs ---- */
+  .hrgrid{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:18px;
+    display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+  @media(max-width:540px){.hrgrid{grid-template-columns:1fr;text-align:center}}
+  .tapbtn{width:128px;height:128px;border-radius:50%;border:none;cursor:pointer;justify-self:center;
+    background:radial-gradient(circle at 35% 30%, #ff9ad6, #A53E97 62%, #7a2a70);
+    color:#fff;font-weight:900;font-family:'Archivo',sans-serif;font-size:15px;
+    box-shadow:0 10px 28px rgba(165,62,151,.4);transition:transform .08s;line-height:1.1}
+  .tapbtn:active{transform:scale(.92)}
+  .tapbtn .beat{font-size:32px;display:block;animation:hb6 1s ease-in-out infinite}
+  @keyframes hb6{0%,100%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.12)}}
+  .hrread h3{font-family:'Archivo',sans-serif;font-size:17px;color:var(--binary);margin-bottom:3px}
+  .hrread p{font-size:13px;color:var(--muted);line-height:1.45}
+  .bpm6{font-family:'Archivo',sans-serif;font-weight:900;font-size:44px;color:var(--pink);line-height:1;margin-top:4px}
+  .bpm6 .u{font-size:14px;color:var(--muted);font-weight:700;margin-left:4px}
+  .hrrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .hrbtn{font:inherit;font-weight:700;font-size:13px;cursor:pointer;border-radius:10px;padding:9px 14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+  .hrbtn.go{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .hrbtn.save{background:var(--green);color:#fff;border-color:var(--green)}
+  .hrbtn:disabled{opacity:.45;cursor:default}
+  .savedmsg{font-size:12.5px;color:var(--green);font-weight:800;margin-top:8px;min-height:16px}
+  .hrhint{font-size:11.5px;color:var(--muted);margin-top:6px}
+  #move .movebox{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+  @media(max-width:540px){#move .movebox{grid-template-columns:1fr;text-align:center}}
+  #move .dial{position:relative;width:128px;height:128px;justify-self:center}
+  #move .dial svg{transform:rotate(-90deg)}
+  #move .dial .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Archivo',sans-serif}
+  #move .dial .s{font-weight:900;font-size:34px;color:var(--teal);line-height:1}
+  #move .dial .u{font-size:11px;color:var(--muted);font-weight:700}
+  #move .moveword{font-family:'Archivo',sans-serif;font-weight:900;font-size:clamp(18px,3vw,24px);color:var(--binary);min-height:30px}
+  #move .movesub{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+  #move .cmp{margin-top:16px;display:none}
+  #move .cmp svg{display:block;width:100%;height:auto}
+  #move .verdict{font-size:14px;line-height:1.5;background:#f0f9f1;border:2px solid var(--green);border-radius:12px;padding:11px 14px;margin-top:10px;color:var(--ink);font-weight:600}
+
+  /* ---- Skill sort ---- */
+  #sort .bank{display:flex;flex-wrap:wrap;gap:9px;min-height:56px;padding:12px;border:2px dashed var(--line);
+    border-radius:14px;background:#fff;margin-bottom:14px;align-content:flex-start}
+  #sort .bank .lbl{width:100%;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+  #sort .tok{cursor:grab;user-select:none;background:#fff;border:1.5px solid var(--line);border-radius:999px;
+    padding:9px 15px;font-weight:700;font-size:13.5px;color:var(--ink);box-shadow:0 2px 6px rgba(14,28,66,.06);
+    transition:transform .12s, box-shadow .12s;touch-action:none}
+  #sort .tok:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(14,28,66,.12)}
+  #sort .tok.drag{opacity:.5}
+  #sort .tok .e{margin-right:6px}
+  #sort .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){#sort .cols{grid-template-columns:1fr}}
+  #sort .col{border-radius:16px;padding:14px;min-height:170px;border:2px solid transparent;transition:.18s}
+  #sort .col.stop{background:#f0fbff;border-color:#cdeefb}
+  #sort .col.char{background:#fdf0fa;border-color:#f5d4eb}
+  #sort .col.over{transform:scale(1.015);box-shadow:0 8px 24px rgba(14,28,66,.12)}
+  #sort .col h3{font-family:'Archivo',sans-serif;font-size:16px;display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  #sort .col.stop h3{color:var(--teal)} #sort .col.char h3{color:var(--pink)}
+  #sort .col .cap{font-size:12px;color:var(--muted);margin-bottom:10px}
+  #sort .drop{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:70px}
+  #sort .tok.ok{border-color:var(--green);box-shadow:0 0 0 2px rgba(118,192,67,.25)}
+  #sort .tok.no{border-color:var(--orange);animation:shake6 .3s}
+  @keyframes shake6{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  #sort .sfoot{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+  #sort .sbtn{font:inherit;font-weight:800;font-size:14px;cursor:pointer;border-radius:12px;padding:10px 18px;border:none}
+  #sort .sbtn.check{background:var(--binary);color:#fff}
+  #sort .sbtn.reset{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  #sort .score{font-family:'Archivo',sans-serif;font-weight:900;font-size:16px;color:var(--binary)}
+  #sort .msg{font-size:13.5px;font-weight:700;margin-left:auto}
+  #sort .msg.win{color:var(--green)} #sort .msg.try{color:var(--orange)}
+  .conf6{position:fixed;top:-10px;width:9px;height:14px;z-index:30;pointer-events:none;border-radius:2px}
+  @keyframes fall6{to{transform:translateY(105vh) rotate(540deg);opacity:0}}
+
+  /* ---- Checkpoint ---- */
+  #check .pts{display:flex;align-items:center;gap:10px;margin:12px 0 18px}
+  #check .pts .bar{flex:1;height:10px;border-radius:999px;background:#dde8f3;overflow:hidden}
+  #check .pts .fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--pink),var(--bitstream),var(--green));transition:.5s}
+  #check .pts .lab{font-family:'Archivo',sans-serif;font-weight:900;color:var(--binary);font-size:15px;white-space:nowrap}
+  #check .q6{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:13px}
+  #check .q6 .qn{font-weight:800;font-size:15px;color:var(--binary);margin-bottom:11px;display:flex;gap:9px}
+  #check .q6 .qn .n{background:var(--bitstream);color:var(--binary);font-family:'Archivo',sans-serif;font-weight:900;
+    width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;font-size:14px}
+  #check .opt{display:block;width:100%;text-align:left;font:inherit;font-size:14px;cursor:pointer;
+    border:1.5px solid var(--line);background:#fbfdff;border-radius:11px;padding:11px 13px;margin:7px 0;transition:.14s}
+  #check .opt:hover{border-color:var(--bitstream)}
+  #check .opt.correct{border-color:var(--green);background:#f1faea;font-weight:700}
+  #check .opt.wrong{border-color:var(--orange);background:#fff5ea}
+  #check .opt .mk{float:right;font-weight:900}
+  #check .fb6{font-size:13px;margin-top:8px;padding:10px 12px;border-radius:10px;display:none;line-height:1.45}
+  #check .fb6.show{display:block}
+  #check .fb6.good{background:#f1faea;color:#3f7a16}
+  #check .fb6.bad{background:#fff5ea;color:#b15c00}
+  #check .done6{display:none;text-align:center;background:linear-gradient(155deg,#0E1C42,#15295c);color:#eaf2ff;
+    border-radius:18px;padding:26px 20px;margin-top:6px}
+  #check .done6.show{display:block;animation:pop6 .4s}
+  @keyframes pop6{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  #check .done6 h3{font-family:'Archivo',sans-serif;font-size:26px;color:#fff;margin-bottom:6px}
+  #check .done6 .big{font-family:'Archivo',sans-serif;font-size:46px;font-weight:900;color:var(--bitstream);line-height:1}
+  #check .done6 p{color:#bcd3f1;font-size:14px;margin-top:8px}
+  #check .ckbtn{font:inherit;font-weight:800;font-size:14px;cursor:pointer;border-radius:12px;padding:10px 20px;
+    border:none;background:var(--pink);color:#fff;margin-top:14px}
+  @media (prefers-reduced-motion: reduce){#systems *,#move *,#sort *,#check *{animation:none!important}}
+</style>
+</head>
+<body>
+
+<div id="briefing">
+  <div class="grid-floor"></div>
+  <div class="brief-inner">
+    <div class="badge-ring">
+      <div class="ring"></div><div class="ring r2"></div>
+      <div class="badge-core"><img class="owl-img" src="../../assets/optima-owl.png" alt="Optima owl"/></div>
+    </div>
+    <span class="brief-stamp">Mission 1.1 · Briefing</span>
+    <h1 class="brief-title">Sport Scientist<br><span class="hl">in Training</span></h1>
+    <p class="brief-sub">60 minutes a day. 100,000 heartbeats. 206 bones to train. This year you don't just move — you open the hood, measure what's happening, and train each system on purpose.</p>
+    <div class="ecg-strip" aria-hidden="true">
+      <svg viewBox="0 0 300 48" preserveAspectRatio="none">
+        <path class="ecg-line" d="M0,24 L60,24 L72,24 L80,8 L90,40 L100,24 L150,24 L162,24 L170,10 L180,38 L190,24 L240,24 L252,24 L260,12 L270,36 L280,24 L300,24"/>
+      </svg>
+    </div>
+    <div class="brief-btn">
+      <button id="beginBtn" type="button">▶ Begin Mission</button>
+      <button class="brief-skip" id="skipBtn" type="button">Skip intro</button>
+    </div>
+  </div>
+</div>
+
+<div class="oao-strip">
+  <div class="oao-brand">
+    <div class="oao-logo"><img class="owl-img" src="../../assets/optima-owl.png" alt="Optima owl"/></div>
+    <div class="oao-wordmark">
+      <div class="oao-name">Optima</div><div class="oao-sub">Academy Online</div>
+    </div>
+  </div>
+  <div class="oao-divider"></div>
+  <div class="oao-course">
+    <div class="oao-course-name">Mission: Move!</div>
+    <div class="oao-course-sub">6th Grade PE · Unit 1.1 · Sport Scientist in Training</div>
+  </div>
+  <div class="oao-pill">Week 1</div>
+</div>
+
+<div class="tracker">
+  <div class="tracker-inner">
+    <span class="tr-label">Mission Progress</span>
+    <div class="tr-steps" id="trSteps">
+      <button class="tr-dot active" data-go="systems"><span class="num"><span class="n">1</span></span>Systems</button>
+      <button class="tr-dot" data-go="heart"><span class="num"><span class="n">2</span></span>Heart</button>
+      <button class="tr-dot" data-go="move"><span class="num"><span class="n">3</span></span>Move</button>
+      <button class="tr-dot" data-go="sort"><span class="num"><span class="n">4</span></span>Sort</button>
+      <button class="tr-dot" data-go="vocab"><span class="num"><span class="n">5</span></span>Vocab</button>
+      <button class="tr-dot" data-go="check"><span class="num"><span class="n">6</span></span>Check</button>
+    </div>
+    <span class="tr-pct" id="trPct">0%</span>
+  </div>
+</div>
+
+<main class="lesson">
+
+  <section class="mission-banner reveal">
+    <div class="mb-lanes"></div>
+    <div class="mb-sweep"></div>
+    <div class="mb-inner">
+      <div class="mb-badge"><img class="owl-img" src="../../assets/optima-owl.png" alt="Optima owl"/></div>
+      <div class="mb-text">
+        <div class="mb-eyebrow">Mission 1.1 · Unit 1.1 <span class="mb-live"><span class="dot"></span>Training in session</span></div>
+        <h1>Sport Scientist in Training 🔬</h1>
+        <p class="mb-lede">Movement used to be something you just did. This year you take the scientist's seat: you'll X-ray the five body systems that power every move, measure your own heart as a <em>baseline</em>, run an experiment on it, and learn which skills a stopwatch can measure — and which it never will.</p>
+        <div class="mb-stats">
+          <div class="mb-stat"><span class="k">60</span><span class="l">Min/Day</span></div>
+          <div class="mb-stat"><span class="k">100K</span><span class="l">Heartbeats</span></div>
+          <div class="mb-stat"><span class="k">206</span><span class="l">Bones</span></div>
+          <div class="mb-stat"><span class="k">+15</span><span class="l">Flight Pts</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<div class="wrap">
+
+  <!-- OBJ 1 — BODY SYSTEMS -->
+  <section class="obj reveal" id="systems">
+    <div class="obj-head">
+      <div class="obj-num">1</div>
+      <div><div class="obj-eyebrow">Coach's Lab · Interactive</div><div class="obj-title">Open the Hood: Your 5 Systems</div></div>
+    </div>
+    <p>A sport scientist tunes each system on purpose. Tap a system to X-ray it on the body and read what it does — then hit <strong>Run a Sprint</strong> and watch all five work together in real time.</p>
+
+    <div class="stage">
+      <div class="figwrap" id="figwrap">
+        <div class="scanner"></div>
+        <svg class="body" viewBox="0 0 200 440" aria-hidden="true">
+          <g class="sil">
+            <ellipse cx="100" cy="44" rx="26" ry="29"/>
+            <rect x="92" y="68" width="16" height="14" rx="6"/>
+            <rect x="68" y="80" width="64" height="104" rx="26"/>
+            <rect x="78" y="166" width="44" height="30" rx="14"/>
+            <rect x="47" y="86" width="17" height="90" rx="8.5" transform="rotate(13 55.5 131)"/>
+            <rect x="136" y="86" width="17" height="90" rx="8.5" transform="rotate(-13 144.5 131)"/>
+            <rect x="80" y="188" width="19" height="214" rx="9.5" transform="rotate(3 89.5 295)"/>
+            <rect x="101" y="188" width="19" height="214" rx="9.5" transform="rotate(-3 110.5 295)"/>
+          </g>
+          <g class="ov" id="ov-skel">
+            <ellipse class="bone" cx="100" cy="44" rx="20" ry="23"/>
+            <line class="bone" x1="100" y1="70" x2="100" y2="186"/>
+            <path class="bone" d="M100,96 C84,100 76,108 74,118 M100,96 C116,100 124,108 126,118"/>
+            <path class="bone" d="M100,108 C82,112 74,120 73,130 M100,108 C118,112 126,120 127,130"/>
+            <path class="bone" d="M100,120 C84,124 78,131 77,140 M100,120 C116,124 122,131 123,140"/>
+            <path class="bone" d="M80,180 Q100,196 120,180"/>
+            <line class="bone" x1="58" y1="92" x2="48" y2="172" transform="rotate(13 55 131)"/>
+            <line class="bone" x1="142" y1="92" x2="152" y2="172" transform="rotate(-13 145 131)"/>
+            <line class="bone" x1="89" y1="196" x2="86" y2="396" transform="rotate(3 89 295)"/>
+            <line class="bone" x1="111" y1="196" x2="114" y2="396" transform="rotate(-3 111 295)"/>
+          </g>
+          <g class="ov" id="ov-musc">
+            <ellipse class="m" cx="89" cy="100" rx="11" ry="8"/>
+            <ellipse class="m" cx="111" cy="100" rx="11" ry="8"/>
+            <rect class="m" x="92" y="116" width="7" height="9" rx="2.5"/>
+            <rect class="m" x="101" y="116" width="7" height="9" rx="2.5"/>
+            <rect class="m" x="92" y="128" width="7" height="9" rx="2.5"/>
+            <rect class="m" x="101" y="128" width="7" height="9" rx="2.5"/>
+            <rect class="m" x="92" y="140" width="7" height="9" rx="2.5"/>
+            <rect class="m" x="101" y="140" width="7" height="9" rx="2.5"/>
+            <ellipse class="m" cx="57" cy="118" rx="7" ry="12" transform="rotate(13 57 118)"/>
+            <ellipse class="m" cx="143" cy="118" rx="7" ry="12" transform="rotate(-13 143 118)"/>
+            <ellipse class="m" cx="88" cy="250" rx="9" ry="30" transform="rotate(3 88 250)"/>
+            <ellipse class="m" cx="112" cy="250" rx="9" ry="30" transform="rotate(-3 112 250)"/>
+          </g>
+          <g class="ov" id="ov-resp">
+            <line class="air" x1="100" y1="74" x2="100" y2="98"/>
+            <path class="lung" d="M96,98 C86,98 80,108 80,124 C80,138 86,146 95,146 C97,146 97,140 97,132 L97,100 C97,99 97,98 96,98 Z"/>
+            <path class="lung" d="M104,98 C114,98 120,108 120,124 C120,138 114,146 105,146 C103,146 103,140 103,132 L103,100 C103,99 103,98 104,98 Z"/>
+          </g>
+          <g class="ov" id="ov-cardio">
+            <path class="vessel" d="M100,112 C80,120 74,136 74,150 M100,112 C120,120 126,136 126,150"/>
+            <path class="vessel" d="M100,118 C92,150 90,260 88,380 M100,118 C108,150 110,260 112,380"/>
+            <path class="vessel" d="M100,104 L100,74"/>
+            <path class="organ" d="M100,100 C96,94 88,94 86,101 C84,107 92,114 100,120 C108,114 116,107 114,101 C112,94 104,94 100,100 Z"/>
+          </g>
+          <g class="ov" id="ov-nerv">
+            <path class="brain" d="M88,40 C86,30 94,25 100,27 C106,25 114,30 112,40 C116,44 114,52 108,53 C106,58 94,58 92,53 C86,52 84,44 88,40 Z"/>
+            <path class="nerve" d="M100,56 L100,188"/>
+            <path class="nerve" d="M100,100 L58,150 M100,100 L142,150"/>
+            <path class="nerve" d="M100,184 L86,390 M100,184 L114,390"/>
+          </g>
+        </svg>
+        <div class="tagline" id="tagline">Tap a system to X-ray it →</div>
+      </div>
+
+      <div class="panel">
+        <div class="xchips" id="chips"></div>
+        <div class="xcard" id="card">
+          <div class="placeholder" id="ph">
+            <div class="big">🫀🫁🧠</div>
+            <div>Pick a system to see what it does, its key numbers, and what training does to it.</div>
+          </div>
+          <div class="info" id="info" style="display:none"></div>
+          <div class="sim" id="sim">
+            <div class="commentary" id="comm">Get ready…</div>
+            <div class="gauges">
+              <div class="g hr6"><div class="gl">Heart rate</div><div class="gv"><span id="hrv">72</span><span class="u">bpm</span></div><div class="gbar"><div class="gf" id="hrf"></div></div></div>
+              <div class="g br6"><div class="gl">Breathing</div><div class="gv"><span id="brv">15</span><span class="u">/min</span></div><div class="gbar"><div class="gf" id="brf"></div></div></div>
+              <div class="g mu6"><div class="gl">Muscle output</div><div class="gv"><span id="muv">0</span><span class="u">%</span></div><div class="gbar"><div class="gf" id="muf"></div></div></div>
+            </div>
+            <div class="trackwrap"><div class="track"><div class="run" id="run"></div></div></div>
+            <button class="simreset" id="simreset" style="display:none">↺ Back to explore</button>
+          </div>
+        </div>
+        <div class="xprog" id="prog" style="display:block">Systems explored: <span id="pn">0</span> / 5
+          <div class="bar"><div class="fill" id="pf"></div></div>
+        </div>
+        <button class="sprintbtn" id="sprint">🏃 Run a Sprint — see all 5 systems work</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBJ 2 — RESTING HEART RATE -->
+  <section class="obj reveal" id="heart">
+    <div class="obj-head">
+      <div class="obj-num">2</div>
+      <div><div class="obj-eyebrow">Coach's Lab · Baseline Test</div><div class="obj-title">Measure Your Resting Heart Rate</div></div>
+    </div>
+    <p>This is your first baseline number of the year. Sit still a moment, press <strong>Start</strong>, then tap the heart in time with your pulse (neck or wrist). The lab turns 15 seconds of taps into your beats per minute.</p>
+    <div class="hrgrid">
+      <button class="tapbtn" id="tap"><span class="beat">❤️</span>TAP<br>EACH BEAT</button>
+      <div class="hrread">
+        <h3>Beats per minute</h3>
+        <div class="bpm6" id="bpm">—<span class="u">bpm</span></div>
+        <div class="hrrow">
+          <button class="hrbtn go" id="start">▶ Start 15-sec count</button>
+          <button class="hrbtn save" id="save" disabled>💾 Save my baseline</button>
+          <button class="hrbtn" id="reset">↺ Reset</button>
+        </div>
+        <div class="savedmsg" id="savedmsg"></div>
+        <div class="hrhint">A lower resting heart rate over the year is one of the clearest signs your heart is getting stronger.</div>
+      </div>
+    </div>
+    <div class="callout co-science">
+      <div class="co-head"><span>🧪</span>Sport Science</div>
+      <p>An exercise physiologist starts every training program with a <span class="hl-term">baseline</span> — a starting measurement. Without it, "I got fitter" is just a feeling. With it, it's evidence.</p>
+    </div>
+  </section>
+
+  <!-- OBJ 3 — THE INTERVENTION -->
+  <section class="obj reveal" id="move">
+    <div class="obj-head">
+      <div class="obj-num">3</div>
+      <div><div class="obj-eyebrow">Coach's Lab · The Intervention</div><div class="obj-title">Now Make It Move</div></div>
+    </div>
+    <p>A sport scientist never stops at one number. You measured your heart at rest — now run a 60-second <span class="hl-term">intervention</span> and measure it again. Clear some space, press <strong>Start moving</strong>, and copy each move until the dial hits zero. Then re-take your pulse right away.</p>
+    <div class="hrgrid">
+      <div class="movebox" style="grid-column:1/-1">
+        <div class="dial" aria-hidden="true">
+          <svg viewBox="0 0 128 128" width="128" height="128">
+            <circle cx="64" cy="64" r="56" fill="none" stroke="#e3e8f2" stroke-width="10"/>
+            <circle id="x2Ring" cx="64" cy="64" r="56" fill="none" stroke="#76C043" stroke-width="10" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="0"/>
+          </svg>
+          <div class="mid"><span class="s" id="x2Sec">60</span><span class="u">seconds</span></div>
+        </div>
+        <div class="hrread">
+          <div class="moveword" id="x2Move">Ready to move?</div>
+          <div class="movesub" id="x2Sub">You'll get a new move every 10 seconds — jumping jacks, high knees, squats. Go at a pace that makes you breathe harder.</div>
+          <div class="hrrow">
+            <button class="hrbtn go" id="x2Start">▶ Start moving (60 sec)</button>
+            <button class="hrbtn go" id="x2Count" disabled>❤️ Now count: 15-sec pulse</button>
+          </div>
+          <div class="bpm6" id="x2Bpm" style="font-size:34px">—<span class="u">bpm active</span></div>
+          <div class="hrhint" id="x2Hint">When the minute ends, the pulse counter unlocks. Press it once to start the 15-second count, then keep tapping it in time with your heartbeat — same skill as Part 2.</div>
+        </div>
+      </div>
+    </div>
+    <div class="cmp" id="x2Cmp">
+      <svg viewBox="0 0 800 190" role="img" aria-label="A drawn chart comparing your resting heart rate bar with your active heart rate bar against easy, moderate, and vigorous zones">
+        <defs><linearGradient id="x2Z" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#55C8E8"/><stop offset=".45" stop-color="#76C043"/><stop offset="1" stop-color="#f0a13a"/>
+        </linearGradient></defs>
+        <rect x="90" y="120" width="660" height="16" rx="8" fill="url(#x2Z)" opacity=".85"/>
+        <g font-size="12" fill="#5b668a" font-weight="700">
+          <text x="90" y="156">60 bpm</text><text x="340" y="156">easy</text><text x="520" y="156">moderate</text><text x="690" y="156">vigorous</text><text x="720" y="156" dx="14">200</text>
+        </g>
+        <g id="x2RestG" opacity="0">
+          <rect id="x2RestBar" x="0" y="42" width="60" height="26" rx="8" fill="#55C8E8"/>
+          <text id="x2RestT" y="60" font-size="13" font-weight="800" fill="#0E5568">rest</text>
+          <line id="x2RestL" y1="68" y2="120" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="4 4"/>
+        </g>
+        <g id="x2ActG" opacity="0">
+          <rect id="x2ActBar" x="0" y="80" width="60" height="26" rx="8" fill="#A53E97"/>
+          <text id="x2ActT" y="98" font-size="13" font-weight="800" fill="#A53E97">active</text>
+          <line id="x2ActL" y1="106" y2="120" stroke="#A53E97" stroke-width="2.5" stroke-dasharray="4 4"/>
+        </g>
+      </svg>
+      <div class="verdict" id="x2Verdict"></div>
+    </div>
+  </section>
+
+  <!-- OBJ 4 — SKILL SORT -->
+  <section class="obj reveal" id="sort">
+    <div class="obj-head">
+      <div class="obj-num">4</div>
+      <div><div class="obj-eyebrow">Flight Club · Skill Lab</div><div class="obj-title">Stopwatch Skills vs. Character Skills</div></div>
+    </div>
+    <p>Some skills show up on a stopwatch. Others — the ones that separate good from great — never do. Drag each card into the right lab bin (or tap a card to move it). Then hit <strong>Check</strong>.</p>
+
+    <div class="bank" id="bank"><span class="lbl">Drag from here ↓</span></div>
+    <div class="cols">
+      <div class="col stop" data-bin="stop">
+        <h3>⏱️ Stopwatch Skills</h3>
+        <div class="cap">Physical performance you can measure with a number.</div>
+        <div class="drop" data-bin="stop"></div>
+      </div>
+      <div class="col char" data-bin="char">
+        <h3>🧠 Character Skills</h3>
+        <div class="cap">Can't be timed — but predict success just as strongly.</div>
+        <div class="drop" data-bin="char"></div>
+      </div>
+    </div>
+    <div class="sfoot">
+      <button class="sbtn check" id="sortCheck">Check my sort</button>
+      <button class="sbtn reset" id="sortReset">↺ Reset</button>
+      <span class="score" id="score"></span>
+      <span class="msg" id="msg"></span>
+    </div>
+  </section>
+
+  <!-- OBJ 5 — VOCAB -->
+  <section class="obj reveal" id="vocab">
+    <div class="obj-head">
+      <div class="obj-num">5</div>
+      <div><div class="obj-eyebrow">Vocabulary</div><div class="obj-title">Words to Know</div></div>
+    </div>
+    <div class="act">
+      <span class="act-tag">🎯 Flashcards · Words to Know</span>
+      <div class="vocab-bar">
+        <span class="vocab-hint">Tap a card to flip it. <strong>Purple badge</strong> = stretch term.</span>
+        <button class="mini-btn" data-flip-all type="button">Flip all</button>
+      </div>
+      <div class="cards" id="vocabCards" data-done-step="vocab">
+        <div class="vc"><div class="vc-in">
+          <div class="vc-face vc-front"><div class="term">Physical activity</div><div class="flipt">Tap to flip</div></div>
+          <div class="vc-face vc-back">Any movement that uses your muscles and burns energy.</div>
+        </div></div>
+        <div class="vc"><div class="vc-in">
+          <div class="vc-face vc-front"><div class="term">Cardiovascular system</div><div class="flipt">Tap to flip</div></div>
+          <div class="vc-face vc-back">Heart, blood, and vessels — the body's oxygen delivery network.</div>
+        </div></div>
+        <div class="vc"><div class="vc-in">
+          <div class="vc-face vc-front"><div class="term">Resting heart rate</div><div class="flipt">Tap to flip</div></div>
+          <div class="vc-face vc-back">How many times your heart beats per minute at rest. Lower usually means a fitter heart.</div>
+        </div></div>
+        <div class="vc"><div class="vc-in">
+          <div class="vc-face vc-front"><div class="term">Endorphins</div><div class="flipt">Tap to flip</div></div>
+          <div class="vc-face vc-back">Brain chemicals released during exercise that improve mood and dull pain.</div>
+        </div></div>
+        <div class="vc"><div class="vc-in">
+          <div class="vc-face vc-front"><div class="term">BDNF</div><div class="stretch">Stretch term</div></div>
+          <div class="vc-face vc-back">Brain-derived neurotrophic factor — a protein released by exercise that helps brain cells grow.</div>
+        </div></div>
+        <div class="vc"><div class="vc-in">
+          <div class="vc-face vc-front"><div class="term">VO₂ max</div><div class="stretch">Stretch term</div></div>
+          <div class="vc-face vc-back">The maximum amount of oxygen your body can use during all-out exercise.</div>
+        </div></div>
+        <div class="vc"><div class="vc-in">
+          <div class="vc-face vc-front"><div class="term">Baseline</div><div class="stretch">Stretch term</div></div>
+          <div class="vc-face vc-back">A starting measurement used to compare future results.</div>
+        </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OBJ 6 — CHECKPOINT -->
+  <section class="obj reveal" id="check">
+    <div class="obj-head">
+      <div class="obj-num">6</div>
+      <div><div class="obj-eyebrow">Flight Club · Mission Checkpoint</div><div class="obj-title">Did the data stick?</div></div>
+    </div>
+    <p>Three quick questions from this week's briefing. Pick an answer to see instant feedback — and earn your Flight Club points.</p>
+    <div class="pts"><div class="bar"><div class="fill" id="fill"></div></div><div class="lab" id="lab">0 pts</div></div>
+    <div id="quiz"></div>
+    <div class="done6" id="done">
+      <h3>Mission Checkpoint Complete</h3>
+      <div class="big" id="finalpts">0</div>
+      <p>Flight Club points earned</p>
+      <p id="verdict"></p>
+      <button class="ckbtn" id="again">↺ Try again</button>
+    </div>
+  </section>
+
+  <div class="complete" id="complete">
+    <span class="medal">🏅</span>
+    <h2>Mission 1.1 Complete!</h2>
+    <p>You X-rayed all five body systems, measured your resting baseline, ran an intervention and watched your heart respond, sorted stopwatch skills from character skills, and cleared the checkpoint. You're officially a sport scientist in training.</p>
+    <div class="fp">⭐ +15 Flight Points earned</div>
+    <div class="rank-row">
+      <span class="rank now">Fledgling</span>
+      <span class="rank">Fluttering</span>
+      <span class="rank">Gliding</span>
+      <span class="rank">Wise</span>
+      <span class="rank">Soaring</span>
+    </div>
+    <div class="rank-bar"><div class="rank-fill" id="rankFill"></div></div>
+  </div>
+
+</div>
+</main>
+
+<div class="foot">Mission: Move! — 6th Grade PE · Unit 1.1 · Sport Scientist in Training</div>
+
+<script>
+/* ============ OBJ 1 · Body Systems Lab ============ */
+(function(){
+  var SYS={
+    cardio:{ic:'❤️',c:'#A53E97',nm:'Cardiovascular',
+      job:'Your heart, blood, and vessels are a delivery network — pushing oxygen and fuel out to working muscles and carrying waste back to be cleaned.',
+      stat:'~100,000 beats a day',
+      train:'Endurance training makes the heart pump more blood per beat, so your resting heart rate drops over the year.',
+      fact:'Laid end to end, your blood vessels would stretch about 60,000 miles — enough to circle Earth twice.'},
+    resp:{ic:'🫁',c:'#2a9fc4',nm:'Respiratory',
+      job:'Your lungs pull oxygen in and push carbon dioxide out. The more air you can move, the more fuel reaches your muscles.',
+      stat:'12–20 breaths/min at rest',
+      train:'Training strengthens your breathing muscles and raises how much oxygen you can actually use — your VO₂ max.',
+      fact:'Your lungs can hold about 6 liters of air, but a quiet breath uses only about half a liter.'},
+    musc:{ic:'💪',c:'#F78F1E',nm:'Muscular',
+      job:'More than 600 muscles pull on your bones to create every movement, from a blink to an all-out sprint.',
+      stat:'600+ muscles',
+      train:'Strength work causes tiny repairs that rebuild muscle fibers thicker and stronger than before.',
+      fact:'For its size, your hardest-working muscle is the jaw — it can clench with over 50 kg of force.'},
+    skel:{ic:'🦴',c:'#C7922C',nm:'Skeletal',
+      job:'206 bones form the lever frame your muscles pull against, and they shield organs like your brain and heart.',
+      stat:'206 bones',
+      train:'Weight-bearing activity signals bones to add mineral, making them denser and harder to break.',
+      fact:'You were born with about 300 bones — many fuse together as you grow up.'},
+    nerv:{ic:'🧠',c:'#5fa02e',nm:'Nervous',
+      job:'Your brain and nerves fire electrical signals that time and coordinate every movement you make.',
+      stat:'signals up to 100 m/s',
+      train:'Practice wires faster, cleaner signal paths — what people call "muscle memory" is really brain memory.',
+      fact:'A nerve signal can travel faster than a highway race car — up to 100 meters per second.'}
+  };
+  var ORDER=['cardio','resp','musc','skel','nerv'];
+  var seen={}, chips=document.getElementById('chips');
+  function tint(hex,a){var n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')';}
+  ORDER.forEach(function(k){
+    var s=SYS[k];
+    var b=document.createElement('button');b.className='xchip';b.dataset.k=k;
+    b.innerHTML='<span class="d" style="background:'+s.c+'"></span>'+s.nm;
+    b.addEventListener('click',function(){select(k)});
+    chips.appendChild(b);
+  });
+  var figwrap=document.getElementById('figwrap'),tagline=document.getElementById('tagline'),
+      ph=document.getElementById('ph'),info=document.getElementById('info'),sim=document.getElementById('sim'),
+      prog=document.getElementById('prog'),sprintBtn=document.getElementById('sprint');
+  function showOverlay(keys,dim){
+    ORDER.forEach(function(k){document.getElementById('ov-'+k).classList.toggle('show',keys.indexOf(k)>=0)});
+    figwrap.classList.toggle('dimmed',!!dim);
+  }
+  function select(k){
+    if(running)return;
+    var s=SYS[k];
+    chips.querySelectorAll('.xchip').forEach(function(c){
+      var on=c.dataset.k===k;c.classList.toggle('active',on);
+      c.style.background=on?s.c:'';
+    });
+    figwrap.classList.remove('scan');void figwrap.offsetWidth;figwrap.classList.add('scan');
+    showOverlay([k],true);
+    tagline.textContent=s.nm+' system';
+    ph.style.display='none';sim.classList.remove('on');info.style.display='block';
+    info.innerHTML=
+      '<div class="top"><div class="ic" style="background:'+tint(s.c,.16)+'">'+s.ic+'</div>'+
+      '<div><h3>'+s.nm+'</h3><span class="badge6" style="background:'+s.c+'">'+s.stat+'</span></div></div>'+
+      '<div class="job">'+s.job+'</div>'+
+      '<div class="block train"><div class="lbl">🏋️ What training does</div>'+s.train+'</div>'+
+      '<div class="block fact"><div class="lbl">🔬 Sport-science fact</div>'+s.fact+'</div>';
+    if(!seen[k]){seen[k]=1;var n=Object.keys(seen).length;
+      document.getElementById('pn').textContent=n;
+      document.getElementById('pf').style.width=(n/5*100)+'%';
+      if(n===5){prog.innerHTML='✓ All five systems explored — now run a sprint and watch them team up!';
+        if(window.Mission)Mission.markDone('systems');}}
+  }
+  var running=false;
+  var STEPS=[
+    {t:0.0,  sys:[],                      hr:72, br:15, mu:0,  txt:'On your mark… your nervous system is already firing, ready to launch.'},
+    {t:0.9,  sys:['nerv'],               hr:88, br:18, mu:10, txt:'GO! Your brain fires the start signal down to your legs.'},
+    {t:2.0,  sys:['nerv','musc'],        hr:120,br:24, mu:70, txt:'Muscles contract hard and demand fuel and oxygen — fast.'},
+    {t:3.2,  sys:['nerv','musc','cardio'],hr:158,br:32,mu:95, txt:'Your heart rate shoots up to rush oxygen-rich blood to the muscles.'},
+    {t:4.4,  sys:['nerv','musc','cardio','resp'],hr:176,br:44,mu:100,txt:'You breathe faster and deeper to grab more oxygen.'},
+    {t:5.6,  sys:ORDER.slice(),          hr:184,br:46, mu:100,txt:'Bones and joints absorb every pounding stride.'},
+    {t:6.8,  sys:ORDER.slice(),          hr:182,br:45, mu:98, txt:'🏁 Sprint done! All five systems just worked as one team — that’s what you’re training this year.'}
+  ];
+  var DUR=7.2;
+  var hrv=document.getElementById('hrv'),brv=document.getElementById('brv'),muv=document.getElementById('muv'),
+      hrf=document.getElementById('hrf'),brf=document.getElementById('brf'),muf=document.getElementById('muf'),
+      comm=document.getElementById('comm'),run=document.getElementById('run'),simreset=document.getElementById('simreset');
+  function lerp(a,b,p){return a+(b-a)*p}
+  function atTime(tsec){
+    var prev=STEPS[0],next=STEPS[STEPS.length-1];
+    for(var i=0;i<STEPS.length-1;i++){if(tsec>=STEPS[i].t&&tsec<STEPS[i+1].t){prev=STEPS[i];next=STEPS[i+1];break;}}
+    if(tsec>=STEPS[STEPS.length-1].t){prev=next=STEPS[STEPS.length-1];}
+    var span=(next.t-prev.t)||1, p=Math.min(Math.max((tsec-prev.t)/span,0),1);
+    return {hr:Math.round(lerp(prev.hr,next.hr,p)),br:Math.round(lerp(prev.br,next.br,p)),
+            mu:Math.round(lerp(prev.mu,next.mu,p)),sys:prev.sys,txt:prev.txt};
+  }
+  function startSprint(){
+    if(running)return;running=true;
+    chips.querySelectorAll('.xchip').forEach(function(c){c.classList.remove('active');c.style.background=''});
+    ph.style.display='none';info.style.display='none';prog.style.display='none';
+    sim.classList.add('on');simreset.style.display='none';
+    sprintBtn.disabled=true;sprintBtn.textContent='🏃 Sprinting…';
+    tagline.textContent='Live scan: all systems';
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var start=null,lastStep=-1;
+    function frame(ts){
+      if(!start)start=ts;
+      var el=(ts-start)/1000;if(reduce)el=DUR;
+      var tsec=Math.min(el,DUR);
+      var v=atTime(tsec);
+      hrv.textContent=v.hr;brv.textContent=v.br;muv.textContent=v.mu;
+      hrf.style.width=((v.hr-60)/(190-60)*100)+'%';
+      brf.style.width=(v.br/50*100)+'%';
+      muf.style.width=v.mu+'%';
+      run.style.width=(tsec/DUR*100)+'%';
+      var si=0;for(var i=0;i<STEPS.length;i++){if(tsec>=STEPS[i].t)si=i;}
+      if(si!==lastStep){lastStep=si;comm.textContent=STEPS[si].txt;showOverlay(STEPS[si].sys,false);
+        figwrap.classList.remove('scan');void figwrap.offsetWidth;figwrap.classList.add('scan');}
+      if(el<DUR){requestAnimationFrame(frame);}else{finishSprint();}
+    }
+    requestAnimationFrame(frame);
+  }
+  function finishSprint(){
+    running=false;sprintBtn.disabled=false;sprintBtn.textContent='🏃 Run it again';
+    simreset.style.display='inline-block';
+  }
+  sprintBtn.addEventListener('click',startSprint);
+  simreset.addEventListener('click',function(){
+    sim.classList.remove('on');prog.style.display='block';ph.style.display='flex';
+    showOverlay([],false);tagline.textContent='Tap a system to X-ray it →';
+    sprintBtn.textContent='🏃 Run a Sprint — see all 5 systems work';
+  });
+})();
+
+/* ============ OBJ 2 · Resting Heart Rate ============ */
+(function(){
+  var taps=0,timing=false,remain=15,tid=null;
+  var bpmEl=document.getElementById('bpm'),tap=document.getElementById('tap'),
+      startB=document.getElementById('start'),saveB=document.getElementById('save'),
+      resetB=document.getElementById('reset'),msg=document.getElementById('savedmsg');
+  tap.addEventListener('click',function(){if(timing){taps++;bpmEl.innerHTML=taps+'<span class="u">taps</span>';}});
+  startB.addEventListener('click',function(){
+    taps=0;timing=true;remain=15;saveB.disabled=true;msg.textContent='';
+    startB.disabled=true;startB.textContent='Counting… tap!';
+    tid=setInterval(function(){
+      remain--;startB.textContent='Counting… '+remain+'s';
+      if(remain<=0){clearInterval(tid);timing=false;var bpm=taps*4;
+        bpmEl.innerHTML=(bpm||'—')+'<span class="u">bpm</span>';
+        startB.disabled=false;startB.textContent='▶ Start 15-sec count';
+        saveB.disabled=!bpm;window.__bpm=bpm;
+        if(bpm&&window.Mission)Mission.markDone('heart');}
+    },1000);
+  });
+  saveB.addEventListener('click',function(){
+    try{localStorage.setItem('mission_move_baseline_6th_v1',JSON.stringify({restingHR:window.__bpm,date:new Date().toISOString()}));}catch(e){}
+    msg.textContent='✓ Baseline saved: '+window.__bpm+' bpm. We’ll compare it all year.';
+  });
+  resetB.addEventListener('click',function(){
+    clearInterval(tid);timing=false;taps=0;remain=15;
+    bpmEl.innerHTML='—<span class="u">bpm</span>';startB.disabled=false;
+    startB.textContent='▶ Start 15-sec count';saveB.disabled=true;msg.textContent='';
+  });
+  try{var prev=JSON.parse(localStorage.getItem('mission_move_baseline_6th_v1')||'null');
+    if(prev&&prev.restingHR){msg.textContent='Last saved baseline: '+prev.restingHR+' bpm.';}}catch(e){}
+})();
+
+/* ============ OBJ 3 · The Intervention ============ */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var start=$('x2Start'),count=$('x2Count'),sec=$('x2Sec'),ring=$('x2Ring'),move=$('x2Move'),sub=$('x2Sub'),
+      bpmEl=$('x2Bpm'),hint=$('x2Hint'),cmp=$('x2Cmp'),verdict=$('x2Verdict');
+  var moves=['🤸 Jumping jacks!','🏃 High knees!','💪 Squats!','🥊 Punch the air!','⛰️ Mountain climbers!','🦘 Hop side to side!'];
+  var t=null,taps=0,counting=false;
+  start.addEventListener('click',function(){
+    var remain=60;start.disabled=true;count.disabled=true;
+    sub.textContent='Keep going! New move every 10 seconds.';
+    function tick(){
+      sec.textContent=remain;
+      ring.setAttribute('stroke-dashoffset',(351.9*(1-remain/60)).toFixed(1));
+      if(remain%10===0&&remain>0){move.textContent=moves[(60-remain)/10%moves.length]}
+      if(remain<=0){clearInterval(t);move.textContent='STOP! 🖐 Find your pulse — now!';
+        sub.textContent='Neck or wrist, right away — your heart slows down fast. Hit the count button!';
+        count.disabled=false;start.disabled=false;start.textContent='↺ Move again';return}
+      remain--;
+    }
+    tick();t=setInterval(tick,1000);
+  });
+  count.addEventListener('click',function(){
+    if(counting){taps++;return}
+    taps=0;counting=true;var remain=15;
+    count.textContent='Tap me each beat… 15s';
+    var c=setInterval(function(){
+      remain--;count.textContent='Tap me each beat… '+remain+'s';
+      if(remain<=0){clearInterval(c);counting=false;
+        var active=taps*4;
+        bpmEl.innerHTML=(active||'—')+'<span class="u">bpm active</span>';
+        count.textContent='❤️ Now count: 15-sec pulse';
+        if(active)show(active);
+      }
+    },1000);
+  });
+  function show(active){
+    var rest=null;
+    try{var p=JSON.parse(localStorage.getItem('mission_move_baseline_6th_v1')||'null');if(p)rest=p.restingHR}catch(e){}
+    if(!rest&&window.__bpm)rest=window.__bpm;
+    cmp.style.display='block';
+    function X(bpm){return 90+660*Math.max(0,Math.min(1,(bpm-60)/140))}
+    if(rest){
+      var rx=X(rest);$('x2RestG').setAttribute('opacity',1);
+      $('x2RestBar').setAttribute('x',rx-30);$('x2RestT').setAttribute('x',rx-22);$('x2RestT').textContent='rest '+rest;
+      $('x2RestL').setAttribute('x1',rx);$('x2RestL').setAttribute('x2',rx);
+    }
+    var ax=X(active);$('x2ActG').setAttribute('opacity',1);
+    $('x2ActBar').setAttribute('x',ax-34);$('x2ActT').setAttribute('x',ax-28);$('x2ActT').textContent='active '+active;
+    $('x2ActL').setAttribute('x1',ax);$('x2ActL').setAttribute('x2',ax);
+    var zone=active<100?'the easy zone':(active<140?'the moderate zone':'the vigorous zone');
+    verdict.innerHTML = rest
+      ? '📊 Evidence collected: your heart went from <b>'+rest+' bpm at rest</b> to <b>'+active+' bpm after one minute of movement</b> — a jump of <b>'+(active-rest)+' beats per minute</b>, landing in '+zone+'. That jump IS the cardiovascular system doing its job: pumping more oxygen to working muscles. Over a year of training, the same workout will raise it less — that’s your heart getting stronger.'
+      : '📊 Your active heart rate is <b>'+active+' bpm</b> — '+zone+'. Scroll up and save a resting baseline in Part 2, then run this again to see the full before-and-after comparison.';
+    hint.textContent='Re-run the whole lab any time. Rest a minute between rounds.';
+    if(window.Mission)Mission.markDone('move');
+  }
+})();
+
+/* ============ OBJ 4 · Skill Sort ============ */
+(function(){
+  var ITEMS=[
+    {t:'Sprint speed',e:'💨',bin:'stop'},
+    {t:'Push-up count',e:'💪',bin:'stop'},
+    {t:'Recovery heart rate',e:'❤️',bin:'stop'},
+    {t:'How far you can jump',e:'🦵',bin:'stop'},
+    {t:'Leadership',e:'📣',bin:'char'},
+    {t:'Sportsmanship',e:'🤝',bin:'char'},
+    {t:'Not quitting after a setback',e:'🔁',bin:'char'},
+    {t:'Communication',e:'💬',bin:'char'}
+  ];
+  var bank=document.getElementById('bank');
+  ITEMS.sort(function(){return Math.random()-.5});
+  ITEMS.forEach(function(it,i){
+    var el=document.createElement('div');
+    el.className='tok';el.draggable=true;el.id='t'+i;el.dataset.bin=it.bin;
+    el.innerHTML='<span class="e">'+it.e+'</span>'+it.t;
+    bank.appendChild(el);
+    el.addEventListener('dragstart',function(e){el.classList.add('drag');e.dataTransfer.setData('text',el.id)});
+    el.addEventListener('dragend',function(){el.classList.remove('drag')});
+    el.addEventListener('click',function(){
+      var order=[bank,document.querySelector('#sort .drop[data-bin="stop"]'),document.querySelector('#sort .drop[data-bin="char"]')];
+      var cur=order.indexOf(el.parentNode);move(el,order[(cur+1)%3]);clearMark(el);
+    });
+  });
+  function move(el,target){target.appendChild(el);}
+  function clearMark(el){el.classList.remove('ok','no');document.getElementById('msg').textContent='';document.getElementById('score').textContent='';}
+  [bank].concat([].slice.call(document.querySelectorAll('#sort .drop'))).forEach(function(z){
+    z.addEventListener('dragover',function(e){e.preventDefault();var c=z.closest('.col');if(c)c.classList.add('over')});
+    z.addEventListener('dragleave',function(){var c=z.closest('.col');if(c)c.classList.remove('over')});
+    z.addEventListener('drop',function(e){e.preventDefault();var c=z.closest('.col');if(c)c.classList.remove('over');
+      var el=document.getElementById(e.dataTransfer.getData('text'));if(el){move(el,z);clearMark(el);}});
+  });
+  document.getElementById('sortCheck').addEventListener('click',function(){
+    var right=0,placed=0,total=ITEMS.length;
+    document.querySelectorAll('#sort .drop').forEach(function(d){
+      [].slice.call(d.children).forEach(function(el){
+        placed++;
+        if(el.dataset.bin===d.dataset.bin){el.classList.add('ok');el.classList.remove('no');right++;}
+        else{el.classList.add('no');el.classList.remove('ok');}
+      });
+    });
+    document.getElementById('score').textContent=right+' / '+total+' correct';
+    var m=document.getElementById('msg');
+    if(right===total&&placed===total){m.textContent='🚀 Perfect sort! +10 Flight Club points';m.className='msg win';boom6();
+      if(window.Mission)Mission.markDone('sort');}
+    else if(placed<total){m.textContent='Sort all '+total+' cards first.';m.className='msg try';}
+    else{m.textContent='Close — fix the orange ones and check again.';m.className='msg try';}
+  });
+  document.getElementById('sortReset').addEventListener('click',function(){
+    document.querySelectorAll('#sort .drop .tok').forEach(function(el){bank.appendChild(el);clearMark(el)});
+  });
+})();
+function boom6(){var cs=['#55C8E8','#A53E97','#76C043','#C7922C','#F78F1E'];
+  for(var i=0;i<60;i++){(function(){var c=document.createElement('div');c.className='conf6';
+    c.style.left=Math.random()*100+'vw';c.style.background=cs[i%cs.length];
+    c.style.animation='fall6 '+(1.6+Math.random()*1.4)+'s '+(Math.random()*.4)+'s linear forwards';
+    document.body.appendChild(c);setTimeout(function(){c.remove()},3600)})();}}
+
+/* ============ OBJ 6 · Checkpoint ============ */
+(function(){
+  var Q=[
+    {q:'How many minutes of moderate-to-vigorous activity should kids your age get each day?',
+     o:['About 15 minutes','At least 60 minutes','Only on game days','As much as a pro athlete'],a:1,
+     good:'Right — 60 minutes a day, and that number comes from decades of research.',
+     bad:'Not quite. The research-backed target is at least 60 minutes a day.'},
+    {q:'Which of these is a "stopwatch" (measurable) skill rather than a character skill?',
+     o:['Leadership','Sportsmanship','Recovery heart rate','Communication'],a:2,
+     good:'Exactly — recovery heart rate is a number you can measure. The others are character skills.',
+     bad:'Those others can’t be timed. Recovery heart rate is the measurable one.'},
+    {q:'Why is a LOWER resting heart rate over the year a good sign?',
+     o:['It means you slept in','It’s a sign your cardiovascular system is getting stronger','It means you skipped warm-up','It has nothing to do with fitness'],a:1,
+     good:'Correct — a stronger heart pumps more per beat, so it needs fewer beats at rest.',
+     bad:'Think back to the Coach’s Lab: a falling resting heart rate signals a stronger heart.'}
+  ];
+  var quiz=document.getElementById('quiz'),answered={},pts=0;
+  function build(){
+    Q.forEach(function(item,i){
+      var box=document.createElement('div');box.className='q6';
+      var opts=item.o.map(function(o,j){return '<button class="opt" data-q="'+i+'" data-o="'+j+'">'+o+'<span class="mk"></span></button>';}).join('');
+      box.innerHTML='<div class="qn"><span class="n">'+(i+1)+'</span><span>'+item.q+'</span></div>'+opts+
+        '<div class="fb6" id="fb'+i+'"></div>';
+      quiz.appendChild(box);
+    });
+  }
+  build();
+  quiz.addEventListener('click',function(e){
+    var b=e.target.closest('.opt');if(!b)return;
+    var i=+b.dataset.q,j=+b.dataset.o;if(answered[i])return;answered[i]=1;
+    var item=Q[i],correct=j===item.a;
+    var btns=quiz.querySelectorAll('.opt[data-q="'+i+'"]');
+    btns.forEach(function(x){x.disabled=true;
+      if(+x.dataset.o===item.a){x.classList.add('correct');x.querySelector('.mk').textContent='✓';}
+    });
+    if(!correct){b.classList.add('wrong');b.querySelector('.mk').textContent='✗';}
+    var fb=document.getElementById('fb'+i);
+    fb.className='fb6 show '+(correct?'good':'bad');fb.textContent=correct?item.good:item.bad;
+    if(correct)pts+=5;
+    document.getElementById('fill').style.width=(Object.keys(answered).length/Q.length*100)+'%';
+    document.getElementById('lab').textContent=pts+' pts';
+    if(Object.keys(answered).length===Q.length)finish();
+  });
+  function finish(){
+    setTimeout(function(){
+      document.getElementById('done').classList.add('show');
+      document.getElementById('finalpts').textContent=pts;
+      var v=document.getElementById('verdict');
+      if(pts===15){v.textContent='Perfect run, Sport Scientist. Mission 1 cleared! 🚀';boom6();}
+      else if(pts>=10){v.textContent='Strong work — review the reading and you’ll ace the retry.';}
+      else{v.textContent='Good start. Re-read the briefing and run the checkpoint again.';}
+      if(window.Mission)Mission.markDone('check');
+    },500);
+  }
+  document.getElementById('again').addEventListener('click',function(){
+    answered={};pts=0;quiz.innerHTML='';document.getElementById('done').classList.remove('show');
+    document.getElementById('fill').style.width='0';document.getElementById('lab').textContent='0 pts';
+    build();
+  });
+})();
+</script>
+</body>
+</html>
