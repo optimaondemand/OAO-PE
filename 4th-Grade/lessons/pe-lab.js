@@ -50,7 +50,7 @@
     var hit = inBand && offCenter < 0.35 && Math.abs(lx - pick.x) < 46;
     if (hit) lx = pick.x;
 
-    var x0 = 120, y0 = 300, t0 = null, ms = 800, peak = 60 + p * 14;
+    var x0 = 150, y0 = 300, t0 = null, ms = 800, peak = 60 + p * 14;
     function set(q) {
       var x = x0 + (lx - x0) * q, y = y0 - peak * Math.sin(Math.PI * q);
       ball.setAttribute('cx', x); ball.setAttribute('cy', y);
@@ -73,8 +73,8 @@
       score.textContent = 'Targets hit: ' + n + ' of 3';
       if (n >= 3) done.style.display = 'block';
       setTimeout(function () {
-        ball.setAttribute('cx', 120); ball.setAttribute('cy', 300);
-        shadow.setAttribute('cx', 120); shadow.setAttribute('opacity', 0.25);
+        ball.setAttribute('cx', 150); ball.setAttribute('cy', 300);
+        shadow.setAttribute('cx', 150); shadow.setAttribute('opacity', 0.25);
         busy = false; kick.disabled = false;
       }, reduce ? 50 : 900);
     }

@@ -250,36 +250,120 @@
           </div>
           <button class="lab-kick" disabled>KICK ⚽</button>
         </div>
-        <svg class="lab-field" viewBox="0 0 800 360" role="img" aria-label="A drawn practice field seen from the side: a kicker on the left, then a cone, a hoop, and a goal at increasing distances">
+        <svg class="lab-field" viewBox="0 0 800 360" role="img" aria-label="A drawn practice field seen from the side on a sunny day: a kicker in an orange jersey on the left, then a training cone, a target hoop, and a goal with a net at increasing distances">
           <defs>
-            <linearGradient id="labSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f7"/><stop offset="1" stop-color="#e9f6fd"/></linearGradient>
-            <linearGradient id="labGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cc63f"/><stop offset="1" stop-color="#5a9e2f"/></linearGradient>
-            <radialGradient id="labB" cx=".35" cy=".3" r="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c8d2dc"/></radialGradient>
+            <linearGradient id="labSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8ecdf2"/><stop offset=".65" stop-color="#c3e6f9"/><stop offset="1" stop-color="#e9f6fd"/>
+            </linearGradient>
+            <linearGradient id="labGr" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#90c94c"/><stop offset="1" stop-color="#58982d"/>
+            </linearGradient>
+            <linearGradient id="labHill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a8d66b"/><stop offset="1" stop-color="#8bc24f"/>
+            </linearGradient>
+            <radialGradient id="labB" cx=".35" cy=".28" r="1.05">
+              <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef2f6"/><stop offset="1" stop-color="#b9c6d3"/>
+            </radialGradient>
+            <linearGradient id="labCone" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#f59a4e"/><stop offset=".45" stop-color="#e8762c"/><stop offset="1" stop-color="#c25a14"/>
+            </linearGradient>
+            <linearGradient id="labHoop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ef7fb2"/><stop offset="1" stop-color="#c23a78"/>
+            </linearGradient>
+            <linearGradient id="labSun" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd166"/>
+            </linearGradient>
           </defs>
-          <rect width="800" height="260" fill="url(#labSky)"/>
-          <rect y="260" width="800" height="100" fill="url(#labGr)"/>
-          <ellipse cx="400" cy="262" rx="420" ry="10" fill="#4e8c28" opacity=".5"/>
-          <!-- distance ticks -->
-          <g font-family="inherit" font-size="13" fill="#4e6e33" text-anchor="middle" font-weight="700">
-            <text x="300" y="350">10 steps</text><text x="510" y="350">20 steps</text><text x="720" y="350">30 steps</text>
+          <!-- sky, sun, clouds -->
+          <rect width="800" height="268" fill="url(#labSky)"/>
+          <circle cx="706" cy="56" r="30" fill="url(#labSun)"/>
+          <circle cx="706" cy="56" r="42" fill="#ffd166" opacity=".18"/>
+          <g fill="#ffffff">
+            <g opacity=".95"><ellipse cx="160" cy="62" rx="44" ry="15"/><ellipse cx="192" cy="52" rx="30" ry="13"/><ellipse cx="128" cy="54" rx="24" ry="11"/></g>
+            <g opacity=".8"><ellipse cx="430" cy="38" rx="34" ry="11"/><ellipse cx="456" cy="31" rx="22" ry="9"/></g>
+            <g opacity=".6"><ellipse cx="610" cy="96" rx="26" ry="8"/></g>
           </g>
-          <!-- kicker -->
+          <!-- distant treeline -->
           <g>
-            <circle cx="120" cy="246" r="13" fill="#f6c89f"/>
-            <path d="M120 259 q-12 3 -14 28 l7 1 q5 -14 7 -14 q2 0 7 14 l7 -1 q-2 -25 -14 -28z" fill="#2E5E8C"/>
-            <rect x="111" y="286" width="7" height="22" rx="3.5" fill="#3d3731"/>
-            <rect x="123" y="286" width="7" height="22" rx="3.5" fill="#1d3f63"/>
+            <path d="M0 268 Q 120 236 260 258 Q 420 232 560 256 Q 690 238 800 262 V 268 Z" fill="url(#labHill)"/>
+            <g fill="#4e8c3a">
+              <ellipse cx="60" cy="248" rx="26" ry="18"/><ellipse cx="96" cy="254" rx="18" ry="13"/>
+              <ellipse cx="350" cy="246" rx="24" ry="16"/><ellipse cx="385" cy="252" rx="16" ry="11"/>
+              <ellipse cx="590" cy="250" rx="22" ry="15"/>
+            </g>
+            <g fill="#3f7230">
+              <rect x="57" y="258" width="6" height="10" rx="2"/><rect x="347" y="256" width="6" height="10" rx="2"/><rect x="587" y="258" width="5" height="9" rx="2"/>
+            </g>
           </g>
-          <!-- cone -->
-          <g><path d="M288 300 l12 -34 l12 34 z" fill="#e8762c"/><rect x="282" y="300" width="36" height="7" rx="3" fill="#c75f1d"/><path d="M294 285 h12" stroke="#fff" stroke-width="4"/></g>
-          <!-- hoop -->
-          <g><ellipse cx="510" cy="302" rx="34" ry="9" fill="none" stroke="#d94f8c" stroke-width="6"/></g>
-          <!-- goal -->
-          <g stroke="#fff" stroke-width="5" fill="none"><path d="M690 230 V305 M750 230 V305 M688 230 H752"/><path d="M694 240 H746 M694 255 H746 M694 270 H746 M694 285 H746 M700 232 V303 M712 232 V303 M724 232 V303 M736 232 V303" stroke-width="1.3" opacity=".9"/></g>
+          <!-- pitch with mowing stripes -->
+          <rect y="268" width="800" height="92" fill="url(#labGr)"/>
+          <g fill="#ffffff" opacity=".06">
+            <path d="M0 268 H160 L120 360 H0 Z"/><path d="M300 268 H440 L420 360 H260 Z"/><path d="M560 268 H690 L700 360 H540 Z"/>
+          </g>
+          <path d="M0 268 H800" stroke="#cfe9b8" stroke-width="2" opacity=".7"/>
+          <path d="M20 300 H110 M20 300 V352" stroke="#ffffff" stroke-width="3" opacity=".5" fill="none"/>
+          <!-- distance signs -->
+          <g text-anchor="middle" font-family="inherit" font-weight="800">
+            <g><rect x="268" y="330" width="64" height="20" rx="10" fill="#ffffff" opacity=".85"/><text x="300" y="344" font-size="12" fill="#4e6e33">10 steps</text></g>
+            <g><rect x="478" y="330" width="64" height="20" rx="10" fill="#ffffff" opacity=".85"/><text x="510" y="344" font-size="12" fill="#4e6e33">20 steps</text></g>
+            <g><rect x="688" y="330" width="64" height="20" rx="10" fill="#ffffff" opacity=".85"/><text x="720" y="344" font-size="12" fill="#4e6e33">30 steps</text></g>
+          </g>
+          <!-- kicker: orange jersey, mid-stride -->
+          <g>
+            <ellipse cx="124" cy="314" rx="26" ry="6" fill="#1a365d" opacity=".18"/>
+            <!-- back leg (planted) -->
+            <path d="M116 282 q-5 12 -7 24" stroke="#1d3f63" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M104 308 q8 4 14 1" stroke="#2d3748" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <!-- shorts + torso -->
+            <path d="M109 270 q11 -4 22 0 l-2 14 q-9 3 -18 0 z" fill="#1d3f63"/>
+            <path d="M111 240 q9 -5 18 0 q5 16 2 31 q-11 4 -22 0 q-3 -15 2 -31z" fill="#D96A4B"/>
+            <path d="M111 240 q9 -5 18 0 l-1 6 q-8 3 -16 0 z" fill="#c2543a"/>
+            <text x="120" y="263" font-size="10" font-weight="900" fill="#fff" text-anchor="middle" font-family="inherit">17</text>
+            <!-- arms -->
+            <path d="M112 246 q-10 8 -9 20" stroke="#D96A4B" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M128 246 q11 6 13 17" stroke="#D96A4B" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <circle cx="103" cy="267" r="3.4" fill="#f6c89f"/><circle cx="141" cy="264" r="3.4" fill="#f6c89f"/>
+            <!-- front leg (swinging to ball) -->
+            <path d="M126 283 q10 8 16 18" stroke="#2E5E8C" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M140 300 q8 3 12 0" stroke="#2d3748" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <!-- head -->
+            <circle cx="122" cy="228" r="13" fill="#f6c89f"/>
+            <path d="M110 224 q6 -10 24 -5 q2 -6 -6 -8 q-14 -4 -19 6 q-2 4 1 7z" fill="#5a3b22"/>
+            <circle cx="127" cy="228" r="1.8" fill="#2d3748"/>
+            <path d="M130 234 q3 1 5 -1" stroke="#b07a52" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- cone: 3D with stripe and shadow -->
+          <g>
+            <ellipse cx="300" cy="312" rx="24" ry="5.5" fill="#1a365d" opacity=".18"/>
+            <path d="M286 308 L297 266 q3 -4 6 0 L314 308 Z" fill="url(#labCone)"/>
+            <path d="M291.5 288 q8.5 4 17 0 l2.4 9 q-10.9 5 -21.8 0 z" fill="#ffffff"/>
+            <path d="M297 266 q3 -4 6 0 l1.5 6 q-4.5 2.4 -9 0 z" fill="#f7b267"/>
+            <rect x="278" y="306" width="44" height="9" rx="4.5" fill="#c25a14"/>
+            <rect x="278" y="306" width="44" height="4" rx="2" fill="#e8762c"/>
+          </g>
+          <!-- hoop: standing ring with stakes -->
+          <g>
+            <ellipse cx="510" cy="313" rx="36" ry="6" fill="#1a365d" opacity=".18"/>
+            <circle cx="510" cy="283" r="27" fill="none" stroke="url(#labHoop)" stroke-width="7"/>
+            <circle cx="510" cy="283" r="27" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 14" opacity=".8"/>
+            <path d="M488 302 L483 313 M532 302 L537 313" stroke="#8a4a1f" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <!-- goal: posts, depth bar, net -->
+          <g>
+            <ellipse cx="722" cy="314" rx="46" ry="6" fill="#1a365d" opacity=".18"/>
+            <path d="M696 236 L710 244 M748 236 L740 244 M710 244 V 306 M740 244 V306 M708 306 H742" stroke="#dfe7ee" stroke-width="3" fill="none"/>
+            <g stroke="#eef3f7" stroke-width="1.1" opacity=".8">
+              <path d="M712 250 H739 M712 262 H739 M712 274 H739 M712 286 H739 M712 298 H739"/>
+              <path d="M715 245 V305 M721 245 V305 M727 245 V305 M733 245 V305"/>
+            </g>
+            <path d="M692 232 V310 M752 232 V310 M690 232 H754" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </g>
           <!-- selected ring + ball -->
-          <circle id="labRing" cx="300" cy="305" r="42" fill="none" stroke="#D96A4B" stroke-width="3.5" stroke-dasharray="8 7" style="opacity:0"/>
-          <ellipse id="labShadow" cx="120" cy="312" rx="16" ry="5" fill="#1a365d" opacity=".25"/>
-          <circle id="labBall" cx="120" cy="300" r="12" fill="url(#labB)" stroke="#8a97a5" stroke-width="1.4"/>
+          <circle id="labRing" cx="300" cy="295" r="44" fill="none" stroke="#D96A4B" stroke-width="3.5" stroke-dasharray="8 7" style="opacity:0"/>
+          <ellipse id="labShadow" cx="150" cy="312" rx="15" ry="4.5" fill="#1a365d" opacity=".25"/>
+          <g>
+            <circle id="labBall" cx="150" cy="300" r="11" fill="url(#labB)" stroke="#8a97a5" stroke-width="1.3"/>
+          </g>
         </svg>
         <div class="lab-fb" aria-live="polite">Pick a target to open the lab. Hint: think back to Checkpoint 4 — <em>sometimes a soft touch beats a hard blast.</em></div>
         <div class="lab-score">Targets hit: 0 of 3</div>
