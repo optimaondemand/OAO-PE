@@ -6,6 +6,7 @@
 <title>Mission: Move! — Personal Space &amp; Movement Safety</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="personal-space-and-safety-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-u1ps">
 <script src="pe-intro.js"
@@ -280,6 +281,199 @@
       </div>
     </section>
 
+    <!-- COACH'S LAB: SPACE PLANNER -->
+    <section class="section psafelab" id="lab-space-planner">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>Coach's Lab · Plan the route before you move</span>
+      <h2>Space Planner</h2>
+      <div class="card">
+        <p>Time to use everything at once. You're looking straight down at the gym, and your job is to get the orange runner from the start line to the finish flag. Four real class moments. For each one: read the scene, pick a lane, <strong>predict</strong> whether it's a safe trip or too close — then press WALK IT and watch what happens. Find the safe route in all four moments to pass the lab.</p>
+        <div class="psl-round">Moment 1 of 4</div>
+        <p class="psl-scene">Loading the gym…</p>
+        <div class="psl-ctl">
+          <div class="psl-group">
+            <span class="psl-lbl">1 · Pick your lane</span>
+            <div class="psl-opts">
+              <button class="psl-lane" data-lane="t" aria-pressed="false">⬆ Top lane<span class="d">along the far wall</span></button>
+              <button class="psl-lane" data-lane="m" aria-pressed="false">➡ Middle lane<span class="d">straight across</span></button>
+              <button class="psl-lane" data-lane="b" aria-pressed="false">⬇ Bottom lane<span class="d">along the near wall</span></button>
+            </div>
+          </div>
+          <div class="psl-group">
+            <span class="psl-lbl">2 · Make your call</span>
+            <div class="psl-opts">
+              <button class="psl-pred" data-p="safe" aria-pressed="false">✅ Safe trip<span class="d">bubbles stay whole</span></button>
+              <button class="psl-pred" data-p="risky" aria-pressed="false">🚨 Too close<span class="d">somebody's bubble pops</span></button>
+            </div>
+          </div>
+          <button class="psl-go" disabled>WALK IT 👟</button>
+        </div>
+        <svg class="psl-gym" viewBox="0 0 800 380" role="img" aria-label="A drawn gym seen from above: a wooden floor with white boundary lines, a start line on the left, a finish flag on the right, and classmates and equipment that change with each moment. Dashed circles show each person's personal-space bubble.">
+          <defs>
+            <linearGradient id="pslFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eccfa2"/><stop offset="1" stop-color="#d9b07e"/>
+            </linearGradient>
+            <linearGradient id="pslWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#0E5568"/><stop offset="1" stop-color="#0E1C42"/>
+            </linearGradient>
+            <radialGradient id="pslBall" cx=".35" cy=".3" r="1">
+              <stop offset="0" stop-color="#ffb366"/><stop offset="1" stop-color="#F78F1E"/>
+            </radialGradient>
+          </defs>
+          <!-- floor & wall -->
+          <rect width="800" height="380" fill="url(#pslFloor)"/>
+          <g stroke="#c49a63" stroke-width="1" opacity=".5">
+            <line x1="0" y1="80" x2="800" y2="80"/><line x1="0" y1="140" x2="800" y2="140"/><line x1="0" y1="200" x2="800" y2="200"/><line x1="0" y1="260" x2="800" y2="260"/><line x1="0" y1="320" x2="800" y2="320"/>
+          </g>
+          <rect width="800" height="36" fill="url(#pslWall)"/>
+          <g fill="#55C8E8" opacity=".9">
+            <path d="M60 0 l12 0 -6 16 z"/><path d="M160 0 l12 0 -6 16 z"/><path d="M260 0 l12 0 -6 16 z"/><path d="M360 0 l12 0 -6 16 z"/><path d="M460 0 l12 0 -6 16 z"/><path d="M560 0 l12 0 -6 16 z"/><path d="M660 0 l12 0 -6 16 z"/><path d="M760 0 l12 0 -6 16 z"/>
+          </g>
+          <!-- court paint -->
+          <rect x="40" y="64" width="720" height="296" rx="12" fill="none" stroke="#ffffff" stroke-width="3" opacity=".65"/>
+          <circle cx="400" cy="212" r="46" fill="none" stroke="#ffffff" stroke-width="3" opacity=".5"/>
+          <!-- start & finish -->
+          <line x1="70" y1="78" x2="70" y2="346" stroke="#76C043" stroke-width="4" stroke-dasharray="10 8" opacity=".8"/>
+          <text x="54" y="368" font-family="inherit" font-size="15" font-weight="800" fill="#5a7a3a">START</text>
+          <line x1="730" y1="78" x2="730" y2="346" stroke="#0E5568" stroke-width="4" stroke-dasharray="10 8" opacity=".7"/>
+          <g>
+            <rect x="730" y="52" width="26" height="18" fill="#ffffff"/>
+            <rect x="730" y="52" width="13" height="9" fill="#0E1C42"/><rect x="743" y="61" width="13" height="9" fill="#0E1C42"/>
+            <line x1="730" y1="50" x2="730" y2="78" stroke="#0E1C42" stroke-width="3"/>
+          </g>
+          <text x="712" y="368" font-family="inherit" font-size="15" font-weight="800" fill="#0E5568">FINISH</text>
+          <!-- lane guides -->
+          <line id="pslPathT" x1="82" y1="110" x2="716" y2="110" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 9" style="opacity:.25"/>
+          <line id="pslPathM" x1="82" y1="200" x2="716" y2="200" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 9" style="opacity:.25"/>
+          <line id="pslPathB" x1="82" y1="290" x2="716" y2="290" stroke="#ffffff" stroke-width="3" stroke-dasharray="4 9" style="opacity:.25"/>
+          <!-- MOMENT 1: warm-up stretch -->
+          <g id="pslR1">
+            <circle cx="380" cy="200" r="50" fill="#55C8E8" fill-opacity=".12" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <g transform="translate(380,200)">
+              <ellipse cx="2" cy="9" rx="15" ry="6" fill="#0E1C42" opacity=".15"/>
+              <rect x="-27" y="-4" width="54" height="7" rx="3.5" fill="#5da035"/>
+              <ellipse rx="14" ry="10" fill="#76C043"/>
+              <circle cx="-29" cy="0" r="4.5" fill="#c68a5f"/><circle cx="29" cy="0" r="4.5" fill="#c68a5f"/>
+              <circle cy="-2" r="8.5" fill="#3d2b1f"/>
+            </g>
+            <circle cx="540" cy="200" r="50" fill="#55C8E8" fill-opacity=".12" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <g transform="translate(540,200)">
+              <ellipse cx="2" cy="9" rx="15" ry="6" fill="#0E1C42" opacity=".15"/>
+              <rect x="-27" y="-4" width="54" height="7" rx="3.5" fill="#86327c"/>
+              <ellipse rx="14" ry="10" fill="#A53E97"/>
+              <circle cx="-29" cy="0" r="4.5" fill="#e8b88a"/><circle cx="29" cy="0" r="4.5" fill="#e8b88a"/>
+              <circle cy="-2" r="8.5" fill="#6b4a2b"/>
+            </g>
+            <g>
+              <rect x="560" y="275" width="48" height="32" rx="5" fill="#7b828e" stroke="#5d646f" stroke-width="2"/>
+              <circle cx="574" cy="285" r="7" fill="url(#pslBall)"/><circle cx="592" cy="287" r="7" fill="#e8e3da" stroke="#b9b2a6" stroke-width="1.5"/>
+              <circle cx="505" cy="296" r="7" fill="url(#pslBall)"/><circle cx="524" cy="284" r="7" fill="#e8e3da" stroke="#b9b2a6" stroke-width="1.5"/><circle cx="536" cy="301" r="7" fill="url(#pslBall)"/>
+            </g>
+          </g>
+          <!-- MOMENT 2: tag game -->
+          <g id="pslR2" style="display:none">
+            <circle cx="443" cy="108" r="60" fill="#55C8E8" fill-opacity=".12" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <g transform="translate(412,100)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#55C8E8"/>
+              <circle cx="-13" cy="-6" r="4" fill="#e8b88a"/><circle cx="14" cy="4" r="4" fill="#e8b88a"/>
+              <circle cy="-2" r="8" fill="#1f1f1f"/>
+            </g>
+            <g transform="translate(447,122)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#F78F1E"/>
+              <circle cx="-14" cy="4" r="4" fill="#8d5a3b"/><circle cx="13" cy="-6" r="4" fill="#8d5a3b"/>
+              <circle cy="-2" r="8" fill="#2b1a10"/>
+            </g>
+            <g transform="translate(476,98)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#A53E97"/>
+              <circle cx="-13" cy="5" r="4" fill="#c68a5f"/><circle cx="14" cy="-5" r="4" fill="#c68a5f"/>
+              <circle cy="-2" r="8" fill="#b55a2a"/>
+            </g>
+            <circle cx="300" cy="292" r="45" fill="#55C8E8" fill-opacity=".12" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <g transform="translate(300,292)">
+              <ellipse cx="2" cy="10" rx="16" ry="7" fill="#0E1C42" opacity=".15"/>
+              <ellipse cx="0" cy="4" rx="13" ry="12" fill="#0E5568"/>
+              <circle cx="-5" cy="16" r="4.5" fill="#e8b88a"/><circle cx="7" cy="16" r="4.5" fill="#e8b88a"/>
+              <rect x="-8" y="13" width="17" height="6" rx="3" fill="#ffffff" stroke="#b9b2a6" stroke-width="1"/>
+              <circle cy="-4" r="8" fill="#6b4a2b"/>
+            </g>
+          </g>
+          <!-- MOMENT 3: equipment stations -->
+          <g id="pslR3" style="display:none">
+            <circle cx="480" cy="110" r="62" fill="#F78F1E" fill-opacity=".1" stroke="#D96A4B" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <ellipse cx="480" cy="110" rx="52" ry="36" fill="none" stroke="#A53E97" stroke-width="3" stroke-dasharray="2 7" opacity=".85"/>
+            <g transform="translate(480,110)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#D96A4B"/>
+              <circle cx="-14" cy="2" r="4" fill="#8d5a3b"/>
+              <rect x="6" y="-16" width="6" height="16" rx="3" fill="#D96A4B"/>
+              <circle cx="9" cy="-18" r="4" fill="#8d5a3b"/>
+              <circle cy="-2" r="8" fill="#1f1f1f"/>
+            </g>
+            <g>
+              <circle cx="300" cy="200" r="11" fill="#F78F1E" stroke="#c96f12" stroke-width="2"/><circle cx="300" cy="200" r="4.5" fill="#ffd9b0"/>
+              <circle cx="380" cy="200" r="11" fill="#F78F1E" stroke="#c96f12" stroke-width="2"/><circle cx="380" cy="200" r="4.5" fill="#ffd9b0"/>
+              <circle cx="460" cy="200" r="11" fill="#F78F1E" stroke="#c96f12" stroke-width="2"/><circle cx="460" cy="200" r="4.5" fill="#ffd9b0"/>
+              <circle cx="540" cy="200" r="11" fill="#F78F1E" stroke="#c96f12" stroke-width="2"/><circle cx="540" cy="200" r="4.5" fill="#ffd9b0"/>
+              <line x1="300" y1="200" x2="540" y2="200" stroke="#c96f12" stroke-width="2" stroke-dasharray="3 8" opacity=".6"/>
+            </g>
+          </g>
+          <!-- MOMENT 4: find a spot -->
+          <g id="pslR4" style="display:none">
+            <line x1="366" y1="200" x2="504" y2="200" stroke="#F78F1E" stroke-width="3" stroke-dasharray="3 9" opacity=".7"/>
+            <circle cx="435" cy="200" r="9" fill="url(#pslBall)" stroke="#c96f12" stroke-width="1.5"/>
+            <g transform="translate(350,200)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#76C043"/>
+              <circle cx="14" cy="-4" r="4" fill="#e8b88a"/><circle cx="13" cy="5" r="4" fill="#e8b88a"/>
+              <circle cy="-2" r="8" fill="#b55a2a"/>
+            </g>
+            <g transform="translate(520,200)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#0E5568"/>
+              <circle cx="-14" cy="-4" r="4" fill="#8d5a3b"/><circle cx="-13" cy="5" r="4" fill="#8d5a3b"/>
+              <circle cy="-2" r="8" fill="#2b1a10"/>
+            </g>
+            <circle cx="618" cy="290" r="60" fill="#55C8E8" fill-opacity=".12" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="6 6"/>
+            <g transform="translate(590,282)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#A53E97"/>
+              <rect x="-20" y="-16" width="6" height="16" rx="3" fill="#A53E97"/>
+              <circle cx="-17" cy="-18" r="4" fill="#c68a5f"/><circle cx="14" cy="3" r="4" fill="#c68a5f"/>
+              <circle cy="-2" r="8" fill="#3d2b1f"/>
+            </g>
+            <g transform="translate(628,304)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#55C8E8"/>
+              <circle cx="-13" cy="3" r="4" fill="#e8b88a"/><circle cx="13" cy="3" r="4" fill="#e8b88a"/>
+              <circle cy="-2" r="8" fill="#6b4a2b"/>
+            </g>
+            <g transform="translate(648,274)">
+              <ellipse cx="2" cy="9" rx="14" ry="6" fill="#0E1C42" opacity=".15"/>
+              <ellipse rx="14" ry="10" fill="#F78F1E"/>
+              <circle cx="-13" cy="3" r="4" fill="#8d5a3b"/><circle cx="13" cy="3" r="4" fill="#8d5a3b"/>
+              <circle cy="-2" r="8" fill="#1f1f1f"/>
+            </g>
+          </g>
+          <!-- collision marker -->
+          <circle id="pslBump" cx="0" cy="0" r="34" fill="none" stroke="#D96A4B" stroke-width="4" stroke-dasharray="7 5" style="opacity:0"/>
+          <!-- the runner -->
+          <g id="pslRunner" transform="translate(70,200)">
+            <circle r="30" fill="#F78F1E" fill-opacity=".1" stroke="#F78F1E" stroke-width="2" stroke-dasharray="5 5"/>
+            <ellipse cx="2" cy="9" rx="15" ry="6" fill="#0E1C42" opacity=".2"/>
+            <ellipse rx="14" ry="10" fill="#F78F1E"/>
+            <circle cx="12" cy="-7" r="4.5" fill="#c68a5f"/><circle cx="-12" cy="7" r="4.5" fill="#c68a5f"/>
+            <circle cy="-2" r="8.5" fill="#2b1a10"/>
+          </g>
+        </svg>
+        <div class="psl-fb" aria-live="polite">Read the moment above, then plan: pick a lane, make your prediction, and press <strong>WALK IT</strong>.</div>
+        <div class="psl-score">Safe routes found: 0 of 4</div>
+        <div class="psl-done">🏆 <strong>Lab passed — Certified Space Planner!</strong> Four moments, four safe routes. Notice what you did every single time: <em>Eyes Up first, then move</em>. You read the bubbles, the equipment, and the boundaries before your feet ever left the start line. That's exactly the order real athletes use — plan the space, then play.</div>
+        <button class="psl-reset">Start the lab over</button>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Your safety vocabulary · tap to flip</span>
@@ -327,5 +521,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="personal-space-and-safety-lab.js"></script>
 </body>
 </html>

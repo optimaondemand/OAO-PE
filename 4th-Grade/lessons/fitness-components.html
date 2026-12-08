@@ -6,6 +6,7 @@
 <title>Mission: Move! — Fitness Components</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="fitness-components-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-u1fc">
 <script src="pe-intro.js"
@@ -265,6 +266,261 @@
       </div>
     </section>
 
+    <!-- COACH'S FILM ROOM LAB -->
+    <section class="section fclab" id="lab-fclab">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg>Coach's Lab · The film room — you make the call</span>
+      <h2>Film Room: Which Tool Is It Training?</h2>
+      <div class="card">
+        <p>Coach Rivera recorded six training clips, and today YOU are the fitness analyst. Study each clip, decide which of the five fitness tools it's building, and lock in your call. Get the call right on all six clips to earn your Analyst badge.</p>
+        <svg class="fclab-stage" viewBox="0 0 800 400" role="img" aria-label="A drawn gym scene. One training clip shows at a time: a kid doing an activity such as jumping rope, lifting a heavy crate, holding a plank, stretching to touch their toes, choosing a healthy meal, or riding a bike.">
+          <defs>
+            <linearGradient id="fclabWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eaf7fd"/><stop offset="1" stop-color="#cfeefa"/>
+            </linearGradient>
+            <linearGradient id="fclabFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e9c99a"/><stop offset="1" stop-color="#cfa468"/>
+            </linearGradient>
+            <linearGradient id="fclabSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#bfeaf7"/>
+            </linearGradient>
+            <linearGradient id="fclabJsky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7fd6ef"/><stop offset="1" stop-color="#2fa9cf"/>
+            </linearGradient>
+            <linearGradient id="fclabJgrn" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fd05e"/><stop offset="1" stop-color="#5a9e2e"/>
+            </linearGradient>
+            <linearGradient id="fclabJorg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffab4e"/><stop offset="1" stop-color="#e07808"/>
+            </linearGradient>
+            <linearGradient id="fclabJpnk" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c05fb3"/><stop offset="1" stop-color="#8a2f7d"/>
+            </linearGradient>
+            <linearGradient id="fclabJtea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2e8aa0"/><stop offset="1" stop-color="#0E5568"/>
+            </linearGradient>
+            <linearGradient id="fclabCrate" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f7a04e"/><stop offset="1" stop-color="#c96a10"/>
+            </linearGradient>
+          </defs>
+
+          <!-- gym backdrop (shared by every clip) -->
+          <rect width="800" height="330" fill="url(#fclabWall)"/>
+          <rect x="60" y="48" width="170" height="110" rx="8" fill="url(#fclabSky)" stroke="#9fd7ec" stroke-width="6"/>
+          <ellipse cx="110" cy="84" rx="26" ry="9" fill="#ffffff" opacity=".9"/>
+          <ellipse cx="170" cy="110" rx="20" ry="7" fill="#ffffff" opacity=".75"/>
+          <rect x="570" y="48" width="170" height="110" rx="8" fill="url(#fclabSky)" stroke="#9fd7ec" stroke-width="6"/>
+          <ellipse cx="640" cy="92" rx="24" ry="8" fill="#ffffff" opacity=".85"/>
+          <rect x="300" y="56" width="200" height="56" rx="10" fill="#0E1C42"/>
+          <text x="400" y="92" text-anchor="middle" font-family="inherit" font-size="26" font-weight="800" fill="#55C8E8">FILM ROOM</text>
+          <rect y="330" width="800" height="70" fill="url(#fclabFloor)"/>
+          <path d="M0 330 H800" stroke="#a97e42" stroke-width="3" opacity=".6"/>
+          <path d="M120 400 L160 330 M320 400 L350 330 M540 400 L560 330 M720 400 L730 330" stroke="#b98c4e" stroke-width="2" opacity=".45"/>
+          <!-- REC badge -->
+          <g>
+            <circle cx="64" cy="24" r="7" fill="#F78F1E"/>
+            <text x="78" y="30" font-family="inherit" font-size="16" font-weight="800" fill="#0E5568">REC · CLIP <tspan id="fclab-clipnum">1</tspan></text>
+          </g>
+
+          <!-- CLIP 1 · jump rope -->
+          <g class="fclab-scene" id="fclab-s1">
+            <ellipse cx="400" cy="336" rx="52" ry="9" fill="#0E1C42" opacity=".12"/>
+            <g id="fclab-anim-1">
+              <!-- rope (two phases, JS flips) -->
+              <path id="fclab-rope-dn" d="M362 254 Q400 344 438 254" fill="none" stroke="#A53E97" stroke-width="4" stroke-linecap="round"/>
+              <path id="fclab-rope-up" d="M362 254 Q400 156 438 254" fill="none" stroke="#A53E97" stroke-width="4" stroke-linecap="round" opacity="0"/>
+              <!-- legs slightly bent mid-hop -->
+              <path d="M392 288 Q389 306 395 320" fill="none" stroke="#c98a5b" stroke-width="10" stroke-linecap="round"/>
+              <path d="M408 288 Q412 306 406 320" fill="none" stroke="#c98a5b" stroke-width="10" stroke-linecap="round"/>
+              <ellipse cx="394" cy="324" rx="11" ry="5.5" fill="#0E1C42"/>
+              <ellipse cx="407" cy="324" rx="11" ry="5.5" fill="#0E1C42"/>
+              <!-- shorts + torso -->
+              <rect x="385" y="264" width="30" height="26" rx="8" fill="#0E1C42"/>
+              <path d="M384 212 Q400 205 416 212 L414 268 Q400 274 386 268 Z" fill="url(#fclabJsky)"/>
+              <!-- arms down-out to rope handles -->
+              <path d="M387 218 Q373 234 366 250" fill="none" stroke="#c98a5b" stroke-width="8" stroke-linecap="round"/>
+              <path d="M413 218 Q427 234 434 250" fill="none" stroke="#c98a5b" stroke-width="8" stroke-linecap="round"/>
+              <rect x="361" y="248" width="9" height="14" rx="4" fill="#F78F1E"/>
+              <rect x="430" y="248" width="9" height="14" rx="4" fill="#F78F1E"/>
+              <!-- neck + head -->
+              <rect x="396" y="200" width="8" height="10" rx="3" fill="#c98a5b"/>
+              <circle cx="400" cy="190" r="14" fill="#d99b68"/>
+              <path d="M386 186 Q390 172 402 174 Q412 175 414 186 Q408 180 400 181 Q392 182 386 186 Z" fill="#4a3426"/>
+              <circle cx="405" cy="189" r="1.8" fill="#2a1d14"/>
+              <path d="M403 196 Q407 199 410 196" fill="none" stroke="#2a1d14" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- CLIP 2 · one heavy crate lift -->
+          <g class="fclab-scene" id="fclab-s2" style="display:none">
+            <ellipse cx="410" cy="336" rx="70" ry="9" fill="#0E1C42" opacity=".12"/>
+            <g id="fclab-anim-2">
+              <!-- strong bent-knee stance -->
+              <path d="M378 282 Q372 304 376 326" fill="none" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>
+              <path d="M396 284 Q398 306 394 326" fill="none" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>
+              <ellipse cx="374" cy="330" rx="12" ry="5.5" fill="#0E5568"/>
+              <ellipse cx="394" cy="330" rx="12" ry="5.5" fill="#0E5568"/>
+              <rect x="372" y="258" width="30" height="28" rx="8" fill="#0E5568"/>
+              <!-- torso leaning toward the crate -->
+              <path d="M372 206 Q388 198 404 210 L400 262 Q386 268 374 262 Z" fill="url(#fclabJorg)"/>
+              <!-- both arms forward gripping the crate -->
+              <path d="M400 216 Q418 230 432 246" fill="none" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/>
+              <path d="M396 230 Q414 242 430 254" fill="none" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/>
+              <rect x="388" y="196" width="8" height="10" rx="3" fill="#8a5a34" transform="rotate(14 392 201)"/>
+              <circle cx="390" cy="188" r="14" fill="#a9703f"/>
+              <path d="M377 183 Q380 170 392 171 Q403 172 405 184 Q398 177 390 178 Q382 179 377 183 Z" fill="#1d1510"/>
+              <circle cx="396" cy="187" r="1.8" fill="#14100c"/>
+              <path d="M393 194 Q397 196 400 194" fill="none" stroke="#14100c" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- the heavy crate -->
+              <g id="fclab-crate">
+                <rect x="424" y="240" width="56" height="44" rx="5" fill="url(#fclabCrate)" stroke="#9c5107" stroke-width="2"/>
+                <path d="M424 254 H480 M438 240 V284 M466 240 V284" stroke="#9c5107" stroke-width="2" opacity=".7"/>
+                <text x="452" y="272" text-anchor="middle" font-family="inherit" font-size="13" font-weight="800" fill="#6e3a04">25 kg</text>
+              </g>
+              <!-- effort marks -->
+              <path d="M368 170 l-6 -8 M382 164 l-2 -10 M402 164 l4 -9" stroke="#F78F1E" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- CLIP 3 · plank hold with the clock running -->
+          <g class="fclab-scene" id="fclab-s3" style="display:none">
+            <rect x="310" y="322" width="210" height="12" rx="6" fill="#0E5568"/>
+            <circle cx="620" cy="210" r="30" fill="#ffffff" stroke="#0E1C42" stroke-width="4"/>
+            <path d="M620 210 L620 190 M620 210 L634 216" stroke="#0E1C42" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="620" cy="210" r="3" fill="#F78F1E"/>
+            <text x="620" y="262" text-anchor="middle" font-family="inherit" font-size="14" font-weight="800" fill="#0E5568">0:52…</text>
+            <g id="fclab-anim-3">
+              <!-- forearms planted on the mat -->
+              <path d="M360 296 L356 318" fill="none" stroke="#c98a5b" stroke-width="9" stroke-linecap="round"/>
+              <path d="M356 318 L376 320" fill="none" stroke="#c98a5b" stroke-width="9" stroke-linecap="round"/>
+              <!-- straight body line, shoulders to hips -->
+              <rect x="352" y="280" width="104" height="24" rx="12" fill="url(#fclabJgrn)" transform="rotate(3 352 280)"/>
+              <rect x="440" y="290" width="28" height="20" rx="8" fill="#0E1C42" transform="rotate(3 440 290)"/>
+              <!-- legs down to toes -->
+              <path d="M462 300 L502 316" fill="none" stroke="#c98a5b" stroke-width="10" stroke-linecap="round"/>
+              <ellipse cx="508" cy="319" rx="10" ry="5" fill="#0E1C42" transform="rotate(14 508 319)"/>
+              <!-- head looking down-forward -->
+              <circle cx="342" cy="282" r="13" fill="#d99b68"/>
+              <path d="M330 278 Q333 266 344 267 Q354 268 356 278 Q349 272 342 273 Q335 274 330 278 Z" fill="#5a3a1e"/>
+              <circle cx="337" cy="283" r="1.8" fill="#2a1d14"/>
+              <path d="M336 290 Q339 291 342 290" fill="none" stroke="#2a1d14" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- tiny shake marks -->
+              <path d="M392 266 l-3 -7 M420 268 l3 -7" stroke="#76C043" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- CLIP 4 · sit-and-reach stretch -->
+          <g class="fclab-scene" id="fclab-s4" style="display:none">
+            <rect x="320" y="322" width="200" height="12" rx="6" fill="#A53E97" opacity=".85"/>
+            <!-- straight legs along the mat -->
+            <path d="M378 310 Q420 306 466 308" fill="none" stroke="#8a5a34" stroke-width="11" stroke-linecap="round"/>
+            <ellipse cx="476" cy="306" rx="9" ry="6" fill="#0E1C42" transform="rotate(-70 476 306)"/>
+            <rect x="362" y="296" width="30" height="22" rx="9" fill="#0E1C42"/>
+            <g id="fclab-anim-4">
+              <!-- torso leaning forward over the legs -->
+              <path d="M366 248 Q382 242 394 252 L388 302 Q374 308 364 300 Z" fill="url(#fclabJpnk)"/>
+              <!-- arms reaching toward the toes -->
+              <path d="M392 258 Q420 272 448 292" fill="none" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/>
+              <path d="M388 268 Q416 280 442 298" fill="none" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/>
+              <rect x="372" y="240" width="8" height="10" rx="3" fill="#8a5a34" transform="rotate(20 376 245)"/>
+              <circle cx="380" cy="232" r="14" fill="#a9703f"/>
+              <path d="M366 228 Q369 214 382 216 Q392 217 394 228 Q387 222 379 223 Q371 224 366 228 Z" fill="#2a1a10"/>
+              <circle cx="386" cy="232" r="1.8" fill="#14100c"/>
+              <path d="M384 239 Q388 241 391 239" fill="none" stroke="#14100c" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- CLIP 5 · healthy fuel choices -->
+          <g class="fclab-scene" id="fclab-s5" style="display:none">
+            <!-- table -->
+            <rect x="388" y="282" width="190" height="12" rx="4" fill="#9c6b3c"/>
+            <rect x="400" y="294" width="10" height="40" fill="#845831"/>
+            <rect x="556" y="294" width="10" height="40" fill="#845831"/>
+            <g id="fclab-anim-5">
+              <!-- plate of real food -->
+              <ellipse cx="470" cy="278" rx="38" ry="10" fill="#ffffff" stroke="#c9d4dd" stroke-width="2"/>
+              <circle cx="456" cy="272" r="7" fill="#76C043"/>
+              <circle cx="472" cy="269" r="8" fill="#F78F1E"/>
+              <circle cx="486" cy="273" r="6" fill="#A53E97"/>
+              <!-- glass of water -->
+              <path d="M528 246 L544 246 L541 280 L531 280 Z" fill="#dff4fb" stroke="#55C8E8" stroke-width="2.5"/>
+              <path d="M530 256 L542 256 L541 280 L531 280 Z" fill="#55C8E8" opacity=".75"/>
+            </g>
+            <ellipse cx="340" cy="336" rx="48" ry="9" fill="#0E1C42" opacity=".12"/>
+            <!-- kid reaching for the water -->
+            <path d="M330 288 Q328 308 332 328" fill="none" stroke="#c98a5b" stroke-width="10" stroke-linecap="round"/>
+            <path d="M348 288 Q352 308 348 328" fill="none" stroke="#c98a5b" stroke-width="10" stroke-linecap="round"/>
+            <ellipse cx="331" cy="332" rx="11" ry="5.5" fill="#0E5568"/>
+            <ellipse cx="349" cy="332" rx="11" ry="5.5" fill="#0E5568"/>
+            <rect x="324" y="264" width="32" height="28" rx="9" fill="#0E5568"/>
+            <path d="M324 212 Q340 205 356 212 L354 268 Q340 274 326 268 Z" fill="url(#fclabJtea)"/>
+            <path d="M352 220 Q384 232 414 252" fill="none" stroke="#c98a5b" stroke-width="8" stroke-linecap="round"/>
+            <path d="M328 220 Q320 240 324 256" fill="none" stroke="#c98a5b" stroke-width="8" stroke-linecap="round"/>
+            <rect x="336" y="200" width="8" height="10" rx="3" fill="#c98a5b"/>
+            <circle cx="340" cy="190" r="14" fill="#d99b68"/>
+            <path d="M326 186 Q330 172 342 174 Q352 175 354 186 Q348 180 340 181 Q332 182 326 186 Z" fill="#6e3a16"/>
+            <circle cx="346" cy="189" r="1.8" fill="#2a1d14"/>
+            <path d="M343 196 Q347 199 350 196" fill="none" stroke="#2a1d14" stroke-width="1.6" stroke-linecap="round"/>
+          </g>
+
+          <!-- CLIP 6 · steady bike ride -->
+          <g class="fclab-scene" id="fclab-s6" style="display:none">
+            <ellipse cx="410" cy="336" rx="110" ry="9" fill="#0E1C42" opacity=".12"/>
+            <g id="fclab-anim-6">
+              <!-- wheels -->
+              <circle cx="344" cy="306" r="28" fill="none" stroke="#0E1C42" stroke-width="6"/>
+              <circle cx="344" cy="306" r="4" fill="#0E1C42"/>
+              <path d="M344 282 V330 M320 306 H368 M327 289 L361 323 M361 289 L327 323" stroke="#0E1C42" stroke-width="2" opacity=".5"/>
+              <circle cx="474" cy="306" r="28" fill="none" stroke="#0E1C42" stroke-width="6"/>
+              <circle cx="474" cy="306" r="4" fill="#0E1C42"/>
+              <path d="M474 282 V330 M450 306 H498 M457 289 L491 323 M491 289 L457 323" stroke="#0E1C42" stroke-width="2" opacity=".5"/>
+              <!-- frame -->
+              <path d="M344 306 L396 258 L452 258 L474 306 M396 258 L408 302 L344 306 M452 258 L448 244 M408 302 L452 258" fill="none" stroke="#F78F1E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="384" y="250" width="26" height="8" rx="4" fill="#0E1C42"/>
+              <path d="M448 244 L466 240" stroke="#0E1C42" stroke-width="6" stroke-linecap="round"/>
+              <!-- pedal -->
+              <circle cx="408" cy="302" r="6" fill="#0E1C42"/>
+              <rect x="408" y="308" width="16" height="5" rx="2.5" fill="#0E1C42"/>
+              <!-- rider: hips on seat, leaning to the bars -->
+              <path d="M398 252 Q400 274 412 306" fill="none" stroke="#8a5a34" stroke-width="10" stroke-linecap="round"/>
+              <ellipse cx="416" cy="310" rx="10" ry="5" fill="#0E5568" transform="rotate(10 416 310)"/>
+              <rect x="386" y="238" width="28" height="22" rx="8" fill="#0E5568"/>
+              <path d="M392 196 Q410 192 422 204 L420 244 Q404 252 390 244 Z" fill="url(#fclabJgrn)"/>
+              <path d="M418 210 Q442 224 462 238" fill="none" stroke="#8a5a34" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="416" cy="184" r="13" fill="#a9703f"/>
+              <path d="M402 182 Q404 166 418 167 Q430 168 431 180 L400 184 Z" fill="#F78F1E"/>
+              <path d="M400 184 L432 180" stroke="#c96a10" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="422" cy="186" r="1.8" fill="#14100c"/>
+              <path d="M420 192 Q424 194 427 192" fill="none" stroke="#14100c" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- motion lines -->
+              <path d="M300 250 h-28 M292 272 h-22 M298 294 h-26" stroke="#55C8E8" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+            </g>
+          </g>
+        </svg>
+
+        <p class="fclab-cap" aria-live="polite"></p>
+
+        <div class="fclab-ctl">
+          <span class="fclab-lbl">Your call — which fitness tool is this clip training?</span>
+          <div class="fclab-picks">
+            <button class="fclab-pick" data-c="cardio" aria-pressed="false">❤️ Cardiorespiratory endurance</button>
+            <button class="fclab-pick" data-c="strength" aria-pressed="false">💪 Muscular strength</button>
+            <button class="fclab-pick" data-c="endur" aria-pressed="false">⏳ Muscular endurance</button>
+            <button class="fclab-pick" data-c="flex" aria-pressed="false">🤸 Flexibility</button>
+            <button class="fclab-pick" data-c="comp" aria-pressed="false">⚖️ Body composition</button>
+          </div>
+          <div class="fclab-actions">
+            <button class="fclab-lock" disabled>Lock in my call 🎬</button>
+            <button class="fclab-next" disabled>Next clip ▶</button>
+          </div>
+        </div>
+
+        <div class="fclab-fb" aria-live="polite"></div>
+        <div class="fclab-score">Clips called correctly: 0 of 6</div>
+        <div class="fclab-done">🏅 <strong>Analyst badge earned!</strong> You called all six clips correctly. That's the real skill: a good athlete doesn't just train — they know exactly which tool each workout is building.</div>
+        <button class="reset fclab-reset">Restart the film room</button>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Fitness vocabulary · tap to flip</span>
@@ -312,5 +568,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="fitness-components-lab.js"></script>
 </body>
 </html>

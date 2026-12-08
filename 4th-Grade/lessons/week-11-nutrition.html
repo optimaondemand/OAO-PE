@@ -6,6 +6,7 @@
 <title>Mission: Move! — Week 11: Nutrition</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="week-11-nutrition-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-w11">
 <script src="pe-intro.js"
@@ -216,6 +217,114 @@
       </div>
     </section>
 
+    <!-- FUEL MIX LAB -->
+    <section class="section fmxlab" id="lab-fuel-mix">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg>Coach's Lab · Fuel the machine — for real</span>
+      <h2>Fuel Mix Lab</h2>
+      <div class="card">
+        <p>Time to use Checkpoints 2 and 3. Pick what's coming up in your day, choose a snack, and <strong>predict</strong> how the energy will behave — then run it and watch the energy line your snack actually draws over the next three hours.</p>
+        <div class="fmx-ctl">
+          <div class="fmx-group">
+            <span class="fmx-lbl">1 · What's coming up?</span>
+            <div class="fmx-opts">
+              <button class="fmx-sc" data-sc="game" aria-pressed="false">⚽ Big game<span class="d">starts 30 min after your snack</span></button>
+              <button class="fmx-sc" data-sc="test" aria-pressed="false">📝 Math test<span class="d">starts 2 hours after your snack</span></button>
+              <button class="fmx-sc" data-sc="dinner" aria-pressed="false">🕔 Long afternoon<span class="d">dinner is 3 hours away</span></button>
+            </div>
+          </div>
+          <div class="fmx-group">
+            <span class="fmx-lbl">2 · Choose your fuel</span>
+            <div class="fmx-opts">
+              <button class="fmx-f" data-f="candy" aria-pressed="false">🍫 Candy bar<span class="d">fast sugar</span></button>
+              <button class="fmx-f" data-f="applepb" aria-pressed="false">🍎 Apple + peanut butter<span class="d">fruit + protein + fiber</span></button>
+              <button class="fmx-f" data-f="sandwich" aria-pressed="false">🥪 Whole-grain sandwich + milk<span class="d">grains + protein + dairy</span></button>
+              <button class="fmx-f" data-f="water" aria-pressed="false">💧 Just water<span class="d">hydration only</span></button>
+            </div>
+          </div>
+          <div class="fmx-group">
+            <span class="fmx-lbl">3 · Predict the energy line</span>
+            <div class="fmx-opts">
+              <button class="fmx-p" data-p="spike" aria-pressed="false">🎢 Quick spike, then a crash</button>
+              <button class="fmx-p" data-p="steady" aria-pressed="false">📈 Steady energy that lasts</button>
+              <button class="fmx-p" data-p="empty" aria-pressed="false">🪫 Barely any fuel at all</button>
+            </div>
+          </div>
+          <button class="fmx-run" disabled>RUN THE FUEL 🔋</button>
+        </div>
+        <svg class="fmx-scene" viewBox="0 0 800 360" role="img" aria-label="A drawn scene: a kid at a snack counter on the left next to a fuel tank gauge, and an energy graph on the right that traces how the chosen snack's energy rises and falls over three hours">
+          <defs>
+            <linearGradient id="fmxSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#dff2fb"/><stop offset="1" stop-color="#f7fcff"/>
+            </linearGradient>
+            <linearGradient id="fmxShirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#2fa6c9"/>
+            </linearGradient>
+            <linearGradient id="fmxCounter" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e9dcc8"/><stop offset="1" stop-color="#d4c2a4"/>
+            </linearGradient>
+            <linearGradient id="fmxFuel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#9ad65e"/><stop offset="1" stop-color="#76C043"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="800" height="360" fill="url(#fmxSky)"/>
+          <!-- kid, waist-up, picture-book -->
+          <circle id="fmxGlow" cx="125" cy="180" r="110" fill="#F78F1E" opacity="0.08"/>
+          <g>
+            <!-- torso -->
+            <path d="M78 310 L82 190 Q84 158 125 154 Q166 158 168 190 L172 310 Z" fill="url(#fmxShirt)"/>
+            <!-- collar shadow -->
+            <path d="M104 158 Q125 172 146 158 L146 166 Q125 180 104 166 Z" fill="#1f86a6"/>
+            <!-- near arm, resting on counter toward the plate -->
+            <path d="M160 180 Q196 206 206 262 L190 268 Q178 220 150 200 Z" fill="url(#fmxShirt)"/>
+            <circle cx="198" cy="266" r="10" fill="#e8b88a"/>
+            <!-- far arm, down at side -->
+            <path d="M88 182 Q70 220 72 280 L88 282 Q88 228 100 198 Z" fill="#2fa6c9"/>
+            <circle cx="80" cy="284" r="9" fill="#e8b88a"/>
+            <!-- neck -->
+            <rect x="115" y="134" width="20" height="26" rx="8" fill="#e8b88a"/>
+            <!-- head -->
+            <circle cx="125" cy="108" r="30" fill="#f0c296"/>
+            <!-- hair -->
+            <path d="M95 104 Q95 74 125 74 Q155 74 155 104 Q148 88 125 88 Q102 88 95 104 Z" fill="#5a4632"/>
+            <!-- ear -->
+            <circle cx="96" cy="110" r="5" fill="#e8b88a"/>
+            <!-- eyes -->
+            <circle cx="114" cy="106" r="3" fill="#3d3731"/>
+            <circle cx="136" cy="106" r="3" fill="#3d3731"/>
+            <!-- mouth (JS swaps happy / flat / droop) -->
+            <path id="fmxMouth" d="M113 121 H137" fill="none" stroke="#3d3731" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <!-- counter with plate -->
+          <rect x="20" y="300" width="270" height="40" rx="8" fill="url(#fmxCounter)"/>
+          <ellipse cx="206" cy="300" rx="42" ry="10" fill="#ffffff" stroke="#c9bda8" stroke-width="2"/>
+          <text id="fmxSnack" x="206" y="292" text-anchor="middle" font-size="26">🍽️</text>
+          <!-- fuel tank gauge -->
+          <rect x="246" y="84" width="40" height="200" rx="10" fill="#ffffff" stroke="#0E5568" stroke-width="3"/>
+          <rect id="fmxTankFill" x="250" y="246" width="32" height="34" rx="6" fill="url(#fmxFuel)"/>
+          <text x="266" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#0E5568">FUEL</text>
+          <!-- energy graph -->
+          <rect x="320" y="50" width="462" height="272" rx="14" fill="#ffffff" stroke="#d8cfc4" stroke-width="2"/>
+          <rect id="fmxWindow" x="366" y="60" width="110" height="250" fill="#0E5568" opacity="0"/>
+          <text id="fmxWindowLbl" x="0" y="78" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0E5568" opacity="0"></text>
+          <line x1="330" y1="310" x2="770" y2="310" stroke="#8a7f73" stroke-width="2"/>
+          <line x1="330" y1="310" x2="330" y2="60" stroke="#8a7f73" stroke-width="2"/>
+          <line x1="330" y1="160" x2="770" y2="160" stroke="#d8cfc4" stroke-width="1" stroke-dasharray="5 6"/>
+          <text x="326" y="156" text-anchor="end" font-size="11" fill="#8a7f73">high</text>
+          <text x="330" y="330" text-anchor="middle" font-size="12" font-weight="700" fill="#5a5047">snack</text>
+          <text x="477" y="330" text-anchor="middle" font-size="12" font-weight="700" fill="#5a5047">1 hr</text>
+          <text x="624" y="330" text-anchor="middle" font-size="12" font-weight="700" fill="#5a5047">2 hr</text>
+          <text x="770" y="330" text-anchor="middle" font-size="12" font-weight="700" fill="#5a5047">3 hr</text>
+          <text x="550" y="46" text-anchor="middle" font-size="13" font-weight="800" fill="#5a5047">YOUR ENERGY OVER 3 HOURS</text>
+          <path id="fmxLine" d="" fill="none" stroke="#F78F1E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="fmxDot" cx="330" cy="260" r="6" fill="#F78F1E" opacity="0"/>
+        </svg>
+        <div class="fmx-fb" aria-live="polite">Pick a plan, a fuel, and a prediction — then run it.</div>
+        <div class="fmx-score" aria-live="polite">Fuels tested: 0 of 4 · Runs: 0</div>
+        <div class="fmx-done">🏅 Lab passed! You tested every fuel and saw it with your own eyes: no single food does every job. Fast sugar spikes and crashes, protein and fiber steady the line, grains keep it going, and water keeps the machine cool — but water isn't fuel. That's why a balanced snack mixes food groups.</div>
+        <button class="reset fmx-reset">Start over</button>
+      </div>
+    </section>
+
     <!-- CHECKPOINT 4 -->
     <section class="section" id="cp4">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Checkpoint 4 · Why it's fun</span>
@@ -313,5 +422,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="week-11-nutrition-lab.js"></script>
 </body>
 </html>

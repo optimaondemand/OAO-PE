@@ -1,0 +1,21 @@
+/* Fuel Mix Lab · Week 11 Nutrition · shares the pe-studio look */
+.fmxlab .card{overflow:hidden}
+.fmxlab .fmx-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:6px 0 10px}
+.fmxlab .fmx-group{min-width:210px;flex:1}
+.fmxlab .fmx-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.fmxlab .fmx-opts{display:flex;gap:8px;flex-wrap:wrap}
+.fmxlab .fmx-sc,.fmxlab .fmx-f,.fmxlab .fmx-p{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s;text-align:left}
+.fmxlab .fmx-sc[aria-pressed="true"]{border-color:#0E5568;background:#eaf5f7;box-shadow:0 2px 0 #0E5568}
+.fmxlab .fmx-f[aria-pressed="true"]{border-color:#F78F1E;background:#fef4e8;box-shadow:0 2px 0 #F78F1E}
+.fmxlab .fmx-p[aria-pressed="true"]{border-color:#A53E97;background:#f9effa;box-shadow:0 2px 0 #A53E97}
+.fmxlab .fmx-sc .d,.fmxlab .fmx-f .d,.fmxlab .fmx-p .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.fmxlab .fmx-run{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#76C043;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #4f8b26;transition:transform .1s;align-self:center}
+.fmxlab .fmx-run:active{transform:translateY(3px)}
+.fmxlab .fmx-run:disabled{opacity:.5;cursor:default}
+.fmxlab svg.fmx-scene{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.fmxlab .fmx-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.fmxlab .fmx-fb.good{border-color:#76C043;background:#f3f8ef}
+.fmxlab .fmx-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #76C043;background:#f3f8ef;font-weight:700}
+.fmxlab .fmx-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+.fmxlab .fmx-reset{margin-top:10px}
+@media (prefers-reduced-motion: reduce){.fmxlab *{transition:none!important}}

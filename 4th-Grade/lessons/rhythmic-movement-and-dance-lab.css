@@ -1,0 +1,32 @@
+/* Choreo Composer lab · Unit 1.14 · Rhythmic Movement & Dance · shares the pe-studio look */
+.rmlab .card{overflow:hidden}
+.rmlab .rmlab-ctl{display:flex;flex-direction:column;gap:14px;margin:6px 0 10px}
+.rmlab .rmlab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.rmlab .rmlab-moves{display:flex;gap:8px;flex-wrap:wrap}
+.rmlab .rmlab-mv{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s}
+.rmlab .rmlab-mv:hover{border-color:#A53E97}
+.rmlab .rmlab-mv .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.rmlab .rmlab-counts{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:560px}
+.rmlab .rmlab-slot{font:inherit;cursor:pointer;border:2px dashed #d8cfc4;background:#fdfaf6;border-radius:12px;padding:6px 2px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:all .15s}
+.rmlab .rmlab-slot .n{font-size:11px;font-weight:800;color:#8a7f73}
+.rmlab .rmlab-slot .m{font-size:20px;line-height:1;min-height:22px}
+.rmlab .rmlab-slot.filled{border-style:solid;border-color:#A53E97;background:#faf0f8}
+.rmlab .rmlab-slot.playing{border-color:#F78F1E;background:#fff4e6;transform:translateY(-2px)}
+.rmlab .rmlab-row{display:flex;gap:24px;flex-wrap:wrap}
+.rmlab .rmlab-tempos,.rmlab .rmlab-preds{display:flex;gap:8px;flex-wrap:wrap}
+.rmlab .rmlab-tp,.rmlab .rmlab-pr{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s}
+.rmlab .rmlab-tp .d,.rmlab .rmlab-pr .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.rmlab .rmlab-tp[aria-pressed="true"]{border-color:#F78F1E;background:#fff4e6;box-shadow:0 2px 0 #F78F1E}
+.rmlab .rmlab-pr[aria-pressed="true"]{border-color:#A53E97;background:#faf0f8;box-shadow:0 2px 0 #A53E97}
+.rmlab .rmlab-btns{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rmlab .rmlab-play{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#A53E97;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #6e2363;transition:transform .1s}
+.rmlab .rmlab-play:active{transform:translateY(3px)}
+.rmlab .rmlab-play:disabled{opacity:.5;cursor:default}
+.rmlab .rmlab-clear{font:inherit;font-weight:700;font-size:13px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:999px;padding:8px 16px;color:#5a5047}
+.rmlab svg.rmlab-stage{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.rmlab .rmlab-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.rmlab .rmlab-fb.hit{border-color:#76C043;background:#f3f8ef}
+.rmlab .rmlab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #76C043;background:#f3f8ef;font-weight:700}
+.rmlab .rmlab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+@media (max-width:560px){.rmlab .rmlab-counts{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion: reduce){.rmlab *{transition:none!important}}

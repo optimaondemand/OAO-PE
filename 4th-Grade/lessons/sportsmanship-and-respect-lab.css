@@ -1,0 +1,23 @@
+/* Game Moment Lab · Unit 1.11 Sportsmanship & Respect · shares the pe-studio look */
+.smlab .card{overflow:hidden}
+.smlab svg.smlab-scene{display:block;width:100%;height:auto;border-radius:14px;margin:10px 0 12px}
+.smlab .smlab-track{font-size:12.5px;font-weight:800;color:#8a7f73;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.smlab .smlab-moment{display:none}
+.smlab .smlab-moment.on{display:block}
+.smlab .smlab-scene-txt{font-weight:700;font-size:16px;line-height:1.5;padding:10px 14px;border-left:4px solid #0E5568;background:#f2f8f9;border-radius:0 12px 12px 0;margin:0 0 10px}
+.smlab .smlab-calls{display:flex;flex-direction:column;gap:8px}
+.smlab .smlab-calls button{font:inherit;font-weight:700;font-size:15px;text-align:left;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:10px 14px;transition:border-color .15s,background .15s}
+.smlab .smlab-calls button:hover{border-color:#0E5568}
+.smlab .smlab-calls button[aria-pressed="true"]{border-color:#D96A4B;background:#fdf1ec;box-shadow:0 2px 0 #D96A4B}
+.smlab .smlab-calls button:disabled{opacity:.55;cursor:default}
+.smlab .smlab-fb{min-height:48px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.5}
+.smlab .smlab-fb.good{border-color:#76C043;background:#f3f8ef}
+.smlab .smlab-fb.bad{border-color:#F78F1E;background:#fef6ec}
+.smlab .smlab-next,.smlab .smlab-again,.smlab .smlab-reset{display:none;font:inherit;font-weight:800;font-size:15px;cursor:pointer;border:none;color:#fff;background:#0E5568;border-radius:999px;padding:10px 26px;margin-top:12px;box-shadow:0 4px 0 #082f3a;transition:transform .1s}
+.smlab .smlab-again{background:#F78F1E;box-shadow:0 4px 0 #b5620a}
+.smlab .smlab-next:active,.smlab .smlab-again:active,.smlab .smlab-reset:active{transform:translateY(3px)}
+.smlab .smlab-next.on,.smlab .smlab-again.on,.smlab .smlab-reset.on{display:inline-block}
+.smlab .smlab-reset{background:#8a7f73;box-shadow:0 4px 0 #5a5047;margin-left:8px}
+.smlab .smlab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #76C043;background:#f3f8ef;font-weight:700;line-height:1.5}
+.smlab .smlab-done.on{display:block}
+@media (prefers-reduced-motion: reduce){.smlab *{transition:none!important}}

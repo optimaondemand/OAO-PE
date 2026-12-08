@@ -6,6 +6,7 @@
 <title>Mission: Move! — Sportsmanship &amp; Respect</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="sportsmanship-and-respect-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-u111">
 <script src="pe-intro.js"
@@ -225,6 +226,151 @@
       </div>
     </section>
 
+    <!-- GAME MOMENT LAB -->
+    <section class="section smlab" id="lab-game-moment">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 10h.01M15 10h.01"/></svg>Coach's Lab · One game, four moments, your calls</span>
+      <h2>Game Moment Lab</h2>
+      <div class="card">
+        <p>You're playing one full game with your team — and four tricky moments are coming. For each one, <strong>pick your response first</strong>, then watch the team: your choice changes their faces, their <strong>Team Energy</strong>, and whether the game keeps flowing. Find the <strong>champion call</strong> in all four moments to pass the lab.</p>
+        <svg class="smlab-scene" viewBox="0 0 800 340" role="img" aria-label="A drawn gym scene: three teammates seen from the waist up behind a bench, a scoreboard on the wall, a basketball on the floor, and a Team Energy gauge on the right">
+          <defs>
+            <linearGradient id="smlabWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cfe8f3"/><stop offset="1" stop-color="#eaf5fa"/>
+            </linearGradient>
+            <linearGradient id="smlabFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e3b36e"/><stop offset="1" stop-color="#c8924e"/>
+            </linearGradient>
+            <linearGradient id="smlabBench" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a9763f"/><stop offset="1" stop-color="#8a5c2c"/>
+            </linearGradient>
+            <radialGradient id="smlabBallG" cx=".35" cy=".3" r="1">
+              <stop offset="0" stop-color="#fb9a4b"/><stop offset=".7" stop-color="#e2731f"/><stop offset="1" stop-color="#b85812"/>
+            </radialGradient>
+            <linearGradient id="smlabBoard" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b2d5e"/><stop offset="1" stop-color="#0E1C42"/>
+            </linearGradient>
+          </defs>
+          <!-- gym wall, window band, floor -->
+          <rect width="800" height="262" fill="url(#smlabWall)"/>
+          <g fill="#ffffff" opacity=".55">
+            <rect x="300" y="26" width="92" height="52" rx="6"/><rect x="412" y="26" width="92" height="52" rx="6"/><rect x="524" y="26" width="92" height="52" rx="6"/>
+          </g>
+          <rect y="262" width="800" height="78" fill="url(#smlabFloor)"/>
+          <path d="M0 268 H800" stroke="#a5713a" stroke-width="2" opacity=".6"/>
+          <path d="M60 340 Q 70 290 120 286 H0 V340 Z" fill="#ffffff" opacity=".12"/>
+          <!-- scoreboard -->
+          <g>
+            <rect x="42" y="26" width="196" height="76" rx="10" fill="url(#smlabBoard)"/>
+            <rect x="48" y="32" width="184" height="64" rx="7" fill="none" stroke="#55C8E8" stroke-width="2" opacity=".6"/>
+            <text x="140" y="58" text-anchor="middle" font-family="inherit" font-size="15" font-weight="800" fill="#55C8E8" letter-spacing="2">YOUR GAME</text>
+            <text id="smlabStatus" x="140" y="84" text-anchor="middle" font-family="inherit" font-size="18" font-weight="800" fill="#76C043" letter-spacing="2">GAME ON</text>
+          </g>
+          <!-- team energy gauge -->
+          <g>
+            <text x="728" y="100" text-anchor="middle" font-family="inherit" font-size="12" font-weight="800" fill="#0E5568" letter-spacing="1">TEAM</text>
+            <text x="728" y="114" text-anchor="middle" font-family="inherit" font-size="12" font-weight="800" fill="#0E5568" letter-spacing="1">ENERGY</text>
+            <rect x="714" y="122" width="28" height="182" rx="12" fill="#ffffff" stroke="#b9c6d3" stroke-width="2"/>
+            <rect id="smlabFill" x="718" y="195" width="20" height="105" rx="9" fill="#76C043"/>
+            <text id="smlabPct" x="728" y="322" text-anchor="middle" font-family="inherit" font-size="14" font-weight="800" fill="#0E5568">60</text>
+          </g>
+          <!-- teammates (waist-up behind the bench) -->
+          <g id="smlabKid1">
+            <path d="M296 296 V236 Q296 214 316 212 L344 212 Q364 214 364 236 V296 Z" fill="#76C043"/>
+            <path d="M300 228 Q292 258 294 292" stroke="#c98a5e" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <path d="M360 228 Q368 258 366 292" stroke="#c98a5e" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <rect x="324" y="194" width="12" height="16" rx="4" fill="#c98a5e"/>
+            <circle cx="330" cy="175" r="19" fill="#d99a6c"/>
+            <path d="M311 172 A19 19 0 0 1 349 172 L349 166 Q330 148 311 166 Z" fill="#4a3220"/>
+            <circle cx="323" cy="173" r="1.9" fill="#2e2317"/><circle cx="337" cy="173" r="1.9" fill="#2e2317"/>
+            <path id="smlabK1h" d="M323 182 Q330 189 337 182" stroke="#2e2317" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path id="smlabK1n" d="M324 184 H336" stroke="#2e2317" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+            <path id="smlabK1s" d="M323 186 Q330 180 337 186" stroke="#2e2317" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+          </g>
+          <g id="smlabKid2">
+            <path d="M396 296 V236 Q396 214 416 212 L444 212 Q464 214 464 236 V296 Z" fill="#55C8E8"/>
+            <path d="M400 228 Q392 258 394 292" stroke="#8d5a3b" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <path d="M460 228 Q468 258 466 292" stroke="#8d5a3b" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <rect x="424" y="194" width="12" height="16" rx="4" fill="#8d5a3b"/>
+            <circle cx="430" cy="175" r="19" fill="#9c6a45"/>
+            <path d="M411 174 A19 19 0 0 1 449 174 L449 164 Q446 152 430 152 Q414 152 411 164 Z" fill="#1d1510"/>
+            <circle cx="414" cy="160" r="6" fill="#1d1510"/><circle cx="446" cy="160" r="6" fill="#1d1510"/><circle cx="430" cy="154" r="6" fill="#1d1510"/>
+            <circle cx="423" cy="173" r="1.9" fill="#1d1510"/><circle cx="437" cy="173" r="1.9" fill="#1d1510"/>
+            <path id="smlabK2h" d="M423 182 Q430 189 437 182" stroke="#1d1510" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path id="smlabK2n" d="M424 184 H436" stroke="#1d1510" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+            <path id="smlabK2s" d="M423 186 Q430 180 437 186" stroke="#1d1510" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+          </g>
+          <g id="smlabKid3">
+            <path d="M496 296 V236 Q496 214 516 212 L544 212 Q564 214 564 236 V296 Z" fill="#F78F1E"/>
+            <path d="M500 228 Q492 258 494 292" stroke="#e8b48c" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <path d="M560 228 Q568 258 566 292" stroke="#e8b48c" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <rect x="524" y="194" width="12" height="16" rx="4" fill="#e8b48c"/>
+            <circle cx="530" cy="175" r="19" fill="#f2c09a"/>
+            <path d="M511 172 A19 19 0 0 1 549 172 L549 165 Q530 146 511 165 Z" fill="#8a4a1f"/>
+            <circle cx="512" cy="156" r="7" fill="#8a4a1f"/><circle cx="548" cy="156" r="7" fill="#8a4a1f"/>
+            <circle cx="523" cy="173" r="1.9" fill="#4a2a12"/><circle cx="537" cy="173" r="1.9" fill="#4a2a12"/>
+            <path id="smlabK3h" d="M523 182 Q530 189 537 182" stroke="#4a2a12" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path id="smlabK3n" d="M524 184 H536" stroke="#4a2a12" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+            <path id="smlabK3s" d="M523 186 Q530 180 537 186" stroke="#4a2a12" stroke-width="2" fill="none" stroke-linecap="round" opacity="0"/>
+          </g>
+          <!-- bench in front of the team -->
+          <g>
+            <rect x="272" y="296" width="316" height="13" rx="6" fill="url(#smlabBench)"/>
+            <rect x="286" y="309" width="10" height="22" rx="3" fill="#6e4722"/>
+            <rect x="564" y="309" width="10" height="22" rx="3" fill="#6e4722"/>
+            <ellipse cx="430" cy="333" rx="160" ry="6" fill="#1a365d" opacity=".12"/>
+          </g>
+          <!-- basketball -->
+          <g>
+            <ellipse id="smlabBallSh" cx="650" cy="325" rx="16" ry="4.5" fill="#1a365d" opacity=".22"/>
+            <g id="smlabBallG2">
+              <circle id="smlabBall" cx="650" cy="308" r="14" fill="url(#smlabBallG)" stroke="#8c4210" stroke-width="1.4"/>
+              <path id="smlabBallL1" d="M636 308 H664 M650 294 V322 M640 298 Q650 308 640 318 M660 298 Q650 308 660 318" stroke="#8c4210" stroke-width="1.4" fill="none"/>
+            </g>
+          </g>
+        </svg>
+        <div class="smlab-track">Moment 1 of 4 · Champion calls found: 0</div>
+        <div class="smlab-moments">
+          <div class="smlab-moment on" data-m="0">
+            <p class="smlab-scene-txt">Second quarter. The ref calls a foul on you — and you're <em>sure</em> you didn't touch anyone. Your whole team is watching how you react.</p>
+            <div class="smlab-calls">
+              <button data-kind="bad" aria-pressed="false">Yell "That's not fair!" and stomp back down the court</button>
+              <button data-kind="best" aria-pressed="false">Hand the ball over, take one slow breath, and get back on defense</button>
+              <button data-kind="mid" aria-pressed="false">Say nothing — but glare at the ref for the rest of the game</button>
+            </div>
+          </div>
+          <div class="smlab-moment" data-m="1">
+            <p class="smlab-scene-txt">Tie game. Your teammate drops an easy pass and the other team scores off it. He's staring at the floor.</p>
+            <div class="smlab-calls">
+              <button data-kind="mid" aria-pressed="false">Say nothing and just jog back to your spot</button>
+              <button data-kind="bad" aria-pressed="false">Throw your hands up: "How did you drop THAT?"</button>
+              <button data-kind="best" aria-pressed="false">Tap him on the shoulder: "Shake it off — the next one's yours"</button>
+            </div>
+          </div>
+          <div class="smlab-moment" data-m="2">
+            <p class="smlab-scene-txt">You're ahead 12–2. Your team starts doing a victory dance after every single point, and the other team looks miserable.</p>
+            <div class="smlab-calls">
+              <button data-kind="best" aria-pressed="false">Say "let's cool the dances and just play" — and pass to the teammate who hasn't scored yet</button>
+              <button data-kind="mid" aria-pressed="false">Keep playing hard and pretend you don't notice the other team</button>
+              <button data-kind="bad" aria-pressed="false">Join in with the biggest dance yet — you're winning, after all</button>
+            </div>
+          </div>
+          <div class="smlab-moment" data-m="3">
+            <p class="smlab-scene-txt">Final whistle — your team lost. Cones and balls are scattered everywhere, and the winners are walking over to shake hands.</p>
+            <div class="smlab-calls">
+              <button data-kind="mid" aria-pressed="false">Shake hands quickly, then head out and let someone else clean up</button>
+              <button data-kind="best" aria-pressed="false">Say "good game" like you mean it — then help gather the cones and balls</button>
+              <button data-kind="bad" aria-pressed="false">Kick a cone out of your way on the walk to the door</button>
+            </div>
+          </div>
+        </div>
+        <div class="smlab-fb" aria-live="polite">Read the moment, then make your call. Predict first: what will your choice do to the team's energy?</div>
+        <button class="smlab-again">Try this moment again</button>
+        <button class="smlab-next">Next moment ▶</button>
+        <button class="smlab-reset">Play the game again</button>
+        <div class="smlab-done">🏆 <strong>Lab passed — four champion calls!</strong> Notice what happened: you never touched the ball differently, yet the whole game changed. That's the big idea in action — <em>your sportsmanship is contagious.</em> Calm spreads, kindness spreads… and so do yelling and groaning. At your next PE class, you get to pick which one spreads from you.</div>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Your sportsmanship vocabulary · tap to flip</span>
@@ -272,5 +418,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="sportsmanship-and-respect-lab.js"></script>
 </body>
 </html>

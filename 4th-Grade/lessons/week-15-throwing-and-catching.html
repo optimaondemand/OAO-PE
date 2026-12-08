@@ -6,6 +6,7 @@
 <title>Mission: Move! — Week 15: Throwing &amp; Catching</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="week-15-throwing-and-catching-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-w15">
 <script src="pe-intro.js"
@@ -237,6 +238,164 @@
       </div>
     </section>
 
+    <!-- THROW TUNER LAB -->
+    <section class="section twlab" id="lab-throw-tuner">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>Coach's Lab · Tune a throw, earn the catch</span>
+      <h2>Throw Tuner</h2>
+      <div class="card">
+        <p>Your partner is waiting <strong>20 steps away</strong>, hands up and ready. Build your throw from the cues in Checkpoints 2 and 3: pick your <strong>step</strong>, pick your <strong>follow-through</strong>, set your <strong>power</strong> — then <em>predict where the ball will go</em> before you let it fly. Land one perfect catch (and test at least 4 different throws) to pass the lab.</p>
+        <div class="tw-ctl">
+          <div class="tw-group">
+            <span class="tw-lbl">1 · Which foot steps toward the target?</span>
+            <div class="tw-opts">
+              <button class="tw-opt" data-f="same" aria-pressed="false">🦶 Same foot<span class="d">same side as throwing arm</span></button>
+              <button class="tw-opt" data-f="opp" aria-pressed="false">🦶 Opposite foot<span class="d">other side from throwing arm</span></button>
+            </div>
+          </div>
+          <div class="tw-group">
+            <span class="tw-lbl">2 · What does your arm do at the end?</span>
+            <div class="tw-opts">
+              <button class="tw-opt" data-fl="stop" aria-pressed="false">✋ Stop at release<span class="d">arm freezes when the ball leaves</span></button>
+              <button class="tw-opt" data-fl="through" aria-pressed="false">🌊 Follow through<span class="d">arm keeps swinging past the target</span></button>
+            </div>
+          </div>
+          <div class="tw-group">
+            <span class="tw-lbl">3 · Set your power: <span class="tw-pow">5</span> / 10</span>
+            <input type="range" id="twPow" min="1" max="10" value="5" aria-label="Throw power from 1 to 10"/>
+          </div>
+        </div>
+        <div class="tw-predict">
+          <span class="tw-lbl">4 · Predict first — where will this throw go?</span>
+          <div class="tw-opts">
+            <button class="tw-p" data-p="catch" aria-pressed="false">🎯 Right into the catcher's hands</button>
+            <button class="tw-p" data-p="short" aria-pressed="false">🐢 Drops short</button>
+            <button class="tw-p" data-p="long" aria-pressed="false">🚀 Sails over their head</button>
+            <button class="tw-p" data-p="drift" aria-pressed="false">🌀 Drifts off to the side</button>
+          </div>
+        </div>
+        <button class="tw-throw" disabled>THROW 🥎</button>
+        <svg class="tw-field" viewBox="0 0 800 360" role="img" aria-label="A drawn practice field seen from the side: a thrower in an orange jersey on the left, wound up with a ball, and a catcher in a teal jersey twenty steps to the right with both hands raised and ready">
+          <defs>
+            <linearGradient id="twSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8ecdf2"/><stop offset=".65" stop-color="#c8e8f9"/><stop offset="1" stop-color="#eaf7fd"/>
+            </linearGradient>
+            <linearGradient id="twGr" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#90c94c"/><stop offset="1" stop-color="#58982d"/>
+            </linearGradient>
+            <linearGradient id="twHill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a8d66b"/><stop offset="1" stop-color="#8bc24f"/>
+            </linearGradient>
+            <radialGradient id="twB" cx=".35" cy=".28" r="1.05">
+              <stop offset="0" stop-color="#fffbe8"/><stop offset=".6" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d9ab4e"/>
+            </radialGradient>
+            <linearGradient id="twSun" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd166"/>
+            </linearGradient>
+          </defs>
+          <!-- sky, sun, clouds -->
+          <rect width="800" height="268" fill="url(#twSky)"/>
+          <circle cx="92" cy="54" r="28" fill="url(#twSun)"/>
+          <circle cx="92" cy="54" r="40" fill="#ffd166" opacity=".18"/>
+          <g fill="#ffffff">
+            <g opacity=".95"><ellipse cx="560" cy="58" rx="46" ry="15"/><ellipse cx="594" cy="48" rx="30" ry="13"/><ellipse cx="528" cy="50" rx="24" ry="11"/></g>
+            <g opacity=".75"><ellipse cx="300" cy="36" rx="32" ry="10"/><ellipse cx="324" cy="29" rx="20" ry="8"/></g>
+            <g opacity=".55"><ellipse cx="710" cy="100" rx="26" ry="8"/></g>
+          </g>
+          <!-- distant treeline -->
+          <g>
+            <path d="M0 268 Q 130 238 280 260 Q 430 234 580 258 Q 700 240 800 262 V 268 Z" fill="url(#twHill)"/>
+            <g fill="#4e8c3a">
+              <ellipse cx="220" cy="248" rx="26" ry="18"/><ellipse cx="256" cy="254" rx="18" ry="13"/>
+              <ellipse cx="470" cy="246" rx="24" ry="16"/><ellipse cx="505" cy="252" rx="16" ry="11"/>
+              <ellipse cx="740" cy="250" rx="22" ry="15"/>
+            </g>
+            <g fill="#3f7230">
+              <rect x="217" y="258" width="6" height="10" rx="2"/><rect x="467" y="256" width="6" height="10" rx="2"/><rect x="737" y="258" width="5" height="9" rx="2"/>
+            </g>
+          </g>
+          <!-- grass with mowing stripes -->
+          <rect y="268" width="800" height="92" fill="url(#twGr)"/>
+          <g fill="#ffffff" opacity=".06">
+            <path d="M40 268 H200 L170 360 H20 Z"/><path d="M360 268 H500 L480 360 H330 Z"/><path d="M640 268 H780 L800 360 H620 Z"/>
+          </g>
+          <path d="M0 268 H800" stroke="#cfe9b8" stroke-width="2" opacity=".7"/>
+          <!-- distance sign -->
+          <g text-anchor="middle" font-family="inherit" font-weight="800">
+            <rect x="606" y="332" width="84" height="20" rx="10" fill="#ffffff" opacity=".85"/>
+            <text x="648" y="346" font-size="12" fill="#4e6e33">20 steps away</text>
+          </g>
+          <!-- thrower: orange jersey, side view, wound up -->
+          <g>
+            <ellipse cx="130" cy="312" rx="27" ry="6" fill="#1a365d" opacity=".18"/>
+            <!-- back leg (push-off) -->
+            <path d="M124 262 q-8 18 -16 40" stroke="#1d3f63" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M104 304 q7 5 15 3" stroke="#2d3748" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <!-- front leg (stepping toward target) -->
+            <path d="M132 262 q10 16 18 40" stroke="#1d3f63" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M146 304 q8 4 16 1" stroke="#2d3748" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <!-- torso: jersey -->
+            <path d="M116 220 q14 -7 26 -1 q6 22 2 44 q-16 5 -30 0 q-3 -22 2 -43 z" fill="#F78F1E"/>
+            <path d="M118 236 h24" stroke="#d97810" stroke-width="3" opacity=".6"/>
+            <!-- front arm pointing at the target -->
+            <path d="M138 228 q16 2 30 6" stroke="#f2c79a" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <!-- throwing arm wound up behind and above -->
+            <path d="M128 222 Q112 202 118 184 Q134 166 158 172" stroke="#f2c79a" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <circle cx="162" cy="174" r="6" fill="#f2c79a"/>
+            <!-- neck + head, facing the target -->
+            <rect x="130" y="206" width="9" height="12" rx="4" fill="#f2c79a"/>
+            <circle cx="136" cy="196" r="14" fill="#f2c79a"/>
+            <path d="M122 194 a14 14 0 0 1 28 -1 l-2 -3 q-12 -10 -24 -1 z" fill="#5a3b22"/>
+            <circle cx="143" cy="194" r="1.8" fill="#2d3748"/>
+            <path d="M145 200 q2 1 4 0" stroke="#2d3748" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- catcher: teal jersey, side view, hands up -->
+          <g>
+            <ellipse cx="648" cy="312" rx="27" ry="6" fill="#1a365d" opacity=".18"/>
+            <!-- legs, slightly bent and ready -->
+            <path d="M642 262 q-6 18 -8 40" stroke="#1d3f63" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M624 304 q7 5 15 2" stroke="#2d3748" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M656 262 q6 18 8 40" stroke="#1d3f63" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M658 304 q8 4 16 1" stroke="#2d3748" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <!-- torso: jersey -->
+            <path d="M636 220 q14 -7 26 -1 q5 22 2 44 q-16 5 -30 0 q-3 -22 2 -43 z" fill="#0E5568"/>
+            <path d="M638 236 h24" stroke="#0a4150" stroke-width="3" opacity=".6"/>
+            <!-- arms up, reaching toward the ball (default pose) -->
+            <g id="twArmsUp" style="opacity:1">
+              <path d="M640 226 q-10 -14 -12 -30" stroke="#e8b48a" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <circle cx="628" cy="193" r="6" fill="#e8b48a"/>
+              <path d="M654 228 q4 -16 0 -34" stroke="#e8b48a" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <circle cx="654" cy="191" r="6" fill="#e8b48a"/>
+            </g>
+            <!-- arms giving with the catch (shown on a perfect catch) -->
+            <g id="twArmsCatch" style="opacity:0">
+              <path d="M640 226 q-6 -10 -1 -24" stroke="#e8b48a" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <circle cx="640" cy="199" r="6" fill="#e8b48a"/>
+              <path d="M654 228 q4 -12 1 -26" stroke="#e8b48a" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <circle cx="656" cy="199" r="6" fill="#e8b48a"/>
+            </g>
+            <!-- neck + head, eyes tracking the ball -->
+            <rect x="642" y="206" width="9" height="12" rx="4" fill="#e8b48a"/>
+            <circle cx="646" cy="196" r="14" fill="#e8b48a"/>
+            <path d="M636 188 q4 -8 14 -8 q10 0 13 9 q-2 7 -3 8 q1 -9 -10 -11 q-9 -2 -14 2 z" fill="#2f2a26"/>
+            <circle cx="638" cy="194" r="1.8" fill="#2d3748"/>
+            <path d="M634 200 q2 1 4 0" stroke="#2d3748" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- catch burst -->
+          <g id="twBurst" style="opacity:0" stroke="#F78F1E" stroke-width="3" stroke-linecap="round">
+            <path d="M648 160 v-12"/><path d="M668 168 l9 -9"/><path d="M628 168 l-9 -9"/>
+            <path d="M674 186 h12"/><path d="M622 186 h-12"/>
+          </g>
+          <!-- ball + its shadow -->
+          <ellipse id="twShadow" cx="168" cy="314" rx="12" ry="4" fill="#1a365d" opacity=".25"/>
+          <circle id="twBall" cx="168" cy="168" r="11" fill="url(#twB)" stroke="#c79440" stroke-width="1.5"/>
+        </svg>
+        <div class="tw-fb" aria-live="polite">Set your throw, make a prediction, then press THROW.</div>
+        <div class="tw-done">🏅 Lab passed! You tuned a throw like a coach: opposite foot to open the hips, follow through past the target, and just enough power — not all of it. That's <strong>control</strong>. Now go try the real thing with a sock ball and a laundry-basket catcher.</div>
+        <div class="tw-score">Throws: 0 · Perfect catches: 0</div>
+        <button class="tw-reset">Reset the lab</button>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Words to know · tap to flip</span>
@@ -285,5 +444,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="week-15-throwing-and-catching-lab.js"></script>
 </body>
 </html>

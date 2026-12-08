@@ -1,0 +1,20 @@
+/* Balance Challenge Lab · Unit 1.15 · shares the pe-studio look */
+.bclab .card{overflow:hidden}
+.bclab .bclab-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:6px 0 10px}
+.bclab .bclab-group{min-width:170px;flex:1}
+.bclab .bclab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.bclab .bclab-opts{display:flex;gap:8px;flex-wrap:wrap}
+.bclab .bclab-opt{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:border-color .15s,background .15s,box-shadow .15s}
+.bclab .bclab-opt[aria-pressed="true"]{border-color:#0E5568;background:#eaf5f7;box-shadow:0 2px 0 #0E5568}
+.bclab .bclab-opt .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.bclab .bclab-pred .bclab-opt[aria-pressed="true"]{border-color:#A53E97;background:#f8edf6;box-shadow:0 2px 0 #A53E97}
+.bclab .bclab-try{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#F78F1E;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #c06a0d;transition:transform .1s}
+.bclab .bclab-try:active{transform:translateY(3px)}
+.bclab .bclab-try:disabled{opacity:.5;cursor:default}
+.bclab svg.bclab-scene{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.bclab .bclab-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.bclab .bclab-fb.good{border-color:#76C043;background:#f3f8ef}
+.bclab .bclab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #76C043;background:#f3f8ef;font-weight:700}
+.bclab .bclab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+.bclab .bclab-reset{margin-top:10px}
+@media (prefers-reduced-motion: reduce){.bclab .bclab-opt,.bclab .bclab-try{transition:none!important}}

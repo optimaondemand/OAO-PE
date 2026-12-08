@@ -1,0 +1,23 @@
+/* Power-Up Planner lab · Week 1 · Why PE matters — shares the pe-studio look */
+.w1lab .card{overflow:hidden}
+.w1lab .w1lab-ctl{display:flex;flex-direction:column;gap:14px;margin:6px 0 10px}
+.w1lab .w1lab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.w1lab .w1lab-moments,.w1lab .w1lab-acts,.w1lab .w1lab-preds{display:flex;gap:8px;flex-wrap:wrap}
+.w1lab .w1lab-m,.w1lab .w1lab-a,.w1lab .w1lab-p{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s;text-align:left}
+.w1lab .w1lab-m .d,.w1lab .w1lab-a .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.w1lab .w1lab-m[aria-pressed="true"]{border-color:#0E5568;background:#eaf5f7;box-shadow:0 2px 0 #0E5568}
+.w1lab .w1lab-a[aria-pressed="true"]{border-color:#F78F1E;background:#fef3e6;box-shadow:0 2px 0 #F78F1E}
+.w1lab .w1lab-p[aria-pressed="true"]{border-color:#A53E97;background:#f9effa;box-shadow:0 2px 0 #A53E97}
+.w1lab .w1lab-acts .w1lab-a{display:none}
+.w1lab .w1lab-acts .w1lab-a.on{display:inline-block}
+.w1lab .w1lab-acts .w1lab-empty{font-size:14px;color:#8a7f73;font-weight:600;padding:8px 2px}
+.w1lab .w1lab-run{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#76C043;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #4f8b26;transition:transform .1s;align-self:flex-start}
+.w1lab .w1lab-run:active{transform:translateY(3px)}
+.w1lab .w1lab-run:disabled{opacity:.5;cursor:default;box-shadow:0 4px 0 #9fb98c}
+.w1lab svg.w1lab-scene{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.w1lab .w1lab-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.w1lab .w1lab-fb.good{border-color:#76C043;background:#f3f8ef}
+.w1lab .w1lab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #76C043;background:#f3f8ef;font-weight:700}
+.w1lab .w1lab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+.w1lab .w1lab-reset{font:inherit;font-weight:700;font-size:13px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:999px;padding:6px 16px;margin-top:10px;color:#5a5047}
+@media (prefers-reduced-motion: reduce){.w1lab *{transition:none!important}}

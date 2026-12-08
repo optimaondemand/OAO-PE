@@ -1,0 +1,24 @@
+/* Space Planner lab · Unit 1.13 · Personal Space & Movement Safety · shares the pe-studio look */
+.psafelab .card{overflow:hidden}
+.psafelab .psl-round{font-weight:800;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:#D96A4B;margin:4px 0 2px}
+.psafelab .psl-scene{font-size:15.5px;line-height:1.5;margin:0 0 12px}
+.psafelab .psl-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:6px 0 10px}
+.psafelab .psl-group{min-width:190px;flex:1}
+.psafelab .psl-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.psafelab .psl-opts{display:flex;gap:8px;flex-wrap:wrap}
+.psafelab .psl-lane,.psafelab .psl-pred{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s}
+.psafelab .psl-lane[aria-pressed="true"]{border-color:#0E5568;background:#eaf4f6;box-shadow:0 2px 0 #0E5568}
+.psafelab .psl-pred[aria-pressed="true"]{border-color:#D96A4B;background:#fdf1ec;box-shadow:0 2px 0 #D96A4B}
+.psafelab .psl-lane .d,.psafelab .psl-pred .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.psafelab .psl-go{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#D96A4B;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #a84a31;transition:transform .1s}
+.psafelab .psl-go:active{transform:translateY(3px)}
+.psafelab .psl-go:disabled{opacity:.5;cursor:default}
+.psafelab svg.psl-gym{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.psafelab .psl-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.psafelab .psl-fb.ok{border-color:#7fb069;background:#f3f8ef}
+.psafelab .psl-fb.bad{border-color:#d98b4b;background:#fdf4ec}
+.psafelab .psl-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+.psafelab .psl-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #7fb069;background:#f3f8ef;font-weight:700}
+.psafelab .psl-reset{font:inherit;font-weight:700;font-size:13px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:999px;padding:6px 16px;margin-top:10px;color:#5a5047}
+.psafelab .psl-reset:hover{border-color:#8a7f73}
+@media (prefers-reduced-motion: reduce){.psafelab *{transition:none!important}}

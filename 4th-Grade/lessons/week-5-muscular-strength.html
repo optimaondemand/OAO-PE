@@ -6,6 +6,7 @@
 <title>Mission: Move! — Week 5: Muscular Strength</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="week-5-muscular-strength-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-w5">
 <script src="pe-intro.js"
@@ -207,6 +208,135 @@
       </div>
     </section>
 
+    <!-- STRENGTH CIRCUIT LAB -->
+    <section class="section mslab" id="lab-strength-circuit">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg>Coach's Lab · Which muscles do the work?</span>
+      <h2>Strength Circuit Lab</h2>
+      <div class="card">
+        <p>Time to use the five strength builders for real. Pick an exercise, then <strong>predict</strong> which muscle groups it makes work by tapping them. Press CHECK and watch the working muscles light up on the athlete. Get a perfect prediction on all five exercises to pass the lab.</p>
+        <div class="mslab-ctl">
+          <div>
+            <span class="mslab-lbl">1 · Pick an exercise</span>
+            <div class="mslab-row">
+              <button class="mslab-ex" data-ex="pushups" aria-pressed="false">🙌 Push-Ups<span class="d">push the floor away</span></button>
+              <button class="mslab-ex" data-ex="squats" aria-pressed="false">🦵 Squats<span class="d">sit down, stand up</span></button>
+              <button class="mslab-ex" data-ex="plank" aria-pressed="false">🪵 Plank<span class="d">hold steady</span></button>
+              <button class="mslab-ex" data-ex="bars" aria-pressed="false">🐒 Playground Bars<span class="d">hang and climb</span></button>
+              <button class="mslab-ex" data-ex="chores" aria-pressed="false">🛍️ Carrying Groceries<span class="d">a long heavy carry</span></button>
+            </div>
+          </div>
+          <div>
+            <span class="mslab-lbl">2 · Predict the working muscles</span>
+            <div class="mslab-row">
+              <button class="mslab-m" data-m="shoulders" aria-pressed="false" disabled>Shoulders</button>
+              <button class="mslab-m" data-m="chest" aria-pressed="false" disabled>Chest</button>
+              <button class="mslab-m" data-m="back" aria-pressed="false" disabled>Back</button>
+              <button class="mslab-m" data-m="core" aria-pressed="false" disabled>Core</button>
+              <button class="mslab-m" data-m="arms" aria-pressed="false" disabled>Arms</button>
+              <button class="mslab-m" data-m="legs" aria-pressed="false" disabled>Legs</button>
+            </div>
+          </div>
+          <button class="mslab-check" disabled>CHECK 💪</button>
+        </div>
+        <svg class="mslab-scene" viewBox="0 0 760 420" role="img" aria-label="A drawn gym scene: a kid athlete standing in side view with six labeled muscle zones — shoulders, chest, back, core, arms, and legs — that light up when checked">
+          <defs>
+            <linearGradient id="msWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eaf6fc"/><stop offset="1" stop-color="#d4ecf7"/>
+            </linearGradient>
+            <linearGradient id="msFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8c893"/><stop offset="1" stop-color="#d3ab6c"/>
+            </linearGradient>
+            <linearGradient id="msShirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fd05c"/><stop offset="1" stop-color="#5fa332"/>
+            </linearGradient>
+            <linearGradient id="msShorts" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1d2f5e"/><stop offset="1" stop-color="#0E1C42"/>
+            </linearGradient>
+            <radialGradient id="msSkin" cx=".4" cy=".35" r="1">
+              <stop offset="0" stop-color="#f6cfa4"/><stop offset="1" stop-color="#e9b480"/>
+            </radialGradient>
+          </defs>
+          <rect x="0" y="0" width="760" height="378" fill="url(#msWall)"/>
+          <rect x="0" y="378" width="760" height="42" fill="url(#msFloor)"/>
+          <rect x="0" y="374" width="760" height="6" fill="#b98f52" opacity=".6"/>
+          <g opacity=".9">
+            <rect x="60" y="64" width="150" height="104" rx="10" fill="#ffffff" stroke="#bcd9e8" stroke-width="3"/>
+            <path d="M135 90 l9 18 20 3 -14 14 3 20 -18 -9 -18 9 3 -20 -14 -14 20 -3 z" fill="#F78F1E"/>
+            <rect x="84" y="140" width="102" height="9" rx="4.5" fill="#55C8E8" opacity=".7"/>
+          </g>
+          <g opacity=".85">
+            <rect x="560" y="80" width="14" height="240" rx="6" fill="#9db7c9"/>
+            <rect x="540" y="96" width="54" height="10" rx="5" fill="#8aa6b8"/>
+            <rect x="540" y="156" width="54" height="10" rx="5" fill="#8aa6b8"/>
+            <rect x="540" y="216" width="54" height="10" rx="5" fill="#8aa6b8"/>
+            <rect x="540" y="276" width="54" height="10" rx="5" fill="#8aa6b8"/>
+          </g>
+          <ellipse cx="383" cy="384" rx="78" ry="10" fill="#0E1C42" opacity=".14"/>
+          <!-- athlete, side view facing right -->
+          <g>
+            <!-- far leg -->
+            <path d="M372 282 L367 330 L361 364" fill="none" stroke="#d9a877" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M372 356 h-22 q-10 0 -10 9 q0 8 9 8 h26 z" fill="#f2f6f9" stroke="#c4cfd8" stroke-width="2"/>
+            <!-- near leg -->
+            <path d="M394 282 L392 330 L397 364" fill="none" stroke="url(#msSkin)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M389 356 h26 q11 0 11 9 q0 8 -9 8 h-30 z" fill="#ffffff" stroke="#c4cfd8" stroke-width="2"/>
+            <path d="M389 368 h36" stroke="#0E1C42" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+            <!-- torso / shirt -->
+            <path d="M368 126 Q357 132 355 150 L354 232 Q354 247 369 248 L398 248 Q411 246 411 232 L411 178 Q414 148 403 134 Q394 125 382 125 Z" fill="url(#msShirt)"/>
+            <!-- shorts -->
+            <path d="M357 242 h50 q5 0 5 7 v31 q0 6 -6 6 h-14 q-4 0 -4 -4 l-2 -16 h-9 l-2 16 q0 4 -4 4 h-14 q-6 0 -6 -6 v-31 q0 -7 6 -7 z" fill="url(#msShorts)"/>
+            <!-- neck + head -->
+            <rect x="375" y="110" width="15" height="20" rx="6" fill="url(#msSkin)"/>
+            <circle cx="385" cy="92" r="27" fill="url(#msSkin)"/>
+            <path d="M358 90 a27 27 0 0 1 54 -4 l-8 1 a19 19 0 0 0 -38 3 z" fill="#5b3a21"/>
+            <circle cx="366" cy="76" r="10" fill="#5b3a21"/>
+            <circle cx="380" cy="95" r="5" fill="#e3a873"/>
+            <circle cx="399" cy="89" r="2.6" fill="#0E1C42"/>
+            <path d="M394 84 q5 -3 9 -1" fill="none" stroke="#5b3a21" stroke-width="2" stroke-linecap="round"/>
+            <path d="M396 103 q6 4 11 -1" fill="none" stroke="#b5733f" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- arm (near) -->
+            <path d="M392 142 L394 196 L404 244" fill="none" stroke="url(#msSkin)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M392 138 L393 168" fill="none" stroke="#5fa332" stroke-width="20" stroke-linecap="round"/>
+            <circle cx="405" cy="249" r="8" fill="url(#msSkin)"/>
+          </g>
+          <!-- muscle zones (lit by the lab script) -->
+          <g aria-hidden="true">
+            <ellipse id="msZ-shoulders" class="mslab-zone" cx="392" cy="143" rx="15" ry="12"/>
+            <ellipse id="msZ-chest" class="mslab-zone" cx="402" cy="170" rx="12" ry="20"/>
+            <ellipse id="msZ-back" class="mslab-zone" cx="362" cy="182" rx="10" ry="38"/>
+            <ellipse id="msZ-core" class="mslab-zone" cx="380" cy="222" rx="18" ry="17"/>
+            <g id="msZ-arms" class="mslab-zone">
+              <ellipse cx="393" cy="180" rx="9" ry="22"/>
+              <ellipse cx="400" cy="222" rx="8" ry="22" transform="rotate(12 400 222)"/>
+            </g>
+            <g id="msZ-legs" class="mslab-zone">
+              <ellipse cx="392" cy="312" rx="10" ry="30"/>
+              <ellipse cx="368" cy="310" rx="9" ry="28"/>
+            </g>
+          </g>
+          <!-- labels -->
+          <g font-family="inherit" font-size="15" font-weight="700" fill="#5a5047" aria-hidden="true">
+            <path d="M470 136 L410 141" stroke="#9db7c9" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+            <text x="476" y="141">shoulders</text>
+            <path d="M470 172 L416 170" stroke="#9db7c9" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+            <text x="476" y="177">chest</text>
+            <path d="M470 234 L410 230" stroke="#9db7c9" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+            <text x="476" y="239">arms</text>
+            <path d="M296 182 L350 182" stroke="#9db7c9" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+            <text x="248" y="187">back</text>
+            <path d="M296 222 L360 222" stroke="#9db7c9" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+            <text x="248" y="227">core</text>
+            <path d="M296 316 L356 312" stroke="#9db7c9" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
+            <text x="248" y="321">legs</text>
+          </g>
+        </svg>
+        <div class="mslab-fb" aria-live="polite">Pick an exercise to start.</div>
+        <div class="mslab-score">Exercises mastered: 0 of 5</div>
+        <div class="mslab-done">🏅 Circuit complete! You predicted every exercise perfectly. You just proved the big idea: strength isn't about size — it's about which muscles work together. Chores, planks, bars, squats, push-ups: your whole-body gym is already attached to you.</div>
+        <div class="actions" style="margin-top:10px"><button class="reset mslab-reset">Start over</button></div>
+      </div>
+    </section>
+
     <!-- CHECKPOINT 4 · STRONG BODY, CONFIDENT MIND -->
     <section class="section" id="cp4">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Checkpoint 4 · Strong body, confident mind</span>
@@ -283,5 +413,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="week-5-muscular-strength-lab.js"></script>
 </body>
 </html>

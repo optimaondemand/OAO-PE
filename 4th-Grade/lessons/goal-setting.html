@@ -6,6 +6,7 @@
 <title>Mission: Move! — Goal Setting &amp; Personal Fitness Plans</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="goal-setting-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-u1gs">
 <script src="pe-intro.js"
@@ -294,6 +295,150 @@
       </div>
     </section>
 
+    <!-- COACH'S LAB: GOAL BUILDER -->
+    <section class="section gslab" id="lab-goal-builder">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 17l5-5 4 3 5-7 4 4"/><path d="M3 21h18"/></svg>Coach's Lab · Build a plan, then watch four weeks play out</span>
+      <h2>Goal Builder Lab</h2>
+      <div class="card">
+        <p>Everything from Checkpoints 1–4, in one machine. Build a plan from three parts, <strong>predict</strong> how the four weeks will go, then press RUN and watch the hiker's trail climb toward the flag — or not. Reach the flag at least once, and test at least three different plans to see <em>why</em> the others fall short.</p>
+        <div class="gslab-ctl">
+          <div class="gslab-group">
+            <span class="gslab-lbl">1 · Pick the goal</span>
+            <div class="gslab-opts">
+              <button class="gslab-opt" data-slot="goal" data-v="clear" aria-pressed="false">🎯 "Hold a plank for 60 seconds by week 4"<span class="d">You can time it</span></button>
+              <button class="gslab-opt" data-slot="goal" data-v="vague" aria-pressed="false">🌫️ "Get better at PE"<span class="d">Sounds nice…</span></button>
+              <button class="gslab-opt" data-slot="goal" data-v="fantasy" aria-pressed="false">🚀 "Do 500 push-ups in a row by week 4"<span class="d">Dream big?</span></button>
+            </div>
+          </div>
+          <div class="gslab-group">
+            <span class="gslab-lbl">2 · Pick how often</span>
+            <div class="gslab-opts">
+              <button class="gslab-opt" data-slot="sched" data-v="habit" aria-pressed="false">📅 10 minutes, four days a week<span class="d">Small and steady</span></button>
+              <button class="gslab-opt" data-slot="sched" data-v="burst" aria-pressed="false">💥 One giant 2-hour Saturday session<span class="d">All at once</span></button>
+              <button class="gslab-opt" data-slot="sched" data-v="whenever" aria-pressed="false">🤷 Whenever I feel like it<span class="d">No schedule</span></button>
+            </div>
+          </div>
+          <div class="gslab-group">
+            <span class="gslab-lbl">3 · Pick the helper &amp; tracking</span>
+            <div class="gslab-opts">
+              <button class="gslab-opt" data-slot="help" data-v="crew" aria-pressed="false">🤝 Sibling times me + I write my best time weekly<span class="d">Helper and journal</span></button>
+              <button class="gslab-opt" data-slot="help" data-v="solo" aria-pressed="false">🤫 Nobody knows — I keep it in my head<span class="d">Going solo</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="gslab-group">
+          <span class="gslab-lbl">4 · Predict: where does this plan end after four weeks?</span>
+          <div class="gslab-predict">
+            <button class="gslab-pr" data-p="flag" aria-pressed="false">🏁 Reaches the flag</button>
+            <button class="gslab-pr" data-p="part" aria-pressed="false">🚧 Gets partway</button>
+            <button class="gslab-pr" data-p="none" aria-pressed="false">😬 Barely moves</button>
+            <button class="gslab-run" disabled>RUN THE 4 WEEKS ▶</button>
+          </div>
+        </div>
+        <svg class="gslab-trail" viewBox="0 0 800 420" role="img" aria-label="A drawn progress trail: a hiker with a backpack starts at the bottom left, four week markers cross the valley, and a flag waits at the top right at the 100 percent goal line">
+          <defs>
+            <linearGradient id="gslabSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8ecdf2"/><stop offset=".6" stop-color="#c3e6f9"/><stop offset="1" stop-color="#eaf7fd"/>
+            </linearGradient>
+            <linearGradient id="gslabGrass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#90c94c"/><stop offset="1" stop-color="#58982d"/>
+            </linearGradient>
+            <linearGradient id="gslabSun" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd166"/>
+            </linearGradient>
+            <linearGradient id="gslabHill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a8d66b"/><stop offset="1" stop-color="#8bc24f"/>
+            </linearGradient>
+          </defs>
+          <!-- sky, sun, clouds -->
+          <rect width="800" height="344" fill="url(#gslabSky)"/>
+          <circle cx="92" cy="58" r="28" fill="url(#gslabSun)"/>
+          <circle cx="92" cy="58" r="40" fill="#ffd166" opacity=".18"/>
+          <g fill="#ffffff">
+            <g opacity=".95"><ellipse cx="420" cy="58" rx="42" ry="14"/><ellipse cx="452" cy="48" rx="28" ry="12"/><ellipse cx="390" cy="50" rx="22" ry="10"/></g>
+            <g opacity=".7"><ellipse cx="640" cy="112" rx="30" ry="10"/><ellipse cx="664" cy="105" rx="19" ry="8"/></g>
+            <g opacity=".55"><ellipse cx="220" cy="140" rx="24" ry="8"/></g>
+          </g>
+          <!-- distant hills -->
+          <path d="M0 344 Q 140 300 300 330 Q 470 296 620 326 Q 720 306 800 332 V 344 Z" fill="url(#gslabHill)"/>
+          <g fill="#4e8c3a">
+            <ellipse cx="180" cy="322" rx="22" ry="14"/><ellipse cx="212" cy="328" rx="15" ry="10"/>
+            <ellipse cx="500" cy="318" rx="20" ry="13"/><ellipse cx="640" cy="322" rx="17" ry="11"/>
+          </g>
+          <!-- ground -->
+          <rect y="344" width="800" height="76" fill="url(#gslabGrass)"/>
+          <path d="M0 344 H800" stroke="#cfe9b8" stroke-width="2" opacity=".7"/>
+          <!-- progress grid -->
+          <g stroke="#0E5568" opacity=".25" stroke-dasharray="4 6">
+            <path d="M110 200 H740"/>
+          </g>
+          <path d="M110 60 H740" stroke="#D96A4B" stroke-width="2" stroke-dasharray="7 6" opacity=".6"/>
+          <g font-family="inherit" font-weight="800" font-size="13" fill="#0E5568">
+            <text x="98" y="345" text-anchor="end">0%</text>
+            <text x="98" y="205" text-anchor="end">50%</text>
+            <text x="98" y="65" text-anchor="end" fill="#D96A4B">GOAL</text>
+          </g>
+          <!-- week signposts -->
+          <g text-anchor="middle" font-family="inherit" font-weight="800">
+            <g><rect x="228" y="366" width="64" height="20" rx="10" fill="#ffffff" opacity=".88"/><text x="260" y="380" font-size="12" fill="#4e6e33">Week 1</text><path d="M260 344 v18" stroke="#8a7f73" stroke-width="2" opacity=".5"/></g>
+            <g><rect x="378" y="366" width="64" height="20" rx="10" fill="#ffffff" opacity=".88"/><text x="410" y="380" font-size="12" fill="#4e6e33">Week 2</text><path d="M410 344 v18" stroke="#8a7f73" stroke-width="2" opacity=".5"/></g>
+            <g><rect x="528" y="366" width="64" height="20" rx="10" fill="#ffffff" opacity=".88"/><text x="560" y="380" font-size="12" fill="#4e6e33">Week 3</text><path d="M560 344 v18" stroke="#8a7f73" stroke-width="2" opacity=".5"/></g>
+            <g><rect x="678" y="366" width="64" height="20" rx="10" fill="#ffffff" opacity=".88"/><text x="710" y="380" font-size="12" fill="#4e6e33">Week 4</text><path d="M710 344 v18" stroke="#8a7f73" stroke-width="2" opacity=".5"/></g>
+          </g>
+          <!-- goal flag at 100% -->
+          <g transform="translate(710 60)">
+            <g id="gslabFlag">
+              <path d="M0 4 V-34" stroke="#5a5047" stroke-width="3" stroke-linecap="round"/>
+              <path d="M0 -34 L30 -27 L0 -20 Z" fill="#D96A4B"/>
+              <circle cx="0" cy="-36" r="3" fill="#F78F1E"/>
+            </g>
+            <ellipse cx="0" cy="6" rx="10" ry="3" fill="#0E1C42" opacity=".18"/>
+          </g>
+          <!-- the plotted trail -->
+          <path id="gslabPath" d="M110 340" fill="none" stroke="#D96A4B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#0E5568">
+            <circle id="gslabD1" cx="260" cy="0" r="0" style="opacity:0"/>
+            <circle id="gslabD2" cx="410" cy="0" r="0" style="opacity:0"/>
+            <circle id="gslabD3" cx="560" cy="0" r="0" style="opacity:0"/>
+            <circle id="gslabD4" cx="710" cy="0" r="0" style="opacity:0"/>
+          </g>
+          <!-- hiker: side view, walking right, feet at the group origin -->
+          <g id="gslabHiker" transform="translate(110 340)">
+            <ellipse cx="2" cy="2" rx="17" ry="4" fill="#0E1C42" opacity=".18"/>
+            <!-- back leg -->
+            <path d="M-1 -24 q-6 11 -9 21" stroke="#0E1C42" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M-12 -2 q6 3 11 1" stroke="#2d3748" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <!-- front leg -->
+            <path d="M5 -24 q6 10 8 21" stroke="#16295c" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M11 -2 q7 3 12 0" stroke="#2d3748" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <!-- backpack -->
+            <rect x="-15" y="-45" width="10" height="17" rx="5" fill="#55C8E8"/>
+            <!-- shorts -->
+            <path d="M-4 -30 q8 -3 14 0 l-1 8 q-6 2 -12 0 z" fill="#0E1C42"/>
+            <!-- torso (tee) -->
+            <path d="M-4 -47 q8 -4 14 0 q3 10 1 18 q-8 3 -16 0 q-2 -8 1 -18z" fill="#76C043"/>
+            <!-- back arm swinging back -->
+            <path d="M-2 -43 q-7 7 -8 14" stroke="#5f9c35" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <circle cx="-10" cy="-28" r="3" fill="#e8b088"/>
+            <!-- front arm swinging forward -->
+            <path d="M6 -43 q8 6 10 13" stroke="#76C043" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <circle cx="17" cy="-29" r="3" fill="#e8b088"/>
+            <!-- neck + head -->
+            <rect x="1" y="-52" width="6" height="7" rx="3" fill="#e8b088"/>
+            <circle cx="5" cy="-56" r="8" fill="#e8b088"/>
+            <path d="M-3 -58 a8 8 0 0 1 14 -4 q-3 -2 -7 -1 q-5 1 -7 5z" fill="#4a3326"/>
+            <circle cx="9" cy="-57" r="1.2" fill="#2d3748"/>
+            <path d="M9 -52 q2 1 3 0" stroke="#b5765a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <div class="gslab-note" aria-live="polite"></div>
+        <div class="gslab-fb" aria-live="polite">Build a plan above, make your prediction, then run the four weeks.</div>
+        <div class="gslab-score">Runs: 0 · Different plans tried: 0 · Flag reached: not yet</div>
+        <div class="gslab-done">🏅 <strong>Lab passed!</strong> You reached the flag AND tested other plans to see why they stall. You just proved the whole lesson: a clear, measurable, doable goal + a steady habit + a helper and a journal is the plan that actually climbs. Now go check that your own plan in Checkpoint 3 has all three.</div>
+        <button class="reset gslab-reset">Start over</button>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Goal-setting vocabulary · tap to flip</span>
@@ -341,5 +486,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="goal-setting-lab.js"></script>
 </body>
 </html>

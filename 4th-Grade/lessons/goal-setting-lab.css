@@ -1,0 +1,26 @@
+/* Goal Builder Lab · Unit 1.16 Goal Setting · shares the pe-studio look */
+.gslab .card{overflow:hidden}
+.gslab .gslab-ctl{display:flex;flex-wrap:wrap;gap:16px;margin:6px 0 10px}
+.gslab .gslab-group{min-width:220px;flex:1}
+.gslab .gslab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.gslab .gslab-opts{display:flex;flex-direction:column;gap:8px}
+.gslab .gslab-opt{font:inherit;font-weight:700;font-size:14px;text-align:left;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 12px;transition:all .15s}
+.gslab .gslab-opt[aria-pressed="true"]{border-color:#D96A4B;background:#fdf1ec;box-shadow:0 2px 0 #D96A4B}
+.gslab .gslab-opt .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.gslab .gslab-predict{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.gslab .gslab-pr{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:999px;padding:8px 16px;transition:all .15s}
+.gslab .gslab-pr[aria-pressed="true"]{border-color:#0E5568;background:#eaf4f5;box-shadow:0 2px 0 #0E5568}
+.gslab .gslab-pr:disabled{opacity:.45;cursor:default}
+.gslab .gslab-run{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#D96A4B;border-radius:999px;padding:12px 30px;box-shadow:0 4px 0 #a84a31;transition:transform .1s}
+.gslab .gslab-run:active{transform:translateY(3px)}
+.gslab .gslab-run:disabled{opacity:.5;cursor:default}
+.gslab svg.gslab-trail{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.gslab .gslab-note{min-height:26px;margin-top:10px;font-size:14px;font-weight:700;color:#0E5568}
+.gslab .gslab-fb{min-height:44px;margin-top:8px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.gslab .gslab-fb.win{border-color:#7fb069;background:#f3f8ef}
+.gslab .gslab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #7fb069;background:#f3f8ef;font-weight:700}
+.gslab .gslab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+.gslab .gslab-reset{margin-top:8px}
+.gslab .gslab-flag-won{animation:gslabWave .9s ease-in-out 3}
+@keyframes gslabWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion: reduce){.gslab *{transition:none!important;animation:none!important}}

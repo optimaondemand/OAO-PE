@@ -6,6 +6,7 @@
 <title>Mission: Move! — Week 3: Warm-Ups and Cool-Downs</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="week-3-warm-ups-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-w3">
 <script src="pe-intro.js"
@@ -189,6 +190,159 @@
       </div>
     </section>
 
+    <!-- COACH'S LAB · WARM-UP SEQUENCER -->
+    <section class="section wseqlab" id="lab-warmup-sequencer">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Coach's Lab · Build the warm-up — then watch the science</span>
+      <h2>Warm-Up Sequencer</h2>
+      <div class="card">
+        <p>Jada has a big sprint in three minutes. You're her coach. Build her 3-step warm-up plan, <strong>predict</strong> what will happen, then press RUN and watch her <strong>muscle temperature</strong> and <strong>heart rate</strong> on the gauges. A good plan warms her up step by step — like a car engine on a cold morning.</p>
+        <div class="wseq-ctl">
+          <div>
+            <span class="wseq-lbl">1 · Build the plan (tap a filled step to clear it)</span>
+            <div class="wseq-slots">
+              <button class="wseq-slot" data-slot="0">Step 1 — tap a move</button><span class="wseq-arrow" aria-hidden="true">→</span>
+              <button class="wseq-slot" data-slot="1">Step 2 — tap a move</button><span class="wseq-arrow" aria-hidden="true">→</span>
+              <button class="wseq-slot" data-slot="2">Step 3 — tap a move</button><span class="wseq-arrow" aria-hidden="true">→</span>
+              <span class="wseq-goal">🏁 SPRINT!</span>
+            </div>
+          </div>
+          <div>
+            <span class="wseq-lbl">Moves to choose from</span>
+            <div class="wseq-moves">
+              <button class="wseq-mv" data-mv="circles">💪 Arm circles<span class="d">gentle · loosens shoulders</span></button>
+              <button class="wseq-mv" data-mv="rolls">🔄 Shoulder rolls<span class="d">gentle · stays loose</span></button>
+              <button class="wseq-mv" data-mv="touch">🦶 Slow toe touches<span class="d">a stretch · no bouncing</span></button>
+              <button class="wseq-mv" data-mv="jog">🏃 Jog in place<span class="d">medium · gets blood moving</span></button>
+              <button class="wseq-mv" data-mv="knees">🦘 High knees<span class="d">hard · big effort</span></button>
+              <button class="wseq-mv" data-mv="couch">🛋️ Couch time<span class="d">zero effort · stays cold</span></button>
+            </div>
+          </div>
+          <div>
+            <span class="wseq-lbl">2 · Predict: how will the sprint go?</span>
+            <div class="wseq-preds">
+              <button class="wseq-pr" data-p="ready" aria-pressed="false" disabled>✅ Ready to fly</button>
+              <button class="wseq-pr" data-p="cold" aria-pressed="false" disabled>🥶 Still cold &amp; stiff</button>
+              <button class="wseq-pr" data-p="hurt" aria-pressed="false" disabled>💥 Ouch — injury risk</button>
+            </div>
+          </div>
+          <button class="wseq-run" disabled>RUN THE PLAN ▶</button>
+        </div>
+        <svg class="wseq-scene" viewBox="0 0 800 360" role="img" aria-label="A drawn gym scene: Jada, a young athlete in a green jersey, stands ready on the gym floor. To the right, a muscle-temperature thermometer and a beating heart with a heart-rate readout show how her body responds to each warm-up step">
+          <defs>
+            <linearGradient id="wseqWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eaf6fc"/><stop offset="1" stop-color="#cfeaf6"/>
+            </linearGradient>
+            <linearGradient id="wseqFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8c288"/><stop offset="1" stop-color="#c99a5b"/>
+            </linearGradient>
+            <linearGradient id="wseqJer" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8ed25e"/><stop offset="1" stop-color="#5ea32e"/>
+            </linearGradient>
+            <linearGradient id="wseqTube" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe8ee"/>
+            </linearGradient>
+            <linearGradient id="wseqHrt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#f0689a"/><stop offset="1" stop-color="#c22f55"/>
+            </linearGradient>
+          </defs>
+          <!-- gym wall, window, banner -->
+          <rect width="800" height="300" fill="url(#wseqWall)"/>
+          <rect x="52" y="44" width="120" height="84" rx="8" fill="#bfe6f7" stroke="#9fd3ec" stroke-width="4"/>
+          <path d="M112 44 V128 M52 86 H172" stroke="#9fd3ec" stroke-width="4"/>
+          <circle cx="92" cy="66" r="12" fill="#ffe9a8"/>
+          <rect x="300" y="38" width="200" height="40" rx="10" fill="#0E1C42"/>
+          <text x="400" y="64" text-anchor="middle" font-family="inherit" font-weight="800" font-size="18" fill="#ffffff">GO TEAM!</text>
+          <path d="M296 78 l14 18 h-28 z M504 78 l14 18 h-28 z" fill="#0E1C42" opacity=".85"/>
+          <!-- gym floor with boards and court line -->
+          <rect y="300" width="800" height="60" fill="url(#wseqFloor)"/>
+          <path d="M0 300 H800" stroke="#a97d43" stroke-width="3"/>
+          <path d="M0 320 H800 M0 340 H800" stroke="#b98a4e" stroke-width="1.5" opacity=".7"/>
+          <path d="M80 300 V360 M240 300 V360 M400 300 V360 M560 300 V360 M720 300 V360" stroke="#b98a4e" stroke-width="1.5" opacity=".5"/>
+          <path d="M330 306 Q 400 352 470 306" fill="none" stroke="#D96A4B" stroke-width="4" opacity=".55"/>
+          <!-- shiver lines (cold outcome) -->
+          <g id="wseqShiver" opacity="0" style="transition:opacity .4s">
+            <g stroke="#55C8E8" stroke-width="3.5" fill="none" stroke-linecap="round">
+              <path d="M168 190 q6 -6 0 -12 q-6 -6 0 -12"/>
+              <path d="M156 236 q6 -6 0 -12 q-6 -6 0 -12"/>
+              <path d="M300 196 q6 -6 0 -12 q-6 -6 0 -12"/>
+              <path d="M312 244 q6 -6 0 -12 q-6 -6 0 -12"/>
+            </g>
+            <text x="306" y="150" font-family="inherit" font-weight="800" font-size="20" fill="#0E5568">brrr…</text>
+          </g>
+          <!-- speed burst (ready outcome) -->
+          <g id="wseqBurst" opacity="0" style="transition:opacity .4s">
+            <g stroke="#F78F1E" stroke-width="5" stroke-linecap="round">
+              <path d="M120 200 H168"/><path d="M104 234 H160"/><path d="M122 268 H170"/>
+            </g>
+            <g fill="#F7C948">
+              <path d="M310 118 l5 12 12 2 -9 9 2 13 -10 -6 -11 6 2 -13 -9 -9 12 -2 z"/>
+              <path d="M152 136 l4 9 9 1 -7 7 2 10 -8 -5 -8 5 1 -10 -7 -7 10 -1 z"/>
+            </g>
+          </g>
+          <!-- snap flash (injury outcome) -->
+          <g id="wseqSnap" opacity="0" style="transition:opacity .4s">
+            <path d="M268 250 l16 -18 -8 -4 18 -16 -6 14 8 2 -16 20 z" fill="#e23d3d" stroke="#a81f1f" stroke-width="2"/>
+            <text x="298" y="232" font-family="inherit" font-weight="800" font-size="26" fill="#e23d3d">!</text>
+          </g>
+          <!-- Jada: side view, facing right -->
+          <g id="wseqAth">
+            <ellipse cx="234" cy="332" rx="30" ry="7" fill="#0E1C42" opacity=".15"/>
+            <!-- back arm (behind torso) -->
+            <path d="M227 206 q-10 14 -6 28" stroke="#5ea32e" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M221 234 q4 10 12 14" stroke="#e8a06c" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <!-- legs -->
+            <path d="M228 262 q-4 26 -8 50" stroke="#e8a06c" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M242 262 q6 26 8 50" stroke="#e8a06c" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M212 314 q-2 10 4 12 q8 4 20 2 l-2 -12 q-12 2 -22 -2 z" fill="#ffffff" stroke="#c7ccd4" stroke-width="2"/>
+            <path d="M244 314 q0 10 6 12 q8 3 20 1 l-3 -12 q-12 2 -23 -1 z" fill="#ffffff" stroke="#c7ccd4" stroke-width="2"/>
+            <!-- shorts -->
+            <path d="M216 246 h38 l-2 22 q-8 3 -15 0 l-1 -10 -2 10 q-8 3 -16 0 z" fill="#0E1C42"/>
+            <!-- torso / jersey -->
+            <path d="M222 198 q13 -7 27 0 q6 26 4 50 q-18 5 -34 0 q-3 -24 3 -50 z" fill="url(#wseqJer)"/>
+            <path d="M231 214 h10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+            <!-- front arm -->
+            <path d="M246 206 q12 12 10 28" stroke="#76C043" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <path d="M256 234 q0 12 -8 18" stroke="#e8a06c" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <circle cx="248" cy="254" r="5" fill="#e8a06c"/>
+            <!-- neck + head -->
+            <path d="M232 196 q4 -8 8 -8 l2 8" fill="#e8a06c"/>
+            <rect x="231" y="186" width="11" height="12" rx="4" fill="#e8a06c"/>
+            <circle cx="238" cy="166" r="19" fill="#e8a06c"/>
+            <path d="M220 160 a19 19 0 0 1 36 -4 q-4 -4 -10 -4 q-2 -5 -8 -6 q-12 -2 -18 14 z" fill="#4a2f23"/>
+            <path d="M223 150 q14 -12 30 -2 q4 10 2 16 q-3 -10 -12 -13 q-10 -3 -20 -1 z" fill="#4a2f23"/>
+            <circle cx="246" cy="166" r="2.4" fill="#2d241e"/>
+            <path d="M244 176 q5 3 9 0" stroke="#2d241e" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <circle cx="229" cy="170" r="4" fill="#dd9360"/>
+          </g>
+          <!-- thermometer gauge -->
+          <g>
+            <text x="597" y="52" text-anchor="middle" font-family="inherit" font-weight="800" font-size="15" fill="#0E5568">MUSCLE TEMP</text>
+            <text id="wseqTempTxt" x="597" y="74" text-anchor="middle" font-family="inherit" font-weight="800" font-size="20" fill="#3d3731">10°</text>
+            <rect x="585" y="80" width="24" height="182" rx="12" fill="url(#wseqTube)" stroke="#b9c6d3" stroke-width="3"/>
+            <rect id="wseqTherm" x="589" y="241" width="16" height="17" rx="6" fill="#55C8E8"/>
+            <circle id="wseqBulb" cx="597" cy="276" r="17" fill="#55C8E8" stroke="#b9c6d3" stroke-width="3"/>
+            <path d="M613 118 h10 M613 154 h10 M613 190 h10 M613 226 h10" stroke="#8a9bac" stroke-width="2.5"/>
+            <text x="640" y="123" font-family="inherit" font-weight="700" font-size="12" fill="#8a7f73">hot</text>
+            <text x="640" y="231" font-family="inherit" font-weight="700" font-size="12" fill="#8a7f73">cold</text>
+          </g>
+          <!-- heart gauge -->
+          <g>
+            <text x="702" y="92" text-anchor="middle" font-family="inherit" font-weight="800" font-size="15" fill="#0E5568">HEART RATE</text>
+            <g id="wseqHeart" transform="translate(702 150) scale(1) translate(-702 -150)">
+              <path d="M702 178 C 678 158, 670 136, 684 124 C 694 116, 702 122, 702 132 C 702 122, 710 116, 720 124 C 734 136, 726 158, 702 178 z" fill="url(#wseqHrt)" stroke="#a81f45" stroke-width="2.5"/>
+              <path d="M688 134 q6 -6 10 -2" stroke="#ffffff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".7"/>
+            </g>
+            <text id="wseqBpm" x="702" y="205" text-anchor="middle" font-family="inherit" font-weight="800" font-size="18" fill="#3d3731">70 bpm</text>
+          </g>
+        </svg>
+        <div class="wseq-step" id="wseqStep" aria-hidden="true"></div>
+        <div class="wseq-fb" aria-live="polite">Build a plan, make your prediction, then press RUN.</div>
+        <div class="wseq-score" aria-live="polite">Plans tested: 0</div>
+        <div class="wseq-done">🏅 <strong>Lab passed!</strong> You found a safe warm-up AND saw what happens when a plan goes wrong. That's real coaching: warm up gradually, move before you stretch, and never sprint on cold muscles.</div>
+        <button class="wseq-reset">Start over</button>
+      </div>
+    </section>
+
     <!-- CHECKPOINT 4 · THE COOL-DOWN ROUTINE -->
     <section class="section" id="cp4">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>Checkpoint 4 · Run the cool-down</span>
@@ -283,5 +437,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="week-3-warm-ups-lab.js"></script>
 </body>
 </html>

@@ -1,0 +1,24 @@
+/* Heart Rate Zone Lab · Week 7 · shares the pe-studio look */
+.hrlab .card{overflow:hidden}
+.hrlab .hrlab-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:6px 0 10px}
+.hrlab .hrlab-group{min-width:220px;flex:1}
+.hrlab .hrlab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.hrlab .hrlab-acts,.hrlab .hrlab-zones{display:flex;gap:8px;flex-wrap:wrap}
+.hrlab .hrlab-a,.hrlab .hrlab-z{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s}
+.hrlab .hrlab-a[aria-pressed="true"]{border-color:#D96A4B;background:#fdf1ec;box-shadow:0 2px 0 #D96A4B}
+.hrlab .hrlab-a .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.hrlab .hrlab-a.tested::after{content:" ✓";color:#76C043;font-weight:800}
+.hrlab .hrlab-z[aria-pressed="true"]{color:#fff;box-shadow:none}
+.hrlab .hrlab-z[data-zone="rest"][aria-pressed="true"]{background:#55C8E8;border-color:#2fa6c9}
+.hrlab .hrlab-z[data-zone="cardio"][aria-pressed="true"]{background:#76C043;border-color:#5a9e2f}
+.hrlab .hrlab-z[data-zone="burst"][aria-pressed="true"]{background:#F78F1E;border-color:#cf7108}
+.hrlab .hrlab-go{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#D96A4B;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #a84a31;transition:transform .1s}
+.hrlab .hrlab-go:active{transform:translateY(3px)}
+.hrlab .hrlab-go:disabled{opacity:.5;cursor:default}
+.hrlab svg.hrlab-scene{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px;background:#0E1C42}
+.hrlab .hrlab-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.hrlab .hrlab-fb.yes{border-color:#76C043;background:#f3f8ef}
+.hrlab .hrlab-fb.no{border-color:#F78F1E;background:#fef6ec}
+.hrlab .hrlab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+.hrlab .hrlab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #76C043;background:#f3f8ef;font-weight:700}
+@media (prefers-reduced-motion: reduce){.hrlab *{transition:none!important}}

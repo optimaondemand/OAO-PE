@@ -1,0 +1,23 @@
+/* Film Room lab · Unit 1.12 Fitness Components · shares the pe-studio look */
+.fclab .card{overflow:hidden}
+.fclab svg.fclab-stage{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px;background:#eaf7fd}
+.fclab .fclab-cap{margin:10px 2px 4px;font-size:15.5px;line-height:1.45;font-weight:700;color:#0E5568}
+.fclab .fclab-ctl{margin-top:6px}
+.fclab .fclab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin:8px 0 8px}
+.fclab .fclab-picks{display:flex;gap:8px;flex-wrap:wrap}
+.fclab .fclab-pick{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:border-color .15s,background .15s,box-shadow .15s}
+.fclab .fclab-pick[aria-pressed="true"]{border-color:#A53E97;background:#f9effa;box-shadow:0 2px 0 #A53E97}
+.fclab .fclab-pick:disabled{opacity:.55;cursor:default}
+.fclab .fclab-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.fclab .fclab-lock,.fclab .fclab-next{font:inherit;font-weight:800;font-size:16px;cursor:pointer;border:none;color:#fff;border-radius:999px;padding:11px 28px;transition:transform .1s}
+.fclab .fclab-lock{background:#A53E97;box-shadow:0 4px 0 #7a2b6f}
+.fclab .fclab-next{background:#0E5568;box-shadow:0 4px 0 #082f3a}
+.fclab .fclab-lock:active,.fclab .fclab-next:active{transform:translateY(3px)}
+.fclab .fclab-lock:disabled,.fclab .fclab-next:disabled{opacity:.45;cursor:default;transform:none}
+.fclab .fclab-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.fclab .fclab-fb.good{border-color:#76C043;background:#f3f8ef}
+.fclab .fclab-fb.bad{border-color:#F78F1E;background:#fef4ea}
+.fclab .fclab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+.fclab .fclab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #76C043;background:#f3f8ef;font-weight:700}
+.fclab .fclab-reset{margin-top:12px}
+@media (prefers-reduced-motion: reduce){.fclab *{transition:none!important}}

@@ -1,0 +1,28 @@
+/* Team Strategy Lab · Unit 1.10 Teamwork & Cooperation · shares the pe-studio look */
+.tslab .card{overflow:hidden}
+.tslab .tslab-scout{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+.tslab .tslab-sc{flex:1;min-width:180px;border:2px solid #d8cfc4;border-radius:12px;padding:10px 12px;background:#fdfaf6;font-size:14px;line-height:1.4}
+.tslab .tslab-sc strong{display:block;font-size:15px}
+.tslab .tslab-sc .t{color:#8a7f73;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tslab .tslab-ctl{display:flex;flex-direction:column;gap:14px;margin:6px 0 10px}
+.tslab .tslab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.tslab .tslab-row{display:flex;gap:8px;flex-wrap:wrap}
+.tslab .tslab-h,.tslab .tslab-k,.tslab .tslab-p{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s}
+.tslab .tslab-h[aria-pressed="true"],.tslab .tslab-p[aria-pressed="true"]{border-color:#D96A4B;background:#fdf1ec;box-shadow:0 2px 0 #D96A4B}
+.tslab .tslab-k[aria-pressed="true"]{border-color:#0E5568;background:#eaf6f8;box-shadow:0 2px 0 #0E5568}
+.tslab .tslab-h .d,.tslab .tslab-p .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.tslab .tslab-roles{display:flex;gap:12px;flex-wrap:wrap}
+.tslab .tslab-role{flex:1;min-width:190px;border:2px dashed #d8cfc4;border-radius:12px;padding:10px}
+.tslab .tslab-role .rn{display:block;font-weight:800;font-size:13.5px;margin-bottom:2px}
+.tslab .tslab-role .rd{display:block;font-size:12px;color:#8a7f73;margin-bottom:8px}
+.tslab .tslab-go{align-self:flex-start;font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#D96A4B;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #a84a31;transition:transform .1s}
+.tslab .tslab-go:active{transform:translateY(3px)}
+.tslab .tslab-go:disabled{opacity:.5;cursor:default}
+.tslab svg.tslab-scene{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.tslab .tsl-stone.on{fill:#76C043}
+.tslab .tslab-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.5}
+.tslab .tslab-fb.win{border-color:#7fb069;background:#f3f8ef}
+.tslab .tslab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+.tslab .tslab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #7fb069;background:#f3f8ef;font-weight:700}
+.tslab .tslab-reset{margin-top:10px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:999px;padding:6px 16px;color:#5a5047}
+@media (prefers-reduced-motion: reduce){.tslab *{transition:none!important}}

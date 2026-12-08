@@ -1,0 +1,25 @@
+/* Strength Circuit lab · Week 5 · shares the pe-studio look · every rule scoped under .mslab */
+.mslab .card{overflow:hidden}
+.mslab .mslab-ctl{display:flex;flex-direction:column;gap:14px;margin:6px 0 10px}
+.mslab .mslab-lbl{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#5a5047;margin-bottom:6px}
+.mslab .mslab-row{display:flex;gap:8px;flex-wrap:wrap}
+.mslab .mslab-ex{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:12px;padding:8px 14px;transition:all .15s}
+.mslab .mslab-ex[aria-pressed="true"]{border-color:#F78F1E;background:#fef3e6;box-shadow:0 2px 0 #F78F1E}
+.mslab .mslab-ex .d{display:block;font-weight:600;font-size:11.5px;color:#8a7f73}
+.mslab .mslab-ex.msdone-ex::after{content:" ✓";color:#76C043;font-weight:900}
+.mslab .mslab-m{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:2px solid #d8cfc4;background:#fff;border-radius:999px;padding:7px 14px;transition:all .15s}
+.mslab .mslab-m[aria-pressed="true"]{border-color:#55C8E8;background:#eaf8fd;box-shadow:0 2px 0 #55C8E8}
+.mslab .mslab-m:disabled{opacity:.45;cursor:default}
+.mslab .mslab-check{font:inherit;font-weight:800;font-size:17px;cursor:pointer;border:none;color:#fff;background:#F78F1E;border-radius:999px;padding:12px 34px;box-shadow:0 4px 0 #c26a0a;transition:transform .1s;align-self:flex-start}
+.mslab .mslab-check:active{transform:translateY(3px)}
+.mslab .mslab-check:disabled{opacity:.5;cursor:default}
+.mslab svg.mslab-scene{display:block;width:100%;height:auto;border-radius:14px;margin-top:12px}
+.mslab .mslab-zone{fill:transparent;stroke:#9db7c9;stroke-width:1.6;stroke-dasharray:4 4;opacity:.65;transition:fill .25s,stroke .25s,opacity .25s}
+.mslab .mslab-zone.pick{fill:rgba(85,200,232,.38);stroke:#2a9cc4;stroke-dasharray:none;opacity:1}
+.mslab .mslab-zone.on{fill:rgba(118,192,67,.55);stroke:#4e8f23;stroke-dasharray:none;opacity:1}
+.mslab .mslab-zone.miss{fill:rgba(165,62,151,.3);stroke:#A53E97;stroke-dasharray:none;opacity:1}
+.mslab .mslab-fb{min-height:44px;margin-top:12px;padding:10px 14px;border-radius:12px;border:2px dashed #d8cfc4;background:#fdfaf6;font-size:15px;line-height:1.45}
+.mslab .mslab-fb.hit{border-color:#76C043;background:#f3f8ef}
+.mslab .mslab-done{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;border:2px solid #76C043;background:#f3f8ef;font-weight:700}
+.mslab .mslab-score{font-size:12.5px;font-weight:800;color:#8a7f73;margin-top:8px;text-transform:uppercase;letter-spacing:.05em}
+@media (prefers-reduced-motion: reduce){.mslab *{transition:none!important}}

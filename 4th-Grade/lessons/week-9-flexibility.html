@@ -6,6 +6,7 @@
 <title>Mission: Move! — Week 9: Flexibility &amp; Stretching</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="week-9-flexibility-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-w9">
 <script src="pe-intro.js"
@@ -238,6 +239,141 @@
       </div>
     </section>
 
+    <!-- COACH'S LAB: FLEXIBILITY TESTER -->
+    <section class="section flexlab" id="lab-flex">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>Coach's Lab · Stretch it right — for real</span>
+      <h2>Flexibility Tester</h2>
+      <div class="card">
+        <p>Time to use everything from Checkpoints 2 and 4. Build a stretch plan for Riley, our drawn stretcher: pick a <strong>warm-up</strong>, pick a <strong>technique</strong>, then <strong>predict</strong> what happens before you run it. Find the one safe combo — and test enough risky ones to see <em>why</em> they're risky.</p>
+        <div class="flexlab-ctl">
+          <div class="flexlab-group">
+            <span class="flexlab-lbl">1 · Warm-up</span>
+            <div class="flexlab-opts">
+              <button class="flexlab-opt flexlab-w" data-w="warm" aria-pressed="false">🏃 Move lightly first<span class="d">A minute of easy jogging</span></button>
+              <button class="flexlab-opt flexlab-w" data-w="cold" aria-pressed="false">🥶 Stretch cold<span class="d">Straight out of bed</span></button>
+            </div>
+          </div>
+          <div class="flexlab-group">
+            <span class="flexlab-lbl">2 · Technique</span>
+            <div class="flexlab-opts">
+              <button class="flexlab-opt flexlab-t" data-t="hold" aria-pressed="false">🧘 Hold &amp; breathe<span class="d">15–30 seconds, slow breaths</span></button>
+              <button class="flexlab-opt flexlab-t" data-t="bounce" aria-pressed="false">🏀 Bounce<span class="d">Spring up and down</span></button>
+              <button class="flexlab-opt flexlab-t" data-t="push" aria-pressed="false">😤 Push past the pain<span class="d">Farther than feels good</span></button>
+            </div>
+          </div>
+          <div class="flexlab-group">
+            <span class="flexlab-lbl">3 · Your prediction</span>
+            <div class="flexlab-opts">
+              <button class="flexlab-opt flexlab-p" data-p="safe" aria-pressed="false">✅ Safe — deep stretch<span class="d">Muscle lengthens &amp; relaxes</span></button>
+              <button class="flexlab-opt flexlab-p" data-p="risky" aria-pressed="false">⚠️ Risky — ouch<span class="d">Small tears or stopped short</span></button>
+            </div>
+          </div>
+          <button class="flexlab-run" disabled>RUN THE STRETCH 🤸</button>
+        </div>
+        <svg class="flexlab-scene" viewBox="0 0 800 360" role="img" aria-label="A drawn gym scene seen from the side: a kid in a sky-blue shirt stands on a teal exercise mat, about to bend forward and reach toward their toes. A window and a BREATHE poster hang on the wall.">
+          <defs>
+            <linearGradient id="flexlabWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef6fb"/><stop offset="1" stop-color="#d7ecf6"/>
+            </linearGradient>
+            <linearGradient id="flexlabFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e9cb93"/><stop offset="1" stop-color="#d2a86a"/>
+            </linearGradient>
+            <linearGradient id="flexlabMatG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#16788a"/><stop offset="1" stop-color="#0E5568"/>
+            </linearGradient>
+            <linearGradient id="flexlabShirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6fd2ee"/><stop offset="1" stop-color="#3fb4d8"/>
+            </linearGradient>
+            <linearGradient id="flexlabWin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#aee4f5"/><stop offset="1" stop-color="#7fd0ec"/>
+            </linearGradient>
+            <radialGradient id="flexlabGlowG" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#F78F1E" stop-opacity=".55"/><stop offset="1" stop-color="#F78F1E" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="270" fill="url(#flexlabWall)"/>
+          <!-- window -->
+          <g>
+            <rect x="58" y="48" width="156" height="114" rx="9" fill="url(#flexlabWin)" stroke="#ffffff" stroke-width="7"/>
+            <circle cx="104" cy="82" r="16" fill="#ffe9a8" stroke="#f5d26b" stroke-width="3"/>
+            <path d="M58 142 Q 110 118 160 136 Q 190 124 214 134 L214 155 Q 214 162 205 162 L67 162 Q 58 162 58 153 Z" fill="#9bd98a"/>
+            <rect x="132" y="52" width="6" height="106" fill="#ffffff"/>
+            <rect x="62" y="100" width="148" height="6" fill="#ffffff"/>
+          </g>
+          <!-- poster -->
+          <g>
+            <rect x="636" y="54" width="116" height="86" rx="7" fill="#ffffff" stroke="#c6dbe7" stroke-width="3"/>
+            <path d="M658 102 Q 694 70 730 102" fill="none" stroke="#76C043" stroke-width="5" stroke-linecap="round"/>
+            <text x="694" y="126" text-anchor="middle" font-family="inherit" font-size="15" font-weight="800" fill="#0E1C42" letter-spacing="2">BREATHE</text>
+          </g>
+          <!-- clock -->
+          <g>
+            <circle cx="432" cy="74" r="20" fill="#ffffff" stroke="#c6dbe7" stroke-width="3.5"/>
+            <path d="M432 74 L432 62 M432 74 L441 78" stroke="#0E1C42" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <rect x="0" y="262" width="800" height="8" fill="#bcd6e4"/>
+          <!-- floor -->
+          <rect y="270" width="800" height="90" fill="url(#flexlabFloor)"/>
+          <path d="M0 300 H800 M0 330 H800" stroke="#c0965a" stroke-width="2" opacity=".5"/>
+          <!-- mat -->
+          <rect x="218" y="288" width="286" height="22" rx="11" fill="url(#flexlabMatG)"/>
+          <rect x="226" y="292" width="270" height="5" rx="2.5" fill="#55C8E8" opacity=".45"/>
+          <!-- warm-up glow (JS fades in) -->
+          <ellipse id="flexlabGlow" cx="334" cy="240" rx="68" ry="86" fill="url(#flexlabGlowG)" opacity="0"/>
+          <ellipse cx="338" cy="298" rx="62" ry="8" fill="#0E1C42" opacity=".12"/>
+          <!-- Riley the stretcher -->
+          <g id="flexlabKid">
+            <!-- back leg + shoe -->
+            <path d="M326 204 L319 254 L317 288" fill="none" stroke="#d99a66" stroke-width="13" stroke-linecap="round"/>
+            <path d="M308 284 h36 a7 7 0 0 1 7 7 v1 a4 4 0 0 1 -4 4 h-39 a6 6 0 0 1 -6 -6 v0 a6 6 0 0 1 6 -6 Z" fill="#12306b"/>
+            <!-- front leg -->
+            <path d="M334 204 L329 255 L327 286" fill="none" stroke="#ECB07E" stroke-width="14" stroke-linecap="round"/>
+            <!-- hamstring highlight (JS animates color and opacity) -->
+            <path id="flexlabHam" d="M341 212 C 343 230 338 248 333 264" fill="none" stroke="#A53E97" stroke-width="7" stroke-linecap="round" opacity="0"/>
+            <!-- front shoe -->
+            <path d="M318 282 h38 a8 8 0 0 1 8 8 v1 a5 5 0 0 1 -5 5 h-41 a7 7 0 0 1 -7 -7 v0 a7 7 0 0 1 7 -7 Z" fill="#0E1C42"/>
+            <rect x="311" y="292" width="53" height="4" rx="2" fill="#ffffff"/>
+            <!-- shorts (stay with hips) -->
+            <rect x="310" y="184" width="42" height="34" rx="13" fill="#0E1C42"/>
+            <!-- torso group: JS rotates around the hip (330,206) -->
+            <g id="flexlabTorso" transform="rotate(0 330 206)">
+              <!-- back arm -->
+              <path d="M330 160 L344 184 L354 202" fill="none" stroke="#d99a66" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="355" cy="204" r="5" fill="#d99a66"/>
+              <!-- shirt -->
+              <path d="M314 210 Q 309 172 320 150 Q 332 139 344 150 Q 355 172 350 210 Q 332 219 314 210 Z" fill="url(#flexlabShirt)" stroke="#2d9cbf" stroke-width="1.5"/>
+              <path d="M323 150 Q 332 157 341 150" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+              <!-- front arm -->
+              <path d="M336 158 L352 182 L362 202" fill="none" stroke="#ECB07E" stroke-width="9" stroke-linecap="round"/>
+              <circle cx="363" cy="204" r="5.5" fill="#ECB07E"/>
+              <!-- neck + head, facing right -->
+              <rect x="328" y="132" width="11" height="16" rx="5" fill="#ECB07E"/>
+              <circle cx="335" cy="121" r="17" fill="#ECB07E"/>
+              <path d="M318 119 Q 318 102 335 101 Q 352 102 352 116 Q 345 107 334 108 Q 323 109 318 119 Z" fill="#4a2e1b"/>
+              <circle cx="324" cy="123" r="3" fill="#dfa06c"/>
+              <circle cx="343" cy="119" r="2.2" fill="#0E1C42"/>
+              <path d="M339 115 Q 343 112 347 114" fill="none" stroke="#4a2e1b" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M341 128 Q 345 131 348 127" fill="none" stroke="#b5703d" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <!-- warning burst (JS shows on risky moves) -->
+            <g id="flexlabWarn" opacity="0">
+              <path d="M418 142 l6 12 M436 138 l-2 13 M402 148 l9 9" stroke="#d94b4b" stroke-width="3.5" stroke-linecap="round"/>
+              <text x="424" y="132" text-anchor="middle" font-family="inherit" font-size="34" font-weight="800" fill="#d94b4b">!</text>
+            </g>
+          </g>
+        </svg>
+        <div class="flexlab-meter">
+          <span class="flexlab-mlbl">Reach-o-meter</span>
+          <div class="flexlab-mtrack" aria-hidden="true"><div class="flexlab-mfill"></div></div>
+          <span class="flexlab-mval">—</span>
+        </div>
+        <div class="flexlab-fb" aria-live="polite">Build a stretch plan, predict the outcome, then press <strong>RUN THE STRETCH</strong>. Hint: Checkpoint 2's &ldquo;Did you know?&rdquo; card knows the safe combo.</div>
+        <div class="flexlab-score">Combos tested: 0 of 6 · Safe combo found: not yet</div>
+        <div class="flexlab-done">🏆 <strong>Lab passed!</strong> You found it with science, not luck: <em>warm up first, then hold 15–30 seconds and breathe.</em> The muscle fibers gradually lengthen and relax — no bouncing, no pushing past the pain. That's the hidden superpower, unlocked.</div>
+        <button class="flexlab-reset">Start over</button>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Words to know · tap to flip</span>
@@ -285,5 +421,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="week-9-flexibility-lab.js"></script>
 </body>
 </html>

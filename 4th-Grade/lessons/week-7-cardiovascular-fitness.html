@@ -6,6 +6,7 @@
 <title>Mission: Move! — Week 7: Cardiovascular Fitness</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="week-7-cardiovascular-fitness-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-w7">
 <script src="pe-intro.js"
@@ -239,6 +240,82 @@
       </div>
     </section>
 
+    <!-- HEART RATE ZONE LAB -->
+    <section class="section hrlab" id="lab-heart-zones">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Coach's Lab · Can you read your own engine?</span>
+      <h2>Heart Rate Zone Lab</h2>
+      <div class="card">
+        <p>You just felt your heart pound after 60 seconds of jumping jacks. Now let's find out if you can <strong>predict</strong> what your heart does. Your heart has three speed zones: <strong>Rest &amp; Recover</strong> (under 100 beats per minute), <strong>Steady Cardio</strong> (about 100–170 — the zone that builds cardiovascular fitness), and <strong>Full Blast</strong> (over 170 — short sprints only). Pick an activity, predict its zone, then check the monitor. Test all six to pass the lab.</p>
+        <div class="hrlab-ctl">
+          <div class="hrlab-group">
+            <span class="hrlab-lbl">1 · Pick an activity</span>
+            <div class="hrlab-acts">
+              <button class="hrlab-a" data-act="sit" aria-pressed="false">🪑 Sitting &amp; reading<span class="d">totally still</span></button>
+              <button class="hrlab-a" data-act="stretch" aria-pressed="false">🧘 Slow stretching<span class="d">gentle moves</span></button>
+              <button class="hrlab-a" data-act="bike" aria-pressed="false">🚴 Bike ride<span class="d">around the block</span></button>
+              <button class="hrlab-a" data-act="dance" aria-pressed="false">💃 Dancing<span class="d">whole playlist</span></button>
+              <button class="hrlab-a" data-act="rope" aria-pressed="false">🪢 Jump rope<span class="d">no stopping</span></button>
+              <button class="hrlab-a" data-act="sprint" aria-pressed="false">🏃 Sprint in tag<span class="d">all-out!</span></button>
+            </div>
+          </div>
+          <div class="hrlab-group">
+            <span class="hrlab-lbl">2 · Predict the zone</span>
+            <div class="hrlab-zones">
+              <button class="hrlab-z" data-zone="rest" aria-pressed="false">💙 Rest &amp; Recover</button>
+              <button class="hrlab-z" data-zone="cardio" aria-pressed="false">💚 Steady Cardio</button>
+              <button class="hrlab-z" data-zone="burst" aria-pressed="false">🧡 Full Blast</button>
+            </div>
+          </div>
+          <button class="hrlab-go" disabled>CHECK MY HEART ❤️</button>
+        </div>
+        <svg class="hrlab-scene" viewBox="0 0 800 340" role="img" aria-label="A heart-rate monitor: a drawn beating heart on the left and a beats-per-minute gauge on the right with three colored zones — blue for rest, green for steady cardio, orange for full blast — and a moving pulse line along the bottom">
+          <defs>
+            <linearGradient id="hrlabBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#16295c"/><stop offset="1" stop-color="#0E1C42"/>
+            </linearGradient>
+            <radialGradient id="hrlabHt" cx=".38" cy=".3" r="1">
+              <stop offset="0" stop-color="#e36a8e"/><stop offset=".55" stop-color="#c13a6b"/><stop offset="1" stop-color="#A53E97"/>
+            </radialGradient>
+            <linearGradient id="hrlabVes" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e36a8e"/><stop offset="1" stop-color="#A53E97"/>
+            </linearGradient>
+            <radialGradient id="hrlabGlow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#c13a6b" stop-opacity=".45"/><stop offset="1" stop-color="#c13a6b" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="340" fill="url(#hrlabBg)"/>
+          <circle cx="190" cy="175" r="140" fill="url(#hrlabGlow)"/>
+          <g id="hrlabHeartG">
+            <path d="M163 72 q-6 -26 14 -30 q18 -3 20 18 l2 16 Z" fill="url(#hrlabVes)" opacity=".9"/>
+            <path d="M213 74 q2 -30 26 -26 q20 4 10 30 l-14 10 Z" fill="url(#hrlabVes)" opacity=".9"/>
+            <path d="M190 268 C 118 206 80 154 96 112 C 110 76 154 70 190 110 C 226 70 270 76 284 112 C 300 154 262 206 190 268 Z" fill="url(#hrlabHt)" stroke="#7d2a74" stroke-width="3"/>
+            <path d="M138 108 q18 -20 40 -8" fill="none" stroke="#f3b9cc" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+            <ellipse cx="152" cy="135" rx="26" ry="18" fill="#ffffff" opacity=".14"/>
+          </g>
+          <text x="190" y="315" text-anchor="middle" font-size="15" font-weight="700" fill="#8fa3d9" font-family="inherit">your heart · drawn bigger than life</text>
+          <path d="M410 250 A 150 150 0 0 1 466.5 132.7" fill="none" stroke="#55C8E8" stroke-width="24" stroke-linecap="round"/>
+          <path d="M466.5 132.7 A 150 150 0 0 1 677.3 156.5" fill="none" stroke="#76C043" stroke-width="24"/>
+          <path d="M677.3 156.5 A 150 150 0 0 1 710 250" fill="none" stroke="#F78F1E" stroke-width="24" stroke-linecap="round"/>
+          <text x="404" y="282" text-anchor="middle" font-size="13" fill="#8fa3d9" font-family="inherit">60</text>
+          <text x="458" y="112" text-anchor="middle" font-size="13" fill="#8fa3d9" font-family="inherit">100</text>
+          <text x="692" y="138" text-anchor="middle" font-size="13" fill="#8fa3d9" font-family="inherit">170</text>
+          <text x="716" y="282" text-anchor="middle" font-size="13" fill="#8fa3d9" font-family="inherit">200</text>
+          <g id="hrlabNeedle" transform="rotate(15 560 250)">
+            <polygon points="560,243 560,257 448,250" fill="#fdfaf6"/>
+          </g>
+          <circle cx="560" cy="250" r="12" fill="#fdfaf6" stroke="#8fa3d9" stroke-width="3"/>
+          <text id="hrlabBpm" x="560" y="222" text-anchor="middle" font-size="42" font-weight="800" fill="#fdfaf6" font-family="inherit">72</text>
+          <text x="560" y="180" text-anchor="middle" font-size="13" letter-spacing="2" fill="#8fa3d9" font-family="inherit">BEATS PER MINUTE</text>
+          <text id="hrlabZone" x="560" y="290" text-anchor="middle" font-size="17" font-weight="800" letter-spacing="1.5" fill="#55C8E8" font-family="inherit">REST &amp; RECOVER</text>
+          <path id="hrlabEcg" d="M40 318 h60 l8 -12 8 24 8 -12 h60 l8 -12 8 24 8 -12 h60 l8 -12 8 24 8 -12 h60 l8 -12 8 24 8 -12 h60 l8 -12 8 24 8 -12 h60 l8 -12 8 24 8 -12 h60 l8 -12 8 24 8 -12 h36" fill="none" stroke="#76C043" stroke-width="2.5" stroke-dasharray="10 6" stroke-dashoffset="0" opacity=".8"/>
+        </svg>
+        <div class="hrlab-fb" aria-live="polite">Pick an activity, predict its zone, then press CHECK MY HEART.</div>
+        <div class="hrlab-score">Activities tested: 0 of 6 · First-try predictions right: 0</div>
+        <div class="hrlab-done">🏆 <strong>Lab passed!</strong> You tested all six activities — you can now read your own engine. Here's the secret: there's no bad zone. Rest is where you recover, Full Blast is for short sprints, and the <em>Steady Cardio zone</em> is where fitness is built — dancing, biking, jump rope, anything you enjoy enough to keep doing. The better your cardiovascular system gets, the more energy you have for everything else in life.</div>
+        <div class="actions"><button class="reset hrlab-reset">Start over</button></div>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Words to know · tap to flip</span>
@@ -286,5 +363,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="week-7-cardiovascular-fitness-lab.js"></script>
 </body>
 </html>

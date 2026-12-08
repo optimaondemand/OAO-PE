@@ -6,6 +6,7 @@
 <title>Mission: Move! — Teamwork &amp; Cooperation</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="teamwork-and-cooperation-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-u1tc">
 <script src="pe-intro.js"
@@ -257,6 +258,183 @@
       </div>
     </section>
 
+    <!-- TEAM STRATEGY LAB -->
+    <section class="section tslab" id="lab-team-strategy">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>Coach's Lab · Put cooperation to work</span>
+      <h2>Team Strategy Lab: Cross the River</h2>
+      <div class="card">
+        <p>Coach Rivera's favorite cooperation challenge: your team must cross the "river" (a long blue mat) by stepping stone to stone — together, nobody left behind. You're the <strong>team captain</strong>. Read the scouting report, plan your huddle, give every teammate a role, <strong>predict</strong> how far you'll get, then run the attempt. A perfect crossing reaches all 5 stones.</p>
+        <div class="tslab-scout">
+          <div class="tslab-sc"><span class="t">Scouting report</span><strong>Maya</strong>The loudest, clearest voice in the class — you can hear her across the whole gym.</div>
+          <div class="tslab-sc"><span class="t">Scouting report</span><strong>Theo</strong>Strong, steady arms — he can lift and place the heavy stepping stones without dropping them.</div>
+          <div class="tslab-sc"><span class="t">Scouting report</span><strong>Jo</strong>Brand-new to the class and a little nervous — but has the biggest smile and best "you got this!" around.</div>
+        </div>
+        <div class="tslab-ctl">
+          <div class="tslab-group">
+            <span class="tslab-lbl">1 · Plan the huddle</span>
+            <div class="tslab-row">
+              <button class="tslab-h" data-h="listen" aria-pressed="false">👂 Listen to everyone's idea first<span class="d">Each teammate speaks, then decide</span></button>
+              <button class="tslab-h" data-h="fast" aria-pressed="false">🗣️ Let the best athlete decide<span class="d">Fastest plan wins</span></button>
+              <button class="tslab-h" data-h="skip" aria-pressed="false">🏃 Skip the huddle — just go!<span class="d">No time to talk</span></button>
+            </div>
+          </div>
+          <div class="tslab-group">
+            <span class="tslab-lbl">2 · Give every teammate ONE role</span>
+            <div class="tslab-roles">
+              <div class="tslab-role"><span class="rn">📣 Caller</span><span class="rd">Shouts which stone to step on next</span>
+                <div class="tslab-row">
+                  <button class="tslab-k" data-role="caller" data-kid="maya" aria-pressed="false">Maya</button>
+                  <button class="tslab-k" data-role="caller" data-kid="theo" aria-pressed="false">Theo</button>
+                  <button class="tslab-k" data-role="caller" data-kid="jo" aria-pressed="false">Jo</button>
+                </div>
+              </div>
+              <div class="tslab-role"><span class="rn">🪨 Stone Mover</span><span class="rd">Lifts the stone behind and places it in front</span>
+                <div class="tslab-row">
+                  <button class="tslab-k" data-role="mats" data-kid="maya" aria-pressed="false">Maya</button>
+                  <button class="tslab-k" data-role="mats" data-kid="theo" aria-pressed="false">Theo</button>
+                  <button class="tslab-k" data-role="mats" data-kid="jo" aria-pressed="false">Jo</button>
+                </div>
+              </div>
+              <div class="tslab-role"><span class="rn">⭐ Cheer Captain</span><span class="rd">Keeps the energy up when it gets shaky</span>
+                <div class="tslab-row">
+                  <button class="tslab-k" data-role="cheer" data-kid="maya" aria-pressed="false">Maya</button>
+                  <button class="tslab-k" data-role="cheer" data-kid="theo" aria-pressed="false">Theo</button>
+                  <button class="tslab-k" data-role="cheer" data-kid="jo" aria-pressed="false">Jo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tslab-group">
+            <span class="tslab-lbl">3 · Lock in your prediction</span>
+            <div class="tslab-row">
+              <button class="tslab-p" data-p="make" aria-pressed="false">🏁 We make it all the way across<span class="d">All 5 stones</span></button>
+              <button class="tslab-p" data-p="stuck" aria-pressed="false">💧 We get stuck in the river<span class="d">Somewhere short</span></button>
+            </div>
+          </div>
+          <button class="tslab-go" disabled>RUN THE ATTEMPT 🤝</button>
+        </div>
+        <svg class="tslab-scene" viewBox="0 0 800 360" role="img" aria-label="A drawn gym seen from the side: three kids stand on the left, a long blue river mat with five stepping stones stretches to the right, and a green bank with a finish flag waits at the far side">
+          <defs>
+            <linearGradient id="tslWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eef6fb"/><stop offset="1" stop-color="#d7ebf5"/>
+            </linearGradient>
+            <linearGradient id="tslFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e6c594"/><stop offset="1" stop-color="#cfa66e"/>
+            </linearGradient>
+            <linearGradient id="tslRiver" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6fcdeb"/><stop offset="1" stop-color="#3ba3cc"/>
+            </linearGradient>
+            <linearGradient id="tslBank" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8ecb5a"/><stop offset="1" stop-color="#6aa83e"/>
+            </linearGradient>
+          </defs>
+          <!-- gym wall, banner, windows -->
+          <rect width="800" height="296" fill="url(#tslWall)"/>
+          <g opacity=".85">
+            <rect x="60" y="34" width="120" height="58" rx="6" fill="#ffffff" stroke="#b8d6e6" stroke-width="3"/>
+            <rect x="620" y="34" width="120" height="58" rx="6" fill="#ffffff" stroke="#b8d6e6" stroke-width="3"/>
+            <path d="M120 34 V92 M60 63 H180 M680 34 V92 M620 63 H740" stroke="#b8d6e6" stroke-width="3"/>
+          </g>
+          <g>
+            <path d="M300 30 h200 l-12 46 h-176 z" fill="#0E1C42"/>
+            <text x="400" y="60" text-anchor="middle" font-family="inherit" font-size="19" font-weight="900" fill="#ffffff" letter-spacing="2">GO TEAM!</text>
+          </g>
+          <path d="M0 120 H800" stroke="#c4dde9" stroke-width="10" opacity=".6"/>
+          <!-- wooden floor with court line -->
+          <rect y="296" width="800" height="64" fill="url(#tslFloor)"/>
+          <path d="M0 296 H800" stroke="#a97f45" stroke-width="3"/>
+          <g stroke="#b98c52" stroke-width="1.4" opacity=".55">
+            <path d="M0 318 H800 M0 340 H800"/>
+            <path d="M90 296 v22 M260 318 v22 M470 296 v22 M700 318 v22"/>
+          </g>
+          <!-- the river: long blue mat -->
+          <g>
+            <rect x="170" y="300" width="520" height="44" rx="14" fill="url(#tslRiver)"/>
+            <rect x="170" y="300" width="520" height="10" rx="5" fill="#9fe0f4" opacity=".8"/>
+            <g stroke="#e8f8ff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round">
+              <path d="M225 326 q10 -6 20 0 t20 0"/>
+              <path d="M360 332 q10 -6 20 0 t20 0"/>
+              <path d="M520 326 q10 -6 20 0 t20 0"/>
+              <path d="M620 334 q10 -6 20 0 t20 0"/>
+            </g>
+          </g>
+          <!-- stepping stones (poly spots) -->
+          <g>
+            <ellipse class="tsl-stone" cx="204" cy="315" rx="18" ry="8" fill="#F78F1E" stroke="#c96d0b" stroke-width="2"/>
+            <ellipse class="tsl-stone" cx="314" cy="315" rx="18" ry="8" fill="#F78F1E" stroke="#c96d0b" stroke-width="2"/>
+            <ellipse class="tsl-stone" cx="424" cy="315" rx="18" ry="8" fill="#F78F1E" stroke="#c96d0b" stroke-width="2"/>
+            <ellipse class="tsl-stone" cx="534" cy="315" rx="18" ry="8" fill="#F78F1E" stroke="#c96d0b" stroke-width="2"/>
+            <ellipse class="tsl-stone" cx="632" cy="315" rx="18" ry="8" fill="#F78F1E" stroke="#c96d0b" stroke-width="2"/>
+          </g>
+          <!-- far bank + flag -->
+          <g>
+            <rect x="690" y="298" width="110" height="46" rx="12" fill="url(#tslBank)"/>
+            <path d="M752 300 V258" stroke="#8a4a1f" stroke-width="4" stroke-linecap="round"/>
+            <path d="M752 258 l34 8 -34 8 z" fill="#A53E97"/>
+          </g>
+          <!-- the team: Maya (sky), Theo (green), Jo (orange) -->
+          <g id="tslTeam">
+            <!-- Maya -->
+            <g transform="translate(0,0)">
+              <ellipse cx="58" cy="314" rx="20" ry="5" fill="#0E1C42" opacity=".16"/>
+              <path d="M52 282 q-4 13 -5 26" stroke="#1d3f63" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <path d="M42 310 q7 4 13 1" stroke="#2d3748" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+              <path d="M47 270 q11 -4 22 0 l-2 13 q-9 3 -18 0 z" fill="#1d3f63"/>
+              <path d="M49 242 q9 -5 18 0 q5 15 2 29 q-11 4 -22 0 q-3 -14 2 -29z" fill="#55C8E8"/>
+              <path d="M50 246 q-10 9 -8 20" stroke="#55C8E8" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+              <path d="M66 246 q10 7 11 18" stroke="#55C8E8" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+              <circle cx="42" cy="268" r="3.2" fill="#f6c89f"/><circle cx="78" cy="266" r="3.2" fill="#f6c89f"/>
+              <path d="M64 283 q9 9 14 18" stroke="#2E5E8C" stroke-width="8" fill="none" stroke-linecap="round"/>
+              <path d="M76 303 q8 3 12 0" stroke="#2d3748" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+              <circle cx="59" cy="230" r="12" fill="#f6c89f"/>
+              <path d="M47 228 q4 -11 22 -7 q2 -5 -5 -8 q-13 -3 -18 6 q-2 5 1 9z" fill="#3c2a18"/>
+              <path d="M47 228 q-3 10 2 16 q3 -2 2 -8 z" fill="#3c2a18"/>
+              <circle cx="64" cy="230" r="1.7" fill="#2d3748"/>
+              <path d="M66 236 q3 1 5 -1" stroke="#b07a52" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </g>
+            <!-- Theo (a touch taller) -->
+            <g transform="translate(38,-4)">
+              <ellipse cx="58" cy="318" rx="21" ry="5" fill="#0E1C42" opacity=".16"/>
+              <path d="M52 282 q-4 14 -5 29" stroke="#2d3748" stroke-width="8.5" fill="none" stroke-linecap="round"/>
+              <path d="M42 313 q7 4 13 1" stroke="#1f2730" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M47 268 q12 -4 24 0 l-2 14 q-10 3 -20 0 z" fill="#2d3748"/>
+              <path d="M49 238 q10 -5 20 0 q5 16 2 31 q-12 4 -24 0 q-3 -15 2 -31z" fill="#76C043"/>
+              <path d="M50 243 q-10 9 -8 21" stroke="#76C043" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <path d="M68 243 q10 7 11 19" stroke="#76C043" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <circle cx="42" cy="266" r="3.4" fill="#eab08a"/><circle cx="80" cy="264" r="3.4" fill="#eab08a"/>
+              <path d="M66 283 q9 9 14 19" stroke="#1f2730" stroke-width="8.5" fill="none" stroke-linecap="round"/>
+              <path d="M78 305 q8 3 12 0" stroke="#1f2730" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <circle cx="60" cy="225" r="12.5" fill="#eab08a"/>
+              <path d="M47 222 q5 -11 24 -6 q1 -6 -7 -8 q-14 -3 -18 7 q-2 4 1 7z" fill="#171310"/>
+              <circle cx="65" cy="225" r="1.7" fill="#1f2730"/>
+              <path d="M67 231 q3 1 5 -1" stroke="#a06a44" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </g>
+            <!-- Jo (a touch shorter) -->
+            <g transform="translate(76,4)">
+              <ellipse cx="58" cy="310" rx="19" ry="5" fill="#0E1C42" opacity=".16"/>
+              <path d="M52 280 q-4 12 -5 24" stroke="#1d3f63" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+              <path d="M42 306 q7 4 13 1" stroke="#2d3748" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M47 268 q11 -4 22 0 l-2 12 q-9 3 -18 0 z" fill="#1d3f63"/>
+              <path d="M49 242 q9 -5 18 0 q5 14 2 27 q-11 4 -22 0 q-3 -13 2 -27z" fill="#F78F1E"/>
+              <path d="M50 246 q-9 8 -7 19" stroke="#F78F1E" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <path d="M66 246 q9 6 10 17" stroke="#F78F1E" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <circle cx="43" cy="266" r="3" fill="#f6c89f"/><circle cx="76" cy="264" r="3" fill="#f6c89f"/>
+              <path d="M64 281 q8 8 13 17" stroke="#2E5E8C" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+              <path d="M75 300 q7 3 11 0" stroke="#2d3748" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <circle cx="58" cy="231" r="11.5" fill="#f6c89f"/>
+              <path d="M47 229 q4 -10 21 -6 q2 -5 -5 -7 q-12 -3 -17 5 q-2 4 1 8z" fill="#8a4a1f"/>
+              <circle cx="63" cy="231" r="1.6" fill="#2d3748"/>
+              <path d="M64 237 q3 1.5 6 -1" stroke="#b07a52" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+        </svg>
+        <div class="tslab-fb" aria-live="polite">Captain's clipboard is open. Plan the huddle, hand out the roles, lock in a prediction — then run the attempt. Hint: the scouting report tells you more than you think.</div>
+        <div class="tslab-score">Attempts: 0 · Best crossing: 0 of 5 stones</div>
+        <div class="tslab-done">🏆 <strong>Lab passed, Captain!</strong> You proved the lesson's big idea on the mat: the team won when <em>everyone had a role that fit</em>, <em>every voice got heard in the huddle</em>, and <em>encouragement</em> kept it steady. That's teamwork — and cooperation was every choice you just made.</div>
+        <button class="tslab-reset">Reset the lab</button>
+      </div>
+    </section>
+
     <!-- VOCABULARY -->
     <section class="section" id="vocab">
       <span class="kicker wonder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 5h16v12H8l-4 4V5z"/></svg>Your teamwork vocabulary · tap to flip</span>
@@ -304,5 +482,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="teamwork-and-cooperation-lab.js"></script>
 </body>
 </html>

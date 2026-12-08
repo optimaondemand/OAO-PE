@@ -6,6 +6,7 @@
 <title>Mission: Move! — Balance &amp; Coordination</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="balance-and-coordination-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-u1bc">
 <script src="pe-intro.js"
@@ -107,6 +108,156 @@
           </div>
         </div>
         <button class="reset">Reset</button>
+      </div>
+    </section>
+
+    <!-- BALANCE CHALLENGE LAB -->
+    <section class="section bclab" id="lab-balance">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v4M6 21h12M12 7c-3 0-5 2-5 2l-3 5h4M12 7c3 0 5 2 5 2l3 5h-4M12 7v14"/></svg>Coach's Lab · Test your balance systems — for real</span>
+      <h2>Balance Challenge Lab</h2>
+      <div class="card">
+        <p>Time to use Checkpoint 1 like a scientist. Build a balance attempt for our tester, Sam: pick a <strong>base of support</strong>, decide if the <strong>eyes</strong> stay open, and choose <strong>static</strong> (hold still) or <strong>dynamic</strong> (walk the line). Then <strong>predict</strong> — steady or wobbly — and press TRY IT to see if you're right. Test at least 4 different setups to pass the lab.</p>
+        <div class="bclab-ctl">
+          <div class="bclab-group">
+            <span class="bclab-lbl">1 · Base of support</span>
+            <div class="bclab-opts">
+              <button class="bclab-opt" data-g="stance" data-v="two" aria-pressed="false">🦶🦶 Two feet<span class="d">Wide base</span></button>
+              <button class="bclab-opt" data-g="stance" data-v="one" aria-pressed="false">🦶 One foot<span class="d">Tiny base</span></button>
+            </div>
+          </div>
+          <div class="bclab-group">
+            <span class="bclab-lbl">2 · Eyes</span>
+            <div class="bclab-opts">
+              <button class="bclab-opt" data-g="eyes" data-v="open" aria-pressed="false">👀 Open<span class="d">All 3 systems on</span></button>
+              <button class="bclab-opt" data-g="eyes" data-v="closed" aria-pressed="false">😑 Closed<span class="d">One system off</span></button>
+            </div>
+          </div>
+          <div class="bclab-group">
+            <span class="bclab-lbl">3 · Hold still or move?</span>
+            <div class="bclab-opts">
+              <button class="bclab-opt" data-g="mode" data-v="still" aria-pressed="false">⚖️ Hold still<span class="d">Static balance</span></button>
+              <button class="bclab-opt" data-g="mode" data-v="moving" aria-pressed="false">🚶 Walk the line<span class="d">Dynamic balance</span></button>
+            </div>
+          </div>
+          <div class="bclab-group bclab-pred">
+            <span class="bclab-lbl">4 · Your prediction</span>
+            <div class="bclab-opts">
+              <button class="bclab-opt" data-g="pred" data-v="steady" aria-pressed="false">🪨 Steady</button>
+              <button class="bclab-opt" data-g="pred" data-v="wobbly" aria-pressed="false">🌊 Wobbly</button>
+            </div>
+          </div>
+          <button class="bclab-try" disabled>TRY IT 🧪</button>
+        </div>
+        <svg class="bclab-scene" viewBox="0 0 800 420" role="img" aria-label="A drawn gym scene: a kid named Sam stands on a teal practice line on a wooden gym floor, arms out for balance, with a wobble meter in the corner">
+          <defs>
+            <linearGradient id="bclabWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#bfe8f5"/><stop offset=".7" stop-color="#dff4fb"/><stop offset="1" stop-color="#eef9fd"/>
+            </linearGradient>
+            <linearGradient id="bclabFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8c08a"/><stop offset="1" stop-color="#c99a5e"/>
+            </linearGradient>
+            <linearGradient id="bclabShirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffa63f"/><stop offset="1" stop-color="#e07c0e"/>
+            </linearGradient>
+            <linearGradient id="bclabShorts" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1d3263"/><stop offset="1" stop-color="#0E1C42"/>
+            </linearGradient>
+            <linearGradient id="bclabMat" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#67d0ec"/><stop offset="1" stop-color="#3fb4d6"/>
+            </linearGradient>
+          </defs>
+          <!-- gym wall -->
+          <rect width="800" height="352" fill="url(#bclabWall)"/>
+          <rect x="0" y="300" width="800" height="12" fill="#0E5568" opacity=".25"/>
+          <!-- windows -->
+          <g fill="#eafaff" stroke="#8fd3e8" stroke-width="3">
+            <rect x="60" y="48" width="120" height="86" rx="8"/>
+            <rect x="620" y="48" width="120" height="86" rx="8"/>
+          </g>
+          <g stroke="#8fd3e8" stroke-width="3">
+            <path d="M120 48v86M60 91h120"/><path d="M680 48v86M620 91h120"/>
+          </g>
+          <!-- banner -->
+          <g>
+            <rect x="305" y="42" width="190" height="42" rx="10" fill="#A53E97"/>
+            <text x="400" y="69" text-anchor="middle" font-family="inherit" font-size="19" font-weight="800" fill="#ffffff">GO TEAM!</text>
+          </g>
+          <!-- wobble meter -->
+          <g>
+            <text x="42" y="168" font-size="14" font-weight="800" fill="#0E5568" font-family="inherit" letter-spacing="1">WOBBLE METER</text>
+            <rect x="42" y="178" width="150" height="18" rx="9" fill="#ffffff" stroke="#0E5568" stroke-width="2.5"/>
+            <rect id="bclabMeterFill" x="45" y="181" width="24" height="12" rx="6" fill="#76C043"/>
+          </g>
+          <!-- floor with planks -->
+          <rect y="352" width="800" height="68" fill="url(#bclabFloor)"/>
+          <g stroke="#b2854c" stroke-width="2" opacity=".6">
+            <path d="M0 374h800M0 398h800"/>
+            <path d="M140 352v22M430 352v22M690 352v22M60 374v24M300 374v24M560 374v24M200 398v22M470 398v22M720 398v22"/>
+          </g>
+          <!-- folded mats at right -->
+          <g>
+            <rect x="650" y="300" width="128" height="26" rx="8" fill="url(#bclabMat)"/>
+            <rect x="658" y="274" width="112" height="26" rx="8" fill="#55C8E8"/>
+            <rect x="666" y="248" width="96" height="26" rx="8" fill="url(#bclabMat)"/>
+          </g>
+          <!-- practice line (the "beam" tape) -->
+          <rect x="150" y="348" width="500" height="8" rx="4" fill="#0E5568"/>
+          <rect x="150" y="348" width="500" height="3" rx="1.5" fill="#55C8E8" opacity=".7"/>
+          <!-- shadow -->
+          <ellipse cx="400" cy="356" rx="52" ry="9" fill="#5a4a30" opacity=".22"/>
+          <!-- Sam -->
+          <g id="bclabKid">
+            <!-- standing (left) leg -->
+            <path d="M391 296 L389 340 Q389 346 395 346 L400 346 L401 296 Z" fill="#e8b88c"/>
+            <path d="M384 338 Q383 348 392 349 L404 349 Q408 348 407 341 L406 336 Q396 340 386 336 Z" fill="#0E5568"/>
+            <!-- right leg down -->
+            <g id="bclabFootDown">
+              <path d="M405 296 L404 340 Q404 346 410 346 L415 346 L416 296 Z" fill="#e8b88c"/>
+              <path d="M399 338 Q398 348 407 349 L419 349 Q423 348 422 341 L421 336 Q411 340 401 336 Z" fill="#0E5568"/>
+            </g>
+            <!-- right leg lifted: thigh out, shin down, foot raised -->
+            <g id="bclabFootUp" style="display:none">
+              <path d="M406 296 Q424 300 432 312 L425 321 Q416 310 403 307 Z" fill="#e8b88c"/>
+              <path d="M432 312 Q436 322 433 331 L424 329 Q426 322 424 318 Z" fill="#e8b88c"/>
+              <path d="M421 328 Q419 337 428 338 L438 338 Q442 337 441 331 L440 327 Q430 331 421 327 Z" fill="#0E5568"/>
+            </g>
+            <!-- shorts -->
+            <path d="M382 272 L418 272 L419 300 Q419 304 414 304 L404 304 L403 288 L397 288 L396 304 L386 304 Q381 304 381 300 Z" fill="url(#bclabShorts)"/>
+            <!-- torso / shirt -->
+            <path d="M383 220 Q400 212 417 220 L421 236 L420 276 Q400 282 380 276 L379 236 Z" fill="url(#bclabShirt)"/>
+            <path d="M412 222 L420 276 Q416 278 411 279 Z" fill="#c96a08" opacity=".45"/>
+            <text x="400" y="254" text-anchor="middle" font-size="15" font-weight="800" fill="#ffffff" font-family="inherit">4</text>
+            <!-- arms out for balance -->
+            <path d="M383 224 Q360 222 340 212 Q335 210 337 205 Q339 200 345 202 Q364 210 385 214 Z" fill="url(#bclabShirt)"/>
+            <path d="M417 224 Q440 222 460 212 Q465 210 463 205 Q461 200 455 202 Q436 210 415 214 Z" fill="url(#bclabShirt)"/>
+            <circle cx="339" cy="206" r="6.5" fill="#e8b88c"/>
+            <circle cx="461" cy="206" r="6.5" fill="#e8b88c"/>
+            <!-- neck -->
+            <rect x="394" y="204" width="12" height="14" rx="4" fill="#e8b88c"/>
+            <!-- head -->
+            <circle cx="400" cy="186" r="19" fill="#e8b88c"/>
+            <path d="M381 184 Q381 165 400 165 Q419 165 419 184 Q419 176 412 173 Q406 179 395 177 Q385 177 381 184 Z" fill="#5a3a22"/>
+            <g id="bclabEyesOpen">
+              <circle cx="393" cy="185" r="2.1" fill="#2a2a2a"/>
+              <circle cx="407" cy="185" r="2.1" fill="#2a2a2a"/>
+            </g>
+            <g id="bclabEyesClosed" style="display:none" stroke="#2a2a2a" stroke-width="2" stroke-linecap="round" fill="none">
+              <path d="M390 185 q3 2.5 6 0"/><path d="M404 185 q3 2.5 6 0"/>
+            </g>
+            <path id="bclabMouth" d="M392 198 Q 400 205 408 198" fill="none" stroke="#b05a3a" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="387" cy="192" r="2.6" fill="#f2a07e" opacity=".6"/>
+            <circle cx="413" cy="192" r="2.6" fill="#f2a07e" opacity=".6"/>
+            <!-- wobble motion lines -->
+            <g id="bclabWob" style="opacity:0" stroke="#0E5568" stroke-width="2.5" stroke-linecap="round" fill="none">
+              <path d="M352 176 q-8 6 -2 14"/><path d="M344 166 q-12 9 -3 22"/>
+              <path d="M448 176 q8 6 2 14"/><path d="M456 166 q12 9 3 22"/>
+            </g>
+          </g>
+        </svg>
+        <div class="bclab-fb" aria-live="polite">Pick a setup, make your prediction, then press TRY IT.</div>
+        <div class="bclab-score">Setups tested: 0 of 8 · Predictions right: 0 of 0</div>
+        <div class="bclab-done">🏅 Lab passed! You tested 4 different setups — that's real science. You just proved what Checkpoint 1 said: a smaller base, closed eyes, or a moving body each make your three balance systems work harder. Keep going — can you find the hardest setup of all?</div>
+        <button class="reset bclab-reset">Reset the lab</button>
       </div>
     </section>
 
@@ -294,5 +445,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="balance-and-coordination-lab.js"></script>
 </body>
 </html>

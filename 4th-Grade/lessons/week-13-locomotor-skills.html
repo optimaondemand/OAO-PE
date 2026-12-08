@@ -6,6 +6,7 @@
 <title>Mission: Move! — Week 13: Locomotor Skills</title>
 <!-- Do not add <style>. All styling comes from the shared PE stylesheet. -->
 <link rel="stylesheet" href="pe-studio.css" />
+<link rel="stylesheet" href="week-13-locomotor-skills-lab.css" />
 </head>
 <body class="course-pe4" data-lesson-key="pe4-w13">
 <script src="pe-intro.js"
@@ -205,6 +206,110 @@
       </div>
     </section>
 
+    <!-- MOVEMENT MATCHER LAB -->
+    <section class="section mmlab" id="lab-movement-matcher">
+      <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg>Coach's Lab · Watch the feet</span>
+      <h2>Movement Matcher</h2>
+      <div class="card">
+        <p>Meet <strong>Mo</strong>, Coach Rivera's mystery mover. Each round you get a clue about HOW Mo's feet work. Lock in your prediction first — then press <strong>WATCH MO MOVE</strong> and check the takeoff and landing. Match all six moves to pass the lab.</p>
+        <div class="mml-clue"><span class="mml-clue-lbl">This round's clue</span><span class="mml-clue-txt">Loading the first clue…</span></div>
+        <span class="mml-lbl">1 · Predict the locomotor skill</span>
+        <div class="mml-picks">
+          <button class="mml-pick" data-s="hop" aria-pressed="false">🦩 Hop</button>
+          <button class="mml-pick" data-s="jump" aria-pressed="false">🦘 Jump</button>
+          <button class="mml-pick" data-s="leap" aria-pressed="false">🦒 Leap</button>
+          <button class="mml-pick" data-s="gallop" aria-pressed="false">🐴 Gallop</button>
+          <button class="mml-pick" data-s="skip" aria-pressed="false">🎶 Skip</button>
+          <button class="mml-pick" data-s="slide" aria-pressed="false">↔️ Slide</button>
+        </div>
+        <div class="mml-actions">
+          <button class="mml-go" disabled>WATCH MO MOVE 👟</button>
+          <button class="mml-next">Next clue →</button>
+        </div>
+        <svg class="mml-stage" viewBox="0 0 800 400" role="img" aria-label="A drawn gym seen from the side: a polished wooden floor with court lines, a pennant banner reading MOVE LAB on the wall, a window showing sky, and Mo, a kid in an orange jersey, ready to travel from the left side to the finish flag on the right">
+          <defs>
+            <linearGradient id="mmlWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#eaf3fa"/><stop offset="1" stop-color="#d6e6f2"/>
+            </linearGradient>
+            <linearGradient id="mmlFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ecd09a"/><stop offset="1" stop-color="#d0a45e"/>
+            </linearGradient>
+            <linearGradient id="mmlSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fd8ef"/><stop offset="1" stop-color="#cdeefb"/>
+            </linearGradient>
+            <linearGradient id="mmlJer" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffa63f"/><stop offset="1" stop-color="#F78F1E"/>
+            </linearGradient>
+          </defs>
+          <!-- wall -->
+          <rect width="800" height="300" fill="url(#mmlWall)"/>
+          <rect y="236" width="800" height="14" fill="#0E5568" opacity=".85"/>
+          <rect y="250" width="800" height="5" fill="#76C043" opacity=".8"/>
+          <!-- window -->
+          <g>
+            <rect x="560" y="48" width="170" height="110" rx="10" fill="url(#mmlSky)" stroke="#9fb6c8" stroke-width="5"/>
+            <path d="M645 48 v110 M560 103 h170" stroke="#9fb6c8" stroke-width="4"/>
+            <g fill="#ffffff" opacity=".9"><ellipse cx="605" cy="80" rx="20" ry="7"/><ellipse cx="620" cy="74" rx="13" ry="6"/></g>
+            <circle cx="700" cy="70" r="12" fill="#ffd166"/>
+          </g>
+          <!-- pennant banner -->
+          <g>
+            <path d="M60 36 Q 260 62 460 40" fill="none" stroke="#0E1C42" stroke-width="3"/>
+            <path d="M92 41 l12 30 l13 -27" fill="#F78F1E"/>
+            <path d="M152 48 l12 30 l13 -27" fill="#55C8E8"/>
+            <path d="M212 52 l12 30 l13 -27" fill="#76C043"/>
+            <path d="M272 53 l12 30 l13 -27" fill="#A53E97"/>
+            <path d="M332 50 l12 30 l13 -27" fill="#F78F1E"/>
+            <path d="M392 45 l12 30 l13 -27" fill="#55C8E8"/>
+            <text x="150" y="130" font-family="inherit" font-size="34" font-weight="800" fill="#0E1C42" letter-spacing="6" opacity=".85">MOVE LAB</text>
+          </g>
+          <!-- floor -->
+          <rect y="300" width="800" height="100" fill="url(#mmlFloor)"/>
+          <g stroke="#b98c45" stroke-width="2" opacity=".55">
+            <path d="M0 322 H800 M0 352 H800 M0 382 H800"/>
+            <path d="M120 300 V322 M420 300 V322 M700 300 V322 M60 322 V352 M300 322 V352 M560 322 V352 M180 352 V382 M460 352 V382 M720 352 V382"/>
+          </g>
+          <path d="M0 346 H800" stroke="#0E5568" stroke-width="4" opacity=".6"/>
+          <!-- start mat and finish flag -->
+          <rect x="92" y="336" width="56" height="10" rx="4" fill="#55C8E8" opacity=".9"/>
+          <g>
+            <rect x="688" y="258" width="6" height="86" rx="3" fill="#0E1C42"/>
+            <path d="M694 262 l44 12 l-44 12 z" fill="#76C043"/>
+          </g>
+          <!-- Mo's shadow -->
+          <ellipse id="mmlShade" cx="120" cy="344" rx="30" ry="6" fill="#0E1C42" opacity=".28"/>
+          <!-- Mo -->
+          <g id="mmlFig" transform="translate(120 340)">
+            <g id="mmlBody">
+              <g id="mmlLegB">
+                <path d="M-3 -58 C -5 -40 -4 -22 -4 -6" fill="none" stroke="#d79a74" stroke-width="10" stroke-linecap="round"/>
+                <path d="M-9 -11 h8 q9 1 10 8 l0 3 h-18 z" fill="#0E5568"/>
+              </g>
+              <path id="mmlArmB" d="M-6 -96 C -9 -82 -8 -72 -9 -62" fill="none" stroke="#d79a74" stroke-width="8" stroke-linecap="round"/>
+              <g id="mmlLegF">
+                <path d="M3 -58 C 5 -40 3 -22 4 -6" fill="none" stroke="#e8b08a" stroke-width="10" stroke-linecap="round"/>
+                <path d="M-2 -11 h8 q9 1 10 8 l0 3 h-18 z" fill="#0E5568"/>
+              </g>
+              <rect x="-13" y="-66" width="26" height="16" rx="6" fill="#0E5568"/>
+              <path d="M-11 -100 q 11 -8 22 0 l 3 42 q -14 8 -28 0 z" fill="url(#mmlJer)"/>
+              <path d="M-8 -84 h18" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+              <rect x="-2" y="-107" width="8" height="10" rx="3" fill="#e8b08a"/>
+              <circle cx="3" cy="-119" r="15" fill="#e8b08a"/>
+              <path d="M-12 -118 q 0 -12 10 -15 q 11 -3 17 5 q 3 4 3 9 q -7 -8 -16 -6 q -10 2 -14 7 z" fill="#4a3425"/>
+              <circle cx="-3" cy="-117" r="2.6" fill="#d79a74"/>
+              <circle cx="9.5" cy="-120" r="1.8" fill="#0E1C42"/>
+              <path d="M8 -113 q 3 2.5 6.5 0" fill="none" stroke="#0E1C42" stroke-width="1.6" stroke-linecap="round"/>
+              <path id="mmlArmF" d="M6 -96 C 9 -82 8 -72 9 -62" fill="none" stroke="#e8b08a" stroke-width="8" stroke-linecap="round"/>
+            </g>
+          </g>
+        </svg>
+        <div class="mml-fb" aria-live="polite">Read the clue, lock in your prediction, then watch Mo move.</div>
+        <div class="mml-score">Moves matched: 0 of 6</div>
+        <div class="mml-done">🏅 Lab passed! You matched all six moves by reading the FEET — one-foot vs. two-foot takeoffs, same-foot vs. other-foot landings, step-hop rhythms. That's exactly how coaches tell locomotor skills apart. Now go prove it with your own feet in Checkpoint 4.</div>
+        <button class="mml-reset">Reset the lab</button>
+      </div>
+    </section>
+
     <!-- CHECKPOINT 4 -->
     <section class="section" id="cp4">
       <span class="kicker make"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h8l-1 8 10-12h-8z"/></svg>Checkpoint 4 · The Locomotor Challenge</span>
@@ -282,5 +387,6 @@
 </div>
 <!-- Do not add inline scripts. All interactions come from the shared script. -->
 <script src="pe-studio.js"></script>
+<script src="week-13-locomotor-skills-lab.js"></script>
 </body>
 </html>
