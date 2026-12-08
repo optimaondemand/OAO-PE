@@ -168,6 +168,219 @@
         </div></div>
       </div>
     </div>
+
+    <div class="act" id="cardiolab">
+      <span class="act-tag">🧪 Sport Science Lab · Cardio Circuit</span>
+      <h4>Plan the circuit — then watch your engine answer</h4>
+      <div class="act-sub"><strong>Predict first:</strong> your mission is a <b>10-minute training circuit</b> that actually trains your heart. Which effort level lets your heart and lungs supply enough oxygen to finish the whole circuit <em>and</em> push the engine hard enough to make it stronger? Lock in a prediction, then run all three trials on the body scanner.</div>
+      <style>
+        #cardiolab .ccl-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #cardiolab .ccl-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #cardiolab .ccl-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #cardiolab .ccl-btn.ccl-run{border-color:#55C8E8;color:#0E5568}
+        #cardiolab .ccl-btn:disabled{opacity:.45;cursor:default}
+        #cardiolab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #cardiolab .ccl-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #cardiolab .ccl-fb.ccl-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #cardiolab .ccl-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #cardiolab .ccl-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#cardiolab *{transition:none!important}}
+      </style>
+      <div class="ccl-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="ccl-btn" data-ccl-pred="walk" aria-pressed="false">Easy walk</button>
+        <button class="ccl-btn" data-ccl-pred="jog" aria-pressed="false">Steady jog</button>
+        <button class="ccl-btn" data-ccl-pred="sprint" aria-pressed="false">All-out sprint</button>
+      </div>
+      <div class="ccl-row" role="group" aria-label="Run a trial">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the trial →</span>
+        <button class="ccl-btn ccl-run" data-ccl-run="walk" disabled>▶ Easy Walk</button>
+        <button class="ccl-btn ccl-run" data-ccl-run="jog" disabled>▶ Steady Jog</button>
+        <button class="ccl-btn ccl-run" data-ccl-run="sprint" disabled>▶ All-Out Sprint</button>
+      </div>
+      <svg viewBox="0 0 800 320" role="img" aria-label="A drawn sport-science body scanner: a running athlete silhouette with glowing lungs and heart inside, oxygen dots circulating from the lungs through the heart to the leg muscles and back, beside a monitor panel showing heart rate, breathing, oxygen supply versus demand, and a circuit clock">
+        <defs>
+          <linearGradient id="cclBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0c1830"/><stop offset=".65" stop-color="#122a4d"/><stop offset="1" stop-color="#173a63"/>
+          </linearGradient>
+          <radialGradient id="cclHeartG" cx=".4" cy=".35" r="1">
+            <stop offset="0" stop-color="#ff8c96"/><stop offset=".55" stop-color="#e14b5a"/><stop offset="1" stop-color="#8e1f33"/>
+          </radialGradient>
+          <linearGradient id="cclLungG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7fd9f2"/><stop offset="1" stop-color="#2a7fa8"/>
+          </linearGradient>
+          <radialGradient id="cclScanGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#55C8E8" stop-opacity=".14"/><stop offset="1" stop-color="#55C8E8" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="cclMusGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#F78F1E" stop-opacity=".5"/><stop offset="1" stop-color="#F78F1E" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="320" fill="url(#cclBg)"/>
+        <!-- scanner grid -->
+        <g stroke="#2a4a78" stroke-width="1" opacity=".35">
+          <path d="M0 60 H520 M0 120 H520 M0 180 H520 M0 240 H520"/>
+          <path d="M80 0 V320 M180 0 V320 M280 0 V320 M380 0 V320 M480 0 V320"/>
+        </g>
+        <rect x="60" y="20" width="400" height="286" fill="url(#cclScanGlow)"/>
+        <text x="70" y="40" fill="#55C8E8" font-size="13" font-weight="700" font-family="inherit" letter-spacing="2">OXYGEN DELIVERY SCAN</text>
+        <path d="M0 286 H520" stroke="#2a4a78" stroke-width="2.5"/>
+        <!-- runner silhouette, side view mid-stride (one steel-blue tone, organs glow inside) -->
+        <g id="cclRunner">
+          <ellipse cx="256" cy="288" rx="66" ry="8" fill="#000" opacity=".35"/>
+          <g fill="none" stroke="#31557f" stroke-linecap="round">
+            <!-- back arm: shoulder (252,122) → elbow back → hand low -->
+            <path d="M252 124 L228 146 L236 170" stroke-width="12"/>
+            <!-- back leg: hip (238,186) → knee trailing → foot up behind -->
+            <path d="M240 188 L204 214 L196 252" stroke-width="15"/>
+          </g>
+          <!-- torso leaning forward: shoulders (254,118) to hips (238,190) -->
+          <path d="M268 116 Q258 108 248 116 L232 178 Q230 192 242 198 L256 198 Q264 194 263 182 Z" fill="#3a6391"/>
+          <!-- neck + head, leaning into the run (head ≈ r13 on ~190px figure) -->
+          <path d="M258 112 L266 96" stroke="#3a6391" stroke-width="11" stroke-linecap="round"/>
+          <circle cx="272" cy="86" r="13.5" fill="#3a6391"/>
+          <g fill="none" stroke="#3a6391" stroke-linecap="round">
+            <!-- front arm: shoulder → elbow driving forward → hand up -->
+            <path d="M256 124 L286 140 L304 122" stroke-width="12"/>
+            <!-- front leg: hip → knee lifted forward → foot striking ground -->
+            <path d="M248 192 L292 212 L300 256" stroke-width="15"/>
+          </g>
+          <!-- feet -->
+          <path d="M300 256 L318 260" stroke="#2a4668" stroke-width="9" stroke-linecap="round"/>
+          <path d="M196 252 L184 262" stroke="#2a4668" stroke-width="9" stroke-linecap="round"/>
+          <!-- lungs (breathe) -->
+          <g id="cclLungs">
+            <path d="M247 128 q-9 2 -10 16 q-1 13 8 16 q7 2 8 -8 l1 -20 q-2 -5 -7 -4z" fill="url(#cclLungG)" opacity=".92"/>
+            <path d="M259 128 q9 2 10 16 q1 13 -8 16 q-7 2 -8 -8 l-1 -20 q2 -5 7 -4z" fill="url(#cclLungG)" opacity=".92"/>
+            <path d="M253 118 V146" stroke="#bfeaf7" stroke-width="2.5"/>
+          </g>
+          <!-- heart (beats) -->
+          <g id="cclHeart">
+            <path d="M250 158 q-7 -8 -13 -1 q-5 6 1 13 q6 7 12 10 q6 -3 11 -10 q6 -7 1 -13 q-6 -7 -12 1z" fill="url(#cclHeartG)"/>
+          </g>
+          <!-- working leg muscle -->
+          <circle id="cclMus" cx="282" cy="208" r="26" fill="url(#cclMusGlow)"/>
+        </g>
+        <!-- oxygen loop: lungs → heart → leg muscle → back to lungs -->
+        <path id="cclLoop" d="M253 148 C250 154 248 158 247 164 C243 174 240 184 252 196 C266 208 278 214 284 210 C292 204 282 186 272 172 C266 162 260 152 253 148" fill="none" stroke="#55C8E8" stroke-width="1.5" stroke-dasharray="3 6" opacity=".4"/>
+        <g id="cclDots"></g>
+        <text id="cclScanLbl" x="260" y="312" fill="#9fb5d6" font-size="13" font-weight="700" text-anchor="middle" font-family="inherit">Scanner ready — lock in a prediction</text>
+        <!-- monitor panel -->
+        <g font-family="inherit">
+          <rect x="540" y="22" width="240" height="284" rx="14" fill="#0a1426" stroke="#2a4a78" stroke-width="2"/>
+          <text x="560" y="52" fill="#9fb5d6" font-size="12" font-weight="700" letter-spacing="1.5">HEART RATE</text>
+          <text id="cclBpm" x="560" y="86" fill="#55C8E8" font-size="30" font-weight="800">70</text>
+          <text x="628" y="86" fill="#9fb5d6" font-size="12">BPM</text>
+          <text x="690" y="52" fill="#9fb5d6" font-size="12" font-weight="700" letter-spacing="1.5">BREATHS</text>
+          <text id="cclBr" x="690" y="86" fill="#55C8E8" font-size="30" font-weight="800">12</text>
+          <text x="748" y="86" fill="#9fb5d6" font-size="12">/min</text>
+          <text x="560" y="124" fill="#9fb5d6" font-size="12" font-weight="700" letter-spacing="1.5">O₂ SUPPLY (heart + lungs deliver)</text>
+          <rect x="560" y="132" width="200" height="14" rx="7" fill="#15274a"/>
+          <rect id="cclSup" x="560" y="132" width="20" height="14" rx="7" fill="#55C8E8"/>
+          <text x="560" y="172" fill="#9fb5d6" font-size="12" font-weight="700" letter-spacing="1.5">O₂ DEMAND (muscles ask for)</text>
+          <rect x="560" y="180" width="200" height="14" rx="7" fill="#15274a"/>
+          <rect id="cclDem" x="560" y="180" width="20" height="14" rx="7" fill="#F78F1E"/>
+          <text x="560" y="222" fill="#9fb5d6" font-size="12" font-weight="700" letter-spacing="1.5">CIRCUIT CLOCK</text>
+          <text id="cclClock" x="560" y="254" fill="#eaf4ff" font-size="28" font-weight="800">0:00</text>
+          <text x="660" y="254" fill="#9fb5d6" font-size="12">/ 10:00</text>
+          <rect x="560" y="268" width="200" height="24" rx="8" fill="#15274a"/>
+          <text id="cclZone" x="660" y="285" fill="#9fb5d6" font-size="13" font-weight="800" text-anchor="middle">STANDING BY</text>
+        </g>
+      </svg>
+      <div class="ccl-fb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="ccl-done" id="cclDone"></div>
+      <p class="ccl-note">A drawn model, not to scale — the real test is your own body: try a 10-minute steady effort this week and feel the supply meet the demand.</p>
+      <script>
+      (function(){
+        var lab=document.getElementById('cardiolab');if(!lab)return;
+        var $=function(s){return lab.querySelector(s)};
+        var pred=null,tried={},busy=false,raf=null;
+        var fb=$('.ccl-fb'),doneEl=$('#cclDone'),bpmEl=$('#cclBpm'),brEl=$('#cclBr'),
+            supEl=$('#cclSup'),demEl=$('#cclDem'),clockEl=$('#cclClock'),zoneEl=$('#cclZone'),
+            scanLbl=$('#cclScanLbl'),heart=$('#cclHeart'),lungs=$('#cclLungs'),mus=$('#cclMus'),
+            loop=$('#cclLoop'),dotsG=$('#cclDots');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var SVGNS='http://www.w3.org/2000/svg';
+        var loopLen=loop.getTotalLength();
+        var dots=[];
+        for(var i=0;i<6;i++){
+          var c=document.createElementNS(SVGNS,'circle');
+          c.setAttribute('r','3');c.setAttribute('fill','#55C8E8');c.setAttribute('opacity','0');
+          dotsG.appendChild(c);dots.push({el:c,f:i/6});
+        }
+        var cases={
+          walk:{bpm:95,br:16,sup:84,dem:52,endSec:600,ms:6500,zone:'BELOW TARGET',zc:'#55C8E8',name:'EASY WALK',
+            msg:'🚶 Easy walk → heart ~95 BPM. Supply beats demand easily — totally aerobic, you finish all 10 minutes… but you never reach the <b>target zone (130–170 BPM)</b>. The engine is loafing. Comfortable isn’t the same as training.'},
+          jog:{bpm:150,br:30,sup:144,dem:132,endSec:600,ms:6500,zone:'TARGET ZONE',zc:'#76C043',name:'STEADY JOG',
+            msg:'🎯 Steady jog → heart ~150 BPM, breathing fast but steady. Your heart and lungs deliver oxygen <b>just as fast as the muscles burn it</b> — pure aerobic teamwork. You finish all 10 minutes inside the target zone. This is the effort that rebuilds the engine stronger.'},
+          sprint:{bpm:200,br:48,sup:150,dem:198,endSec:48,ms:3600,zone:'REDLINE — O₂ DEBT',zc:'#F78F1E',name:'ALL-OUT SPRINT',
+            msg:'⚡ All-out sprint → heart ~200 BPM, but the muscles demand oxygen <b>faster than the heart and lungs can deliver it</b>. That’s anaerobic — the trial ends at 0:48, not 10:00. Great for short bursts, impossible for a full circuit.'}
+        };
+        lab.querySelectorAll('[data-ccl-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-ccl-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.cclPred;
+            lab.querySelectorAll('[data-ccl-run]').forEach(function(r){r.disabled=false});
+            scanLbl.textContent='Prediction locked — run all three trials';
+            fb.innerHTML='Prediction locked: <b>'+pred+'</b>. Now test it. Run every trial and read the supply vs. demand bars like a sport scientist.';
+          });
+        });
+        function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
+        function setFrame(c,q,tSec){
+          var ramp=Math.min(q*4,1);
+          var bpm=Math.round(70+(c.bpm-70)*ramp), br=Math.round(12+(c.br-12)*ramp);
+          bpmEl.textContent=bpm; brEl.textContent=br;
+          bpmEl.setAttribute('fill',bpm>170?'#F78F1E':(bpm>=130?'#76C043':'#55C8E8'));
+          supEl.setAttribute('width',Math.min(200,20+(c.sup-20)*ramp));
+          demEl.setAttribute('width',Math.min(200,20+(c.dem-20)*ramp));
+          clockEl.textContent=fmt(q*c.endSec);
+          var beat=1+(0.04+bpm/2600)*Math.sin(tSec*bpm/60*6.283);
+          heart.setAttribute('transform','translate('+(249*(1-beat))+' '+(165*(1-beat))+') scale('+beat+')');
+          var breath=1+0.05*Math.sin(tSec*br/60*6.283);
+          lungs.setAttribute('transform','translate('+(253*(1-breath))+' '+(140*(1-breath))+') scale('+breath+')');
+          mus.setAttribute('opacity',0.25+0.75*ramp*(c.dem/200));
+          dots.forEach(function(d){
+            d.f=(d.f+bpm/60*0.0022)%1;
+            var pt=loop.getPointAtLength(d.f*loopLen);
+            d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);
+            d.el.setAttribute('opacity',ramp*0.95);
+            d.el.setAttribute('fill',d.f<0.55?'#55C8E8':'#A53E97');
+          });
+        }
+        function finish(c,key){
+          clockEl.textContent=fmt(c.endSec);
+          zoneEl.textContent=c.zone;zoneEl.setAttribute('fill',c.zc);
+          scanLbl.textContent=c.name+(c.endSec<600?' — stopped early, out of oxygen':' — full circuit complete');
+          tried[key]=true;
+          fb.innerHTML=c.msg;fb.className='ccl-fb'+(key==='jog'?' ccl-good':'');
+          if(Object.keys(tried).length>=3){
+            var right=pred==='jog';
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right?'🏅 Your prediction was right!':'🔬 Your prediction said <b>'+pred+'</b> — the evidence said <b>steady jog</b>. That’s science: the test wins.')+
+              ' A <b>steady jog</b> is the only trial where oxygen supply kept up with demand <em>inside the target zone</em> for the full 10 minutes. Too easy and the engine never works; too hard and the heart–lung team can’t deliver fast enough. Aerobic training lives in the middle.';
+          }
+          busy=false;
+        }
+        lab.querySelectorAll('[data-ccl-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;busy=true;
+            if(raf)cancelAnimationFrame(raf);
+            var key=b.dataset.cclRun,c=cases[key];
+            zoneEl.textContent='SCANNING…';zoneEl.setAttribute('fill','#9fb5d6');
+            scanLbl.textContent='Trial running: '+c.name;
+            if(reduce){setFrame(c,1,0);finish(c,key);return}
+            var t0=null;
+            (function step(t){
+              if(!t0)t0=t;
+              var q=Math.min((t-t0)/c.ms,1);
+              setFrame(c,q,t/1000);
+              if(q<1)raf=requestAnimationFrame(step);else finish(c,key);
+            })(performance.now());
+          });
+        });
+      })();
+      </script>
+    </div>
   </section>
 
   <!-- OBJ 3 — ZONES (heart-rate sim) -->

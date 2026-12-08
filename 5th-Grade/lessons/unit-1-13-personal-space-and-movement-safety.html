@@ -143,6 +143,293 @@
       </div>
     </div>
 
+    <div class="act" id="densitylab">
+      <span class="act-tag">🧪 Coach's Lab · Collision Density</span>
+      <h4>Test it — 14 players, one tag game, three setups</h4>
+      <div class="act-sub"><strong>Predict first:</strong> which setup gives the <em>fewest collisions</em> while the game stays fast and fun? Lock your prediction, then run all three trials and read the data.</div>
+      <style>
+        #densitylab .dn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+        #densitylab .dn-lead{font-weight:800;font-size:13px}
+        #densitylab .dn-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #densitylab .dn-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #densitylab .dn-btn.go{border-color:#55C8E8;color:#0E5568}
+        #densitylab .dn-btn.rs{border-color:#c5cede;color:#6b7691}
+        #densitylab .dn-btn:disabled{opacity:.45;cursor:default}
+        #densitylab .dn-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+        #densitylab .dn-stat{flex:1 1 150px;border:1.5px solid #dbe2ee;border-radius:12px;background:#fff;padding:8px 12px}
+        #densitylab .dn-k{font-family:Oswald,sans-serif;font-size:26px;font-weight:700;line-height:1.1;color:#0E1C42}
+        #densitylab .dn-k.hot{color:#A53E97}
+        #densitylab .dn-k.warm{color:#F78F1E}
+        #densitylab .dn-l{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#8691a8;font-weight:700}
+        #densitylab svg.dn-scene{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #densitylab .dn-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #densitylab .dn-fb.good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #densitylab .dn-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #densitylab .dn-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#densitylab *{transition:none!important}}
+      </style>
+      <div class="dn-row" role="group" aria-label="Your prediction">
+        <span class="dn-lead">My prediction →</span>
+        <button class="dn-btn" type="button" data-dnpred="small" aria-pressed="false">A · Small court, top speed</button>
+        <button class="dn-btn" type="button" data-dnpred="fast" aria-pressed="false">B · Full court, heads down</button>
+        <button class="dn-btn" type="button" data-dnpred="scan" aria-pressed="false">C · Full court, heads up</button>
+      </div>
+      <div class="dn-row" role="group" aria-label="Run a trial">
+        <span class="dn-lead">Run the trial →</span>
+        <button class="dn-btn go" type="button" data-dnrun="small" disabled>▶ Trial A</button>
+        <button class="dn-btn go" type="button" data-dnrun="fast" disabled>▶ Trial B</button>
+        <button class="dn-btn go" type="button" data-dnrun="scan" disabled>▶ Trial C</button>
+        <button class="dn-btn rs" type="button" id="dnReset">↺ Reset lab</button>
+      </div>
+      <div class="dn-stats">
+        <div class="dn-stat"><div class="dn-k" id="dnColl">0</div><div class="dn-l">Collisions</div></div>
+        <div class="dn-stat"><div class="dn-k" id="dnNear">0</div><div class="dn-l">Near misses</div></div>
+        <div class="dn-stat"><div class="dn-k" id="dnClock">0.0s</div><div class="dn-l">Trial clock</div></div>
+      </div>
+      <svg class="dn-scene" viewBox="0 0 800 400" role="img" aria-label="A drawn top-down view of a wood gym floor at night. Fourteen player discs with facing arrows run a tag game inside the court; a dashed personal-space bubble is drawn around each one, and collisions and near misses are counted as the trial runs.">
+        <defs>
+          <linearGradient id="dnFloor" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#c88e4d"/><stop offset=".45" stop-color="#b87a3c"/><stop offset="1" stop-color="#9a6230"/>
+          </linearGradient>
+          <linearGradient id="dnEdge" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#13294d"/><stop offset="1" stop-color="#0b1830"/>
+          </linearGradient>
+          <radialGradient id="dnLamp" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#fff6d8" stop-opacity=".30"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="dnBodyA" cx=".34" cy=".3" r=".85">
+            <stop offset="0" stop-color="#b6ecfb"/><stop offset=".55" stop-color="#55C8E8"/><stop offset="1" stop-color="#176d8c"/>
+          </radialGradient>
+          <radialGradient id="dnBodyB" cx=".34" cy=".3" r=".85">
+            <stop offset="0" stop-color="#ffd79a"/><stop offset=".55" stop-color="#F78F1E"/><stop offset="1" stop-color="#9a5307"/>
+          </radialGradient>
+          <linearGradient id="dnGrain" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="400" fill="#0b1830"/>
+        <!-- gym floor -->
+        <rect x="40" y="50" width="720" height="310" rx="10" fill="url(#dnFloor)"/>
+        <rect x="40" y="50" width="720" height="310" rx="10" fill="url(#dnGrain)"/>
+        <g stroke="#7d4f22" stroke-width="1" opacity=".35">
+          <path d="M40 86 H760"/><path d="M40 122 H760"/><path d="M40 158 H760"/><path d="M40 194 H760"/>
+          <path d="M40 230 H760"/><path d="M40 266 H760"/><path d="M40 302 H760"/><path d="M40 338 H760"/>
+        </g>
+        <!-- overhead lamp pools -->
+        <g>
+          <circle cx="210" cy="140" r="150" fill="url(#dnLamp)"/>
+          <circle cx="590" cy="140" r="150" fill="url(#dnLamp)"/>
+          <circle cx="400" cy="300" r="160" fill="url(#dnLamp)"/>
+        </g>
+        <!-- court markings -->
+        <g fill="none" stroke="#fdf6e8" stroke-width="3" opacity=".75">
+          <rect x="56" y="64" width="688" height="282" rx="6"/>
+          <path d="M400 64 V346"/>
+          <circle cx="400" cy="205" r="52"/>
+          <path d="M56 140 H150 V270 H56"/>
+          <path d="M744 140 H650 V270 H744"/>
+        </g>
+        <!-- active zone highlight (small-court trial) -->
+        <rect id="dnZone" x="250" y="120" width="300" height="170" rx="8" fill="#A53E97" fill-opacity=".16" stroke="#A53E97" stroke-width="3" stroke-dasharray="10 8" opacity="0"/>
+        <!-- players are drawn here -->
+        <g id="dnLayer"></g>
+        <text id="dnLabel" x="400" y="32" fill="#dce3ea" font-size="19" font-weight="700" text-anchor="middle" font-family="inherit">Lock a prediction, then run Trial A</text>
+      </svg>
+      <div class="dn-fb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="dn-done" id="dnDone"></div>
+      <p class="dn-note">A drawn model, not to scale. The dashed ring is each player's physical bubble — an arm's length. Same 14 players, same top speed in all three trials; only the <b>space</b> and the <b>eyes</b> change.</p>
+      <script>
+      (function(){
+        var lab=document.getElementById('densitylab');
+        var $=function(s){return lab.querySelector(s)};
+        var layer=$('#dnLayer'),zone=$('#dnZone'),label=$('#dnLabel'),
+            fb=$('.dn-fb'),doneEl=$('#dnDone'),
+            cEl=$('#dnColl'),nEl=$('#dnNear'),clkEl=$('#dnClock');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var NS='http://www.w3.org/2000/svg';
+        var N=14,R=11,BUB=26,COLL=22,NEAR=34,CLEAR=46,DUR=7000,SPEED=3.0;
+        var pred=null,busy=false,tried={},res={},ps=[],cols=0,nears=0,flags={};
+
+        var cases={
+          small:{x0:250,y0:120,x1:550,y1:290,scan:false,zone:true,name:'TRIAL A · small court, top speed',
+            msg:function(r){return '💥 <b>Small court, top speed:</b> '+r.c+' collisions, '+r.n+' near misses. Same 14 bodies, a third of the floor. When the space shrinks, the gap between players shrinks with it — and the gap <i>is</i> your reaction time. At this density you are already inside someone’s bubble before your brain can pick a new path.'}},
+          fast:{x0:60,y0:70,x1:740,y1:350,scan:false,zone:false,name:'TRIAL B · full court, heads down',
+            msg:function(r){return '🙈 <b>Full court, heads down:</b> '+r.c+' collisions, '+r.n+' near misses. Better — the extra space bought some time back. But sprinting with your eyes on the floor removes your reaction <i>distance</i>: you only find a player when you are already touching them, so every fix is a last-instant swerve.'}},
+          scan:{x0:60,y0:70,x1:740,y1:350,scan:true,zone:false,name:'TRIAL C · full court, heads up',
+            msg:function(r){return '🎯 <b>Full court, heads up:</b> '+r.c+' collisions, '+r.n+' near misses — at exactly the same top speed as Trial B. Scanning finds the traffic while it is still far away, so the players steer <i>early</i>, by a few degrees, instead of braking late. Awareness did not slow the game down; it made the same speed safe.'}}
+        };
+
+        function rng(seed){return function(){seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;}}
+
+        function build(){
+          for(var i=0;i<N;i++){
+            var g=document.createElementNS(NS,'g');
+            var bub=document.createElementNS(NS,'circle');
+            bub.setAttribute('r',BUB);bub.setAttribute('fill','none');
+            bub.setAttribute('stroke','#76C043');bub.setAttribute('stroke-width','2');
+            bub.setAttribute('stroke-dasharray','5 6');bub.setAttribute('opacity','.75');
+            var sh=document.createElementNS(NS,'ellipse');
+            sh.setAttribute('rx',R+2);sh.setAttribute('ry',R-2);sh.setAttribute('cy',4);
+            sh.setAttribute('fill','#000');sh.setAttribute('opacity','.3');
+            var body=document.createElementNS(NS,'circle');
+            body.setAttribute('r',R);
+            body.setAttribute('fill','url(#'+(i<2?'dnBodyB':'dnBodyA')+')');
+            body.setAttribute('stroke','#0b2235');body.setAttribute('stroke-width','1.4');
+            var nose=document.createElementNS(NS,'path');
+            nose.setAttribute('d','M '+(R-2)+' 0 L '+(R+8)+' 0');
+            nose.setAttribute('stroke','#fdf6e8');nose.setAttribute('stroke-width','3.2');
+            nose.setAttribute('stroke-linecap','round');
+            g.appendChild(bub);g.appendChild(sh);g.appendChild(body);g.appendChild(nose);
+            layer.appendChild(g);
+            ps.push({x:0,y:0,vx:0,vy:0,st:0,g:g,bub:bub});
+          }
+        }
+
+        function seed(c){
+          var rnd=rng(20260113);cols=0;nears=0;flags={};
+          for(var i=0;i<N;i++){
+            var gx=i%5,gy=Math.floor(i/5);
+            var w=(c.x1-c.x0-2*R-8)/5,h=(c.y1-c.y0-2*R-8)/3;
+            var p=ps[i];
+            p.x=c.x0+R+4+(gx+0.5)*w+(rnd()-0.5)*8;
+            p.y=c.y0+R+4+(gy+0.5)*h+(rnd()-0.5)*8;
+            var a=rnd()*Math.PI*2;
+            p.vx=Math.cos(a)*SPEED;p.vy=Math.sin(a)*SPEED;p.st=0;
+          }
+        }
+
+        function step(c){
+          var i,j,p,q,dx,dy,d;
+          if(c.scan){
+            for(i=0;i<N;i++){
+              p=ps[i];var ax=0,ay=0;
+              for(j=0;j<N;j++){
+                if(j===i)continue;q=ps[j];
+                dx=p.x-q.x;dy=p.y-q.y;d=Math.sqrt(dx*dx+dy*dy)||.01;
+                if(d<95){var w=(95-d)/95;ax+=(dx/d)*w*w;ay+=(dy/d)*w*w;}
+              }
+              if(p.x-c.x0<70)ax+=(70-(p.x-c.x0))/70;
+              if(c.x1-p.x<70)ax-=(70-(c.x1-p.x))/70;
+              if(p.y-c.y0<70)ay+=(70-(p.y-c.y0))/70;
+              if(c.y1-p.y<70)ay-=(70-(c.y1-p.y))/70;
+              p.vx+=ax*1.5;p.vy+=ay*1.5;
+              var s=Math.sqrt(p.vx*p.vx+p.vy*p.vy)||.01;
+              p.vx=p.vx/s*SPEED;p.vy=p.vy/s*SPEED;
+            }
+          }
+          for(i=0;i<N;i++){
+            p=ps[i];p.x+=p.vx;p.y+=p.vy;p.st=0;
+            if(p.x<c.x0+R){p.x=c.x0+R;p.vx=Math.abs(p.vx);}
+            if(p.x>c.x1-R){p.x=c.x1-R;p.vx=-Math.abs(p.vx);}
+            if(p.y<c.y0+R){p.y=c.y0+R;p.vy=Math.abs(p.vy);}
+            if(p.y>c.y1-R){p.y=c.y1-R;p.vy=-Math.abs(p.vy);}
+          }
+          for(i=0;i<N;i++)for(j=i+1;j<N;j++){
+            p=ps[i];q=ps[j];dx=q.x-p.x;dy=q.y-p.y;d=Math.sqrt(dx*dx+dy*dy)||.01;
+            var key=i+'-'+j,f=flags[key]||(flags[key]={c:false,n:false});
+            if(d<COLL){
+              p.st=2;q.st=2;
+              if(!f.c){f.c=true;cols++;}
+              var nx=dx/d,ny=dy/d,push=(COLL-d)/2+.5;
+              p.x-=nx*push;p.y-=ny*push;q.x+=nx*push;q.y+=ny*push;
+              var pv=p.vx*nx+p.vy*ny,qv=q.vx*nx+q.vy*ny;
+              p.vx+=(qv-pv)*nx;p.vy+=(qv-pv)*ny;
+              q.vx+=(pv-qv)*nx;q.vy+=(pv-qv)*ny;
+            }else if(d<NEAR){
+              if(p.st<1)p.st=1;if(q.st<1)q.st=1;
+              if(!f.n){f.n=true;nears++;}
+            }
+            if(d>CLEAR){f.c=false;f.n=false;}
+          }
+        }
+
+        function draw(){
+          for(var i=0;i<N;i++){
+            var p=ps[i];
+            var a=Math.atan2(p.vy,p.vx)*180/Math.PI;
+            p.g.setAttribute('transform','translate('+p.x.toFixed(1)+','+p.y.toFixed(1)+') rotate('+a.toFixed(1)+')');
+            p.bub.setAttribute('stroke',p.st===2?'#A53E97':(p.st===1?'#F78F1E':'#76C043'));
+          }
+          cEl.textContent=cols;nEl.textContent=nears;
+          cEl.className='dn-k'+(cols>14?' hot':(cols>6?' warm':''));
+          nEl.className='dn-k'+(nears>40?' hot':(nears>18?' warm':''));
+        }
+
+        function setRuns(on){
+          lab.querySelectorAll('[data-dnrun]').forEach(function(b){b.disabled=!on;});
+        }
+
+        lab.querySelectorAll('[data-dnpred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy)return;
+            lab.querySelectorAll('[data-dnpred]').forEach(function(o){o.setAttribute('aria-pressed','false');});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.dnpred;
+            setRuns(true);
+            fb.className='dn-fb';
+            fb.innerHTML='Prediction locked: <b>'+b.textContent.trim()+'</b>. Now run all three trials — the counters are your evidence.';
+          });
+        });
+
+        function finish(k,c){
+          res[k]={c:cols,n:nears};tried[k]=true;
+          fb.className='dn-fb'+(k==='scan'?' good':'');
+          fb.innerHTML=c.msg(res[k]);
+          busy=false;setRuns(true);
+          if(tried.small&&tried.fast&&tried.scan){
+            var best='scan';
+            if(res.small.c<res[best].c)best='small';
+            if(res.fast.c<res[best].c)best='fast';
+            var names={small:'A · small court',fast:'B · heads down',scan:'C · heads up'};
+            doneEl.style.display='block';
+            doneEl.innerHTML=(pred===best?'🏅 Your prediction held up. ':'🔬 You predicted <b>'+names[pred]+'</b>; the data picked <b>'+names[best]+'</b>. That is science — the trial wins. ')+
+              'Three trials, same 14 players, same top speed: A had '+res.small.c+' collisions, B had '+res.fast.c+', C had '+res.scan.c+'. Space gives you reaction <b>time</b>; heads-up scanning gives you reaction <b>distance</b>. Put them together and you can play full speed safely — that is what personal space is really for. Take it to the gym: play one round of tag staring at the floor, one round scanning, and count the bumps yourself.';
+          }
+        }
+
+        lab.querySelectorAll('[data-dnrun]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;
+            busy=true;setRuns(false);
+            var k=b.dataset.dnrun,c=cases[k];
+            doneEl.style.display='none';
+            zone.setAttribute('opacity',c.zone?1:0);
+            label.textContent=c.name;
+            seed(c);draw();clkEl.textContent='0.0s';
+            if(reduce){
+              var steps=Math.round(DUR/16.7);
+              for(var s=0;s<steps;s++)step(c);
+              draw();clkEl.textContent=(DUR/1000).toFixed(1)+'s';
+              finish(k,c);return;
+            }
+            var t0=null;
+            (function frame(t){
+              if(t0===null)t0=t;
+              var el=t-t0;
+              step(c);draw();
+              clkEl.textContent=(Math.min(el,DUR)/1000).toFixed(1)+'s';
+              if(el<DUR)requestAnimationFrame(frame);else finish(k,c);
+            })(performance.now());
+          });
+        });
+
+        $('#dnReset').addEventListener('click',function(){
+          if(busy)return;
+          pred=null;tried={};res={};cols=0;nears=0;
+          lab.querySelectorAll('[data-dnpred]').forEach(function(o){o.setAttribute('aria-pressed','false');});
+          setRuns(false);
+          doneEl.style.display='none';doneEl.innerHTML='';
+          zone.setAttribute('opacity',0);
+          label.textContent='Lock a prediction, then run Trial A';
+          clkEl.textContent='0.0s';
+          fb.className='dn-fb';fb.innerHTML='Lab reset. Lock in a prediction to unlock the three trials.';
+          seed(cases.fast);draw();
+        });
+
+        build();seed(cases.fast);draw();cEl.textContent='0';nEl.textContent='0';
+      })();
+      </script>
+    </div>
+
     <div class="callout co-science">
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>Hockey legend Wayne Gretzky was famous for being "where the puck was going to be, not where it was." Coaches called it a <em>sixth sense</em>, but really it was elite spatial awareness combined with pattern recognition — his brain had seen so many game situations that it could predict what came next. Your brain is wired to do this too, with practice. Every scrimmage, every game, builds the pattern library you draw from.</p>

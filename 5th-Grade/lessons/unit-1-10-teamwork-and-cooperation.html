@@ -159,6 +159,318 @@
       </div>
     </div>
 
+    <div class="act" id="rolelab">
+      <span class="act-tag">🧪 Coach's Lab · Role Assignment</span>
+      <h4>Test the roles — run the team three ways</h4>
+      <div class="act-sub"><strong>Predict first:</strong> four players have to move a ball past two defenders. Which setup moves it farthest — everybody chases the ball, fixed positions with no talking, or assigned roles with one caller? Lock your prediction, then run all three trials and read the field.</div>
+      <style>
+        #rolelab .rl-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+        #rolelab .rl-lbl{font-weight:800;font-size:13px}
+        #rolelab .rl-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #rolelab .rl-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #rolelab .rl-btn.rl-run{border-color:#55C8E8;color:#0E5568}
+        #rolelab .rl-btn.rl-reset{border-color:#C7922C;color:#8a6414}
+        #rolelab .rl-btn:disabled{opacity:.45;cursor:default}
+        #rolelab .rl-stage{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0E1C42}
+        #rolelab .rl-meter{margin-top:10px;display:flex;align-items:center;gap:10px}
+        #rolelab .rl-track{flex:1;height:14px;border-radius:9px;background:#e7ecf4;border:1.5px solid #dbe2ee;overflow:hidden}
+        #rolelab .rl-fill{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#55C8E8,#76C043);transition:width .12s linear}
+        #rolelab .rl-pct{font-weight:800;font-size:13px;color:#0E5568;min-width:116px;text-align:right}
+        #rolelab .rl-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #rolelab .rl-fb.rl-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #rolelab .rl-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #rolelab .rl-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#rolelab *{transition:none!important}}
+      </style>
+      <div class="rl-row" role="group" aria-label="Your prediction">
+        <span class="rl-lbl">My prediction →</span>
+        <button class="rl-btn" type="button" data-rlpred="chase" aria-pressed="false">Everyone chases the ball</button>
+        <button class="rl-btn" type="button" data-rlpred="fixed" aria-pressed="false">Fixed spots, no talking</button>
+        <button class="rl-btn" type="button" data-rlpred="roles" aria-pressed="false">Assigned roles + a caller</button>
+      </div>
+      <div class="rl-row" role="group" aria-label="Run a trial">
+        <span class="rl-lbl">Run the trial →</span>
+        <button class="rl-btn rl-run" type="button" data-rlrun="chase" disabled>▶ Trial 1 · Ball chase</button>
+        <button class="rl-btn rl-run" type="button" data-rlrun="fixed" disabled>▶ Trial 2 · Fixed, silent</button>
+        <button class="rl-btn rl-run" type="button" data-rlrun="roles" disabled>▶ Trial 3 · Roles + caller</button>
+        <button class="rl-btn rl-reset" type="button" id="rlReset">↺ Reset lab</button>
+      </div>
+      <svg class="rl-stage" viewBox="0 0 800 340" role="img" aria-label="A drawn top-down view of a floodlit turf field. Four teammate discs with direction markers move a ball to the right past two defender discs; a progress meter below shows how far the ball travels.">
+        <defs>
+          <linearGradient id="rlTurf" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1f5c33"/><stop offset=".5" stop-color="#2a7441"/><stop offset="1" stop-color="#1a4a2a"/>
+          </linearGradient>
+          <radialGradient id="rlLight" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#eaf7ff" stop-opacity=".16"/><stop offset="1" stop-color="#eaf7ff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="rlBallG" cx=".35" cy=".3" r="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef3f8"/><stop offset="1" stop-color="#a9b7c6"/>
+          </radialGradient>
+          <radialGradient id="rlMate" cx=".34" cy=".28" r=".95">
+            <stop offset="0" stop-color="#8fe0fa"/><stop offset=".65" stop-color="#55C8E8"/><stop offset="1" stop-color="#0E5568"/>
+          </radialGradient>
+          <radialGradient id="rlCall" cx=".34" cy=".28" r=".95">
+            <stop offset="0" stop-color="#ffd089"/><stop offset=".65" stop-color="#F78F1E"/><stop offset="1" stop-color="#8a4c06"/>
+          </radialGradient>
+          <radialGradient id="rlDef" cx=".34" cy=".28" r=".95">
+            <stop offset="0" stop-color="#d67fc9"/><stop offset=".65" stop-color="#A53E97"/><stop offset="1" stop-color="#4e1a47"/>
+          </radialGradient>
+          <linearGradient id="rlGoal" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#C7922C" stop-opacity="0"/><stop offset="1" stop-color="#C7922C" stop-opacity=".45"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="340" fill="url(#rlTurf)"/>
+        <g fill="#ffffff" opacity=".045">
+          <rect x="0" y="0" width="100" height="340"/><rect x="200" y="0" width="100" height="340"/>
+          <rect x="400" y="0" width="100" height="340"/><rect x="600" y="0" width="100" height="340"/>
+        </g>
+        <ellipse cx="250" cy="90" rx="300" ry="190" fill="url(#rlLight)"/>
+        <ellipse cx="620" cy="280" rx="280" ry="180" fill="url(#rlLight)"/>
+        <g fill="none" stroke="#ffffff" opacity=".3" stroke-width="2.5">
+          <rect x="40" y="26" width="680" height="288" rx="6"/>
+          <circle cx="380" cy="170" r="52"/>
+          <path d="M380 26 V314"/>
+        </g>
+        <rect x="690" y="26" width="30" height="288" fill="url(#rlGoal)"/>
+        <g fill="none" stroke="#C7922C" stroke-width="3" opacity=".85">
+          <path d="M720 96 V244"/><path d="M700 96 H720"/><path d="M700 244 H720"/>
+        </g>
+        <text x="735" y="176" fill="#C7922C" font-size="13" font-weight="800" text-anchor="middle" font-family="inherit" transform="rotate(90 735 176)">GOAL</text>
+        <g id="rlLanes" opacity="0" stroke="#76C043" stroke-width="3" stroke-dasharray="10 8" fill="none" stroke-linecap="round">
+          <path d="M150 170 L360 105"/><path d="M360 105 L470 200"/><path d="M470 200 L600 162"/><path d="M600 162 L700 170"/>
+        </g>
+        <path id="rlTrace" d="" fill="none" stroke="#55C8E8" stroke-width="3" stroke-dasharray="6 7" opacity="0" stroke-linecap="round"/>
+        <g id="rlD0" transform="translate(430,150)">
+          <ellipse cx="3" cy="7" rx="19" ry="7" fill="#000" opacity=".3"/>
+          <circle r="18" fill="url(#rlDef)" stroke="#2d0f29" stroke-width="2"/>
+          <path d="M-10 0 L-17 -6 L-17 6 Z" fill="#ffd9f6" opacity=".9"/>
+          <text y="5" font-size="12" font-weight="900" fill="#fff" text-anchor="middle" font-family="inherit">D</text>
+        </g>
+        <g id="rlD1" transform="translate(555,215)">
+          <ellipse cx="3" cy="7" rx="19" ry="7" fill="#000" opacity=".3"/>
+          <circle r="18" fill="url(#rlDef)" stroke="#2d0f29" stroke-width="2"/>
+          <path d="M-10 0 L-17 -6 L-17 6 Z" fill="#ffd9f6" opacity=".9"/>
+          <text y="5" font-size="12" font-weight="900" fill="#fff" text-anchor="middle" font-family="inherit">D</text>
+        </g>
+        <g id="rlP0" transform="translate(110,200)">
+          <ellipse cx="3" cy="8" rx="19" ry="7" fill="#000" opacity=".3"/>
+          <g class="rl-dir"><path d="M18 0 L8 -8 L8 8 Z" fill="#eaffff" opacity=".95"/></g>
+          <circle r="17" fill="url(#rlMate)" stroke="#073645" stroke-width="2"/>
+          <text y="5" font-size="12" font-weight="900" fill="#06303d" text-anchor="middle" font-family="inherit">1</text>
+        </g>
+        <g id="rlP1" transform="translate(150,100)">
+          <ellipse cx="3" cy="8" rx="19" ry="7" fill="#000" opacity=".3"/>
+          <g class="rl-dir"><path d="M18 0 L8 -8 L8 8 Z" fill="#eaffff" opacity=".95"/></g>
+          <circle r="17" fill="url(#rlMate)" stroke="#073645" stroke-width="2"/>
+          <text y="5" font-size="12" font-weight="900" fill="#06303d" text-anchor="middle" font-family="inherit">2</text>
+        </g>
+        <g id="rlP2" transform="translate(150,245)">
+          <ellipse cx="3" cy="8" rx="19" ry="7" fill="#000" opacity=".3"/>
+          <g class="rl-dir"><path d="M18 0 L8 -8 L8 8 Z" fill="#eaffff" opacity=".95"/></g>
+          <circle r="17" fill="url(#rlMate)" stroke="#073645" stroke-width="2"/>
+          <text y="5" font-size="12" font-weight="900" fill="#06303d" text-anchor="middle" font-family="inherit">3</text>
+        </g>
+        <g id="rlP3" transform="translate(210,170)">
+          <ellipse cx="3" cy="8" rx="19" ry="7" fill="#000" opacity=".3"/>
+          <g class="rl-dir"><path d="M18 0 L8 -8 L8 8 Z" fill="#fff4e2" opacity=".95"/></g>
+          <circle id="rlP3Body" r="17" fill="url(#rlMate)" stroke="#073645" stroke-width="2"/>
+          <text y="5" font-size="12" font-weight="900" fill="#06303d" text-anchor="middle" font-family="inherit">4</text>
+        </g>
+        <g id="rlFlag" opacity="0">
+          <circle id="rlFlagRing" cx="270" cy="170" r="44" fill="none" stroke="#F78F1E" stroke-width="3.5" stroke-dasharray="9 7"/>
+          <text id="rlFlagTx" x="270" y="118" fill="#FFD9A8" font-size="13" font-weight="800" text-anchor="middle" font-family="inherit"></text>
+        </g>
+        <g id="rlBallWrap">
+          <ellipse id="rlBallSh" cx="100" cy="178" rx="11" ry="4.5" fill="#000" opacity=".4"/>
+          <circle id="rlBall" cx="100" cy="170" r="10" fill="url(#rlBallG)" stroke="#7d8b99" stroke-width="1.3"/>
+        </g>
+        <text id="rlTitle" x="400" y="20" fill="#dce7f5" font-size="17" font-weight="700" text-anchor="middle" font-family="inherit">Lock a prediction, then run Trial 1.</text>
+      </svg>
+      <div class="rl-meter">
+        <span class="rl-lbl">Ball progress</span>
+        <span class="rl-track"><span class="rl-fill" id="rlFill"></span></span>
+        <span class="rl-pct" id="rlPct">0% · no trial yet</span>
+      </div>
+      <div class="rl-fb" id="rlFb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="rl-done" id="rlDone"></div>
+      <p class="rl-note">A drawn model of a 4v2 possession drill — then run it for real in class and time how long each setup takes to cross the line.</p>
+      <script>
+      (function(){
+        var lab=document.getElementById('rolelab');
+        if(!lab)return;
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('#rlFb'),doneEl=$('#rlDone'),fill=$('#rlFill'),pct=$('#rlPct'),
+            ball=$('#rlBall'),bsh=$('#rlBallSh'),trace=$('#rlTrace'),lanes=$('#rlLanes'),
+            title=$('#rlTitle'),flag=$('#rlFlag'),flagTx=$('#rlFlagTx'),flagRing=$('#rlFlagRing'),
+            p3body=$('#rlP3Body'),resetBtn=$('#rlReset');
+        var ply=[$('#rlP0'),$('#rlP1'),$('#rlP2'),$('#rlP3')];
+        var dirs=[];
+        for(var i=0;i<ply.length;i++){dirs.push(ply[i].querySelector('.rl-dir'))}
+        var pred=null,tried={},busy=false;
+        var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var X0=100,XG=700;
+
+        var cases={
+          chase:{
+            title:'Trial 1 — everyone chases the ball',
+            flag:'BUNCHED UP · no passing lanes',
+            flagAt:[268,166],
+            ball:[{t:0,x:100,y:170},{t:.3,x:200,y:150},{t:.55,x:255,y:185},{t:.78,x:272,y:158},{t:1,x:264,y:172}],
+            ply:[
+              [{t:0,x:110,y:200},{t:.5,x:200,y:196},{t:1,x:240,y:186}],
+              [{t:0,x:150,y:100},{t:.5,x:215,y:130},{t:1,x:252,y:146}],
+              [{t:0,x:150,y:245},{t:.5,x:225,y:218},{t:1,x:278,y:194}],
+              [{t:0,x:210,y:170},{t:.5,x:250,y:172},{t:1,x:288,y:158}]
+            ],
+            msg:'🌀 <b>Everyone chases the ball.</b> All four teammates collapse onto the same square metre, so there is nobody out wide to pass to. With zero open lanes the ball can only be dribbled, defenders swarm it, and the attack dies around a quarter of the way up. <b>Ball-chasing destroys passing lanes.</b>'
+          },
+          fixed:{
+            title:'Trial 2 — fixed spots, nobody talks',
+            flag:'GAP UNCOVERED · nobody called it',
+            flagAt:[430,150],
+            ball:[{t:0,x:100,y:170},{t:.25,x:190,y:95},{t:.5,x:300,y:95},{t:.8,x:398,y:142},{t:1,x:408,y:150}],
+            ply:[
+              [{t:0,x:110,y:170},{t:1,x:118,y:174}],
+              [{t:0,x:210,y:90},{t:1,x:218,y:94}],
+              [{t:0,x:210,y:250},{t:1,x:206,y:252}],
+              [{t:0,x:330,y:170},{t:1,x:336,y:166}]
+            ],
+            msg:'🔇 <b>Fixed spots, no communication.</b> Two clean passes — then a defender steps into the gap at midfield and <i>nobody moves to cover it</i>, because nobody said a word. Players glued to a spot can hold a shape, but a shape with no voice cannot adapt. The ball stalls about halfway. <b>Silence means the gap stays open for the defense, not for you.</b>'
+          },
+          roles:{
+            title:'Trial 3 — assigned roles + one caller',
+            flag:'LANES OPEN · caller directing',
+            flagAt:[600,162],
+            ball:[{t:0,x:100,y:170},{t:.2,x:215,y:110},{t:.42,x:360,y:105},{t:.62,x:470,y:200},{t:.82,x:600,y:162},{t:1,x:702,y:170}],
+            ply:[
+              [{t:0,x:110,y:170},{t:1,x:152,y:176}],
+              [{t:0,x:210,y:110},{t:.5,x:300,y:100},{t:1,x:382,y:100}],
+              [{t:0,x:210,y:245},{t:.5,x:340,y:230},{t:1,x:458,y:208}],
+              [{t:0,x:300,y:170},{t:.5,x:455,y:168},{t:1,x:604,y:166}]
+            ],
+            msg:'🏅 <b>Assigned roles + a caller.</b> Anchor holds the back, two wings stretch the field, and player 4 — the caller — names the next pass out loud. Every teammate stays in a different space, so there is always an open lane, and the ball travels goal-to-goal in four quick passes. <b>Roles keep lanes open; the caller keeps the ball moving.</b>'
+          }
+        };
+
+        function sample(kf,t){
+          if(t<=kf[0].t)return{x:kf[0].x,y:kf[0].y};
+          for(var i=1;i<kf.length;i++){
+            if(t<=kf[i].t){
+              var a=kf[i-1],b=kf[i],span=(b.t-a.t)||1,q=(t-a.t)/span;
+              return{x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q};
+            }
+          }
+          var l=kf[kf.length-1];return{x:l.x,y:l.y};
+        }
+        function setProgress(x,label){
+          var p=Math.max(0,Math.min(1,(x-X0)/(XG-X0)));
+          var v=Math.round(p*100);
+          fill.style.width=v+'%';
+          pct.textContent=v+'%'+(label?' · '+label:'');
+        }
+        function place(c,t){
+          var b=sample(c.ball,t);
+          ball.setAttribute('cx',b.x.toFixed(1));ball.setAttribute('cy',b.y.toFixed(1));
+          bsh.setAttribute('cx',(b.x+1).toFixed(1));bsh.setAttribute('cy',(b.y+8).toFixed(1));
+          for(var i=0;i<4;i++){
+            var now=sample(c.ply[i],t),nxt=sample(c.ply[i],Math.min(t+.04,1));
+            ply[i].setAttribute('transform','translate('+now.x.toFixed(1)+','+now.y.toFixed(1)+')');
+            var dx=nxt.x-now.x,dy=nxt.y-now.y;
+            if(Math.abs(dx)>.05||Math.abs(dy)>.05){
+              dirs[i].setAttribute('transform','rotate('+(Math.atan2(dy,dx)*180/Math.PI).toFixed(1)+')');
+            }
+          }
+          return b;
+        }
+        function drawTrace(c){
+          var d='',n=48;
+          for(var i=0;i<=n;i++){
+            var s=sample(c.ball,i/n);
+            d+=(i?' L ':'M ')+s.x.toFixed(1)+' '+s.y.toFixed(1);
+          }
+          trace.setAttribute('d',d);trace.setAttribute('opacity','.85');
+        }
+        function clearStage(){
+          trace.setAttribute('opacity','0');
+          lanes.setAttribute('opacity','0');
+          flag.setAttribute('opacity','0');
+          p3body.setAttribute('fill','url(#rlMate)');
+        }
+        function finish(key){
+          var c=cases[key];
+          drawTrace(c);
+          flagRing.setAttribute('cx',c.flagAt[0]);flagRing.setAttribute('cy',c.flagAt[1]);
+          flagTx.setAttribute('x',c.flagAt[0]);flagTx.setAttribute('y',c.flagAt[1]-52);
+          flagTx.textContent=c.flag;
+          flag.setAttribute('opacity','1');
+          var last=c.ball[c.ball.length-1];
+          setProgress(last.x,key==='roles'?'GOAL — full field':'stalled');
+          tried[key]=true;
+          fb.innerHTML=c.msg;
+          fb.className='rl-fb'+(key==='roles'?' rl-good':'');
+          if(tried.chase&&tried.fixed&&tried.roles){
+            var right=pred==='roles';
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right
+              ?'🏅 Three trials, three results — and your prediction held up.'
+              :'🔬 You predicted <b>'+({chase:'everyone chases the ball',fixed:'fixed spots, no talking',roles:'assigned roles + a caller'})[pred]+'</b>; the evidence picked <b>assigned roles + a caller</b>. That is exactly what a trial is for.')+
+              ' Chasing collapsed the lanes (27%). Silent fixed spots left the midfield gap uncovered (51%). Roles plus one caller kept a teammate in every space and the ball crossed the whole field (100%). Now test it in class: same four players, same three setups, and time each run.';
+          }
+        }
+        function run(key){
+          if(busy||!pred)return;
+          busy=true;
+          var c=cases[key];
+          clearStage();
+          title.textContent=c.title;
+          if(key==='roles'){lanes.setAttribute('opacity','.55');p3body.setAttribute('fill','url(#rlCall)')}
+          place(c,0);setProgress(X0,'running…');
+          if(reduce){place(c,1);finish(key);busy=false;return}
+          var t0=null,ms=3400;
+          function step(ts){
+            if(t0===null)t0=ts;
+            var t=Math.min((ts-t0)/ms,1);
+            var b=place(c,t);
+            setProgress(b.x,'running…');
+            if(t<1){requestAnimationFrame(step)}
+            else{finish(key);busy=false}
+          }
+          requestAnimationFrame(step);
+        }
+
+        lab.querySelectorAll('[data-rlpred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy)return;
+            lab.querySelectorAll('[data-rlpred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');
+            pred=b.getAttribute('data-rlpred');
+            lab.querySelectorAll('[data-rlrun]').forEach(function(r){r.disabled=false});
+            fb.className='rl-fb';
+            fb.innerHTML='Prediction locked: <b>'+b.textContent.trim()+'</b>. Now run all three trials — the field is your evidence.';
+            title.textContent='Prediction locked. Run Trial 1.';
+          });
+        });
+        lab.querySelectorAll('[data-rlrun]').forEach(function(b){
+          b.addEventListener('click',function(){run(b.getAttribute('data-rlrun'))});
+        });
+        resetBtn.addEventListener('click',function(){
+          if(busy)return;
+          pred=null;tried={};
+          lab.querySelectorAll('[data-rlpred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+          lab.querySelectorAll('[data-rlrun]').forEach(function(r){r.disabled=true});
+          clearStage();
+          place(cases.chase,0);
+          setProgress(X0,'no trial yet');
+          doneEl.style.display='none';doneEl.innerHTML='';
+          fb.className='rl-fb';
+          fb.textContent='Lab reset. Lock in a prediction to unlock the three trials.';
+          title.textContent='Lock a prediction, then run Trial 1.';
+        });
+        setProgress(X0,'no trial yet');
+      })();
+      </script>
+    </div>
+
     <div class="callout co-science">
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>Researchers at Google studied hundreds of teams to find what made the best ones succeed. The number one factor wasn't talent. It wasn't experience. It was <span class="hl-term">psychological safety</span> — meaning every team member felt safe speaking up, admitting mistakes, and trying ideas. The same thing applies to PE: a team that lets its quietest player call a play is usually better than one that just listens to the loudest.</p>

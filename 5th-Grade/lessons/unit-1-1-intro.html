@@ -702,6 +702,302 @@
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>Your heart beats about <strong>100,000 times every day</strong>, pumping roughly <strong>2,000 gallons of blood</strong>. During hard exercise, your heart rate can climb from about 70 beats per minute (resting) to 180 or more. The blood it sends out carries <em>oxygen</em> to your muscles. The more efficient that delivery system gets, the longer you can keep moving without slowing down. That efficiency is called your <span class="hl-term">aerobic capacity</span>.</p>
     </div>
+
+    <!-- ACTIVITY: Body Systems Mission Control Lab (bespoke) -->
+    <div class="act" id="mclab">
+      <span class="act-tag">🧪 Sport Science Lab · Mission Control</span>
+      <h4>Run the athlete — watch the systems respond</h4>
+      <div class="act-sub"><strong>Predict first:</strong> when you start to move, which body system responds <em>first</em> — the heart, the muscles, or the nervous system? Lock in your prediction, then run all three training tests and read the evidence off Mission Control.</div>
+      <style>
+        #mclab .mcl-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #mclab .mcl-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #mclab .mcl-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #mclab .mcl-btn.mcl-run{border-color:#55C8E8;color:#0E5568}
+        #mclab .mcl-btn.mcl-run.mcl-ran{border-color:#76C043;color:#2f5d17}
+        #mclab .mcl-btn:disabled{opacity:.45;cursor:default}
+        #mclab svg{display:block;width:100%;height:auto;border-radius:14px 14px 0 0;margin-top:10px;background:#0b1630}
+        #mclab .mcl-console{background:#0b1630;border-radius:0 0 14px 14px;padding:12px 12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px}
+        #mclab .mcl-gauge{background:rgba(255,255,255,.05);border:1px solid rgba(85,200,232,.22);border-radius:10px;padding:9px 11px}
+        #mclab .mcl-g-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+        #mclab .mcl-g-name{font-family:var(--display);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#9fb4d8;font-weight:600}
+        #mclab .mcl-g-val{font-family:var(--display);font-weight:700;font-size:19px;color:#fff;font-variant-numeric:tabular-nums}
+        #mclab .mcl-g-unit{font-size:9px;color:#9fb4d8;letter-spacing:.08em}
+        #mclab .mcl-bar{height:7px;border-radius:999px;background:rgba(255,255,255,.1);margin-top:7px;overflow:hidden}
+        #mclab .mcl-fill{height:100%;width:6%;border-radius:999px;transition:width .25s linear}
+        #mclab .mcl-fill.nerve{background:#A53E97}
+        #mclab .mcl-fill.muscle{background:#F78F1E}
+        #mclab .mcl-fill.heart{background:#55C8E8}
+        #mclab .mcl-fill.lung{background:#76C043}
+        #mclab .mcl-g-tag{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#55586b;margin-top:6px;min-height:13px}
+        #mclab .mcl-g-tag.on{color:#aef0c0}
+        #mclab .mcl-seq{grid-column:1/-1;font-family:var(--display);font-size:11.5px;letter-spacing:.08em;color:#9fb4d8;background:rgba(255,255,255,.04);border:1px dashed rgba(85,200,232,.25);border-radius:8px;padding:7px 11px;min-height:30px}
+        #mclab .mcl-seq b{color:#55C8E8;font-weight:700}
+        #mclab .mcl-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #mclab .mcl-fb.good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #mclab .mcl-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #mclab .mcl-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#mclab *{transition:none!important}}
+      </style>
+      <div class="mcl-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="mcl-btn" data-mcl-pred="heart" aria-pressed="false">❤️ Heart responds first</button>
+        <button class="mcl-btn" data-mcl-pred="muscles" aria-pressed="false">💪 Muscles respond first</button>
+        <button class="mcl-btn" data-mcl-pred="nerves" aria-pressed="false">🧠 Nervous system responds first</button>
+      </div>
+      <div class="mcl-row" role="group" aria-label="Run a training test">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the test →</span>
+        <button class="mcl-btn mcl-run" data-mcl-run="stretch" disabled>▶ Slow stretch</button>
+        <button class="mcl-btn mcl-run" data-mcl-run="jog" disabled>▶ Steady jog</button>
+        <button class="mcl-btn mcl-run" data-mcl-run="sprint" disabled>▶ All-out sprint</button>
+      </div>
+      <svg viewBox="0 0 800 280" role="img" aria-label="A drawn sports-science lab at night: a young athlete in a sky-blue shirt runs on a treadmill while wall monitors glow; the run speed changes with each test">
+        <defs>
+          <linearGradient id="mclBgG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a1430"/><stop offset=".65" stop-color="#10224a"/><stop offset="1" stop-color="#142a5c"/>
+          </linearGradient>
+          <linearGradient id="mclFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b2f55"/><stop offset="1" stop-color="#0e1b38"/>
+          </linearGradient>
+          <linearGradient id="mclGlass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#55C8E8" stop-opacity=".16"/><stop offset="1" stop-color="#55C8E8" stop-opacity=".02"/>
+          </linearGradient>
+          <radialGradient id="mclLamp" cx=".5" cy="0" r="1">
+            <stop offset="0" stop-color="#bfe3ff" stop-opacity=".30"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="mclBelt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2c3a5c"/><stop offset="1" stop-color="#141f3c"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="280" fill="url(#mclBgG)"/>
+        <!-- ceiling light cone over treadmill -->
+        <path d="M250 0 L120 190 L560 190 L430 0 Z" fill="url(#mclLamp)"/>
+        <rect x="300" y="0" width="84" height="10" rx="5" fill="#243b61"/>
+        <g fill="#eaf4ff"><circle cx="318" cy="8" r="3"/><circle cx="342" cy="8" r="3"/><circle cx="366" cy="8" r="3"/></g>
+        <!-- wall monitors (mission control) -->
+        <g>
+          <rect x="560" y="34" width="200" height="118" rx="10" fill="#0a1226" stroke="#2c466f" stroke-width="2"/>
+          <text x="660" y="56" fill="#55C8E8" font-size="12" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="inherit">MISSION CONTROL</text>
+          <path id="mclEcg" d="" fill="none" stroke="#55C8E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#2c466f"><rect x="576" y="118" width="38" height="6" rx="3"/><rect x="622" y="118" width="58" height="6" rx="3"/><rect x="688" y="118" width="30" height="6" rx="3"/></g>
+          <g fill="#31507f"><rect x="576" y="132" width="52" height="6" rx="3"/><rect x="636" y="132" width="34" height="6" rx="3"/><rect x="678" y="132" width="52" height="6" rx="3"/></g>
+          <rect x="60" y="48" width="130" height="86" rx="9" fill="#0a1226" stroke="#2c466f" stroke-width="2"/>
+          <text x="125" y="68" fill="#76C043" font-size="10" font-weight="700" letter-spacing="2" text-anchor="middle" font-family="inherit">O₂ DELIVERY</text>
+          <g stroke="#1f3a66" stroke-width="2"><path d="M74 100 H176"/><path d="M74 116 H176"/></g>
+          <path id="mclO2" d="M74 116 L176 116" fill="none" stroke="#76C043" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+        <!-- floor -->
+        <rect y="218" width="800" height="62" fill="url(#mclFloor)"/>
+        <path d="M0 218 H800" stroke="#31507f" stroke-width="2" opacity=".6"/>
+        <!-- treadmill -->
+        <g>
+          <path d="M210 230 L470 230 L462 212 L218 212 Z" fill="url(#mclBelt)" stroke="#31507f" stroke-width="2"/>
+          <g id="mclBeltMarks" stroke="#55C8E8" stroke-width="2.5" opacity=".55"></g>
+          <rect x="206" y="228" width="268" height="10" rx="5" fill="#0a1226"/>
+          <!-- console post -->
+          <path d="M452 212 L470 128 L480 128 L466 212 Z" fill="#243b61"/>
+          <rect x="446" y="112" width="58" height="26" rx="7" fill="#0a1226" stroke="#31507f" stroke-width="2"/>
+          <circle id="mclConsoleLed" cx="458" cy="125" r="3.5" fill="#55586b"/>
+          <rect x="468" y="121" width="28" height="4" rx="2" fill="#2c466f"/>
+          <rect x="468" y="129" width="20" height="4" rx="2" fill="#2c466f"/>
+        </g>
+        <!-- glass reflection panel behind athlete -->
+        <rect x="150" y="30" width="330" height="182" fill="url(#mclGlass)" rx="8"/>
+        <!-- athlete: side view, running right, ~150u tall, head ≈ 1/5.5 of height -->
+        <g id="mclRunner" transform="translate(316 0)">
+          <ellipse cx="14" cy="211" rx="34" ry="5.5" fill="#000" opacity=".3"/>
+          <!-- back arm (behind torso) -->
+          <g id="mclArmB" transform="rotate(26 10 110)">
+            <path d="M10 108 q-2 15 -1 24" stroke="#3f8fb0" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <path d="M9 132 q6 9 14 11" stroke="#3f8fb0" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <circle cx="25" cy="144" r="4" fill="#c99b72"/>
+          </g>
+          <!-- back leg -->
+          <g id="mclLegB" transform="rotate(-24 12 152)">
+            <path d="M12 150 q0 16 -1 26" stroke="#27406b" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <g id="mclShinB" transform="rotate(34 11 176)">
+              <path d="M11 174 q0 14 1 24" stroke="#1d3258" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <path d="M12 198 q7 4 14 3" stroke="#F78F1E" stroke-width="7" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+          <!-- torso: slight forward lean -->
+          <path d="M4 104 q13 -6 24 1 q7 22 2 46 q-15 6 -28 0 q-5 -24 2 -47z" fill="#55C8E8"/>
+          <path d="M4 104 q13 -6 24 1 l-2 8 q-10 4 -20 -1 z" fill="#3aa8c9"/>
+          <path d="M2 143 q15 6 28 0 l-1 12 q-13 5 -26 0 z" fill="#27406b"/>
+          <text x="17" y="130" font-size="11" font-weight="900" fill="#0E1C42" text-anchor="middle" font-family="inherit">5</text>
+          <!-- front leg -->
+          <g id="mclLegF" transform="rotate(22 16 152)">
+            <path d="M16 150 q0 16 1 26" stroke="#2c4a7c" stroke-width="11" fill="none" stroke-linecap="round"/>
+            <g id="mclShinF" transform="rotate(10 17 176)">
+              <path d="M17 174 q0 14 -1 24" stroke="#223a66" stroke-width="9" fill="none" stroke-linecap="round"/>
+              <path d="M16 198 q7 4 14 3" stroke="#F78F1E" stroke-width="7" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+          <!-- front arm -->
+          <g id="mclArmF" transform="rotate(-30 20 110)">
+            <path d="M20 108 q2 15 1 24" stroke="#55C8E8" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <path d="M21 132 q7 8 15 9" stroke="#55C8E8" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <circle cx="37" cy="142" r="4" fill="#c99b72"/>
+          </g>
+          <!-- neck + head, side profile facing right -->
+          <path d="M20 98 q3 4 3 9" stroke="#c99b72" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="24" cy="84" r="14" fill="#c99b72"/>
+          <path d="M11 80 q2 -11 15 -11 q11 0 13 9 q1 5 -2 7 q-1 -9 -11 -10 q-10 -1 -12 8 q-2 1 -3 -3z" fill="#2d1c12"/>
+          <circle cx="32" cy="83" r="1.8" fill="#2d3748"/>
+          <path d="M35 90 q-3 2 -6 1" stroke="#9c6b44" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <!-- nerve signal flash: brain to leg -->
+          <path id="mclSignal" d="M24 96 Q20 130 14 150 Q12 168 12 186" fill="none" stroke="#A53E97" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 8" opacity="0"/>
+        </g>
+        <text id="mclLabel" x="340" y="262" fill="#9fb4d8" font-size="14" font-weight="700" text-anchor="middle" font-family="inherit" letter-spacing="2">ATHLETE AT REST — AWAITING TEST</text>
+      </svg>
+      <div class="mcl-console">
+        <div class="mcl-gauge"><div class="mcl-g-top"><span class="mcl-g-name">🧠 Neural</span><span><span class="mcl-g-val" id="mclVnerve">8</span><span class="mcl-g-unit">%</span></span></div><div class="mcl-bar"><div class="mcl-fill nerve" id="mclBnerve"></div></div><div class="mcl-g-tag" id="mclTnerve">standby</div></div>
+        <div class="mcl-gauge"><div class="mcl-g-top"><span class="mcl-g-name">💪 Muscle</span><span><span class="mcl-g-val" id="mclVmuscle">5</span><span class="mcl-g-unit">%</span></span></div><div class="mcl-bar"><div class="mcl-fill muscle" id="mclBmuscle"></div></div><div class="mcl-g-tag" id="mclTmuscle">standby</div></div>
+        <div class="mcl-gauge"><div class="mcl-g-top"><span class="mcl-g-name">❤️ Heart</span><span><span class="mcl-g-val" id="mclVheart">70</span><span class="mcl-g-unit">BPM</span></span></div><div class="mcl-bar"><div class="mcl-fill heart" id="mclBheart"></div></div><div class="mcl-g-tag" id="mclTheart">standby</div></div>
+        <div class="mcl-gauge"><div class="mcl-g-top"><span class="mcl-g-name">🫁 Lungs</span><span><span class="mcl-g-val" id="mclVlung">12</span><span class="mcl-g-unit">BR/MIN</span></span></div><div class="mcl-bar"><div class="mcl-fill lung" id="mclBlung"></div></div><div class="mcl-g-tag" id="mclTlung">standby</div></div>
+        <div class="mcl-seq" id="mclSeq" aria-hidden="true">RESPONSE ORDER LOG — run a test to record which system fires first.</div>
+      </div>
+      <div class="mcl-fb" id="mclFb" aria-live="polite">Lock in a prediction to power up Mission Control and unlock the three tests.</div>
+      <div class="mcl-done" id="mclDone"></div>
+      <p class="mcl-note">A drawn model, not to scale — the real test is you: stand up, jog in place for 20 seconds, and feel which system kicked in before your heart ever sped up.</p>
+      <script>
+      (function(){
+        "use strict";
+        var lab=document.getElementById('mclab');
+        var $=function(s){return lab.querySelector(s)};
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pred=null,ran={},busy=false;
+        var fb=$('#mclFb'),doneEl=$('#mclDone'),seqEl=$('#mclSeq'),label=$('#mclLabel'),led=$('#mclConsoleLed');
+        var V={nerve:$('#mclVnerve'),muscle:$('#mclVmuscle'),heart:$('#mclVheart'),lung:$('#mclVlung')};
+        var B={nerve:$('#mclBnerve'),muscle:$('#mclBmuscle'),heart:$('#mclBheart'),lung:$('#mclBlung')};
+        var T={nerve:$('#mclTnerve'),muscle:$('#mclTmuscle'),heart:$('#mclTheart'),lung:$('#mclTlung')};
+        var REST={nerve:8,muscle:5,heart:70,lung:12};
+        var MAX={nerve:100,muscle:100,heart:200,lung:60};
+        var cur={nerve:8,muscle:5,heart:70,lung:12};
+        var cases={
+          stretch:{nerve:45,muscle:32,heart:82,lung:15,speed:0.9,name:'SLOW STRETCH',
+            msg:'🧘 Even in a slow stretch, the <b>nervous system fired first</b> — muscles are motors, and no motor turns on without the brain’s electrical signal. Notice the heart barely moved: an easy stretch doesn’t need much extra oxygen.'},
+          jog:{nerve:66,muscle:62,heart:125,lung:30,speed:3.2,name:'STEADY JOG',
+            msg:'🏃 Signal first, muscles second — then the <b>heart and lungs ramp up together</b> to deliver oxygen to the working muscles. Keeping that delivery system efficient over time is exactly what the lesson calls <b>aerobic capacity</b>.'},
+          sprint:{nerve:98,muscle:95,heart:183,lung:48,speed:6.5,name:'ALL-OUT SPRINT',
+            msg:'⚡ Maximum effort: the brain floods the muscles with signals, and the heart climbs from about 70 BPM toward <b>180+</b> — just like the Sport Science panel said. But look at the order log: even here, the heart was the <i>last</i> to reach full power. Pumping takes time; signals are instant.'}
+        };
+        /* treadmill belt marks */
+        var marks=$('#mclBeltMarks'),markXs=[];
+        (function(){var html='';for(var i=0;i<9;i++){var x=224+i*27;markXs.push(x);html+='<line x1="'+x+'" y1="214" x2="'+(x-3)+'" y2="228"/>';}marks.innerHTML=html;})();
+        var markEls=marks.querySelectorAll('line');
+        /* gauges */
+        function setGauge(k,val){
+          cur[k]=val;
+          V[k].textContent=Math.round(val);
+          B[k].style.width=Math.max(4,Math.round(val/MAX[k]*100))+'%';
+        }
+        function setTags(stage){ /* stage: 0 standby,1 nerve,2 muscle,3 heart/lungs */
+          T.nerve.textContent=stage>=1?'● FIRING':'standby';T.nerve.className='mcl-g-tag'+(stage>=1?' on':'');
+          T.muscle.textContent=stage>=2?'● CONTRACTING':'standby';T.muscle.className='mcl-g-tag'+(stage>=2?' on':'');
+          T.heart.textContent=stage>=3?'● RAMPING':'standby';T.heart.className='mcl-g-tag'+(stage>=3?' on':'');
+          T.lung.textContent=stage>=3?'● RAMPING':'standby';T.lung.className='mcl-g-tag'+(stage>=3?' on':'');
+        }
+        /* small ECG on wall monitor, redrawn per heart value */
+        var ecg=$('#mclEcg'),o2=$('#mclO2');
+        function drawMonitors(){
+          var sp=Math.max(18,70-cur.heart*0.22),d='M576 '+88,x=576;
+          while(x+sp<744){d+=' L'+(x+sp*0.45)+' 88 L'+(x+sp*0.55)+' '+(88-Math.min(22,cur.heart*0.12))+' L'+(x+sp*0.62)+' '+(88+10)+' L'+(x+sp*0.7)+' 88';x+=sp;}
+          d+=' L744 88';
+          ecg.setAttribute('d',d);
+          var h=Math.min(34,(cur.lung-10)*0.8);
+          o2.setAttribute('d','M74 116 Q100 '+(116-h)+' 125 116 T176 116');
+        }
+        drawMonitors();
+        /* runner animation */
+        var runSpeed=0,phase=0,beltOff=0,last=null;
+        var legF=$('#mclLegF'),legB=$('#mclLegB'),shinF=$('#mclShinF'),shinB=$('#mclShinB'),armF=$('#mclArmF'),armB=$('#mclArmB');
+        function pose(ph,amp){
+          var a=Math.sin(ph)*amp,b=Math.sin(ph+Math.PI)*amp;
+          legF.setAttribute('transform','rotate('+(22+a)+' 16 152)');
+          legB.setAttribute('transform','rotate('+(-24+b)+' 12 152)');
+          shinF.setAttribute('transform','rotate('+(10+Math.max(0,-a)*1.4)+' 17 176)');
+          shinB.setAttribute('transform','rotate('+(34+Math.max(0,-b)*1.4)+' 11 176)');
+          armF.setAttribute('transform','rotate('+(-30+b*0.8)+' 20 110)');
+          armB.setAttribute('transform','rotate('+(26+a*0.8)+' 10 110)');
+        }
+        function tick(t){
+          if(last==null)last=t;var dt=Math.min(50,t-last);last=t;
+          if(runSpeed>0){
+            phase+=dt*0.004*runSpeed;
+            beltOff=(beltOff+dt*0.045*runSpeed)%27;
+            pose(phase,Math.min(20,8+runSpeed*2.2));
+            for(var i=0;i<markEls.length;i++){
+              var x=markXs[i]-beltOff;
+              if(x<224)x+=243;
+              markEls[i].setAttribute('x1',x);markEls[i].setAttribute('x2',x-3);
+            }
+          }
+          requestAnimationFrame(tick);
+        }
+        if(!reduce)requestAnimationFrame(tick);
+        /* prediction */
+        lab.querySelectorAll('[data-mcl-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-mcl-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.mclPred;
+            lab.querySelectorAll('[data-mcl-run]').forEach(function(r){r.disabled=false});
+            led.setAttribute('fill','#76C043');
+            fb.innerHTML='Prediction locked: <b>'+b.textContent.replace('responds first','').trim()+'</b>. Mission Control is live — run all three tests and read the response order log.';
+          });
+        });
+        /* run a test */
+        var signal=$('#mclSignal');
+        function lerp(a,c,q){return a+(c-a)*q}
+        lab.querySelectorAll('[data-mcl-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;busy=true;
+            var key=b.dataset.mclRun,c=cases[key];
+            label.textContent='TEST RUNNING — '+c.name;
+            seqEl.innerHTML='RESPONSE ORDER LOG: recording…';
+            var start={nerve:cur.nerve,muscle:cur.muscle,heart:cur.heart,lung:cur.lung};
+            function logSeq(n){
+              var steps=['<b>1st · 0.01 s</b> 🧠 neural signal','<b>2nd · 0.3 s</b> 💪 muscles contract','<b>3rd · ~20 s</b> ❤️🫁 heart &amp; lungs at full ramp'];
+              seqEl.innerHTML='RESPONSE ORDER LOG: '+steps.slice(0,n).join(' → ');
+            }
+            function finish(){
+              setGauge('nerve',c.nerve);setGauge('muscle',c.muscle);setGauge('heart',c.heart);setGauge('lung',c.lung);
+              setTags(3);logSeq(3);drawMonitors();
+              signal.setAttribute('opacity',0);
+              runSpeed=reduce?0:c.speed;
+              label.textContent='TEST COMPLETE — '+c.name;
+              b.classList.add('mcl-ran');b.textContent='✓ '+b.textContent.replace('▶ ','').replace('✓ ','');
+              ran[key]=true;
+              fb.innerHTML=c.msg;fb.className='mcl-fb'+(key==='stretch'?'':' good');
+              if(Object.keys(ran).length>=3){
+                var right=pred==='nerves';
+                doneEl.style.display='block';
+                doneEl.innerHTML=(right?'🏅 Your prediction was right — in all three tests, the nervous system fired first.':'🔬 Your prediction said <b>'+pred+'</b> — but in all three tests the evidence said <b>nervous system</b>. That’s science: the test wins.')+
+                  ' Every move starts as an electrical signal from your brain. Muscles answer in a split second, and the heart and lungs are the slow, powerful ramp that keeps oxygen flowing. Training all of them together is what this whole mission is about.';
+              }
+              busy=false;
+            }
+            if(reduce){finish();return;}
+            /* staged animation: signal flash → gauges ramp in order */
+            var t0=null,DUR=2600;
+            setTags(0);
+            (function step(t){
+              if(t0==null)t0=t;var q=Math.min((t-t0)/DUR,1);
+              /* 0–.12: nerve flash */
+              if(q>0.02){signal.setAttribute('opacity',q<0.35?0.9:Math.max(0,0.9-(q-0.35)*4));signal.setAttribute('stroke-dashoffset',String(-t*0.08%14));}
+              if(q>0.04){setTags(1);logSeq(1);setGauge('nerve',lerp(start.nerve,c.nerve,Math.min(1,q/0.2)));}
+              if(q>0.15){setTags(2);logSeq(2);setGauge('muscle',lerp(start.muscle,c.muscle,Math.min(1,(q-0.15)/0.25)));runSpeed=c.speed*Math.min(1,(q-0.15)/0.3);}
+              if(q>0.35){setTags(3);logSeq(3);
+                setGauge('heart',lerp(start.heart,c.heart,Math.min(1,(q-0.35)/0.6)));
+                setGauge('lung',lerp(start.lung,c.lung,Math.min(1,(q-0.35)/0.6)));
+                drawMonitors();
+              }
+              if(q<1)requestAnimationFrame(step);else finish();
+            })(performance.now());
+          });
+        });
+      })();
+      </script>
+    </div>
   </section>
 
   <!-- ===================== OBJECTIVE 3 ===================== -->

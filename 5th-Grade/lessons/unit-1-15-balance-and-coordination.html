@@ -131,6 +131,255 @@
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>Your sense of balance comes from three sources working together: your <strong>eyes</strong> (visual feedback), your <strong>inner ear</strong> (which has fluid-filled tubes that detect head motion), and your <span class="hl-term">proprioception</span> (sensors in your joints and muscles that report position). When one source fails — like closing your eyes — the other two have to work harder. That's why balancing on one foot is so much harder with your eyes shut.</p>
     </div>
+
+    <div class="act" id="baselab">
+      <span class="act-tag">🧪 Coach's Lab · Base of Support</span>
+      <h4>Test the stance — find the one that survives the push <em>and</em> can still move</h4>
+      <div class="act-sub"><strong>Predict first:</strong> a coach gives the athlete one gentle nudge. Which stance keeps the <b>centre of mass</b> inside the <b>base of support</b> and still leaves the athlete ready to step? Lock in your prediction, then run all three trials and read the evidence.</div>
+      <style>
+        #baselab .bs-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #baselab .bs-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #baselab .bs-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #baselab .bs-btn.bs-run{border-color:#55C8E8;color:#0E5568}
+        #baselab .bs-btn:disabled{opacity:.45;cursor:default}
+        #baselab .bs-stage{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #baselab .bs-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #baselab .bs-fb.bs-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #baselab .bs-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #baselab .bs-note{font-size:12px;color:#8691a8;margin-top:8px}
+        #baselab .bs-key{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;color:#5b6684;font-weight:700}
+        #baselab .bs-key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+        @media (prefers-reduced-motion: reduce){#baselab *{transition:none!important}}
+      </style>
+
+      <div class="bs-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="bs-btn" data-bs-pred="narrow" aria-pressed="false">Feet together, tall &amp; locked</button>
+        <button class="bs-btn" data-bs-pred="wide" aria-pressed="false">Very wide, weight on heels</button>
+        <button class="bs-btn" data-bs-pred="athletic" aria-pressed="false">Shoulder-width, knees soft</button>
+      </div>
+      <div class="bs-row" role="group" aria-label="Run a trial">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the trial →</span>
+        <button class="bs-btn bs-run" data-bs-run="narrow" disabled>▶ Nudge the NARROW stance</button>
+        <button class="bs-btn bs-run" data-bs-run="wide" disabled>▶ Nudge the WIDE stance</button>
+        <button class="bs-btn bs-run" data-bs-run="athletic" disabled>▶ Nudge the ATHLETIC stance</button>
+      </div>
+
+      <svg class="bs-stage" viewBox="0 0 800 340" role="img" aria-label="A drawn front view of an athlete standing in a gym; a glowing dot marks the centre of mass, a gold outline on the floor marks the base of support, and a push arrow nudges the athlete sideways.">
+        <defs>
+          <linearGradient id="bsSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1730"/><stop offset=".65" stop-color="#15305a"/><stop offset="1" stop-color="#1b3d6c"/>
+          </linearGradient>
+          <linearGradient id="bsFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1d4f63"/><stop offset="1" stop-color="#0E5568"/>
+          </linearGradient>
+          <linearGradient id="bsKit" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6fd6f2"/><stop offset="1" stop-color="#2f9fc4"/>
+          </linearGradient>
+          <linearGradient id="bsShort" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a2f5e"/><stop offset="1" stop-color="#0E1C42"/>
+          </linearGradient>
+          <radialGradient id="bsComG" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#F78F1E" stop-opacity=".55"/><stop offset="1" stop-color="#F78F1E" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="bsLight" cx=".5" cy="0" r="1">
+            <stop offset="0" stop-color="#bfe3ff" stop-opacity=".2"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect width="800" height="340" fill="url(#bsSky)"/>
+        <rect width="800" height="250" fill="url(#bsLight)"/>
+        <!-- gym wall bars -->
+        <g stroke="#23457a" stroke-width="5" opacity=".75">
+          <path d="M60 60 V240"/><path d="M150 60 V240"/>
+          <path d="M60 90 H150"/><path d="M60 125 H150"/><path d="M60 160 H150"/><path d="M60 195 H150"/>
+          <path d="M650 60 V240"/><path d="M740 60 V240"/>
+          <path d="M650 90 H740"/><path d="M650 125 H740"/><path d="M650 160 H740"/><path d="M650 195 H740"/>
+        </g>
+        <!-- banner -->
+        <rect x="300" y="36" width="200" height="26" rx="13" fill="#0E1C42" stroke="#55C8E8" stroke-width="2"/>
+        <text x="400" y="54" fill="#9fe2f6" font-size="13" font-weight="800" text-anchor="middle" font-family="inherit">BALANCE TEST BAY</text>
+
+        <!-- floor -->
+        <rect y="240" width="800" height="100" fill="url(#bsFloor)"/>
+        <path d="M0 240 H800" stroke="#55C8E8" stroke-width="2.5" opacity=".55"/>
+        <g stroke="#ffffff" stroke-width="1.5" opacity=".08">
+          <path d="M120 240 L60 340"/><path d="M280 240 L250 340"/><path d="M440 240 L450 340"/><path d="M620 240 L690 340"/>
+        </g>
+
+        <!-- base of support footprint -->
+        <rect id="bsBase" x="330" y="255" width="60" height="26" rx="13" fill="rgba(199,146,44,.18)" stroke="#C7922C" stroke-width="3" stroke-dasharray="8 6"/>
+        <text id="bsBaseLbl" x="360" y="300" fill="#e6c377" font-size="12.5" font-weight="800" text-anchor="middle" font-family="inherit">BASE OF SUPPORT</text>
+
+        <!-- athlete: front view -->
+        <g id="bsFig">
+          <ellipse id="bsShadow" cx="360" cy="270" rx="46" ry="9" fill="#000" opacity=".3"/>
+          <!-- legs (redrawn each trial) -->
+          <path id="bsLegL" d="" stroke="#e8b48d" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path id="bsLegR" d="" stroke="#e8b48d" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle id="bsKneeL" cx="344" cy="226" r="6" fill="#d79a73"/>
+          <circle id="bsKneeR" cx="376" cy="226" r="6" fill="#d79a73"/>
+          <ellipse id="bsFootL" cx="348" cy="264" rx="15" ry="7" fill="#f2f6fa" stroke="#8fa3b8" stroke-width="1.5"/>
+          <ellipse id="bsFootR" cx="372" cy="264" rx="15" ry="7" fill="#f2f6fa" stroke="#8fa3b8" stroke-width="1.5"/>
+          <!-- shorts -->
+          <path d="M333 176 h54 l-3 26 h-20 l-4 -12 -4 12 h-20 z" fill="url(#bsShort)"/>
+          <!-- arms -->
+          <path d="M331 142 q-14 26 -12 54" stroke="#e8b48d" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M389 142 q14 26 12 54" stroke="#e8b48d" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <!-- torso / jersey -->
+          <path d="M360 130 q18 0 29 10 q4 30 0 40 q-29 8 -58 0 q-4 -10 0 -40 q11 -10 29 -10z" fill="url(#bsKit)"/>
+          <path d="M349 133 q11 10 22 0 q-5 12 -11 12 q-6 0 -11 -12z" fill="#0E5568" opacity=".65"/>
+          <text x="360" y="172" font-size="14" font-weight="900" fill="#0E1C42" text-anchor="middle" font-family="inherit">5</text>
+          <!-- neck -->
+          <rect x="353" y="117" width="14" height="16" rx="6" fill="#d79a73"/>
+          <!-- head: 42px tall over a 193px figure ≈ 1/4.6 -->
+          <ellipse cx="360" cy="98" rx="19" ry="21" fill="#e8b48d"/>
+          <path d="M341 94 q2 -24 19 -24 q17 0 19 24 q-6 -11 -19 -11 q-13 0 -19 11z" fill="#2f2118"/>
+          <circle cx="352" cy="99" r="2.2" fill="#2d3748"/><circle cx="368" cy="99" r="2.2" fill="#2d3748"/>
+          <path d="M354 108 q6 4 12 0" stroke="#b07a52" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- push arrow -->
+        <g id="bsPush" opacity="0">
+          <path d="M250 166 H316" stroke="#A53E97" stroke-width="9" stroke-linecap="round"/>
+          <path d="M310 150 L336 166 L310 182 Z" fill="#A53E97"/>
+          <text x="282" y="146" fill="#e2a8dc" font-size="12.5" font-weight="800" text-anchor="middle" font-family="inherit">GENTLE PUSH</text>
+        </g>
+
+        <!-- centre of mass -->
+        <g id="bsComGroup">
+          <circle id="bsComHalo" cx="360" cy="190" r="26" fill="url(#bsComG)"/>
+          <path id="bsPlumb" d="M360 190 V276" stroke="#F78F1E" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>
+          <circle id="bsCom" cx="360" cy="190" r="9" fill="#F78F1E" stroke="#fff5e6" stroke-width="2.5"/>
+          <circle id="bsComFoot" cx="360" cy="276" r="4" fill="#F78F1E" opacity=".9"/>
+        </g>
+
+        <text id="bsLabel" x="400" y="84" fill="#dce3ea" font-size="18" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+        <text id="bsVerdict" x="400" y="326" fill="#9fe2f6" font-size="14" font-weight="800" text-anchor="middle" font-family="inherit"></text>
+      </svg>
+
+      <div class="bs-key">
+        <span><i style="background:#F78F1E"></i>Centre of mass</span>
+        <span><i style="background:#C7922C"></i>Base of support</span>
+        <span><i style="background:#A53E97"></i>The push</span>
+      </div>
+
+      <div class="bs-fb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="bs-done" id="bsDone"></div>
+      <p class="bs-note">A drawn model, not to scale. Then test it for real: have a partner press gently on your shoulder in each stance — safely, no shoving.</p>
+
+      <script>
+      (function(){
+        var lab=document.getElementById('baselab');
+        if(!lab)return;
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('.bs-fb'),doneEl=$('#bsDone'),base=$('#bsBase'),baseLbl=$('#bsBaseLbl'),
+            legL=$('#bsLegL'),legR=$('#bsLegR'),kneeL=$('#bsKneeL'),kneeR=$('#bsKneeR'),
+            footL=$('#bsFootL'),footR=$('#bsFootR'),shadow=$('#bsShadow'),
+            com=$('#bsCom'),halo=$('#bsComHalo'),plumb=$('#bsPlumb'),comFoot=$('#bsComFoot'),
+            push=$('#bsPush'),label=$('#bsLabel'),verdict=$('#bsVerdict'),fig=$('#bsFig');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var CX=360,pred=null,tried={},busy=false;
+
+        var cases={
+          narrow:{name:'FEET TOGETHER, TALL & LOCKED',half:16,kneeFill:'#d79a73',peak:54,settle:58,tilt:11,
+            inside:false,ready:false,
+            msg:'❌ <b>Tiny base.</b> With the feet together the base of support is barely wider than the hips, so a small push slides the centre of mass straight past the edge — and once it is outside the base, gravity finishes the job. Tall and locked looks confident; it topples first.'},
+          wide:{name:'VERY WIDE, WEIGHT ON THE HEELS',half:84,kneeFill:'#d79a73',peak:30,settle:30,tilt:0,
+            inside:true,ready:false,
+            msg:'⚠️ <b>Stable but stuck.</b> A huge base keeps the centre of mass inside — the athlete does not fall. But the weight is parked back on the heels and the legs are splayed, so there is no leg left to push with. Stable is not the same as athletic: this stance cannot step, turn, or react.'},
+          athletic:{name:'SHOULDER-WIDTH, KNEES SOFT',half:50,kneeFill:'#76C043',peak:27,settle:9,tilt:0,
+            inside:true,ready:true,
+            msg:'✅ <b>Inside the base AND ready to move.</b> Shoulder-width gives a real base, soft knees let the ankles and hips absorb the push, and the weight sits over the midfoot — so the centre of mass swings out, stays inside the base, and comes back. The athlete is already loaded to step.'}
+        };
+
+        function legPath(hipX,footX){
+          var kneeX=hipX+(footX-hipX)*0.55;
+          return 'M'+hipX+' 198 L'+kneeX.toFixed(1)+' 228 L'+footX+' 258';
+        }
+        function setStance(c){
+          var fl=CX-c.half+8,fr=CX+c.half-8;
+          legL.setAttribute('d',legPath(CX-14,fl));
+          legR.setAttribute('d',legPath(CX+14,fr));
+          kneeL.setAttribute('cx',(CX-14+(fl-(CX-14))*0.55).toFixed(1));
+          kneeR.setAttribute('cx',(CX+14+(fr-(CX+14))*0.55).toFixed(1));
+          kneeL.setAttribute('fill',c.kneeFill);kneeR.setAttribute('fill',c.kneeFill);
+          footL.setAttribute('cx',fl);footR.setAttribute('cx',fr);
+          shadow.setAttribute('rx',c.half+14);
+          base.setAttribute('x',CX-c.half-10);
+          base.setAttribute('width',2*(c.half+10));
+        }
+        function setCom(dx,tilt){
+          var x=CX+dx;
+          com.setAttribute('cx',x);halo.setAttribute('cx',x);comFoot.setAttribute('cx',x);
+          plumb.setAttribute('d','M'+x.toFixed(1)+' 190 V276');
+          fig.setAttribute('transform','rotate('+tilt.toFixed(2)+' '+CX+' 264)');
+        }
+
+        lab.querySelectorAll('[data-bs-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-bs-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');
+            pred=b.getAttribute('data-bs-pred');
+            lab.querySelectorAll('[data-bs-run]').forEach(function(r){r.disabled=false});
+            fb.innerHTML='Prediction locked: <b>'+b.textContent.trim()+'</b>. Now run all three trials — the evidence decides.';
+            fb.className='bs-fb';
+          });
+        });
+
+        lab.querySelectorAll('[data-bs-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;busy=true;
+            var key=b.getAttribute('data-bs-run'),c=cases[key];
+            setStance(c);setCom(0,0);
+            label.textContent=c.name;
+            verdict.textContent='';
+            baseLbl.setAttribute('x',CX);
+            function fin(){
+              setCom(c.settle,c.tilt);
+              push.setAttribute('opacity',0);
+              verdict.textContent=(c.inside?'Centre of mass stayed INSIDE the base':'Centre of mass left the base — fall')+
+                ' · '+(c.ready?'Ready to step: YES':'Ready to step: NO');
+              verdict.setAttribute('fill',c.inside&&c.ready?'#9ae06a':(c.inside?'#e6c377':'#f0a0cf'));
+              tried[key]=true;
+              fb.innerHTML=c.msg;
+              fb.className='bs-fb'+(key==='athletic'?' bs-good':'');
+              if(tried.narrow&&tried.wide&&tried.athletic){
+                var right=pred==='athletic';
+                doneEl.style.display='block';
+                doneEl.innerHTML=(right?'🏅 Your prediction held up under testing!':'🔬 You predicted <b>'+
+                  (pred==='narrow'?'feet together':'very wide on the heels')+'</b> — the trials showed <b>shoulder-width with soft knees</b>. That is how science works: the test wins.')+
+                  ' Three trials, one rule: balance needs the centre of mass <b>inside</b> the base of support, and athletic balance needs that <i>plus</i> the freedom to move. Too narrow and a nudge pushes you out; too wide and heavy on the heels and you survive the push but cannot react. Take it to the drills below — set your feet shoulder-width, soften the knees, and feel the weight sit over your midfoot.';
+              }
+              setTimeout(function(){busy=false},reduce?0:160);
+            }
+            if(reduce){push.setAttribute('opacity',1);fin();return}
+            push.setAttribute('opacity',1);
+            var ms=1500,t0=null;
+            function pos(q){
+              if(q<0.22)return 0;
+              var p=(q-0.22)/0.78;
+              var out=c.peak*Math.sin(Math.min(p/0.5,1)*Math.PI/2);
+              if(p<=0.5)return out;
+              var r=(p-0.5)/0.5;
+              return c.peak+(c.settle-c.peak)*(1-Math.pow(1-r,3));
+            }
+            (function step(t){
+              if(t0===null)t0=t;
+              var q=Math.min((t-t0)/ms,1);
+              var dx=pos(q);
+              var tilt=c.tilt*Math.max(0,(dx-c.half)/Math.max(c.peak-c.half,1));
+              push.setAttribute('opacity',q<0.55?1:0);
+              setCom(dx,isFinite(tilt)?Math.min(tilt,c.tilt):0);
+              if(q<1)requestAnimationFrame(step);else fin();
+            })(performance.now());
+          });
+        });
+
+        setStance(cases.athletic);setCom(0,0);
+      })();
+      </script>
+    </div>
   </section>
 
   <!-- OBJ 2 — COORDINATION -->

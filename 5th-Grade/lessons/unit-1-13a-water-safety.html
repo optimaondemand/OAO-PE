@@ -117,6 +117,293 @@
       </div>
     </div>
 
+    <div class="act" id="rescuelab">
+      <span class="act-tag">🧪 Coach's Lab · Rescue Decision Lab</span>
+      <h4>Test the three responses — don't take our word for it</h4>
+      <div class="act-sub"><strong>Predict first:</strong> a swimmer is in trouble off the end of a lake dock. Which response gets them help fastest <em>without</em> creating a second victim? Lock in your prediction, then run all three trials and watch the clock and the risk meter.</div>
+      <style>
+        #rescuelab .rs-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #rescuelab .rs-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #rescuelab .rs-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #rescuelab .rs-btn.go{border-color:#55C8E8;color:#0E5568}
+        #rescuelab .rs-btn:disabled{opacity:.45;cursor:default}
+        #rescuelab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#07182e}
+        #rescuelab .rs-gauges{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+        #rescuelab .rs-gauge{flex:1 1 210px;border:1.5px solid #dbe2ee;background:#fff;border-radius:12px;padding:9px 12px}
+        #rescuelab .rs-gk{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8691a8}
+        #rescuelab .rs-gv{font-size:22px;font-weight:800;color:#0E1C42;font-family:Oswald,inherit;line-height:1.2}
+        #rescuelab .rs-bar{height:10px;border-radius:6px;background:#eceff5;overflow:hidden;margin-top:6px}
+        #rescuelab .rs-fill{height:100%;width:0%;border-radius:6px;background:#76C043;transition:width .18s linear}
+        #rescuelab .rs-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #rescuelab .rs-fb.good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #rescuelab .rs-fb.bad{border-color:#F78F1E;background:rgba(247,143,30,.1)}
+        #rescuelab .rs-finish{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #rescuelab .rs-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#rescuelab *{transition:none!important}}
+      </style>
+      <div class="rs-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="rs-btn" data-rspred="swim" aria-pressed="false">Jump in and swim out</button>
+        <button class="rs-btn" data-rspred="shout" aria-pressed="false">Shout only</button>
+        <button class="rs-btn" data-rspred="reach" aria-pressed="false">Call, then reach or throw</button>
+      </div>
+      <div class="rs-row" role="group" aria-label="Run a trial">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the trial →</span>
+        <button class="rs-btn go" data-rsrun="swim" disabled>▶ Trial A · Swim out</button>
+        <button class="rs-btn go" data-rsrun="shout" disabled>▶ Trial B · Shout only</button>
+        <button class="rs-btn go" data-rsrun="reach" disabled>▶ Trial C · Reach / throw</button>
+      </div>
+      <svg viewBox="0 0 800 340" role="img" aria-label="A drawn side view of a lake at dusk: a wooden dock on the left with a rescuer standing on it, deep water to the right, and a swimmer whose head is barely above the surface. Each trial animates a different response.">
+        <defs>
+          <linearGradient id="rsSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1c3c"/><stop offset=".55" stop-color="#1d3d64"/><stop offset="1" stop-color="#3b6383"/>
+          </linearGradient>
+          <linearGradient id="rsWater" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1d6a86"/><stop offset=".45" stop-color="#0E5568"/><stop offset="1" stop-color="#07293a"/>
+          </linearGradient>
+          <linearGradient id="rsDeck" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b98a52"/><stop offset="1" stop-color="#6d4b28"/>
+          </linearGradient>
+          <radialGradient id="rsRing" cx=".35" cy=".3" r="1">
+            <stop offset="0" stop-color="#ffd9a6"/><stop offset=".55" stop-color="#F78F1E"/><stop offset="1" stop-color="#b9630c"/>
+          </radialGradient>
+          <radialGradient id="rsMoon" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset=".35" stop-color="#ffffff" stop-opacity=".35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="340" fill="url(#rsSky)"/>
+        <circle cx="648" cy="62" r="48" fill="url(#rsMoon)"/>
+        <circle cx="648" cy="62" r="15" fill="#f3f8ff" opacity=".85"/>
+        <g fill="#dbe9ff" opacity=".75">
+          <circle cx="70" cy="40" r="1.5"/><circle cx="188" cy="26" r="1.2"/><circle cx="296" cy="56" r="1.4"/>
+          <circle cx="414" cy="30" r="1.2"/><circle cx="500" cy="64" r="1.5"/><circle cx="742" cy="36" r="1.3"/>
+          <circle cx="360" cy="94" r="1.1"/><circle cx="120" cy="104" r="1.2"/>
+        </g>
+        <!-- far shoreline with pines -->
+        <path d="M0 198 L0 168 L46 142 L78 168 L112 134 L150 168 L198 150 L246 172 L300 146 L352 172 L410 152 L470 176 L540 158 L610 180 L690 162 L760 182 L800 170 L800 198 Z" fill="#0d2a3f" opacity=".9"/>
+        <!-- water -->
+        <rect y="200" width="800" height="140" fill="url(#rsWater)"/>
+        <g stroke="#9fe0f2" fill="none" opacity=".22" stroke-width="2" stroke-linecap="round">
+          <path d="M330 222 q18 -5 36 0 t36 0"/><path d="M430 250 q18 -5 36 0 t36 0"/>
+          <path d="M250 272 q18 -5 36 0 t36 0"/><path d="M600 236 q18 -5 36 0 t36 0"/>
+          <path d="M520 296 q18 -5 36 0 t36 0"/><path d="M680 268 q18 -5 36 0 t36 0"/>
+        </g>
+        <path d="M0 200 H800" stroke="#bdeaf7" stroke-width="2" opacity=".35"/>
+        <!-- moon glitter -->
+        <g fill="#cdeefb" opacity=".25">
+          <rect x="596" y="208" width="104" height="3" rx="1.5"/><rect x="616" y="224" width="68" height="3" rx="1.5"/>
+          <rect x="604" y="240" width="88" height="3" rx="1.5"/>
+        </g>
+        <!-- dock -->
+        <g>
+          <rect x="0" y="186" width="246" height="16" rx="3" fill="url(#rsDeck)"/>
+          <g stroke="#55341a" stroke-width="1.6" opacity=".7">
+            <path d="M40 186 V202"/><path d="M92 186 V202"/><path d="M144 186 V202"/><path d="M196 186 V202"/><path d="M236 186 V202"/>
+          </g>
+          <rect x="60" y="202" width="11" height="60" rx="3" fill="#4d3418"/>
+          <rect x="206" y="202" width="11" height="68" rx="3" fill="#4d3418"/>
+          <rect x="0" y="202" width="246" height="5" fill="#000" opacity=".25"/>
+        </g>
+        <!-- life ring on a post (prop) -->
+        <g opacity=".95">
+          <rect x="24" y="150" width="7" height="38" rx="3" fill="#53708f"/>
+          <circle cx="27" cy="146" r="12" fill="none" stroke="url(#rsRing)" stroke-width="6"/>
+        </g>
+        <!-- thrown ring + line -->
+        <path id="rs-line" d="" fill="none" stroke="#F7C873" stroke-width="2" stroke-dasharray="6 5" opacity="0"/>
+        <g id="rs-ring" opacity="0">
+          <circle cx="0" cy="0" r="13" fill="none" stroke="url(#rsRing)" stroke-width="7"/>
+          <circle cx="0" cy="0" r="13" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="7 11" opacity=".8"/>
+        </g>
+        <!-- swimmer in trouble: vertical, quiet, head barely above water -->
+        <g id="rs-swimmer">
+          <!-- submerged body, faint -->
+          <g opacity=".42">
+            <path d="M560 206 q11 2 11 12 l-2 16 q-9 4 -18 0 l-2 -16 q0 -10 11 -12z" fill="#2f6f86"/>
+            <path d="M556 234 q-2 16 -3 28" stroke="#2f6f86" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M566 234 q3 16 5 26" stroke="#2f6f86" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M550 212 q-12 10 -14 22" stroke="#2f6f86" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M572 212 q12 10 14 22" stroke="#2f6f86" stroke-width="6" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- shoulders at the surface -->
+          <path d="M546 203 q15 -7 31 0 q-15 5 -31 0z" fill="#1f5f78"/>
+          <!-- neck + head above the line -->
+          <rect x="557" y="190" width="8" height="12" rx="3" fill="#e0ab7d"/>
+          <circle cx="561" cy="183" r="10" fill="#e9b887"/>
+          <path d="M551 180 q4 -11 20 -7 q3 6 -1 8 q-10 -4 -19 -1z" fill="#2a1a10"/>
+          <circle cx="565" cy="183" r="1.8" fill="#2b3550"/>
+          <path d="M564 189 q3 1 5 -1" stroke="#b07a52" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <!-- quiet ripple at the mouth line -->
+          <ellipse cx="561" cy="202" rx="23" ry="4" fill="none" stroke="#bdeaf7" stroke-width="1.6" opacity=".55"/>
+        </g>
+        <!-- rescuer on the dock: standing side view, head ~1/5 of height -->
+        <g id="rs-rescuer">
+          <ellipse cx="150" cy="188" rx="26" ry="5" fill="#000" opacity=".3"/>
+          <!-- legs -->
+          <path d="M146 150 L143 188" stroke="#243a63" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M156 150 L159 188" stroke="#1b2d4e" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <!-- torso -->
+          <path d="M137 114 q13 -7 26 0 q5 19 3 38 q-16 6 -32 0 q-2 -19 3 -38z" fill="#F78F1E"/>
+          <path d="M137 114 q13 -7 26 0 l-2 7 q-11 4 -22 0z" fill="#d6740e"/>
+          <path d="M134 150 q16 6 32 0 l-1 6 q-15 5 -30 0z" fill="#0E1C42"/>
+          <!-- arms: near arm down, far arm raised toward the water -->
+          <path d="M139 119 q-11 13 -9 27" stroke="#F78F1E" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="130" cy="148" r="4" fill="#e9b887"/>
+          <path id="rs-arm" d="M162 119 q14 -5 20 -18" stroke="#d6740e" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle id="rs-hand" cx="183" cy="100" r="4.2" fill="#e9b887"/>
+          <!-- neck + head -->
+          <rect x="146" y="102" width="9" height="13" rx="3.5" fill="#d9a477"/>
+          <circle cx="150" cy="92" r="11" fill="#e9b887"/>
+          <path d="M139 88 q5 -12 22 -7 q3 6 -1 9 q-11 -5 -21 -1z" fill="#30200f"/>
+          <circle cx="155" cy="92" r="1.9" fill="#2b3550"/>
+          <path d="M157 98 q3 1 5 -1" stroke="#b07a52" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- shout burst -->
+        <g id="rs-shout" opacity="0">
+          <path d="M196 74 q34 -22 76 -8 q14 5 10 17 q-5 14 -28 17 q-30 4 -48 -8 q-14 -9 -10 -18z" fill="#55C8E8" opacity=".9"/>
+          <text x="234" y="92" fill="#06253a" font-size="18" font-weight="800" text-anchor="middle" font-family="inherit">HELP!</text>
+        </g>
+        <!-- splash / struggle marker for the rescuer -->
+        <g id="rs-splash" opacity="0">
+          <path d="M-26 0 q10 -16 20 -2 q8 -18 18 -2 q9 -14 18 2" stroke="#d8f3ff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        </g>
+        <text id="rs-label" x="400" y="38" fill="#e4edf8" font-size="19" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+        <text id="rs-tag" x="400" y="326" fill="#bdeaf7" font-size="14" font-weight="700" text-anchor="middle" font-family="inherit" opacity=".9">Real drowning is quiet and vertical — no waving, no yelling.</text>
+      </svg>
+      <div class="rs-gauges">
+        <div class="rs-gauge">
+          <div class="rs-gk">Time to rescue</div>
+          <div class="rs-gv" id="rs-clock">0:00</div>
+        </div>
+        <div class="rs-gauge">
+          <div class="rs-gk">Rescuer risk</div>
+          <div class="rs-gv" id="rs-riskval">0%</div>
+          <div class="rs-bar"><div class="rs-fill" id="rs-riskfill"></div></div>
+        </div>
+      </div>
+      <div class="rs-fb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="rs-finish" id="rs-done"></div>
+      <p class="rs-note">A drawn model, not to scale — the clock and risk meter show what each choice costs, not measured data.</p>
+      <script>
+      (function(){
+        var lab=document.getElementById('rescuelab');
+        if(!lab)return;
+        var $=function(s){return lab.querySelector(s)};
+        var pred=null,ran={},busy=false;
+        var fb=$('.rs-fb'),doneEl=$('#rs-done'),clock=$('#rs-clock'),riskVal=$('#rs-riskval'),
+            riskFill=$('#rs-riskfill'),rescuer=$('#rs-rescuer'),swimmer=$('#rs-swimmer'),
+            ring=$('#rs-ring'),line=$('#rs-line'),shout=$('#rs-shout'),splash=$('#rs-splash'),label=$('#rs-label');
+        var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var H0={x:183,y:100},T0={x:548,y:198};
+        var cases={
+          swim:{name:'TRIAL A · Swim out',secs:75,risk:92,
+            msg:'⚠️ You reach them — but a panicking swimmer grabs with startling force and climbs on top of whoever is closest. An untrained rescuer gets pulled under, and now there are <b>two</b> people in trouble instead of one. This is exactly why lifeguards train for months before entering the water.'},
+          shout:{name:'TRIAL B · Shout only',secs:140,risk:14,
+            msg:'⏳ Calling for help is the right <b>first</b> move — but stopping there sends nothing buoyant to the person who needs it. The clock keeps running while they have nothing to hold, and they slip lower in the water. Low risk to you, far too slow for them.'},
+          reach:{name:'TRIAL C · Call, then reach or throw',secs:12,risk:8,
+            msg:'🏅 Shout for a lifeguard or adult and call 911 — then stay anchored on the dock and get them something that floats. A pole, paddle, branch, or a thrown ring reaches them in seconds, and you never leave solid ground. Fastest help, lowest risk: <b>reach or throw, don’t go</b>.'}
+        };
+        lab.querySelectorAll('[data-rspred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-rspred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');
+            pred=b.getAttribute('data-rspred');
+            lab.querySelectorAll('[data-rsrun]').forEach(function(r){r.disabled=false});
+            fb.className='rs-fb';
+            fb.innerHTML='Prediction locked: <b>'+b.textContent.trim()+'</b>. Now run all three trials and let the evidence answer.';
+          });
+        });
+        function clockText(s){
+          var m=Math.floor(s/60),r=Math.round(s%60);
+          return m+':'+(r<10?'0':'')+r;
+        }
+        function gauges(secs,risk){
+          clock.textContent=clockText(secs);
+          var r=Math.round(risk);
+          riskVal.textContent=r+'%';
+          riskFill.style.width=r+'%';
+          riskFill.style.background=r>=60?'#A53E97':(r>=30?'#F78F1E':'#76C043');
+        }
+        function resetScene(){
+          rescuer.setAttribute('transform','translate(0,0)');
+          swimmer.setAttribute('transform','translate(0,0)');
+          swimmer.setAttribute('opacity','1');
+          ring.setAttribute('opacity','0');
+          line.setAttribute('opacity','0');
+          line.setAttribute('d','');
+          shout.setAttribute('opacity','0');
+          splash.setAttribute('opacity','0');
+        }
+        function ringAt(x,y){ring.setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+')')}
+        function draw(key,q){
+          if(key==='swim'){
+            var dx=360*q, dy=q<0.12?0:26+16*Math.min(1,(q-0.12)/0.88);
+            rescuer.setAttribute('transform','translate('+dx.toFixed(1)+','+dy.toFixed(1)+')');
+            if(q>0.6){
+              splash.setAttribute('opacity','1');
+              splash.setAttribute('transform','translate('+(150+dx).toFixed(1)+','+(196+dy*0.2).toFixed(1)+')');
+              swimmer.setAttribute('transform','translate(0,'+(6*(q-0.6)/0.4).toFixed(1)+')');
+            }
+          }else if(key==='shout'){
+            shout.setAttribute('opacity',(q<0.15?q/0.15:1).toFixed(2));
+            swimmer.setAttribute('transform','translate(0,'+(13*q).toFixed(1)+')');
+            swimmer.setAttribute('opacity',(1-0.35*q).toFixed(2));
+          }else{
+            shout.setAttribute('opacity',(q<0.2?q/0.2:1).toFixed(2));
+            var p=Math.max(0,(q-0.25)/0.75);
+            ring.setAttribute('opacity',p>0?'1':'0');
+            var x=H0.x+(T0.x-H0.x)*p, y=H0.y+(T0.y-H0.y)*p-52*Math.sin(Math.PI*p);
+            ringAt(x,y);
+            if(p>0){
+              var d='M '+H0.x+' '+H0.y;
+              for(var i=1;i<=16;i++){
+                var t=p*i/16;
+                d+=' L '+(H0.x+(T0.x-H0.x)*t).toFixed(1)+' '+(H0.y+(T0.y-H0.y)*t-52*Math.sin(Math.PI*t)).toFixed(1);
+              }
+              line.setAttribute('d',d);
+              line.setAttribute('opacity','.85');
+            }
+          }
+        }
+        function finish(key){
+          var c=cases[key];
+          ran[key]=true;
+          gauges(c.secs,c.risk);
+          fb.innerHTML=c.msg;
+          fb.className='rs-fb'+(key==='reach'?' good':' bad');
+          if(ran.swim&&ran.shout&&ran.reach){
+            var right=(pred==='reach');
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right
+              ? '🏅 Your prediction held up under testing!'
+              : '🔬 You predicted a different response — the trials said <b>call, then reach or throw</b>. That’s what evidence is for: the test wins.')+
+              ' Swimming out was the slowest-to-safe option because it risked a second victim. Shouting alone was safe for you but sent nothing buoyant. Calling for help <i>and</i> reaching or throwing from the dock got flotation to the swimmer in seconds with the rescuer still on solid ground. Remember the other half of this lab too: a swimmer in real trouble is usually <b>quiet and vertical</b>, not waving and yelling — so watch for the silent ones.';
+          }
+          busy=false;
+        }
+        lab.querySelectorAll('[data-rsrun]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;
+            busy=true;
+            var key=b.getAttribute('data-rsrun'),c=cases[key];
+            resetScene();
+            label.textContent=c.name;
+            gauges(0,0);
+            if(reduce){draw(key,1);finish(key);return}
+            var dur=2600,t0=null;
+            (function step(t){
+              if(t0===null)t0=t;
+              var q=Math.min((t-t0)/dur,1);
+              draw(key,q);
+              gauges(c.secs*q,c.risk*q);
+              if(q<1)requestAnimationFrame(step);else finish(key);
+            })(performance.now());
+          });
+        });
+      })();
+      </script>
+    </div>
+
     <div class="callout co-science">
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>When a person can't keep their head above water, the body triggers a panic response: heart rate spikes, muscles clench, and they grab anything within reach with startling force. Cold water makes it worse — a sudden plunge causes an involuntary gasp and makes breath control hard even for strong swimmers. Reaching and throwing assists work <em>because</em> they let you help from a stable position the panic response can't drag you out of.</p>

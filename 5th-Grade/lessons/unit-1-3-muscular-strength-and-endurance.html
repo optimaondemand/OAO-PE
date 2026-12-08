@@ -181,6 +181,190 @@
       <p>The strongest muscle in your body — for its size — is your <strong>masseter</strong> (the muscle that closes your jaw). It can produce up to 200 pounds of force on your back teeth! Your largest and most powerful muscle group, though, is your <strong>gluteus maximus</strong> — the muscle that lets you stand up, climb stairs, and sprint.</p>
     </div>
 
+    <!-- ACTIVITY: strength vs endurance training lab -->
+    <div class="act" id="stlab">
+      <span class="act-tag">🧪 Sport Science Lab · Strength vs. Endurance</span>
+      <h4>Design the training set — then let the muscle tell you what it built</h4>
+      <div class="act-sub"><strong>Predict first:</strong> you're coaching the athlete below. Which training set builds the most <em>muscular strength</em> — heavy load with few reps, medium load, or light load with many reps? Lock in your prediction, then run all three sets and read the muscle data.</div>
+      <style>
+        #stlab .stl-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #stlab .stl-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #stlab .stl-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #stlab .stl-btn.stl-run{border-color:#55C8E8;color:#0E5568}
+        #stlab .stl-btn:disabled{opacity:.45;cursor:default}
+        #stlab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #stlab .stl-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #stlab .stl-fb.stl-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #stlab .stl-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #stlab .stl-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#stlab *{transition:none!important}}
+      </style>
+      <div class="stl-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="stl-btn" data-stl-pred="heavy" aria-pressed="false">Heavy · 4 reps</button>
+        <button class="stl-btn" data-stl-pred="medium" aria-pressed="false">Medium · 10 reps</button>
+        <button class="stl-btn" data-stl-pred="light" aria-pressed="false">Light · 20 reps</button>
+      </div>
+      <div class="stl-row" role="group" aria-label="Run a training set">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the set →</span>
+        <button class="stl-btn stl-run" data-stl-run="heavy" disabled>▶ HEAVY × 4</button>
+        <button class="stl-btn stl-run" data-stl-run="medium" disabled>▶ MEDIUM × 10</button>
+        <button class="stl-btn stl-run" data-stl-run="light" disabled>▶ LIGHT × 20</button>
+      </div>
+      <svg viewBox="0 0 800 300" role="img" aria-label="A drawn evening gym, side view: an athlete silhouette curls a dumbbell while a data panel shows force per rep, a rep counter, and a fatigue bar">
+        <defs>
+          <linearGradient id="stlWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#101f3f"/><stop offset=".65" stop-color="#17345c"/><stop offset="1" stop-color="#1b3f6e"/>
+          </linearGradient>
+          <linearGradient id="stlFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#20355c"/><stop offset="1" stop-color="#121f3a"/>
+          </linearGradient>
+          <linearGradient id="stlWin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F78F1E" stop-opacity=".55"/><stop offset="1" stop-color="#F78F1E" stop-opacity=".08"/>
+          </linearGradient>
+          <linearGradient id="stlBeam" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffd9a8" stop-opacity=".16"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="stlBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#27406f"/><stop offset="1" stop-color="#16284f"/>
+          </linearGradient>
+        </defs>
+        <!-- wall + window with evening light -->
+        <rect width="800" height="300" fill="url(#stlWall)"/>
+        <rect x="60" y="34" width="150" height="110" rx="8" fill="url(#stlWin)" stroke="#2c466f" stroke-width="3"/>
+        <path d="M135 34 V144 M60 89 H210" stroke="#2c466f" stroke-width="3"/>
+        <path d="M70 144 L300 258 L160 258 L62 150 Z" fill="url(#stlBeam)"/>
+        <!-- banner -->
+        <rect x="470" y="30" width="190" height="34" rx="8" fill="#0b1830" stroke="#2c466f" stroke-width="2"/>
+        <text x="565" y="53" fill="#55C8E8" font-size="17" font-weight="800" text-anchor="middle" font-family="inherit" letter-spacing="2">FORCE LAB</text>
+        <!-- floor -->
+        <rect y="238" width="800" height="62" fill="url(#stlFloor)"/>
+        <path d="M0 238 H800" stroke="#31507f" stroke-width="3"/>
+        <path d="M0 268 H800" stroke="#ffffff" stroke-width="1.5" opacity=".07"/>
+        <!-- dumbbell rack silhouette -->
+        <g fill="#0b1830">
+          <rect x="54" y="196" width="170" height="10" rx="4"/>
+          <rect x="60" y="206" width="10" height="34"/><rect x="208" y="206" width="10" height="34"/>
+          <g fill="#2c466f">
+            <rect x="74" y="184" width="26" height="12" rx="5"/><rect x="112" y="182" width="30" height="14" rx="6"/><rect x="154" y="180" width="34" height="16" rx="7"/>
+          </g>
+        </g>
+        <!-- athlete: side view silhouette, curling a dumbbell -->
+        <g id="stlAthlete">
+          <ellipse cx="400" cy="246" rx="40" ry="7" fill="#000" opacity=".3"/>
+          <!-- legs: slight stagger, feet on floor -->
+          <path d="M392 190 q-3 26 -6 48 l-14 3 q-3 3 2 5 l20 0 q4 -1 4 -6 l2 -48 z" fill="#16284f"/>
+          <path d="M404 190 q4 26 8 48 l14 3 q3 3 -2 5 l-20 0 q-4 -1 -4 -6 l-4 -48 z" fill="#1d2f55"/>
+          <!-- torso, upright with slight brace lean -->
+          <path d="M390 138 q14 -4 22 4 q6 24 2 50 q-12 6 -26 0 q-4 -28 2 -54 z" fill="url(#stlBody)"/>
+          <!-- sky accent stripe on shirt -->
+          <path d="M391 150 q12 5 22 1 l-1 7 q-10 4 -20 -1 z" fill="#55C8E8" opacity=".85"/>
+          <!-- back arm hangs relaxed -->
+          <path d="M394 146 q-7 14 -4 30" stroke="#16284f" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <!-- head: side profile, correct proportion -->
+          <circle cx="406" cy="122" r="13" fill="#1d2f55"/>
+          <path d="M398 110 q12 -6 20 4 q2 4 -1 7 l-6 -2 q-8 2 -13 -2 z" fill="#0b1830"/>
+          <!-- front upper arm: shoulder to elbow (fixed) -->
+          <path d="M408 148 q5 13 4 26" stroke="#1d2f55" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <!-- forearm + dumbbell rotate around the elbow (412,176) -->
+          <g id="stlArm">
+            <path d="M412 176 l24 14" stroke="#1d2f55" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <g id="stlBell">
+              <rect x="432" y="184" width="5" height="14" rx="2" fill="#37415a" transform="rotate(30 436 190)"/>
+              <rect x="441" y="181" width="5" height="20" rx="2" fill="#37415a" transform="rotate(30 436 190)"/>
+              <circle cx="436" cy="190" r="4.5" fill="#55C8E8"/>
+            </g>
+          </g>
+        </g>
+        <!-- data panel -->
+        <g>
+          <rect x="590" y="88" width="190" height="186" rx="12" fill="#0b1830" stroke="#2c466f" stroke-width="2"/>
+          <text x="685" y="110" fill="#dce3ea" font-size="13" font-weight="800" text-anchor="middle" font-family="inherit">MUSCLE DATA</text>
+          <!-- force per rep column -->
+          <text x="636" y="130" fill="#8fb3d9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="inherit">FORCE / REP</text>
+          <rect x="620" y="136" width="32" height="84" rx="6" fill="#121f3a" stroke="#2c466f"/>
+          <rect id="stlForce" x="623" y="217" width="26" height="0" rx="4" fill="#F78F1E"/>
+          <!-- rep counter -->
+          <text x="722" y="130" fill="#8fb3d9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="inherit">REPS</text>
+          <text id="stlReps" x="722" y="185" fill="#ffffff" font-size="40" font-weight="800" text-anchor="middle" font-family="inherit">0</text>
+          <!-- fatigue bar -->
+          <text x="685" y="240" fill="#8fb3d9" font-size="10.5" font-weight="700" text-anchor="middle" font-family="inherit">TIME UNDER WORK</text>
+          <rect x="608" y="248" width="154" height="12" rx="6" fill="#121f3a" stroke="#2c466f"/>
+          <rect id="stlFuel" x="610" y="250" width="0" height="8" rx="4" fill="#76C043"/>
+        </g>
+        <text id="stlLabel" x="330" y="86" fill="#dce3ea" font-size="19" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+      </svg>
+      <div class="stl-fb" aria-live="polite">Lock in a prediction to unlock the three training sets.</div>
+      <div class="stl-done" id="stlDone"></div>
+      <p class="stl-note">A drawn model, not to scale — real training data looks just like this: heavy sets spike force, light sets stretch time.</p>
+      <script>
+      (function(){
+        var pred=null,tried={},busy=false;
+        var lab=document.getElementById('stlab');
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('.stl-fb'),doneEl=$('#stlDone'),arm=$('#stlArm'),forceBar=$('#stlForce'),
+            repsEl=$('#stlReps'),fuel=$('#stlFuel'),label=$('#stlLabel');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var EX=412,EY=176; // elbow pivot
+        var cases={
+          heavy:{reps:4,ms:1300,force:1,name:'HEAVY LOAD · 4 REPS',good:true,
+            msg:'🏋️ Heavy + few reps → every rep demands near-<b>maximum force</b>. The force meter spikes, but the set is over fast. That trains muscle fibers to fire all at once — that’s how <b>muscular strength</b> is built.'},
+          medium:{reps:10,ms:800,force:.62,name:'MEDIUM LOAD · 10 REPS',good:false,
+            msg:'⚖️ Medium + 10 reps → solid force per rep and a decent time under work. This builds <b>a bit of both</b> — a good all-round set, but not the strength champion.'},
+          light:{reps:20,ms:420,force:.3,name:'LIGHT LOAD · 20 REPS',good:false,
+            msg:'⏱️ Light + many reps → each rep is easy, but the muscle works for a <b>long time</b> before it tires. Low force, long fatigue bar — that’s a recipe for <b>muscular endurance</b>, not max strength.'}
+        };
+        lab.querySelectorAll('[data-stl-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-stl-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.stlPred;
+            lab.querySelectorAll('[data-stl-run]').forEach(function(r){r.disabled=false});
+            fb.innerHTML='Prediction locked: <b>'+pred+'</b>. Now run all three sets and compare the muscle data.';
+          });
+        });
+        function setMeters(force,reps,fuelFrac){
+          var h=Math.round(80*force);
+          forceBar.setAttribute('height',h);forceBar.setAttribute('y',217-h);
+          repsEl.textContent=reps;
+          fuel.setAttribute('width',Math.round(150*fuelFrac));
+        }
+        lab.querySelectorAll('[data-stl-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;busy=true;
+            var c=cases[b.dataset.stlRun];
+            label.textContent=c.name;
+            fb.className='stl-fb';fb.innerHTML='Running: '+c.name+' …';
+            setMeters(0,0,0);arm.setAttribute('transform','');
+            function fin(){
+              setMeters(c.force,c.reps,1);
+              arm.setAttribute('transform','');
+              tried[b.dataset.stlRun]=true;
+              fb.innerHTML=c.msg;fb.className='stl-fb'+(c.good?' stl-good':'');
+              if(Object.keys(tried).length>=3){
+                var right=pred==='heavy';
+                doneEl.style.display='block';
+                doneEl.innerHTML=(right?'🏅 Your prediction was right!':'🔬 Your prediction said <b>'+pred+'</b> — the data said <b>heavy</b>. That’s sport science: the test wins.')+
+                  ' <b>Heavy load, few reps</b> builds the most strength because each rep forces the muscle to produce near-maximum force. Light load, many reps builds endurance instead. Now build your own set in the bodyweight circuit below.';
+              }
+              setTimeout(function(){busy=false},reduce?0:200);
+            }
+            if(reduce){fin();return}
+            var total=c.reps*c.ms,t0=null;
+            (function step(t){
+              if(!t0)t0=t;var el=t-t0;
+              if(el>=total){fin();return}
+              var rep=Math.floor(el/c.ms),q=(el%c.ms)/c.ms;
+              var ang=-75*Math.sin(Math.PI*q); // curl up and back down
+              arm.setAttribute('transform','rotate('+ang+' '+EX+' '+EY+')');
+              setMeters(q>.4&&q<.6?c.force:c.force*.25,rep,el/total);
+              requestAnimationFrame(step);
+            })(performance.now());
+          });
+        });
+      })();
+      </script>
+    </div>
+
     <!-- ACTIVITY: build a bodyweight circuit -->
     <div class="act">
       <span class="act-tag">⚡ Try It · Build a Bodyweight Circuit</span>

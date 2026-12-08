@@ -190,6 +190,271 @@
       <div class="co-head"><span>🌎</span>Real-World Connection</div>
       <p>Every professional sports team — NBA, MLB, Olympic teams — has athletic trainers whose entire job is designing warm-ups and recovery routines. A pro soccer team's pre-game warm-up can last <strong>30 minutes</strong>. That tells you how much real athletes value this part. They don't skip it, and neither should you.</p>
     </div>
+
+    <!-- ACTIVITY: Warm-Up Scientist Lab (bespoke interactive) -->
+    <div class="act" id="wslab">
+      <span class="act-tag">🧪 Sport Science Lab · Warm-Up Scientist</span>
+      <h4>Design Maya's protocol — then let the lab readouts judge it</h4>
+      <div class="act-sub">Sprinter <strong>Maya</strong> races the 60-meter final tonight. You're her sport scientist. <strong>Predict first</strong> which warm-up gives her the most sprint power and which cool-down leaves her least sore tomorrow — then run every trial and read the evidence on the monitor.</div>
+      <style>
+        #wslab .ws-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+        #wslab .ws-lbl{font-weight:800;font-size:13px;color:#37415a}
+        #wslab .ws-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #wslab .ws-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #wslab .ws-btn.ws-run{border-color:#55C8E8;color:#0E5568}
+        #wslab .ws-btn.ws-run.ws-tried{border-color:#A53E97;color:#A53E97}
+        #wslab .ws-btn:disabled{opacity:.45;cursor:default}
+        #wslab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #wslab .ws-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #wslab .ws-fb.ws-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #wslab .ws-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #wslab .ws-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#wslab *{transition:none!important}}
+      </style>
+      <div class="ws-row" role="group" aria-label="Warm-up prediction">
+        <span class="ws-lbl">1 · Best warm-up? →</span>
+        <button class="ws-btn" data-ws-predw="wnone" aria-pressed="false" type="button">Skip it</button>
+        <button class="ws-btn" data-ws-predw="wstatic" aria-pressed="false" type="button">Long static holds</button>
+        <button class="ws-btn" data-ws-predw="wdynamic" aria-pressed="false" type="button">Dynamic warm-up</button>
+      </div>
+      <div class="ws-row" role="group" aria-label="Run a warm-up trial">
+        <span class="ws-lbl">Run the sprint trial →</span>
+        <button class="ws-btn ws-run" data-ws-run="wnone" disabled type="button">▶ No warm-up</button>
+        <button class="ws-btn ws-run" data-ws-run="wstatic" disabled type="button">▶ Static holds</button>
+        <button class="ws-btn ws-run" data-ws-run="wdynamic" disabled type="button">▶ Dynamic</button>
+      </div>
+      <div class="ws-row" role="group" aria-label="Cool-down prediction">
+        <span class="ws-lbl">2 · Best cool-down? →</span>
+        <button class="ws-btn" data-ws-predc="csit" aria-pressed="false" type="button">Stop &amp; sit down</button>
+        <button class="ws-btn" data-ws-predc="cwalk" aria-pressed="false" type="button">Walk + static stretch</button>
+      </div>
+      <div class="ws-row" role="group" aria-label="Run a cool-down trial">
+        <span class="ws-lbl">Run the recovery trial →</span>
+        <button class="ws-btn ws-run" data-ws-run="csit" disabled type="button">▶ Stop &amp; sit</button>
+        <button class="ws-btn ws-run" data-ws-run="cwalk" disabled type="button">▶ Walk + stretch</button>
+      </div>
+      <svg viewBox="0 0 800 310" role="img" aria-label="A drawn night sports-science lab: a sprinter in a green jersey on an indoor track lane beside a glowing monitor that shows muscle temperature, a live heart-rate trace, and a results bar">
+        <defs>
+          <linearGradient id="wsSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#101f3f"/><stop offset=".7" stop-color="#17345c"/><stop offset="1" stop-color="#1b3f6e"/>
+          </linearGradient>
+          <linearGradient id="wsTrack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#7a3b35"/><stop offset="1" stop-color="#4e2420"/>
+          </linearGradient>
+          <linearGradient id="wsBeam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#bfe3ff" stop-opacity=".25"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="wsTube" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#F78F1E"/>
+          </linearGradient>
+          <radialGradient id="wsGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#55C8E8" stop-opacity=".18"/><stop offset="1" stop-color="#55C8E8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- night lab sky -->
+        <rect width="800" height="310" fill="url(#wsSky)"/>
+        <g fill="#cfe2ff">
+          <circle cx="60" cy="34" r="1.5"/><circle cx="150" cy="20" r="1.2"/><circle cx="250" cy="44" r="1.5"/>
+          <circle cx="330" cy="24" r="1.2"/><circle cx="398" cy="52" r="1.3"/><circle cx="28" cy="72" r="1.2"/>
+        </g>
+        <!-- floodlight over the lane -->
+        <g>
+          <path d="M70 16 L40 120 L140 120 Z" fill="url(#wsBeam)"/>
+          <rect x="66" y="14" width="8" height="100" fill="#243b61"/>
+          <rect x="52" y="6" width="36" height="12" rx="4" fill="#31507f"/>
+          <g fill="#eaf4ff"><circle cx="60" cy="12" r="3"/><circle cx="70" cy="12" r="3"/><circle cx="80" cy="12" r="3"/></g>
+        </g>
+        <!-- track lanes -->
+        <rect y="248" width="800" height="62" fill="url(#wsTrack)"/>
+        <path d="M0 248 H800" stroke="#a65a4b" stroke-width="3"/>
+        <path d="M0 280 H420" stroke="#ffffff" stroke-width="2" opacity=".25" stroke-dasharray="18 12"/>
+        <!-- finish gate at right of lane -->
+        <g>
+          <rect x="372" y="150" width="7" height="98" rx="3" fill="#243b61"/>
+          <rect x="348" y="138" width="56" height="18" rx="9" fill="#C7922C"/>
+          <text x="376" y="151" fill="#1b2440" font-size="11" font-weight="800" text-anchor="middle" font-family="inherit">60 m</text>
+        </g>
+        <!-- speed streaks behind runner -->
+        <g id="wsStreaks" opacity="0" stroke="#55C8E8" stroke-width="3" stroke-linecap="round">
+          <path d="M-58 -46 h26"/><path d="M-66 -30 h30"/><path d="M-56 -14 h24"/>
+        </g>
+        <!-- sprinter: side view, green kit -->
+        <g id="wsRunner" transform="translate(90 216)">
+          <ellipse cx="2" cy="36" rx="26" ry="5" fill="#000" opacity=".3"/>
+          <!-- back arm (behind torso) -->
+          <path d="M8 -30 L -7 -22 L 1 -11" stroke="#4e8a2b" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="1" cy="-11" r="3.4" fill="#f6c89f"/>
+          <!-- back leg trailing -->
+          <path d="M0 0 L -14 15 L -25 30" stroke="#dce3ea" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M-25 30 l -8 3" stroke="#0E5568" stroke-width="5" stroke-linecap="round"/>
+          <!-- torso leaning forward -->
+          <path d="M0 0 L 11 -31" stroke="#76C043" stroke-width="16" stroke-linecap="round"/>
+          <!-- shorts -->
+          <path d="M-3 1 L 6 3" stroke="#2f5d17" stroke-width="14" stroke-linecap="round"/>
+          <!-- front leg driving, knee up -->
+          <path d="M0 0 L 17 11 L 25 32" stroke="#dce3ea" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M25 32 l 9 2" stroke="#0E5568" stroke-width="5" stroke-linecap="round"/>
+          <!-- front arm -->
+          <path d="M9 -30 L 25 -23 L 21 -9" stroke="#5ea832" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="21" cy="-9" r="3.4" fill="#f6c89f"/>
+          <!-- neck + head -->
+          <path d="M11 -31 L 15 -40" stroke="#f6c89f" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="17" cy="-47" r="8.5" fill="#f6c89f"/>
+          <path d="M8.5 -50 a8.5 8.5 0 0 1 17 0 l-0.9 -1.8 q-7.6 -6.8 -15.2 0z" fill="#2d1c12"/>
+          <circle cx="8" cy="-50" r="3.4" fill="#2d1c12"/>
+          <circle cx="20.5" cy="-47" r="1.4" fill="#2d3748"/>
+        </g>
+        <!-- monitor panel -->
+        <g>
+          <rect x="424" y="42" width="356" height="236" rx="14" fill="url(#wsGlow)"/>
+          <rect x="432" y="50" width="340" height="220" rx="12" fill="#0b1830" stroke="#2c466f" stroke-width="2"/>
+          <text x="602" y="74" fill="#8fb7d8" font-size="13" font-weight="800" text-anchor="middle" font-family="inherit" letter-spacing="2">MAYA · LIVE READOUT</text>
+          <!-- muscle temp tube -->
+          <text x="470" y="98" fill="#dce3ea" font-size="11" font-weight="700" text-anchor="middle" font-family="inherit">MUSCLE °C</text>
+          <rect x="462" y="106" width="16" height="124" rx="8" fill="#13233f" stroke="#2c466f" stroke-width="1.5"/>
+          <rect id="wsTemp" x="464" y="217" width="12" height="11" rx="5" fill="url(#wsTube)"/>
+          <text id="wsTempTxt" x="470" y="248" fill="#F78F1E" font-size="14" font-weight="800" text-anchor="middle" font-family="inherit">37.0</text>
+          <!-- heart rate trace -->
+          <text x="505" y="98" fill="#dce3ea" font-size="11" font-weight="700" font-family="inherit">HEART RATE</text>
+          <rect x="505" y="106" width="250" height="66" rx="8" fill="#13233f" stroke="#2c466f" stroke-width="1.5"/>
+          <path d="M505 139 H755" stroke="#2c466f" stroke-width="1" stroke-dasharray="3 5"/>
+          <polyline id="wsHr" points="" fill="none" stroke="#55C8E8" stroke-width="2.5" stroke-linejoin="round"/>
+          <!-- result bar -->
+          <text id="wsBarLbl" x="505" y="200" fill="#dce3ea" font-size="11" font-weight="700" font-family="inherit">RESULT</text>
+          <rect x="505" y="208" width="250" height="20" rx="10" fill="#13233f" stroke="#2c466f" stroke-width="1.5"/>
+          <rect id="wsBar" x="508" y="211" width="0" height="14" rx="7" fill="#76C043"/>
+          <text id="wsBarTxt" x="755" y="248" fill="#dce3ea" font-size="14" font-weight="800" text-anchor="end" font-family="inherit"></text>
+        </g>
+        <text id="wsTitle" x="210" y="40" fill="#dce3ea" font-size="18" font-weight="700" text-anchor="middle" font-family="inherit">Warm-Up Scientist Lab</text>
+      </svg>
+      <div class="ws-fb" aria-live="polite">Lock in your warm-up prediction to unlock the sprint trials.</div>
+      <div class="ws-done" id="wsDone"></div>
+      <div class="ws-row"><button class="ws-btn" id="wsReset" type="button">↺ Reset lab</button></div>
+      <p class="ws-note">A drawn model, not to scale — real sport scientists run exactly these comparisons with heart-rate monitors and thermal sensors.</p>
+      <script>
+      (function(){
+        var lab=document.getElementById('wslab');
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('.ws-fb'),doneEl=$('#wsDone'),runner=$('#wsRunner'),streaks=$('#wsStreaks'),
+            temp=$('#wsTemp'),tempTxt=$('#wsTempTxt'),hr=$('#wsHr'),bar=$('#wsBar'),
+            barTxt=$('#wsBarTxt'),barLbl=$('#wsBarLbl'),title=$('#wsTitle');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var predW=null,predC=null,tried={},busy=false;
+        var cases={
+          wnone:{phase:'w',temp:37.0,bar:58,barColor:'#F78F1E',dist:130,speed:.5,
+            hrPts:[.15,.15,.15,.15,.15,.15,.15,.6,.98,.85,.97],
+            lblW:'SPRINT POWER',name:'Trial: NO warm-up',
+            msg:'🥶 No warm-up → muscle temp stayed at a resting <b>37.0°</b>. Cold fibers stretch less and fire slower, and her heart rate had to <b>spike</b> straight from rest — look at that cliff on the trace. Sprint power: 58%. This is exactly how muscles get strained.'},
+          wstatic:{phase:'w',temp:37.4,bar:74,barColor:'#C7922C',dist:180,speed:.7,
+            hrPts:[.15,.16,.17,.18,.18,.19,.2,.55,.9,.8,.92],
+            lblW:'SPRINT POWER',name:'Trial: STATIC holds first',
+            msg:'🧘 Long static holds before sprinting → barely any temperature rise, and the long holds told her muscle fibers to <b>relax</b>. That’s the research from the Sport Science box: static stretching before a sprint can <b>reduce</b> power. 74% — better than nothing, but not race-ready.'},
+          wdynamic:{phase:'w',temp:38.5,bar:96,barColor:'#76C043',dist:255,speed:1,
+            hrPts:[.15,.25,.35,.45,.55,.62,.68,.75,.82,.88,.9],
+            lblW:'SPRINT POWER',name:'Trial: DYNAMIC warm-up',
+            msg:'🔥 Dynamic warm-up → muscle temp up about <b>1.5°</b>, joints lubricated with synovial fluid, and the heart rate <b>ramped gradually</b> instead of spiking. Warm fibers produce force faster: 96% sprint power. That’s the evidence.'},
+          csit:{phase:'c',temp:38.3,bar:82,barColor:'#F78F1E',dist:0,speed:0,
+            hrPts:[.9,.5,.3,.22,.28,.2,.26,.18,.24,.17,.2],
+            lblW:'NEXT-DAY SORENESS',name:'Trial: stop & sit',
+            msg:'😵 Stop & sit → heart rate fell off a cliff and blood <b>pooled in her legs</b> — that wobble on the trace is the dizzy feeling. With blood barely moving, repair signals reach her worked muscle fibers slowly. Next-day soreness: 82%. Stiff morning ahead.'},
+          cwalk:{phase:'c',temp:37.3,bar:28,barColor:'#76C043',dist:70,speed:.25,
+            hrPts:[.9,.8,.7,.6,.52,.44,.38,.32,.27,.23,.2],
+            lblW:'NEXT-DAY SORENESS',name:'Trial: walk + static stretch',
+            msg:'🌬️ Walk + static stretch → easy movement kept blood flowing, carrying repair signals to the fibers while her heart rate <b>stepped down smoothly</b>. And now — after activity — the long static holds are exactly where they belong. Next-day soreness: only 28%.'}
+        };
+        function lockPred(sel,set){
+          lab.querySelectorAll(sel).forEach(function(b){
+            b.addEventListener('click',function(){
+              lab.querySelectorAll(sel).forEach(function(o){o.setAttribute('aria-pressed','false')});
+              b.setAttribute('aria-pressed','true');
+              set(b);
+            });
+          });
+        }
+        lockPred('[data-ws-predw]',function(b){
+          predW=b.dataset.wsPredw;
+          lab.querySelectorAll('[data-ws-run="wnone"],[data-ws-run="wstatic"],[data-ws-run="wdynamic"]').forEach(function(r){r.disabled=false});
+          fb.innerHTML='Warm-up prediction locked: <b>'+b.textContent.trim()+'</b>. Run all three sprint trials — then predict the cool-down.';
+        });
+        lockPred('[data-ws-predc]',function(b){
+          predC=b.dataset.wsPredc;
+          lab.querySelectorAll('[data-ws-run="csit"],[data-ws-run="cwalk"]').forEach(function(r){r.disabled=false});
+          fb.innerHTML='Cool-down prediction locked: <b>'+b.textContent.trim()+'</b>. Run both recovery trials and watch the readout.';
+        });
+        function hrLine(pts,q){
+          var s='',n=pts.length-1,last=q*n;
+          for(var i=0;i<=n;i++){
+            var f=Math.min(i,last);if(i>0&&f<i-1)break;
+            var v=(f===i)?pts[i]:pts[i-1]+(pts[i]-pts[i-1])*(last-(i-1));
+            s+=(505+(f/n)*248)+','+(166-v*56)+' ';
+            if(f<i)break;
+          }
+          return s;
+        }
+        function render(c,q){
+          // temp tube: 36.8–39.2 over 118px, bottom y=228
+          var b0=c.phase==='c'?39.0:37.0; // cool-downs start hot and fall
+          var tNow=b0+(c.temp-b0)*q;
+          var tf=Math.max(0,Math.min(1,(tNow-36.8)/2.4));
+          var h=11+tf*107;
+          temp.setAttribute('y',228-h);temp.setAttribute('height',h);
+          tempTxt.textContent=tNow.toFixed(1);
+          hr.setAttribute('points',hrLine(c.hrPts,q));
+          bar.setAttribute('width',(c.bar*q/100)*244);bar.setAttribute('fill',c.barColor);
+          barTxt.textContent=Math.round(c.bar*q)+'%';
+          runner.setAttribute('transform','translate('+(90+c.dist*q)+' 216)');
+          streaks.setAttribute('opacity',(c.speed*.8*Math.sin(Math.PI*q)).toFixed(2));
+          streaks.setAttribute('transform','translate('+(90+c.dist*q)+' 216)');
+        }
+        function finish(c,key){
+          tried[key]=true;
+          var btn=lab.querySelector('[data-ws-run="'+key+'"]');if(btn)btn.classList.add('ws-tried');
+          var best=(key==='wdynamic'||key==='cwalk');
+          fb.innerHTML=c.msg;fb.className='ws-fb'+(best?' ws-good':'');
+          var wDone=tried.wnone&&tried.wstatic&&tried.wdynamic;
+          if(wDone&&!predC&&!tried.csit&&!tried.cwalk){
+            fb.innerHTML+=' <br><b>All sprint trials done.</b> Now lock in your cool-down prediction above.';
+          }
+          if(wDone&&tried.csit&&tried.cwalk){
+            var rw=predW==='wdynamic',rc=predC==='cwalk';
+            var verdict=(rw&&rc)?'🏅 Both predictions right — you think like a sport scientist!':
+              (rw||rc)?'🔬 One prediction held up, one didn’t — that’s real science: the trial decides, not the hunch.':
+              '🔬 Both predictions got overturned by the evidence — and noticing that IS the science.';
+            doneEl.style.display='block';
+            doneEl.innerHTML=verdict+' The data says Maya’s protocol is <b>dynamic warm-up before</b> (≈1.5° warmer muscles, gradual heart-rate ramp, 96% power) and <b>walk + static stretch after</b> (smooth recovery, blood kept moving, least soreness tomorrow). Dynamic before, static after — now write your own version in the Mission Log below.';
+          }
+          setTimeout(function(){busy=false},reduce?0:200);
+        }
+        $('#wsReset').addEventListener('click',function(){
+          if(busy)return;
+          predW=null;predC=null;tried={};
+          lab.querySelectorAll('[data-ws-predw],[data-ws-predc]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+          lab.querySelectorAll('[data-ws-run]').forEach(function(r){r.disabled=true;r.classList.remove('ws-tried')});
+          doneEl.style.display='none';doneEl.innerHTML='';
+          fb.className='ws-fb';fb.innerHTML='Lab reset. Lock in your warm-up prediction to unlock the sprint trials.';
+          temp.setAttribute('y',217);temp.setAttribute('height',11);tempTxt.textContent='37.0';
+          hr.setAttribute('points','');bar.setAttribute('width',0);barTxt.textContent='';
+          barLbl.textContent='RESULT';title.textContent='Warm-Up Scientist Lab';
+          runner.setAttribute('transform','translate(90 216)');streaks.setAttribute('opacity',0);
+        });
+        lab.querySelectorAll('[data-ws-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||b.disabled)return;busy=true;
+            var key=b.dataset.wsRun,c=cases[key];
+            title.textContent=c.name;
+            barLbl.textContent=c.lblW;
+            if(reduce){render(c,1);finish(c,key);return}
+            var t0=null,ms=1600;
+            (function step(t){
+              if(!t0)t0=t;var q=Math.min((t-t0)/ms,1);
+              render(c,q);
+              if(q<1)requestAnimationFrame(step);else finish(c,key);
+            })(performance.now());
+          });
+        });
+      })();
+      </script>
+    </div>
   </section>
 
   <!-- ===================== OBJECTIVE 3 — TIMING ===================== -->

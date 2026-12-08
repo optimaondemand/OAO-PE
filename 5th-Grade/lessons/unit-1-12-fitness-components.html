@@ -226,6 +226,274 @@
       </div>
     </div>
 
+    <div class="act" id="profilelab">
+      <span class="act-tag">🧪 Coach's Lab · Athlete Profile</span>
+      <h4>Build the profile that wins the race</h4>
+      <div class="act-sub"><strong>Predict first:</strong> an athlete has 6 weeks to train for a <strong>1-mile cross-country race with a hill</strong>. Which training plan produces the fastest finish — all strength, all cardio, or a balanced plan with a cardio lead? Lock in your prediction, then run all three trials and read the evidence.</div>
+      <style>
+        #profilelab .pf-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #profilelab .pf-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #profilelab .pf-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #profilelab .pf-btn.pf-run{border-color:#55C8E8;color:#0E5568}
+        #profilelab .pf-btn.pf-reset{border-color:#c5cede;color:#6b7390}
+        #profilelab .pf-btn:disabled{opacity:.45;cursor:default}
+        #profilelab .pf-stage{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0b1730}
+        #profilelab .pf-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #profilelab .pf-fb.pf-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #profilelab .pf-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #profilelab .pf-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#profilelab *{transition:none!important}}
+      </style>
+      <div class="pf-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="pf-btn" type="button" data-pf-pred="strength" aria-pressed="false">All strength</button>
+        <button class="pf-btn" type="button" data-pf-pred="cardio" aria-pressed="false">All cardio</button>
+        <button class="pf-btn" type="button" data-pf-pred="balanced" aria-pressed="false">Balanced, cardio lead</button>
+      </div>
+      <div class="pf-row" role="group" aria-label="Run a 6-week trial">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the trial →</span>
+        <button class="pf-btn pf-run" type="button" data-pf-run="strength" disabled>▶ All STRENGTH</button>
+        <button class="pf-btn pf-run" type="button" data-pf-run="cardio" disabled>▶ All CARDIO</button>
+        <button class="pf-btn pf-run" type="button" data-pf-run="balanced" disabled>▶ BALANCED</button>
+        <button class="pf-btn pf-reset" type="button" id="pfReset">↺ Reset lab</button>
+      </div>
+      <svg class="pf-stage" viewBox="0 0 800 340" role="img" aria-label="A drawn dusk cross-country park: on the left a five-sided fitness profile chart that reshapes as the athlete trains, on the right a side-view runner silhouette racing a one-mile course over a hill to a finish line">
+        <defs>
+          <linearGradient id="pfSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0E1C42"/><stop offset=".62" stop-color="#1b3f6e"/><stop offset="1" stop-color="#0E5568"/>
+          </linearGradient>
+          <linearGradient id="pfGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2d6b3e"/><stop offset="1" stop-color="#15341f"/>
+          </linearGradient>
+          <linearGradient id="pfBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a4e8c"/><stop offset="1" stop-color="#11244a"/>
+          </linearGradient>
+          <radialGradient id="pfSun" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#F78F1E" stop-opacity=".55"/><stop offset="1" stop-color="#F78F1E" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="pfPanel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#132a52" stop-opacity=".92"/><stop offset="1" stop-color="#0c1c3b" stop-opacity=".92"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="340" fill="url(#pfSky)"/>
+        <circle cx="640" cy="140" r="130" fill="url(#pfSun)"/>
+        <circle cx="640" cy="140" r="22" fill="#F78F1E" opacity=".65"/>
+        <g fill="#dce9ff" opacity=".8">
+          <circle cx="120" cy="28" r="1.4"/><circle cx="300" cy="20" r="1.1"/><circle cx="470" cy="34" r="1.3"/>
+          <circle cx="730" cy="24" r="1.2"/><circle cx="560" cy="18" r="1"/>
+        </g>
+        <path d="M346 206 q70 -46 140 -14 q66 30 130 -8 q80 -46 184 2 V232 H346 Z" fill="#102848" opacity=".85"/>
+        <g fill="#0b1c35">
+          <path d="M372 232 l9 -34 l9 34 z"/><path d="M402 232 l7 -26 l7 26 z"/><path d="M700 232 l8 -30 l8 30 z"/>
+          <path d="M734 232 l6 -22 l6 22 z"/><path d="M546 232 l8 -28 l8 28 z"/>
+        </g>
+        <rect x="346" y="228" width="454" height="112" fill="url(#pfGround)"/>
+        <path id="pfCourse" d="M346 262 L500 262 L600 215 L680 262 L800 262" fill="none" stroke="#d8c08a" stroke-width="5" stroke-linejoin="round" opacity=".85"/>
+        <g opacity=".6" stroke="#8fd3a4" stroke-width="2">
+          <path d="M430 272 v-8"/><path d="M470 276 v-8"/><path d="M640 276 v-8"/><path d="M720 280 v-9"/>
+        </g>
+        <g id="pfFinish">
+          <rect x="786" y="188" width="4" height="76" fill="#e8eef8"/>
+          <g>
+            <rect x="762" y="188" width="12" height="10" fill="#ffffff"/><rect x="774" y="188" width="12" height="10" fill="#0E1C42"/>
+            <rect x="762" y="198" width="12" height="10" fill="#0E1C42"/><rect x="774" y="198" width="12" height="10" fill="#ffffff"/>
+          </g>
+          <text x="760" y="182" fill="#C7922C" font-size="11" font-weight="800" text-anchor="end" font-family="inherit">FINISH</text>
+        </g>
+        <text x="572" y="206" fill="#cfe0f5" font-size="10.5" font-weight="700" text-anchor="middle" font-family="inherit">THE HILL</text>
+
+        <!-- runner: side-view silhouette, head ~1/5 of height -->
+        <g id="pfRunner">
+          <ellipse cx="378" cy="263" rx="24" ry="5" fill="#000" opacity=".35"/>
+          <path d="M374 213 Q362 228 358 240" stroke="url(#pfBody)" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path d="M358 240 Q354 252 362 261" stroke="url(#pfBody)" stroke-width="8.5" fill="none" stroke-linecap="round"/>
+          <path d="M362 261 h11" stroke="#55C8E8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M378 181 Q394 192 392 203" stroke="url(#pfBody)" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+          <path d="M366 177 q10 -6 19 1 l4 32 q-13 5 -25 0 z" fill="url(#pfBody)"/>
+          <path d="M366 177 q10 -6 19 1 l-1 6 q-9 4 -17 0 z" fill="#55C8E8" opacity=".55"/>
+          <path d="M379 168 l-2 8" stroke="url(#pfBody)" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="383" cy="157" r="12" fill="url(#pfBody)"/>
+          <path d="M372 153 q6 -11 20 -6 q3 -6 -6 -8 q-13 -3 -16 7 q-2 4 2 7z" fill="#0d1b36"/>
+          <path d="M377 212 Q392 219 396 232" stroke="url(#pfBody)" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path d="M396 232 Q399 245 389 251" stroke="url(#pfBody)" stroke-width="8.5" fill="none" stroke-linecap="round"/>
+          <path d="M389 251 l10 -4" stroke="#55C8E8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M374 181 Q361 193 370 202" stroke="url(#pfBody)" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- profile panel -->
+        <rect x="14" y="24" width="322" height="300" rx="16" fill="url(#pfPanel)" stroke="#2b4a7d" stroke-width="1.5"/>
+        <text x="175" y="50" fill="#e8eef8" font-size="14" font-weight="800" text-anchor="middle" font-family="inherit">ATHLETE PROFILE</text>
+        <text x="175" y="66" fill="#8fb2dd" font-size="10" font-weight="700" text-anchor="middle" font-family="inherit">FIVE HEALTH-RELATED COMPONENTS</text>
+        <g fill="none" stroke="#33578c" stroke-width="1">
+          <polygon id="pfRing1" points=""/><polygon id="pfRing2" points=""/><polygon id="pfRing3" points=""/>
+        </g>
+        <g id="pfSpokes" stroke="#33578c" stroke-width="1"></g>
+        <polygon id="pfShape" points="" fill="#55C8E8" fill-opacity=".3" stroke="#55C8E8" stroke-width="2.5" stroke-linejoin="round"/>
+        <g font-size="9.5" font-weight="800" fill="#cfe0f5" font-family="inherit">
+          <text x="175" y="78" text-anchor="middle">CARDIO ENDURANCE</text>
+          <text x="268" y="152" text-anchor="start">STRENGTH</text>
+          <text x="234" y="266" text-anchor="start">MUSC. ENDUR.</text>
+          <text x="116" y="266" text-anchor="end">FLEXIBILITY</text>
+          <text x="82" y="152" text-anchor="end">BODY COMP.</text>
+        </g>
+        <text id="pfPlan" x="175" y="306" fill="#F78F1E" font-size="12" font-weight="800" text-anchor="middle" font-family="inherit">No trial run yet</text>
+
+        <!-- HUD -->
+        <rect x="556" y="48" width="226" height="52" rx="12" fill="#0b1c3b" opacity=".88" stroke="#2b4a7d" stroke-width="1.5"/>
+        <text id="pfPhase" x="669" y="68" fill="#8fb2dd" font-size="10.5" font-weight="800" text-anchor="middle" font-family="inherit">READY</text>
+        <text id="pfValue" x="669" y="90" fill="#e8eef8" font-size="19" font-weight="800" text-anchor="middle" font-family="inherit">—</text>
+      </svg>
+      <div class="pf-fb" aria-live="polite">Lock in a prediction to unlock the three 6-week trials.</div>
+      <div class="pf-done" id="pfDone"></div>
+      <p class="pf-note">A drawn model with made-up numbers — the shape of the evidence is what's real: lopsided profiles fail specific demands.</p>
+      <script>
+      (function(){
+        var lab=document.getElementById('profilelab');
+        if(!lab)return;
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('.pf-fb'),doneEl=$('#pfDone'),shape=$('#pfShape'),planTxt=$('#pfPlan'),
+            phase=$('#pfPhase'),val=$('#pfValue'),runner=$('#pfRunner');
+        var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var AX=[[0,-1],[0.9511,-0.3090],[0.5878,0.8090],[-0.5878,0.8090],[-0.9511,-0.3090]];
+        var CX=175,CY=178,R=72;
+        var BASE=[45,45,45,45,45];
+        var cur=BASE.slice(),pred=null,tried={},busy=false;
+        var X0=400,X1=776;
+
+        function pts(v){
+          var o=[];
+          for(var i=0;i<5;i++){o.push((CX+AX[i][0]*R*v[i]/100).toFixed(1)+','+(CY+AX[i][1]*R*v[i]/100).toFixed(1))}
+          return o.join(' ');
+        }
+        ['#pfRing1','#pfRing2','#pfRing3'].forEach(function(id,k){
+          var f=[33,66,100][k];$(id).setAttribute('points',pts([f,f,f,f,f]));
+        });
+        var sp='';
+        for(var i=0;i<5;i++){sp+='<line x1="'+CX+'" y1="'+CY+'" x2="'+(CX+AX[i][0]*R).toFixed(1)+'" y2="'+(CY+AX[i][1]*R).toFixed(1)+'"/>'}
+        $('#pfSpokes').innerHTML=sp;
+
+        function courseY(x){
+          if(x<=500)return 262;
+          if(x<=600)return 262-47*((x-500)/100);
+          if(x<=680)return 215+47*((x-600)/80);
+          return 262;
+        }
+        function place(x){runner.setAttribute('transform','translate('+(x-378).toFixed(1)+','+(courseY(x)-262).toFixed(1)+')')}
+        function clock(sec){var m=Math.floor(sec/60),s=Math.round(sec-m*60);if(s===60){m++;s=0}return m+':'+(s<10?'0':'')+s}
+        function draw(v){shape.setAttribute('points',pts(v))}
+
+        var cases={
+          strength:{
+            name:'ALL STRENGTH',color:'#F78F1E',time:588,
+            target:[42,94,70,34,52],
+            speed:function(p){return 0.78-0.20*p},
+            msg:'🏋️ <b>All strength</b> built a huge strength spike and almost no cardio base. The athlete starts fast, but carries extra bulk up the hill and the engine gasses out — breathing rate maxes before the halfway mark. Finish: <b>9:48</b>. A spike is not fitness.'
+          },
+          cardio:{
+            name:'ALL CARDIO',color:'#55C8E8',time:516,
+            target:[93,36,72,42,74],
+            speed:function(p){var m=(p>=0.26&&p<=0.72)?0.46:1.0;return m*(1-0.16*p)},
+            msg:'🫁 <b>All cardio</b> grew a big endurance axis, but strength and flexibility stayed flat. On the flats the athlete flies; on the hill there is no leg power to push with, and in the last quarter posture collapses — shoulders drop, stride shortens. Finish: <b>8:36</b>.'
+          },
+          balanced:{
+            name:'BALANCED · CARDIO LEAD',color:'#76C043',time:472,
+            target:[85,66,79,69,75],
+            speed:function(p){return (p>=0.26&&p<=0.72)?0.82:1.03},
+            msg:'🏅 <b>Balanced with a cardio lead</b> grew every axis, with cardio out front because the event demands it. Endurance carries the flats, strength drives the hill, flexibility holds stride length, and posture stays tall to the line. Finish: <b>7:52</b> — fastest of the three.'
+          }
+        };
+
+        function resetScene(){
+          cur=BASE.slice();draw(cur);place(X0);
+          planTxt.textContent='No trial run yet';planTxt.setAttribute('fill','#F78F1E');
+          shape.setAttribute('fill','#55C8E8');shape.setAttribute('stroke','#55C8E8');
+          phase.textContent='READY';val.textContent='—';
+        }
+        resetScene();
+
+        function setRuns(on){lab.querySelectorAll('[data-pf-run]').forEach(function(b){b.disabled=!on})}
+
+        lab.querySelectorAll('[data-pf-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy)return;
+            lab.querySelectorAll('[data-pf-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.pfPred;
+            setRuns(true);
+            fb.className='pf-fb';
+            fb.innerHTML='Prediction locked: <b>'+b.textContent.trim()+'</b>. Now run all three 6-week trials and let the data decide.';
+          });
+        });
+
+        function finish(key,c){
+          tried[key]=true;
+          fb.innerHTML=c.msg;
+          fb.className='pf-fb'+(key==='balanced'?' pf-good':'');
+          phase.textContent='RACE RESULT';
+          val.textContent=clock(c.time);
+          busy=false;
+          if(Object.keys(tried).length>=3){
+            var right=pred==='balanced';
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right?'🏅 Your prediction held up. ':'🔬 You predicted <b>'+pred+'</b>; the trials ranked <b>balanced</b> first. That is what a test is for. ')+
+              'Three trials, three profiles: 9:48, 8:36, 7:52. The winning shape was not the biggest spike — it was the <b>fullest pentagon, tilted toward the component the event demands</b>. Train all five, lead with the one your sport needs most, and refuse to leave your weakest axis flat.';
+          }
+        }
+
+        function race(key,c){
+          phase.textContent='1-MILE CROSS-COUNTRY';
+          var x=X0,last=null;
+          if(reduce){place(X1);val.textContent=clock(c.time);finish(key,c);return}
+          (function step(t){
+            if(last===null)last=t;
+            var dt=Math.min(t-last,50);last=t;
+            var p=(x-X0)/(X1-X0);
+            x+=dt*0.172*c.speed(p);
+            if(x>=X1)x=X1;
+            place(x);
+            val.textContent=clock(c.time*Math.min((x-X0)/(X1-X0),1));
+            if(x<X1)requestAnimationFrame(step);else finish(key,c);
+          })(performance.now());
+        }
+
+        function train(key){
+          var c=cases[key];
+          busy=true;doneEl.style.display='none';
+          planTxt.textContent='Plan: '+c.name;planTxt.setAttribute('fill',c.color);
+          shape.setAttribute('fill',c.color);shape.setAttribute('stroke',c.color);
+          place(X0);
+          var from=BASE.slice(),t0=null,ms=1700;
+          phase.textContent='TRAINING BLOCK';
+          if(reduce){cur=c.target.slice();draw(cur);val.textContent='Week 6 of 6';race(key,c);return}
+          (function step(t){
+            if(t0===null)t0=t;
+            var q=Math.min((t-t0)/ms,1),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;
+            for(var i=0;i<5;i++){cur[i]=from[i]+(c.target[i]-from[i])*e}
+            draw(cur);
+            val.textContent='Week '+Math.max(1,Math.ceil(q*6))+' of 6';
+            if(q<1)requestAnimationFrame(step);else race(key,c);
+          })(performance.now());
+        }
+
+        lab.querySelectorAll('[data-pf-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;
+            train(b.dataset.pfRun);
+          });
+        });
+
+        $('#pfReset').addEventListener('click',function(){
+          if(busy)return;
+          pred=null;tried={};
+          lab.querySelectorAll('[data-pf-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+          setRuns(false);
+          doneEl.style.display='none';doneEl.innerHTML='';
+          fb.className='pf-fb';fb.innerHTML='Lab reset. Lock in a prediction to unlock the three 6-week trials.';
+          resetScene();
+        });
+      })();
+      </script>
+    </div>
+
     <div class="callout co-real">
       <div class="co-head"><span>🌎</span>Real-World Connection</div>
       <p>Sports physical therapists assess all five fitness components when athletes recover from injury. A torn ACL might recover its strength quickly but lose flexibility — so the PT plans rehab to bring everything back into balance. The goal isn't one big number; it's a balanced toolkit. That's true for you too: don't just train your favorite component. Train the weakest one too.</p>

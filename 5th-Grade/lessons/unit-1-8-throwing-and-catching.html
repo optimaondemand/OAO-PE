@@ -148,6 +148,244 @@
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>This chain is called the <span class="hl-term">kinetic chain</span> — energy moves from your feet through your legs, hips, core, shoulder, and out through your fingertips. Major League Baseball pitchers reach about <strong>50% of their throwing speed from their legs and hips alone</strong>. The arm is just the last link. That's why pitchers do squats and core work — strong legs throw harder.</p>
     </div>
+
+    <div class="act" id="tjlab">
+      <span class="act-tag">🧪 Coach's Lab · Trajectory Physics</span>
+      <h4>Angle vs. force — run the flight tests</h4>
+      <div class="act-sub"><strong>Predict first:</strong> your partner is waiting in the catch zone downfield. With the same throw, which <em>release angle</em> sends the ball farthest — low (line drive), medium (about 45°), or high (rainbow)? Lock in your prediction, then run all <b>6 trials</b> (3 angles × 2 force levels) and let the evidence decide.</div>
+      <style>
+        #tjlab .tj-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #tjlab .tj-lbl{font-weight:800;font-size:13px;align-self:center;color:#37415a}
+        #tjlab .tj-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #tjlab .tj-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #tjlab .tj-btn.tj-run{border-color:#55C8E8;color:#0E5568}
+        #tjlab .tj-btn.tj-run.tj-tried{border-color:#F78F1E;background:rgba(247,143,30,.12);color:#8a4d05}
+        #tjlab .tj-btn:disabled{opacity:.45;cursor:default}
+        #tjlab .tj-reset{border-style:dashed;color:#8691a8}
+        #tjlab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#101f3f}
+        #tjlab .tj-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #tjlab .tj-fb.tj-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #tjlab .tj-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #tjlab .tj-count{font-size:12px;font-weight:800;color:#0E5568;align-self:center;margin-left:auto}
+        #tjlab .tj-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#tjlab *{transition:none!important}}
+      </style>
+      <div class="tj-row" role="group" aria-label="Your prediction: which release angle goes farthest">
+        <span class="tj-lbl">My prediction →</span>
+        <button class="tj-btn" data-tjpred="low" aria-pressed="false" type="button">Low · line drive</button>
+        <button class="tj-btn" data-tjpred="med" aria-pressed="false" type="button">Medium · ~45°</button>
+        <button class="tj-btn" data-tjpred="high" aria-pressed="false" type="button">High · rainbow</button>
+      </div>
+      <div class="tj-row" role="group" aria-label="Run a trial: soft force">
+        <span class="tj-lbl">Soft throw →</span>
+        <button class="tj-btn tj-run" data-tjrun="low_soft" disabled type="button">▶ Low · soft</button>
+        <button class="tj-btn tj-run" data-tjrun="med_soft" disabled type="button">▶ Medium · soft</button>
+        <button class="tj-btn tj-run" data-tjrun="high_soft" disabled type="button">▶ High · soft</button>
+      </div>
+      <div class="tj-row" role="group" aria-label="Run a trial: full-chain force">
+        <span class="tj-lbl">Full-chain throw →</span>
+        <button class="tj-btn tj-run" data-tjrun="low_strong" disabled type="button">▶ Low · strong</button>
+        <button class="tj-btn tj-run" data-tjrun="med_strong" disabled type="button">▶ Medium · strong</button>
+        <button class="tj-btn tj-run" data-tjrun="high_strong" disabled type="button">▶ High · strong</button>
+        <span class="tj-count" id="tjCount">Trials: 0 of 6</span>
+      </div>
+      <svg viewBox="0 0 800 320" role="img" aria-label="A drawn dusk practice field, side view: a thrower in an orange jersey on the left, a catcher with ready hands waiting in a glowing catch zone on the right; each trial draws the ball's flight path">
+        <defs>
+          <linearGradient id="tjSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0E1C42"/><stop offset=".55" stop-color="#1e3a66"/><stop offset="1" stop-color="#355585"/>
+          </linearGradient>
+          <linearGradient id="tjTurf" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a6b3c"/><stop offset="1" stop-color="#17381f"/>
+          </linearGradient>
+          <radialGradient id="tjBallG" cx=".35" cy=".3" r="1.05">
+            <stop offset="0" stop-color="#ffe9c9"/><stop offset=".55" stop-color="#F78F1E"/><stop offset="1" stop-color="#9a5206"/>
+          </radialGradient>
+          <radialGradient id="tjZoneG" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#55C8E8" stop-opacity=".2"/><stop offset="1" stop-color="#55C8E8" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="tjBeam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfe9ff" stop-opacity=".25"/><stop offset="1" stop-color="#cfe9ff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="320" fill="url(#tjSky)"/>
+        <g fill="#cfe2ff">
+          <circle cx="110" cy="34" r="1.5"/><circle cx="238" cy="20" r="1.2"/><circle cx="356" cy="44" r="1.5"/>
+          <circle cx="470" cy="18" r="1.2"/><circle cx="586" cy="38" r="1.5"/><circle cx="716" cy="24" r="1.2"/>
+          <circle cx="60" cy="64" r="1.2"/><circle cx="770" cy="58" r="1.4"/>
+        </g>
+        <!-- distant treeline + fence -->
+        <path d="M0 212 Q60 196 120 210 Q180 194 250 209 Q320 195 400 210 Q480 196 560 209 Q640 195 720 210 Q760 200 800 208 L800 232 L0 232 Z" fill="#0b1830"/>
+        <g stroke="#2c466f" stroke-width="2" opacity=".7">
+          <path d="M0 226 H800"/><path d="M30 214 V226 M110 214 V226 M190 214 V226 M270 214 V226 M350 214 V226 M430 214 V226 M510 214 V226 M590 214 V226 M670 214 V226 M750 214 V226"/>
+        </g>
+        <!-- light tower -->
+        <g>
+          <path d="M724 20 L660 120 L788 120 Z" fill="url(#tjBeam)"/>
+          <rect x="720" y="18" width="7" height="104" fill="#243b61"/>
+          <rect x="706" y="10" width="34" height="12" rx="4" fill="#31507f"/>
+          <g fill="#eaf4ff"><circle cx="714" cy="16" r="2.8"/><circle cx="723" cy="16" r="2.8"/><circle cx="732" cy="16" r="2.8"/></g>
+        </g>
+        <!-- turf -->
+        <rect y="232" width="800" height="88" fill="url(#tjTurf)"/>
+        <path d="M0 232 H800" stroke="#3f8a55" stroke-width="3"/>
+        <g stroke="#ffffff" stroke-width="2" opacity=".16">
+          <path d="M320 232 L300 320"/><path d="M470 232 L460 320"/>
+        </g>
+        <!-- distance ticks -->
+        <g fill="#9fb4d6" font-size="11" font-weight="700" text-anchor="middle" font-family="inherit" opacity=".85">
+          <text x="320" y="312">10 ft</text><text x="470" y="312">20 ft</text><text x="640" y="312">30 ft</text>
+        </g>
+        <!-- catch zone -->
+        <g>
+          <ellipse cx="645" cy="268" rx="90" ry="34" fill="url(#tjZoneG)"/>
+          <ellipse cx="645" cy="268" rx="62" ry="17" fill="none" stroke="#55C8E8" stroke-width="3" stroke-dasharray="9 7"/>
+          <rect x="602" y="120" width="86" height="18" rx="9" fill="#55C8E8"/>
+          <text x="645" y="133" fill="#0E1C42" font-size="12" font-weight="800" text-anchor="middle" font-family="inherit">CATCH ZONE</text>
+        </g>
+        <!-- trajectory trace -->
+        <path id="tjTrace" d="" fill="none" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="5 6" opacity="0"/>
+        <!-- thrower: orange kit, sideways stance, arm back -->
+        <g id="tjThrower">
+          <ellipse cx="166" cy="266" rx="30" ry="6" fill="#000" opacity=".3"/>
+          <!-- back (throwing) arm, cocked up-back -->
+          <path d="M176 200 q14 -10 18 -24" stroke="#F78F1E" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle cx="196" cy="174" r="4" fill="#f6c89f"/>
+          <!-- front arm pointing at target -->
+          <path d="M160 203 q-16 4 -26 2" stroke="#F78F1E" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle cx="133" cy="206" r="4" fill="#f6c89f"/>
+          <!-- torso + shorts -->
+          <path d="M158 196 q11 -6 22 0 q6 18 2 34 q-14 5 -26 0 q-4 -16 2 -34z" fill="#F78F1E"/>
+          <path d="M158 196 q11 -6 22 0 l-1.5 7 q-9.5 4 -19 0 z" fill="#c96f0f"/>
+          <path d="M156 228 q13 5 26 0 l-1.5 13 q-11.5 4 -23 0 z" fill="#8a4d05"/>
+          <text x="169" y="219" font-size="11" font-weight="900" fill="#fff" text-anchor="middle" font-family="inherit">5</text>
+          <!-- legs: stride foot forward -->
+          <rect x="151" y="228" width="9" height="34" rx="4.5" fill="#dce3ea" transform="rotate(10 155 228)"/>
+          <rect x="171" y="228" width="9" height="34" rx="4.5" fill="#dce3ea" transform="rotate(-8 175 228)"/>
+          <path d="M148 260 h10 M178 260 h10" stroke="#0E5568" stroke-width="4"/>
+          <!-- head -->
+          <circle cx="169" cy="179" r="14" fill="#f6c89f"/>
+          <path d="M156 174 q6 -12 26 -6 q3 -7 -7 -9 q-15 -4 -20 7 q-2 5 1 8z" fill="#2d1c12"/>
+          <circle cx="175" cy="179" r="2" fill="#2d3748"/>
+        </g>
+        <!-- catcher: teal kit, soft-hands ready, in the zone -->
+        <g id="tjCatcher">
+          <ellipse cx="652" cy="266" rx="26" ry="5.5" fill="#000" opacity=".3"/>
+          <!-- arms reaching forward, elbows soft -->
+          <path d="M646 208 q-18 6 -24 16" stroke="#0E5568" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M650 214 q-16 10 -20 22" stroke="#0E5568" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle cx="621" cy="226" r="4.2" fill="#f6c89f"/><circle cx="629" cy="237" r="4.2" fill="#f6c89f"/>
+          <!-- torso + shorts -->
+          <path d="M644 202 q11 -6 22 0 q6 18 2 34 q-14 5 -26 0 q-4 -16 2 -34z" fill="#0E5568"/>
+          <path d="M642 234 q13 5 26 0 l-1.5 13 q-11.5 4 -23 0 z" fill="#082e38"/>
+          <!-- legs slightly bent athletic stance -->
+          <rect x="641" y="234" width="9" height="30" rx="4.5" fill="#dce3ea" transform="rotate(6 645 234)"/>
+          <rect x="658" y="234" width="9" height="30" rx="4.5" fill="#dce3ea" transform="rotate(-6 662 234)"/>
+          <path d="M639 262 h10 M661 262 h10" stroke="#C7922C" stroke-width="4"/>
+          <!-- neck -->
+          <rect x="650" y="190" width="9" height="12" rx="4" fill="#e8b48c"/>
+          <!-- head, eyes on the ball -->
+          <circle cx="654" cy="183" r="11" fill="#f6c89f"/>
+          <path d="M643 182 a11 11 0 0 1 22 -1 l-1.6 -2.6 q-9.4 -6.4 -18.8 0z" fill="#3a2a16"/>
+          <circle cx="647.5" cy="184" r="1.8" fill="#2d3748"/>
+        </g>
+        <!-- ball -->
+        <g>
+          <ellipse id="tjShadow" cx="206" cy="266" rx="12" ry="4" fill="#000" opacity="0"/>
+          <circle id="tjBall" cx="200" cy="172" r="10" fill="url(#tjBallG)" stroke="#7a4104" stroke-width="1.3"/>
+          <path id="tjSeam" d="M194 166 q6 6 12 12" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/>
+        </g>
+        <text id="tjLabel" x="400" y="42" fill="#dce3ea" font-size="19" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+      </svg>
+      <div class="tj-fb" aria-live="polite">Lock in a prediction to unlock the six flight tests.</div>
+      <div class="tj-done" id="tjDone"></div>
+      <div class="tj-row">
+        <button class="tj-btn tj-reset" id="tjReset" type="button">↺ Reset lab</button>
+      </div>
+      <p class="tj-note">A drawn model, not to scale — real air drag bends these curves a little, but the angle-and-force trade-off is exactly what your arm feels outside.</p>
+      <script>
+      (function(){
+        var pred=null,tried={},busy=false;
+        var lab=document.getElementById('tjlab');
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('.tj-fb'),doneEl=$('#tjDone'),ball=$('#tjBall'),seam=$('#tjSeam'),shadow=$('#tjShadow'),
+            trace=$('#tjTrace'),label=$('#tjLabel'),count=$('#tjCount');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var X0=200,Y0=172;
+        var cases={
+          low_soft:{lx:322,peak:16,ms:520,name:'LOW · SOFT',
+            msg:'➖ Low angle + soft force → a little dart that dies at 10 feet. Barely any energy entered the chain, and a flat path gives gravity no time to work with.'},
+          low_strong:{lx:468,peak:30,ms:660,name:'LOW · STRONG',
+            msg:'⚡ Low angle + full chain → a fast rope… that still drops at 20 feet. Trial evidence: speed alone can\'t fix a flat release — gravity pulls the ball down before it reaches the zone.'},
+          med_soft:{lx:420,peak:60,ms:820,name:'MEDIUM · SOFT',
+            msg:'🌓 Medium angle + soft force → perfect flight <b>shape</b>, not enough fuel. The release angle was right; the kinetic chain (legs, hips, wrist snap) was too gentle.'},
+          med_strong:{lx:645,peak:105,ms:950,name:'MEDIUM · STRONG',
+            msg:'🎯 Medium angle (~45°) + full chain → the ball splits its energy between <b>up</b> (time in the air) and <b>out</b> (distance) and lands chest-high in the catch zone. That\'s the physics sweet spot.'},
+          high_soft:{lx:324,peak:92,ms:960,name:'HIGH · SOFT',
+            msg:'🌧 High angle + soft force → a gentle rainbow that lands way short. Almost everything went into height; nothing was left to carry it downfield.'},
+          high_strong:{lx:468,peak:165,ms:1250,name:'HIGH · STRONG',
+            msg:'🎈 High angle + full chain → huge hang time, but the energy was spent going <b>up</b> instead of <b>out</b> — it stalls at 20 feet. Great for a pop fly drill, bad for reaching your partner.'}
+        };
+        lab.querySelectorAll('[data-tjpred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-tjpred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.tjpred;
+            lab.querySelectorAll('[data-tjrun]').forEach(function(r){r.disabled=false});
+            fb.className='tj-fb';
+            fb.innerHTML='Prediction locked: <b>'+b.textContent.trim()+'</b>. Now run all six trials — same thrower, same ball, only angle and force change.';
+          });
+        });
+        function setBall(x,y){
+          ball.setAttribute('cx',x);ball.setAttribute('cy',y);
+          seam.setAttribute('d','M'+(x-6)+' '+(y-6)+' q6 6 12 12');
+          shadow.setAttribute('cx',x);
+          var h=(266-y)/200;
+          shadow.setAttribute('opacity',Math.max(0,.3*(1-h)));
+        }
+        function updateCount(){count.textContent='Trials: '+Object.keys(tried).length+' of 6'}
+        lab.querySelectorAll('[data-tjrun]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;busy=true;
+            var key=b.dataset.tjrun,c=cases[key];
+            label.textContent='Trial: '+c.name;
+            trace.setAttribute('opacity',0);
+            setBall(X0,Y0);shadow.setAttribute('opacity',.3);
+            function curve(q){return{x:X0+(c.lx-X0)*q,y:Y0-c.peak*4*q*(1-q)+(q*q*18)}}
+            function fin(){
+              var d='M '+X0+' '+Y0;
+              for(var i=1;i<=24;i++){var pt=curve(i/24);d+=' L '+pt.x.toFixed(1)+' '+pt.y.toFixed(1)}
+              trace.setAttribute('d',d);trace.setAttribute('opacity',.8);
+              tried[key]=true;b.classList.add('tj-tried');updateCount();
+              var hit=key==='med_strong';
+              fb.innerHTML=c.msg;fb.className='tj-fb'+(hit?' tj-good':'');
+              if(Object.keys(tried).length>=6){
+                var right=pred==='med';
+                doneEl.style.display='block';
+                doneEl.innerHTML=(right?'🏅 Your prediction was right — the evidence backs you up!':'🔬 Your prediction said <b>'+pred+'</b> — but six trials of evidence said <b>medium (~45°)</b>. That\'s how sport science works: the test wins.')+
+                  ' Distance needs <b>both</b>: a medium release angle AND full force from the kinetic chain. A flat throw is fast but short; a rainbow hangs but stalls. Medium + strong splits the energy between up and out — exactly where your partner is waiting.';
+              }
+              setTimeout(function(){busy=false},reduce?0:200);
+            }
+            if(reduce){var pt=curve(1);setBall(pt.x,pt.y);fin();return}
+            var t0=null;
+            (function step(t){
+              if(!t0)t0=t;var q=Math.min((t-t0)/c.ms,1);var pt=curve(q);setBall(pt.x,pt.y);
+              if(q<1)requestAnimationFrame(step);else fin();
+            })(performance.now());
+          });
+        });
+        $('#tjReset').addEventListener('click',function(){
+          if(busy)return;
+          pred=null;tried={};updateCount();
+          lab.querySelectorAll('[data-tjpred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+          lab.querySelectorAll('[data-tjrun]').forEach(function(r){r.disabled=true;r.classList.remove('tj-tried')});
+          trace.setAttribute('opacity',0);label.textContent='';
+          setBall(X0,Y0);shadow.setAttribute('opacity',0);
+          doneEl.style.display='none';doneEl.innerHTML='';
+          fb.className='tj-fb';fb.textContent='Lock in a prediction to unlock the six flight tests.';
+        });
+      })();
+      </script>
+    </div>
   </section>
 
   <!-- OBJ 2 — CATCH -->

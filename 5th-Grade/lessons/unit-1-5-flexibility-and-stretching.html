@@ -164,6 +164,219 @@
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>Inside your muscles are sensors called <em>muscle spindles</em>. When you stretch a muscle quickly, these sensors fire a <em>reflex</em> that tells the muscle to contract — to protect it from tearing. That's why slow, controlled stretches work better than fast bouncy ones. Hold a stretch for 15–30 seconds and the reflex relaxes, letting the muscle truly lengthen.</p>
     </div>
+
+    <div class="act" id="romlab">
+      <span class="act-tag">🧪 Sport Science Lab · Range of Motion</span>
+      <h4>Test three stretch protocols on the hamstring model</h4>
+      <div class="act-sub"><strong>Predict first:</strong> which protocol wins the most <em>safe</em> range of motion — a slow static hold, controlled dynamic swings, or fast ballistic bounces? Lock in your prediction, then run all three trials and read the instruments.</div>
+      <style>
+        #romlab .rml-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #romlab .rml-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #romlab .rml-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #romlab .rml-btn.rml-run{border-color:#55C8E8;color:#0E5568}
+        #romlab .rml-btn:disabled{opacity:.45;cursor:default}
+        #romlab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #romlab .rml-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #romlab .rml-fb.rml-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #romlab .rml-fb.rml-warn{border-color:#F78F1E;background:rgba(247,143,30,.1)}
+        #romlab .rml-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #romlab .rml-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#romlab *{transition:none!important}}
+      </style>
+      <div class="rml-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="rml-btn" data-rml-pred="static" aria-pressed="false">Static hold</button>
+        <button class="rml-btn" data-rml-pred="dynamic" aria-pressed="false">Dynamic swings</button>
+        <button class="rml-btn" data-rml-pred="ballistic" aria-pressed="false">Ballistic bounces</button>
+      </div>
+      <div class="rml-row" role="group" aria-label="Run a trial">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the trial →</span>
+        <button class="rml-btn rml-run" data-rml-run="static" disabled>▶ STATIC · hold 20s</button>
+        <button class="rml-btn rml-run" data-rml-run="dynamic" disabled>▶ DYNAMIC · swing</button>
+        <button class="rml-btn rml-run" data-rml-run="ballistic" disabled>▶ BALLISTIC · bounce</button>
+      </div>
+      <svg viewBox="0 0 800 330" role="img" aria-label="A drawn sport-science lab: a side-view athlete silhouette raises one leg on a hip pivot while a protractor arc measures the angle; instrument panels show muscle length and spindle-reflex risk">
+        <defs>
+          <linearGradient id="rmlBgG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0c182f"/><stop offset=".65" stop-color="#14294c"/><stop offset="1" stop-color="#1a3560"/>
+          </linearGradient>
+          <linearGradient id="rmlFloorG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#22395f"/><stop offset="1" stop-color="#101f3a"/>
+          </linearGradient>
+          <radialGradient id="rmlSpot" cx=".5" cy=".1" r=".9">
+            <stop offset="0" stop-color="#bfe3ff" stop-opacity=".16"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="rmlPanelG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b2f55"/><stop offset="1" stop-color="#12233f"/>
+          </linearGradient>
+          <linearGradient id="rmlMusG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#F78F1E"/><stop offset="1" stop-color="#A53E97"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="330" fill="url(#rmlBgG)"/>
+        <rect width="800" height="330" fill="url(#rmlSpot)"/>
+        <!-- back-wall grid -->
+        <g stroke="#2c466f" stroke-width="1" opacity=".45">
+          <path d="M330 30 V250 M400 30 V250 M470 30 V250 M540 30 V250 M610 30 V250 M680 30 V250 M750 30 V250"/>
+          <path d="M310 60 H780 M310 100 H780 M310 140 H780 M310 180 H780 M310 220 H780"/>
+        </g>
+        <!-- floor -->
+        <rect y="250" width="800" height="80" fill="url(#rmlFloorG)"/>
+        <path d="M0 250 H800" stroke="#3a5a8c" stroke-width="2.5"/>
+        <!-- protractor arc, centered on the hip pivot (470,152), leg length 100 -->
+        <g>
+          <path d="M 470 262 A 110 110 0 0 1 580 152" fill="none" stroke="#55C8E8" stroke-width="2" stroke-dasharray="3 6" opacity=".7"/>
+          <g fill="#9fb8dd" font-size="11" font-weight="700" font-family="inherit">
+            <text x="588" y="156">90°</text>
+            <text x="552" y="82">45°</text>
+            <text x="462" y="278" text-anchor="middle">0°</text>
+          </g>
+          <path id="rmlNeedle" d="M470 152 L470 266" stroke="#FFD166" stroke-width="2" opacity="0" stroke-dasharray="4 4"/>
+        </g>
+        <!-- athlete silhouette: side view facing right, standing on left leg -->
+        <g fill="#0E1C42" stroke="#55C8E8" stroke-width="1.4" stroke-opacity=".35">
+          <ellipse cx="462" cy="268" rx="46" ry="7" stroke="none" fill="#000" opacity=".3"/>
+          <!-- standing leg -->
+          <path d="M458 150 q-8 55 -10 100 q0 8 7 8 l16 0 q6 0 5 -7 l-4 -101 z"/>
+          <!-- torso, tall upright -->
+          <path d="M448 72 q24 -8 34 8 q8 36 4 74 q-20 8 -40 2 q-6 -42 2 -84z"/>
+          <!-- arm resting on support bar -->
+          <path d="M452 92 q-26 12 -34 44 q-2 7 5 8 q7 1 9 -6 q7 -24 26 -32 z"/>
+          <!-- head + neck, ~1/5.5 of height -->
+          <path d="M458 72 q2 -8 6 -11 l12 0 q4 3 5 11 z"/>
+          <circle cx="470" cy="48" r="15"/>
+          <path d="M459 40 q8 -9 22 -3 l2 9 q-13 -7 -22 0 z" fill="#132a55" stroke="none"/>
+        </g>
+        <!-- support bar the hand rests on -->
+        <rect x="396" y="138" width="10" height="130" rx="4" fill="#31507f"/>
+        <rect x="390" y="132" width="30" height="9" rx="4.5" fill="#44699e"/>
+        <!-- raising leg: drawn hanging straight down from hip pivot (470,152), rotated by script -->
+        <g id="rmlLeg">
+          <path d="M462 150 q10 -5 18 1 l-2 56 q-7 4 -13 0 l-5 -50 z" fill="#17305e" stroke="#55C8E8" stroke-width="1.4" stroke-opacity=".4"/>
+          <path d="M461 205 l14 0 l-2 46 q-6 3 -10 0 z" fill="#122750" stroke="#55C8E8" stroke-width="1.2" stroke-opacity=".35"/>
+          <path d="M463 250 l10 0 q10 2 12 7 q1 4 -4 4 l-18 0 q-3 -1 -2 -4 z" fill="#0E5568"/>
+        </g>
+        <!-- hamstring band: from pelvis anchor to behind the knee, redrawn by script -->
+        <path id="rmlMuscle" d="M452 160 Q452 190 462 225" fill="none" stroke="url(#rmlMusG)" stroke-width="7" stroke-linecap="round" opacity=".92"/>
+        <circle cx="470" cy="152" r="5" fill="#FFD166" stroke="#0d1b33" stroke-width="1.5"/>
+        <!-- instrument panel -->
+        <g font-family="inherit">
+          <rect x="30" y="34" width="250" height="212" rx="14" fill="url(#rmlPanelG)" stroke="#31507f" stroke-width="1.5"/>
+          <text x="48" y="62" fill="#9fb8dd" font-size="12" font-weight="800" letter-spacing="2">LAB READOUT</text>
+          <text x="48" y="96" fill="#dce3ea" font-size="13" font-weight="700">Range of motion</text>
+          <rect x="48" y="104" width="214" height="13" rx="6.5" fill="#0d1b33"/>
+          <rect id="rmlRomBar" x="48" y="104" width="0" height="13" rx="6.5" fill="#55C8E8"/>
+          <text id="rmlRomTxt" x="48" y="138" fill="#55C8E8" font-size="17" font-weight="800">— °</text>
+          <text x="48" y="168" fill="#dce3ea" font-size="13" font-weight="700">Spindle-reflex risk</text>
+          <rect x="48" y="176" width="214" height="13" rx="6.5" fill="#0d1b33"/>
+          <rect id="rmlRiskBar" x="48" y="176" width="0" height="13" rx="6.5" fill="#76C043"/>
+          <text id="rmlRiskTxt" x="48" y="210" fill="#76C043" font-size="15" font-weight="800">—</text>
+          <text id="rmlSpindle" x="48" y="234" fill="#F78F1E" font-size="12" font-weight="800" opacity="0">⚡ SPINDLE FIRING — muscle fighting back!</text>
+        </g>
+        <text id="rmlLabel" x="545" y="310" fill="#dce3ea" font-size="17" font-weight="700" text-anchor="middle" font-family="inherit">Hamstring model · ready</text>
+      </svg>
+      <div class="rml-fb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="rml-done" id="rmlDone"></div>
+      <p class="rml-note">A drawn model, not to scale — the 20-second hold is sped up so you can watch the spindle reflex let go.</p>
+      <script>
+      (function(){
+        var pred=null,tried={},busy=false;
+        var lab=document.getElementById('romlab');
+        var $=function(s){return lab.querySelector(s)};
+        var leg=$('#rmlLeg'),mus=$('#rmlMuscle'),needle=$('#rmlNeedle'),label=$('#rmlLabel'),
+            romBar=$('#rmlRomBar'),romTxt=$('#rmlRomTxt'),riskBar=$('#rmlRiskBar'),riskTxt=$('#rmlRiskTxt'),
+            spin=$('#rmlSpindle'),fb=lab.querySelector('.rml-fb'),doneEl=$('#rmlDone');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var PX=470,PY=152,anim=null;
+        var cases={
+          static:{end:78,risk:12,riskWord:'LOW',riskCol:'#76C043',name:'STATIC HOLD',dur:4200,good:true,
+            msg:'🧘 <b>Static hold:</b> the leg rose slowly, the spindle stayed quiet, and around the 15-second mark the reflex relaxed — the muscle truly lengthened to <b>78°</b> at <b>low risk</b>. Held 15–30s, 3–5× a week, this is what builds lasting range.'},
+          dynamic:{end:58,risk:30,riskWord:'LOW–MED',riskCol:'#C7922C',name:'DYNAMIC SWINGS',dur:3400,good:false,
+            msg:'🔄 <b>Dynamic swings:</b> smooth, controlled movement warmed the muscle and reached <b>58°</b> safely — a great <em>before-activity</em> wake-up. But the muscle snaps back after each swing, so it doesn’t build lasting length the way a hold does.'},
+          ballistic:{end:46,risk:88,riskWord:'HIGH',riskCol:'#F78F1E',name:'BALLISTIC BOUNCES',dur:3000,good:false,
+            msg:'⚡ <b>Ballistic bounces:</b> each fast bounce fired the muscle spindle, which told the hamstring to <em>contract</em> to protect itself. The model locked up at only <b>46°</b> with <b>high strain risk</b>. Bouncing literally makes the muscle fight you.'}
+        };
+        function draw(a,riskPct){
+          var r=a*Math.PI/180;
+          leg.setAttribute('transform','rotate('+(-a)+' '+PX+' '+PY+')');
+          needle.setAttribute('opacity',a>1?0.9:0);
+          needle.setAttribute('d','M'+PX+' '+PY+' L'+(PX+114*Math.sin(r)).toFixed(1)+' '+(PY+114*Math.cos(r)).toFixed(1));
+          // hamstring: pelvis anchor to behind-the-knee point (0.72 along the leg)
+          var kx=PX-10*Math.cos(r)+72*Math.sin(r),ky=PY+10*Math.sin(r)+72*Math.cos(r);
+          var mx=(452+kx)/2-14*Math.cos(r),my=(160+ky)/2+14*Math.sin(r)+10;
+          mus.setAttribute('d','M452 160 Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+kx.toFixed(1)+' '+ky.toFixed(1));
+          mus.setAttribute('stroke-width',Math.max(3.4,7-a*0.045));
+          romBar.setAttribute('width',(214*a/90).toFixed(1));
+          romTxt.textContent=Math.round(a)+'°';
+          riskBar.setAttribute('width',(214*riskPct/100).toFixed(1));
+        }
+        draw(0,0);
+        lab.querySelectorAll('[data-rml-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-rml-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.rmlPred;
+            lab.querySelectorAll('[data-rml-run]').forEach(function(r){r.disabled=false});
+            fb.className='rml-fb';
+            fb.innerHTML='Prediction locked: <b>'+pred+'</b>. Now run all three protocols — the instruments don’t lie.';
+          });
+        });
+        function finish(key){
+          var c=cases[key];
+          tried[key]=true;
+          riskTxt.textContent=c.riskWord;riskTxt.setAttribute('fill',c.riskCol);
+          riskBar.setAttribute('fill',c.riskCol);
+          spin.setAttribute('opacity',key==='ballistic'?1:0);
+          fb.innerHTML=c.msg;fb.className='rml-fb'+(c.good?' rml-good':(key==='ballistic'?' rml-warn':''));
+          if(Object.keys(tried).length>=3){
+            var right=pred==='static';
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right?'🏅 Your prediction was right!':'🔬 Your prediction said <b>'+pred+'</b> — the instruments said <b>static hold</b>. That’s science: the test wins.')+
+              ' <b>Slow static holds</b> win the most safe range because holding past 15 seconds lets the muscle spindle relax. Dynamic swings are still the right tool <em>before</em> activity — and ballistic bouncing is never the tool. Hold, don’t bounce.';
+          }
+          busy=false;
+        }
+        function angleAt(key,q){
+          var c=cases[key];
+          if(key==='static'){
+            // slow ramp, brief spindle resistance plateau mid-way, then release to full
+            if(q<0.45)return c.end*0.62*(q/0.45);
+            if(q<0.62)return c.end*0.62+c.end*0.03*Math.sin((q-0.45)*40);
+            return c.end*0.65+c.end*0.35*((q-0.62)/0.38);
+          }
+          var raw;
+          if(key==='dynamic'){
+            // three smooth swings, each a bit higher
+            raw=Math.max(0,c.end*(0.5+0.5*q)*Math.abs(Math.sin(q*Math.PI*3)));
+          }else{
+            // ballistic: fast jittery bounces that cap out low
+            var bb=Math.abs(Math.sin(q*Math.PI*6));
+            raw=Math.max(0,c.end*bb*(0.75+0.25*q)+(q>0.15?6*Math.sin(q*90):0));
+          }
+          // ease the last stretch into the final measured angle (no snap)
+          return q>0.88?raw+(c.end-raw)*((q-0.88)/0.12):raw;
+        }
+        function riskAt(key,q){return cases[key].risk*Math.min(1,q*1.6);}
+        lab.querySelectorAll('[data-rml-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;busy=true;
+            var key=b.dataset.rmlRun,c=cases[key];
+            label.textContent='Protocol: '+c.name;
+            spin.setAttribute('opacity',0);
+            fb.className='rml-fb';fb.innerHTML='Running '+c.name.toLowerCase()+'… watch the hamstring band and the risk gauge.';
+            if(reduce){draw(c.end,c.risk);finish(key);return}
+            if(anim)cancelAnimationFrame(anim);
+            var t0=null;
+            (function step(t){
+              if(!t0)t0=t;var q=Math.min((t-t0)/c.dur,1);
+              draw(q<1?angleAt(key,q):c.end,riskAt(key,q));
+              if(key==='ballistic'&&q>0.3)spin.setAttribute('opacity',Math.abs(Math.sin(q*25)));
+              if(q<1)anim=requestAnimationFrame(step);else finish(key);
+            })(performance.now());
+          });
+        });
+      })();
+      </script>
+    </div>
   </section>
 
   <!-- OBJ 3 — ROUTINE -->

@@ -153,6 +153,217 @@
       </div>
     </div>
 
+    <div class="act" id="stridelab">
+      <span class="act-tag">🧪 Sport Science Lab · Movement Efficiency</span>
+      <h4>Tune the stride — which mechanics win the 20-meter sprint?</h4>
+      <div class="act-sub"><strong>Predict first:</strong> a sprinter can run with quick choppy steps, a stride matched to leg length, or a giant overstride. Which setting covers 20 meters fastest? Lock in your prediction, then run all three trials and read the stopwatch.</div>
+      <style>
+        #stridelab .ml-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #stridelab .ml-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #stridelab .ml-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #stridelab .ml-btn.ml-run{border-color:#55C8E8;color:#0E5568}
+        #stridelab .ml-btn:disabled{opacity:.45;cursor:default}
+        #stridelab .ml-reset{margin-left:auto;border-style:dashed;color:#8691a8}
+        #stridelab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#101f3f}
+        #stridelab .ml-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #stridelab .ml-fb.ml-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #stridelab .ml-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #stridelab .ml-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#stridelab *{transition:none!important}}
+      </style>
+      <div class="ml-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="ml-btn" data-pred="choppy" aria-pressed="false" type="button">Quick + choppy</button>
+        <button class="ml-btn" data-pred="matched" aria-pressed="false" type="button">Matched stride</button>
+        <button class="ml-btn" data-pred="over" aria-pressed="false" type="button">Giant overstride</button>
+      </div>
+      <div class="ml-row" role="group" aria-label="Run a trial">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run the trial →</span>
+        <button class="ml-btn ml-run" data-run="choppy" disabled type="button">▶ CHOPPY</button>
+        <button class="ml-btn ml-run" data-run="matched" disabled type="button">▶ MATCHED</button>
+        <button class="ml-btn ml-run" data-run="over" disabled type="button">▶ OVERSTRIDE</button>
+        <button class="ml-btn ml-reset" id="mlReset" type="button">↺ Reset lab</button>
+      </div>
+      <svg viewBox="0 0 800 300" role="img" aria-label="A drawn dusk-lit running track, side view: a sprinter silhouette runs 20 meters from the start line toward a glowing finish gantry while a stopwatch counts; footprint marks show how far each stride reaches">
+        <defs>
+          <linearGradient id="mlSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#101f3f"/><stop offset=".55" stop-color="#2a3a6b"/><stop offset="1" stop-color="#8a4a7e"/>
+          </linearGradient>
+          <linearGradient id="mlTrack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b14a3c"/><stop offset="1" stop-color="#7e2f26"/>
+          </linearGradient>
+          <linearGradient id="mlBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1c2f5e"/><stop offset="1" stop-color="#0E1C42"/>
+          </linearGradient>
+          <radialGradient id="mlSun" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#F78F1E" stop-opacity=".85"/><stop offset=".65" stop-color="#F78F1E" stop-opacity=".25"/><stop offset="1" stop-color="#F78F1E" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="mlGantryGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#55C8E8" stop-opacity=".3"/><stop offset="1" stop-color="#55C8E8" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- dusk sky + setting sun -->
+        <rect width="800" height="300" fill="url(#mlSky)"/>
+        <circle cx="620" cy="178" r="70" fill="url(#mlSun)"/>
+        <circle cx="620" cy="178" r="22" fill="#ffd9a0"/>
+        <g fill="#e8eeff"><circle cx="110" cy="34" r="1.5"/><circle cx="235" cy="56" r="1.2"/><circle cx="360" cy="28" r="1.4"/><circle cx="486" cy="50" r="1.1"/><circle cx="60" cy="78" r="1.2"/><circle cx="740" cy="36" r="1.4"/></g>
+        <!-- stadium stands silhouette -->
+        <path d="M0 192 L0 140 L95 140 L95 160 L190 160 L190 142 L300 142 L300 162 L410 162 L410 146 L520 146 L520 164 L800 164 L800 192 Z" fill="#0a1530"/>
+        <g fill="#3a5280" opacity=".75">
+          <rect x="30" y="168" width="9" height="6" rx="1.5"/><rect x="128" y="170" width="9" height="6" rx="1.5"/>
+          <rect x="226" y="170" width="9" height="6" rx="1.5"/><rect x="330" y="172" width="9" height="6" rx="1.5"/>
+          <rect x="446" y="172" width="9" height="6" rx="1.5"/><rect x="700" y="174" width="9" height="6" rx="1.5"/>
+        </g>
+        <!-- track -->
+        <rect y="192" width="800" height="108" fill="url(#mlTrack)"/>
+        <path d="M0 192 H800" stroke="#d8dee8" stroke-width="2.5" opacity=".7"/>
+        <path d="M0 258 H800" stroke="#ffffff" stroke-width="2" opacity=".3"/>
+        <path d="M0 296 H800" stroke="#ffffff" stroke-width="2" opacity=".18"/>
+        <!-- distance markers: 0–20 m -->
+        <g font-family="inherit" font-size="12" font-weight="700" fill="#ffd9c4" text-anchor="middle">
+          <line x1="95" y1="252" x2="95" y2="264" stroke="#ffd9c4" stroke-width="2.5"/><text x="95" y="280">0 m</text>
+          <line x1="239" y1="252" x2="239" y2="262" stroke="#ffd9c4" stroke-width="2"/><text x="239" y="280">5 m</text>
+          <line x1="383" y1="252" x2="383" y2="262" stroke="#ffd9c4" stroke-width="2"/><text x="383" y="280">10 m</text>
+          <line x1="527" y1="252" x2="527" y2="262" stroke="#ffd9c4" stroke-width="2"/><text x="527" y="280">15 m</text>
+          <line x1="672" y1="252" x2="672" y2="264" stroke="#ffd9c4" stroke-width="2.5"/><text x="672" y="280">20 m</text>
+        </g>
+        <!-- finish gantry -->
+        <g>
+          <rect x="612" y="92" width="150" height="150" fill="url(#mlGantryGlow)"/>
+          <rect x="666" y="128" width="7" height="124" rx="3" fill="#1b2a52"/>
+          <rect x="736" y="128" width="7" height="124" rx="3" fill="#1b2a52"/>
+          <rect x="652" y="112" width="106" height="22" rx="8" fill="#0E5568"/>
+          <text x="705" y="128" fill="#9fe6fb" font-size="14" font-weight="800" text-anchor="middle" font-family="inherit">FINISH</text>
+          <line x1="672" y1="252" x2="672" y2="134" stroke="#55C8E8" stroke-width="2.5" stroke-dasharray="6 6" opacity=".8"/>
+        </g>
+        <!-- footprint evidence marks (filled per trial) -->
+        <g id="mlPrints"></g>
+        <!-- stopwatch -->
+        <g>
+          <rect x="18" y="16" width="162" height="46" rx="12" fill="#0a1530" stroke="#3a5280" stroke-width="1.5"/>
+          <text x="34" y="34" fill="#9fb2d8" font-size="11" font-weight="700" font-family="inherit">STOPWATCH</text>
+          <text id="mlClock" x="34" y="54" fill="#9fe6fb" font-size="19" font-weight="800" font-family="inherit">0.00 s</text>
+        </g>
+        <text id="mlLabel" x="420" y="40" fill="#dce3ea" font-size="18" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+        <!-- sprinter: side-view silhouette, forward lean -->
+        <g id="mlRunner" transform="translate(95,0)">
+          <ellipse cx="2" cy="254" rx="24" ry="5" fill="#000" opacity=".3"/>
+          <!-- far arm + far leg (behind torso, lighter) -->
+          <path id="mlArmB" d="M4 196 L18 210" stroke="#223767" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <path id="mlLegB" d="M0 222 L12 250" stroke="#223767" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path id="mlShoeB" d="M10 250 L19 250" stroke="#55C8E8" stroke-width="5" stroke-linecap="round"/>
+          <!-- torso, leaning forward -->
+          <path d="M-3 224 Q-2 206 4 196 Q7 191 10 188 L16 192 Q12 198 10 206 Q8 216 7 225 Q2 228 -3 224 Z" fill="url(#mlBody)"/>
+          <!-- head with slight forward lean, neck implied by gap fill -->
+          <path d="M8 190 L14 185" stroke="#0E1C42" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="17" cy="180" r="7.5" fill="#0E1C42"/>
+          <!-- near leg + near arm (in front) -->
+          <path id="mlLegF" d="M0 222 L-12 250" stroke="#0E1C42" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path id="mlShoeF" d="M-14 250 L-5 250" stroke="#55C8E8" stroke-width="5" stroke-linecap="round"/>
+          <path id="mlArmF" d="M4 196 L-10 210" stroke="#0E1C42" stroke-width="6" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="ml-fb" aria-live="polite">Lock in a prediction to unlock the three sprint trials.</div>
+      <div class="ml-done" id="mlDone"></div>
+      <p class="ml-note">A drawn model, not to scale — sprint times are simulated to show the mechanics, not real-world records.</p>
+      <script>
+      (function(){
+        var pred=null,predLabel='',tried={},busy=false;
+        var lab=document.getElementById('stridelab');
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('.ml-fb'),doneEl=$('#mlDone'),runner=$('#mlRunner'),clock=$('#mlClock'),
+            label=$('#mlLabel'),prints=$('#mlPrints'),
+            legF=$('#mlLegF'),legB=$('#mlLegB'),armF=$('#mlArmF'),armB=$('#mlArmB'),
+            shoeF=$('#mlShoeF'),shoeB=$('#mlShoeB');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var X0=95,X1=672;
+        var cases={
+          choppy:{time:4.62,reach:13,cad:26,color:'#F78F1E',name:'QUICK + CHOPPY',
+            msg:'⚙️ Choppy strides: the legs spin fast, but each push-off covers barely a meter. More steps = more ground contacts = more energy spent per meter. The stopwatch says <b>4.62 s</b> — busy, not fast.'},
+          matched:{time:3.71,reach:24,cad:17,color:'#76C043',name:'MATCHED STRIDE',
+            msg:'🎯 Matched stride: the foot lands right under the hips, so every push-off drives the body straight forward — no braking, no wasted steps. <b>3.71 s</b>. That is movement efficiency.'},
+          over:{time:4.85,reach:38,cad:11,color:'#A53E97',name:'GIANT OVERSTRIDE',
+            msg:'🛑 Overstride: the foot lands far AHEAD of the hips, and biomechanics calls that a braking force — every landing pushes backward against the run. Long strides, slow trip: <b>4.85 s</b>.'}
+        };
+        function pose(ph,amp){
+          var s=Math.sin(ph),hx=0,hy=222,sx=4,sy=196;
+          // limbs bend at knee/elbow: control point sits forward of the midpoint
+          function limb(x0,y0,x1,y1,bend){
+            var mx=(x0+x1)/2,my=(y0+y1)/2;
+            return 'M'+x0+' '+y0+' Q'+(mx+bend).toFixed(1)+' '+(my+1).toFixed(1)+' '+x1.toFixed(1)+' '+y1.toFixed(1);
+          }
+          var fy=(250-4*Math.abs(s)),fF=amp*s,fB=-amp*s;
+          legF.setAttribute('d',limb(hx,hy,fF,fy,-3.5-2.5*s));
+          legB.setAttribute('d',limb(hx,hy,fB,fy,-3.5+2.5*s));
+          shoeF.setAttribute('d','M'+(fF-2).toFixed(1)+' '+fy.toFixed(1)+' l9 0');
+          shoeB.setAttribute('d','M'+(fB-2).toFixed(1)+' '+fy.toFixed(1)+' l9 0');
+          armF.setAttribute('d',limb(sx,sy,sx-0.8*amp*s,211,-2.5-1.5*s));
+          armB.setAttribute('d',limb(sx,sy,sx+0.8*amp*s,211,-2.5+1.5*s));
+        }
+        function drawPrints(c){
+          var html='';
+          for(var x=X0;x<=X1;x+=c.reach*1.9){
+            html+='<line x1="'+x.toFixed(0)+'" y1="246" x2="'+(x+7).toFixed(0)+'" y2="246" stroke="'+c.color+'" stroke-width="4" stroke-linecap="round" opacity=".9"/>';
+          }
+          prints.innerHTML=html;
+        }
+        function setRun(x){runner.setAttribute('transform','translate('+x.toFixed(1)+',0)');}
+        lab.querySelectorAll('[data-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.dataset.pred;predLabel=b.textContent.trim();
+            lab.querySelectorAll('[data-run]').forEach(function(r){r.disabled=false});
+            fb.innerHTML='Prediction locked: <b>'+b.textContent.trim()+'</b>. Now run all three trials — the stopwatch is the evidence.';
+            fb.className='ml-fb';
+          });
+        });
+        function finish(key,c){
+          tried[key]=true;
+          fb.innerHTML=c.msg;fb.className='ml-fb'+(key==='matched'?' ml-good':'');
+          if(Object.keys(tried).length>=3){
+            var right=pred==='matched';
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right?'🏅 Your prediction matched the evidence!':'🔬 Your prediction said <b>'+predLabel+'</b> — but three trials of evidence said <b>matched stride</b>. That is how sport science works: the stopwatch wins the argument.')+
+              ' Efficient movers don’t take the most steps or the biggest steps — they land the foot <b>under the hips</b> so no energy is wasted braking or churning. Feel it yourself: in your next sprint, try all three stride styles and notice which one feels smooth instead of rushed.';
+          }
+          setTimeout(function(){busy=false},reduce?0:200);
+        }
+        lab.querySelectorAll('[data-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;busy=true;
+            var key=b.dataset.run,c=cases[key];
+            label.textContent='Trial: '+c.name;
+            drawPrints(c);
+            if(reduce){
+              setRun(X1);pose(0.6,c.reach);clock.textContent=c.time.toFixed(2)+' s';
+              finish(key,c);return;
+            }
+            var ms=c.time*380,t0=null;
+            (function step(t){
+              if(!t0)t0=t;
+              var q=Math.min((t-t0)/ms,1);
+              setRun(X0+(X1-X0)*q);
+              pose(q*c.cad,c.reach);
+              clock.textContent=(q*c.time).toFixed(2)+' s';
+              if(q<1)requestAnimationFrame(step);else finish(key,c);
+            })(performance.now());
+          });
+        });
+        $('#mlReset').addEventListener('click',function(){
+          if(busy)return;
+          pred=null;tried={};
+          lab.querySelectorAll('[data-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+          lab.querySelectorAll('[data-run]').forEach(function(r){r.disabled=true});
+          doneEl.style.display='none';doneEl.innerHTML='';
+          prints.innerHTML='';label.textContent='';clock.textContent='0.00 s';
+          setRun(X0);pose(0.6,24);
+          fb.innerHTML='Lab reset. Lock in a prediction to unlock the three sprint trials.';fb.className='ml-fb';
+        });
+        pose(0.6,24);
+      })();
+      </script>
+    </div>
+
     <div class="callout co-know">
       <div class="co-head"><span>💡</span>Did You Know?</div>
       <p>Astronauts on the International Space Station have to <em>re-learn</em> walking when they come back to Earth. Without gravity, their kinesthetic awareness drifts — their brain forgets how heavy their body is. NASA has astronauts do special rehab to relearn locomotor patterns. It's a powerful reminder that even "automatic" skills are actually learned and maintained.</p>

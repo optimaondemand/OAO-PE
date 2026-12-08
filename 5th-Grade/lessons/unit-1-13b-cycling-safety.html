@@ -108,6 +108,300 @@
         <button class="sys" data-react="✓"><div class="emo">👁️</div><div class="nm">Eye Contact</div><div class="ds">Try to make eye contact at intersections — if you can't see the driver's eyes, assume they can't see you.</div><div class="react">● Seen</div></button>
       </div>
     </div>
+
+    <div class="act" id="seenlab">
+      <span class="act-tag">🧪 Coach's Lab · Be Seen</span>
+      <h4>Test it from the driver's seat</h4>
+      <div class="act-sub"><strong>Predict first:</strong> it's dusk. A rider is coming toward an intersection and a car is about to turn across the rider's path. Which setup gives that driver enough room to see, decide, and stop? Lock in your prediction, then run all three trials and read the evidence.</div>
+      <style>
+        #seenlab .sn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #seenlab .sn-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s;text-align:left}
+        #seenlab .sn-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #seenlab .sn-btn.sn-go{border-color:#55C8E8;color:#0E5568}
+        #seenlab .sn-btn:disabled{opacity:.45;cursor:default}
+        #seenlab .sn-lead{font-weight:800;font-size:13px;align-self:center;color:#37415a}
+        #seenlab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#131d33}
+        #seenlab .sn-gauges{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+        #seenlab .sn-gauge{flex:1 1 220px;border:1.5px solid #dbe2ee;background:#fff;border-radius:12px;padding:9px 12px}
+        #seenlab .sn-cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#8691a8}
+        #seenlab .sn-val{font-family:Oswald,sans-serif;font-size:25px;font-weight:700;color:#0E1C42;line-height:1.2}
+        #seenlab .sn-track{position:relative;height:16px;border-radius:9px;background:#eef1f7;border:1px solid #dbe2ee;overflow:hidden;margin-top:7px}
+        #seenlab .sn-fill{height:100%;width:0%;background:#F78F1E;border-radius:9px;transition:width .12s linear}
+        #seenlab .sn-fill.sn-ok{background:#76C043}
+        #seenlab .sn-mark{position:absolute;top:-3px;bottom:-3px;left:55.5%;width:2px;background:#0E1C42}
+        #seenlab .sn-scale{display:flex;justify-content:space-between;font-size:11px;color:#8691a8;margin-top:3px}
+        #seenlab .sn-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #seenlab .sn-fb.sn-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #seenlab .sn-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #seenlab .sn-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#seenlab *{transition:none!important}}
+      </style>
+
+      <div class="sn-row" role="group" aria-label="Your prediction">
+        <span class="sn-lead">My prediction →</span>
+        <button class="sn-btn" type="button" data-sn-pred="dark" aria-pressed="false">A · Dark clothes, no lights, hugging the parked cars</button>
+        <button class="sn-btn" type="button" data-sn-pred="jacket" aria-pressed="false">B · Bright jacket only</button>
+        <button class="sn-btn" type="button" data-sn-pred="full" aria-pressed="false">C · Bright jacket + lights + predictable line</button>
+      </div>
+      <div class="sn-row" role="group" aria-label="Run a trial">
+        <span class="sn-lead">Run the trial →</span>
+        <button class="sn-btn sn-go" type="button" data-sn-run="dark" disabled>▶ Trial A</button>
+        <button class="sn-btn sn-go" type="button" data-sn-run="jacket" disabled>▶ Trial B</button>
+        <button class="sn-btn sn-go" type="button" data-sn-run="full" disabled>▶ Trial C</button>
+      </div>
+
+      <svg viewBox="0 0 800 330" role="img" aria-label="A drawn dusk street seen from inside a turning car: the windshield frame and hood in front, a row of parked cars on the right, and a helmeted rider on a bike riding toward the intersection. Each trial changes the rider's clothing, lights, and riding line.">
+        <defs>
+          <linearGradient id="snSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#101a36"/><stop offset=".55" stop-color="#2d3560"/>
+            <stop offset=".85" stop-color="#8a5a52"/><stop offset="1" stop-color="#d98a3e"/>
+          </linearGradient>
+          <linearGradient id="snRoad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b3148"/><stop offset="1" stop-color="#171c2b"/>
+          </linearGradient>
+          <linearGradient id="snHood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1b2338"/><stop offset="1" stop-color="#0b0f1b"/>
+          </linearGradient>
+          <radialGradient id="snPoolG" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#fdf6d8" stop-opacity=".55"/><stop offset="1" stop-color="#fdf6d8" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="snRed" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ff4b4b" stop-opacity=".85"/><stop offset="1" stop-color="#ff4b4b" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="snCar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b4463"/><stop offset="1" stop-color="#1c2338"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="800" height="330" fill="url(#snSky)"/>
+        <g fill="#dbe7ff" opacity=".75">
+          <circle cx="90" cy="26" r="1.5"/><circle cx="214" cy="18" r="1.1"/><circle cx="356" cy="34" r="1.4"/>
+          <circle cx="498" cy="20" r="1.1"/><circle cx="640" cy="30" r="1.4"/><circle cx="742" cy="48" r="1.1"/>
+        </g>
+        <!-- far treeline / buildings -->
+        <path d="M0 150 L0 112 L60 112 L60 96 L108 96 L108 120 L180 120 L180 102 L250 102 L250 126 L330 126 L330 110 L400 110 L400 130 L470 130 L470 108 L540 108 L540 128 L620 128 L620 104 L690 104 L690 124 L800 124 L800 150 Z" fill="#141c33" opacity=".95"/>
+        <g fill="#f6c86b" opacity=".55">
+          <rect x="66" y="104" width="6" height="7"/><rect x="186" y="110" width="6" height="7"/>
+          <rect x="336" y="118" width="6" height="7"/><rect x="476" y="116" width="6" height="7"/>
+          <rect x="626" y="112" width="6" height="7"/>
+        </g>
+        <!-- road -->
+        <path d="M520 150 L800 300 L800 330 L120 330 Z" fill="url(#snRoad)"/>
+        <path d="M520 150 L520 150 L160 330 L60 330 L505 150 Z" fill="#1d2335"/>
+        <!-- lane dashes toward the vanishing point -->
+        <g stroke="#e8edf6" stroke-linecap="round" opacity=".5">
+          <path d="M470 330 L497 262" stroke-width="7"/>
+          <path d="M506 236 L515 196" stroke-width="4"/>
+          <path d="M518 182 L521 160" stroke-width="2.5"/>
+        </g>
+        <!-- curb line on the right -->
+        <path d="M524 151 L800 272" stroke="#4a5472" stroke-width="3" fill="none"/>
+        <!-- sidewalk -->
+        <path d="M524 151 L800 272 L800 150 Z" fill="#232a3f"/>
+        <!-- rider (drawn in local units: ground at y=0, helmet top at y=-144) -->
+        <g id="snRider" transform="translate(650,290) scale(0.95)">
+          <circle id="snRing" cx="0" cy="-72" r="98" fill="none" stroke="#55C8E8" stroke-width="5" opacity="0"/>
+          <ellipse id="snPool" cx="0" cy="-4" rx="52" ry="12" fill="url(#snPoolG)" opacity="0"/>
+          <ellipse cx="0" cy="2" rx="30" ry="6" fill="#000" opacity=".4"/>
+          <!-- wheel -->
+          <circle cx="0" cy="-24" r="24" fill="none" stroke="#10151f" stroke-width="7"/>
+          <g stroke="#8d97ad" stroke-width="1.6" opacity=".8">
+            <path d="M0 -24 L0 -46"/><path d="M0 -24 L19 -12"/><path d="M0 -24 L-19 -12"/><path d="M0 -24 L17 -37"/><path d="M0 -24 L-17 -37"/>
+          </g>
+          <circle id="snRef" cx="0" cy="-24" r="4" fill="#d8dee9" opacity=".5"/>
+          <!-- frame + seat post -->
+          <path d="M0 -24 L0 -62" stroke="#39425c" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="0" cy="-66" rx="11" ry="4.5" fill="#20283c"/>
+          <!-- rear light -->
+          <circle id="snRedGlow" cx="0" cy="-58" r="16" fill="url(#snRed)" opacity="0"/>
+          <circle id="snRedLamp" cx="0" cy="-58" r="4" fill="#5a2630"/>
+          <!-- legs: hip -> knee -> pedal -->
+          <path d="M-7 -72 Q-16 -54 -10 -36" stroke="#2f3850" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M7 -72 Q16 -52 10 -34" stroke="#242c42" stroke-width="12" fill="none" stroke-linecap="round"/>
+          <path d="M-15 -34 h11" stroke="#0E5568" stroke-width="6" stroke-linecap="round"/>
+          <path d="M5 -32 h11" stroke="#0E5568" stroke-width="6" stroke-linecap="round"/>
+          <!-- torso (jacket) -->
+          <path id="snJacket" d="M-13 -72 Q0 -76 13 -72 L17 -104 Q0 -110 -17 -104 Z" fill="#2a3146"/>
+          <path id="snStripe" d="M-15.4 -89 Q0 -94 15.4 -89 L14.8 -83 Q0 -88 -14.8 -83 Z" fill="#2a3146"/>
+          <!-- arms to the handlebars -->
+          <path d="M-16 -102 Q-23 -94 -22 -84" stroke="#2a3146" stroke-width="9" fill="none" stroke-linecap="round" id="snArmL"/>
+          <path d="M16 -102 Q23 -94 22 -84" stroke="#2a3146" stroke-width="9" fill="none" stroke-linecap="round" id="snArmR"/>
+          <path d="M-26 -82 h52" stroke="#39425c" stroke-width="5" stroke-linecap="round"/>
+          <!-- neck -->
+          <path d="M0 -106 L0 -116" stroke="#e8b58c" stroke-width="11" stroke-linecap="round"/>
+          <!-- head + helmet -->
+          <circle cx="0" cy="-126" r="12" fill="#e8b58c"/>
+          <path d="M-13 -125 Q-13 -144 0 -144 Q13 -144 13 -125 Q6 -130 0 -130 Q-6 -130 -13 -125 Z" fill="#55C8E8"/>
+          <path d="M-13 -125 Q0 -131 13 -125 L13 -121 Q0 -127 -13 -121 Z" fill="#0E5568"/>
+          <path d="M-5 -143 L-3 -131 M3 -143 L5 -131" stroke="#0E5568" stroke-width="2" opacity=".7"/>
+        </g>
+        <!-- parked cars along the right curb (drawn over the rider: they hide a door-zone rider) -->
+        <g>
+          <path d="M604 206 L676 206 L690 232 L690 258 L600 258 L600 230 Z" fill="url(#snCar)"/>
+          <path d="M614 210 L668 210 L678 230 L608 230 Z" fill="#4d587a" opacity=".85"/>
+          <circle cx="620" cy="258" r="9" fill="#0d111c"/><circle cx="678" cy="258" r="9" fill="#0d111c"/>
+          <path d="M700 226 L772 226 L792 258 L792 290 L694 290 L694 254 Z" fill="url(#snCar)"/>
+          <path d="M712 231 L764 231 L778 254 L700 254 Z" fill="#4d587a" opacity=".85"/>
+          <circle cx="714" cy="290" r="11" fill="#0d111c"/><circle cx="778" cy="290" r="11" fill="#0d111c"/>
+          <rect id="snDoor" x="694" y="240" width="4" height="26" fill="#F78F1E" opacity="0"/>
+        </g>
+        <!-- windshield frame + hood: we are inside the turning car -->
+        <path d="M0 300 Q400 268 800 304 L800 330 L0 330 Z" fill="url(#snHood)"/>
+        <path d="M0 300 Q400 268 800 304" stroke="#394463" stroke-width="3" fill="none"/>
+        <rect x="0" y="0" width="34" height="330" fill="#0b0f1b"/>
+        <rect x="766" y="0" width="34" height="330" fill="#0b0f1b"/>
+        <rect x="0" y="0" width="800" height="16" fill="#0b0f1b"/>
+        <text x="48" y="36" fill="#9fb0cf" font-size="12" font-weight="800" letter-spacing="2" font-family="inherit">DRIVER'S VIEW · DUSK</text>
+        <text id="snLabel" x="400" y="36" fill="#eaf1fb" font-size="18" font-weight="700" text-anchor="middle" font-family="inherit">Lock a prediction, then run a trial</text>
+        <text id="snFlag" x="400" y="60" fill="#55C8E8" font-size="15" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+      </svg>
+
+      <div class="sn-gauges">
+        <div class="sn-gauge">
+          <div class="sn-cap">Detection distance</div>
+          <div class="sn-val" id="snDist">—</div>
+          <div class="sn-scale"><span>how far away the driver first picks the rider out</span></div>
+        </div>
+        <div class="sn-gauge">
+          <div class="sn-cap">Room to react</div>
+          <div class="sn-track"><div class="sn-fill" id="snFill"></div><div class="sn-mark"></div></div>
+          <div class="sn-scale"><span>0 ft</span><span>needs 100 ft ↑</span><span>180 ft</span></div>
+          <div class="sn-val" id="snVerdict" style="font-size:16px">—</div>
+        </div>
+      </div>
+
+      <div class="sn-fb" id="snFb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="sn-done" id="snDone"></div>
+      <p class="sn-note">A simplified model, not real-world measurements: in this lab the driver needs about <strong>100 ft</strong> of warning to look, decide, and stop. Real distances change with speed, weather, and the road — which is exactly why riders give drivers every extra foot they can.</p>
+
+      <script>
+      (function(){
+        var lab=document.getElementById('seenlab');
+        if(!lab)return;
+        var $=function(s){return lab.querySelector(s)};
+        var rider=$('#snRider'),ring=$('#snRing'),pool=$('#snPool'),redGlow=$('#snRedGlow'),redLamp=$('#snRedLamp'),
+            jacket=$('#snJacket'),stripe=$('#snStripe'),armL=$('#snArmL'),armR=$('#snArmR'),door=$('#snDoor'),
+            label=$('#snLabel'),flag=$('#snFlag'),dist=$('#snDist'),fill=$('#snFill'),verdict=$('#snVerdict'),
+            fb=$('#snFb'),doneEl=$('#snDone');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var START=200,NEED=100,MAXBAR=180;
+        var pred=null,ran={},busy=false;
+
+        var cases={
+          dark:{name:'A · Dark clothes, no lights, door zone',det:45,off:132,wobble:true,lights:false,
+            coat:'#2a3146',strip:'#2a3146',
+            msg:'🕶️ <b>Seen at 45 ft — far too late.</b> At dusk a dark jacket has almost no <b>contrast</b> against dark pavement and shadow, so there is nothing for the driver\'s eye to lock onto. Riding right beside the parked cars hides the rider completely until the last second. The driver needs about 100 ft here and got 45.'},
+          jacket:{name:'B · Bright jacket only',det:80,off:132,wobble:true,lights:false,
+            coat:'#F78F1E',strip:'#ffe9c9',
+            msg:'🟠 <b>Seen at 80 ft — better, still short.</b> Bright colour helps in daylight, but at dusk the light itself is fading, so colour alone fades with it. The reflective strip only flashes back when a headlight happens to land on it. Closer, but still inside the driver\'s 100 ft.'},
+          full:{name:'C · Jacket + front white + rear red + predictable line',det:150,off:58,wobble:false,lights:true,
+            coat:'#F78F1E',strip:'#ffe9c9',
+            msg:'💡 <b>Seen at 150 ft — room to stop.</b> A light <i>makes</i> its own contrast instead of waiting for someone else\'s headlights, and a moving light is picked up far sooner than a reflective patch. Riding a straight, predictable line out of the <b>door zone</b> gives the driver a steady target to track instead of a shape that keeps appearing and disappearing.'}
+        };
+
+        function setKit(c){
+          jacket.setAttribute('fill',c.coat);
+          stripe.setAttribute('fill',c.strip);
+          armL.setAttribute('stroke',c.coat);
+          armR.setAttribute('stroke',c.coat);
+          redLamp.setAttribute('fill',c.lights?'#ff5a5a':'#5a2630');
+          redGlow.setAttribute('opacity',c.lights?'0.9':'0');
+          pool.setAttribute('opacity',c.lights?'0.9':'0');
+          door.setAttribute('opacity',c.wobble?'0.9':'0');
+        }
+
+        function place(c,p){
+          var q=Math.pow(p,1.4);
+          var s=(0.16+0.80*q).toFixed(3);
+          var wob=c.wobble?Math.sin(p*13)*9*q:0;
+          var x=(520+c.off*q+wob).toFixed(1);
+          var y=(150+140*q).toFixed(1);
+          rider.setAttribute('transform','translate('+x+','+y+') scale('+s+')');
+        }
+
+        function showBar(det,ok){
+          var pct=Math.max(0,Math.min(100,det/MAXBAR*100));
+          fill.style.width=pct.toFixed(1)+'%';
+          fill.className='sn-fill'+(ok?' sn-ok':'');
+        }
+
+        function finish(key,c){
+          ran[key]=true;
+          var ok=c.det>=NEED;
+          dist.textContent=c.det+' ft';
+          showBar(c.det,ok);
+          verdict.textContent=ok?'Room to stop ✓':'Not enough room ✕';
+          verdict.style.color=ok?'#3d7a1d':'#b3471b';
+          flag.textContent=ok?'DRIVER SEES THE RIDER — AND CAN STOP':'DRIVER SEES THE RIDER TOO LATE';
+          flag.setAttribute('fill',ok?'#9fe07a':'#ffb07a');
+          ring.setAttribute('opacity','0.9');
+          ring.setAttribute('stroke',ok?'#76C043':'#F78F1E');
+          fb.innerHTML=c.msg;
+          fb.className='sn-fb'+(ok?' sn-good':'');
+          if(ran.dark&&ran.jacket&&ran.full){
+            var right=pred==='full';
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right
+              ?'🏅 Your prediction held up. '
+              :'🔬 You predicted <b>'+(cases[pred]?cases[pred].name:pred)+'</b> — the trials pointed to <b>C</b>. That is what trials are for. ')+
+              'Three results, three reasons: at dusk it is <b>contrast</b>, not colour, that gets you seen; a <b>moving light</b> is spotted much sooner than a reflective patch waiting to be lit; and a <b>predictable line</b> out of the door zone keeps you from vanishing behind parked cars. Stack all three and the driver gets the seconds they need. Take this into the Mission Log and check your own ride.';
+          }
+          busy=false;
+          lab.querySelectorAll('[data-sn-run]').forEach(function(r){r.disabled=false});
+        }
+
+        lab.querySelectorAll('[data-sn-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-sn-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');
+            pred=b.getAttribute('data-sn-pred');
+            lab.querySelectorAll('[data-sn-run]').forEach(function(r){r.disabled=false});
+            fb.innerHTML='Prediction locked: <b>'+cases[pred].name+'</b>. Now run all three trials and let the evidence answer.';
+            fb.className='sn-fb';
+          });
+        });
+
+        lab.querySelectorAll('[data-sn-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;
+            busy=true;
+            lab.querySelectorAll('[data-sn-run]').forEach(function(r){r.disabled=true});
+            var key=b.getAttribute('data-sn-run'),c=cases[key];
+            setKit(c);
+            label.textContent=c.name;
+            flag.textContent='';
+            ring.setAttribute('opacity','0');
+            verdict.textContent='—';verdict.style.color='#0E1C42';
+            fill.style.width='0%';fill.className='sn-fill';
+            fb.innerHTML='Trial running — watch for the moment the driver picks the rider out.';
+            fb.className='sn-fb';
+            if(reduce){place(c,1);dist.textContent=c.det+' ft';finish(key,c);return}
+            place(c,0);
+            dist.textContent=START+' ft';
+            var t0=null,ms=2400,seen=false;
+            function step(t){
+              if(t0===null)t0=t;
+              var p=Math.min((t-t0)/ms,1);
+              place(c,p);
+              var d=START-(START*p);
+              if(!seen){
+                dist.textContent=Math.round(d)+' ft';
+                if(d<=c.det){
+                  seen=true;
+                  dist.textContent=c.det+' ft';
+                  ring.setAttribute('opacity','0.9');
+                  ring.setAttribute('stroke','#55C8E8');
+                  showBar(c.det,c.det>=NEED);
+                }
+              }
+              if(p<1)requestAnimationFrame(step);else finish(key,c);
+            }
+            requestAnimationFrame(step);
+          });
+        });
+      })();
+      </script>
+    </div>
   </section>
 
   <!-- OBJ 2 — PREDICTABLE -->

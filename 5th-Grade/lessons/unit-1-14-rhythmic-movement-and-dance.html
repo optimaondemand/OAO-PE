@@ -168,6 +168,370 @@
     </div>
     <p>If you can hear those three things, you can dance. The rest is just style.</p>
 
+    <div class="act" id="countlab">
+      <span class="act-tag">🧪 Coach's Lab · Counts &amp; Phrasing</span>
+      <h4>Build an 8-count phrase — then test it against the pulse</h4>
+      <div class="act-sub"><strong>Predict first:</strong> which 8-count phrase will look the sharpest — a move on <em>every</em> count, moves only on 1 and 5 with long holds, or accents on 1 and 5 with transitions filling 2–4 and 6–8? Lock your prediction, then run all three and read the ON-BEAT score.</div>
+      <style>
+        #countlab .ct-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+        #countlab .ct-lead{font-weight:800;font-size:13px;color:#37415a}
+        #countlab .ct-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #countlab .ct-btn[aria-pressed="true"]{border-color:#A53E97;background:rgba(165,62,151,.14);color:#6d2463;box-shadow:0 2px 0 #A53E97}
+        #countlab .ct-btn.ct-go{border-color:#55C8E8;color:#0E5568}
+        #countlab .ct-btn.ct-mine{border-color:#F78F1E;color:#8a4f08}
+        #countlab .ct-btn:disabled{opacity:.45;cursor:default}
+        #countlab .ct-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:12px 0 4px}
+        #countlab .ct-cell{font:inherit;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;border-radius:12px;padding:8px 2px;text-align:center;transition:all .15s;line-height:1.25}
+        #countlab .ct-cell .ct-n{display:block;font-family:Oswald,sans-serif;font-size:17px;font-weight:700;color:#0E1C42}
+        #countlab .ct-cell .ct-s{display:block;font-size:10.5px;font-weight:700;letter-spacing:.3px;color:#8691a8;text-transform:uppercase}
+        #countlab .ct-cell[data-ct-state="accent"]{border-color:#F78F1E;background:rgba(247,143,30,.14)}
+        #countlab .ct-cell[data-ct-state="accent"] .ct-s{color:#8a4f08}
+        #countlab .ct-cell[data-ct-state="move"]{border-color:#76C043;background:rgba(118,192,67,.13)}
+        #countlab .ct-cell[data-ct-state="move"] .ct-s{color:#2f5d17}
+        #countlab .ct-cell[data-ct-state="hold"]{border-color:#c5cede;background:#f2f5fa}
+        #countlab .ct-cell.ct-lit{box-shadow:0 0 0 3px rgba(85,200,232,.55);transform:translateY(-2px)}
+        #countlab svg{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #countlab .ct-read{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+        #countlab .ct-tile{flex:1 1 150px;border:1.5px solid #dbe2ee;border-radius:12px;background:#fff;padding:9px 12px}
+        #countlab .ct-tile .ct-k{display:block;font-family:Oswald,sans-serif;font-size:22px;font-weight:700;color:#0E1C42}
+        #countlab .ct-tile .ct-l{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#8691a8}
+        #countlab .ct-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #countlab .ct-fb.ct-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #countlab .ct-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #countlab .ct-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (max-width:560px){#countlab .ct-grid{grid-template-columns:repeat(4,1fr)}}
+        @media (prefers-reduced-motion: reduce){#countlab *{transition:none!important}}
+      </style>
+
+      <div class="ct-row" role="group" aria-label="Your prediction">
+        <span class="ct-lead">My prediction →</span>
+        <button class="ct-btn" type="button" data-ct-pred="every" aria-pressed="false">A · Move on every count</button>
+        <button class="ct-btn" type="button" data-ct-pred="holds" aria-pressed="false">B · Moves on 1 and 5 only</button>
+        <button class="ct-btn" type="button" data-ct-pred="accent" aria-pressed="false">C · Accents + transitions</button>
+      </div>
+
+      <div class="ct-row" role="group" aria-label="Play a phrasing test">
+        <span class="ct-lead">Run the test →</span>
+        <button class="ct-btn ct-go" type="button" data-ct-run="every" disabled>▶ Play phrase A (every count)</button>
+        <button class="ct-btn ct-go" type="button" data-ct-run="holds" disabled>▶ Play phrase B (holds)</button>
+        <button class="ct-btn ct-go" type="button" data-ct-run="accent" disabled>▶ Play phrase C (accents)</button>
+      </div>
+
+      <div class="ct-grid" id="ctGrid" role="group" aria-label="Your 8-count phrase grid. Each button sets what happens on that count.">
+        <button class="ct-cell" type="button" id="ctCell1" data-ct-count="1" data-ct-state="accent" aria-label="Count 1 — set to accent. Press to change."><span class="ct-n">1</span><span class="ct-s" id="ctLab1">Accent</span></button>
+        <button class="ct-cell" type="button" id="ctCell2" data-ct-count="2" data-ct-state="move" aria-label="Count 2 — set to transition. Press to change."><span class="ct-n">2</span><span class="ct-s" id="ctLab2">Trans</span></button>
+        <button class="ct-cell" type="button" id="ctCell3" data-ct-count="3" data-ct-state="move" aria-label="Count 3 — set to transition. Press to change."><span class="ct-n">3</span><span class="ct-s" id="ctLab3">Trans</span></button>
+        <button class="ct-cell" type="button" id="ctCell4" data-ct-count="4" data-ct-state="move" aria-label="Count 4 — set to transition. Press to change."><span class="ct-n">4</span><span class="ct-s" id="ctLab4">Trans</span></button>
+        <button class="ct-cell" type="button" id="ctCell5" data-ct-count="5" data-ct-state="accent" aria-label="Count 5 — set to accent. Press to change."><span class="ct-n">5</span><span class="ct-s" id="ctLab5">Accent</span></button>
+        <button class="ct-cell" type="button" id="ctCell6" data-ct-count="6" data-ct-state="move" aria-label="Count 6 — set to transition. Press to change."><span class="ct-n">6</span><span class="ct-s" id="ctLab6">Trans</span></button>
+        <button class="ct-cell" type="button" id="ctCell7" data-ct-count="7" data-ct-state="move" aria-label="Count 7 — set to transition. Press to change."><span class="ct-n">7</span><span class="ct-s" id="ctLab7">Trans</span></button>
+        <button class="ct-cell" type="button" id="ctCell8" data-ct-count="8" data-ct-state="move" aria-label="Count 8 — set to transition. Press to change."><span class="ct-n">8</span><span class="ct-s" id="ctLab8">Trans</span></button>
+      </div>
+
+      <div class="ct-row">
+        <button class="ct-btn ct-mine" type="button" id="ctPlayMine" disabled>▶ Play MY phrase from the grid</button>
+        <button class="ct-btn" type="button" id="ctReset">↺ Reset the lab</button>
+      </div>
+
+      <svg viewBox="0 0 800 420" role="img" aria-label="A drawn studio stage at night: a dancer in a teal and pink outfit stands centre under a spotlight, with an eight-count pulse strip across the floor and a travelling pulse bar that steps through counts one to eight.">
+        <defs>
+          <linearGradient id="ctSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1730"/><stop offset=".65" stop-color="#15305a"/><stop offset="1" stop-color="#1b3f6e"/>
+          </linearGradient>
+          <linearGradient id="ctFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#15375f"/><stop offset="1" stop-color="#0a1c36"/>
+          </linearGradient>
+          <linearGradient id="ctSpot" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#bfe3ff" stop-opacity=".30"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="ctPool" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#cfe9ff" stop-opacity=".30"/><stop offset="1" stop-color="#cfe9ff" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ctTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6fd8f3"/><stop offset="1" stop-color="#1f93b5"/>
+          </linearGradient>
+          <linearGradient id="ctSkirt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c158b4"/><stop offset="1" stop-color="#7d2a72"/>
+          </linearGradient>
+          <linearGradient id="ctBarG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9ae7ff"/><stop offset="1" stop-color="#2aa6cc"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="800" height="420" fill="url(#ctSky)"/>
+        <g fill="#cfe2ff">
+          <circle cx="88" cy="34" r="1.5"/><circle cx="214" cy="20" r="1.2"/><circle cx="332" cy="44" r="1.4"/>
+          <circle cx="470" cy="24" r="1.2"/><circle cx="596" cy="38" r="1.5"/><circle cx="714" cy="22" r="1.2"/>
+          <circle cx="760" cy="62" r="1.3"/><circle cx="44" cy="74" r="1.2"/>
+        </g>
+        <!-- rigging + spotlight -->
+        <rect x="0" y="0" width="800" height="16" fill="#0a1527"/>
+        <rect x="372" y="12" width="56" height="16" rx="5" fill="#2c466f"/>
+        <g fill="#eaf4ff"><circle cx="386" cy="21" r="3.4"/><circle cx="400" cy="21" r="3.4"/><circle cx="414" cy="21" r="3.4"/></g>
+        <path d="M400 28 L250 300 L550 300 Z" fill="url(#ctSpot)"/>
+        <!-- back curtain folds -->
+        <g opacity=".35" fill="#0d2246">
+          <path d="M60 16 q18 120 0 240 l-44 0 L16 16z"/>
+          <path d="M150 16 q16 130 0 250 l-40 0 q16 -120 0 -250z"/>
+          <path d="M690 16 q-16 130 0 250 l40 0 q-16 -120 0 -250z"/>
+          <path d="M784 16 q-18 120 0 240 l-44 0 L740 16z"/>
+        </g>
+        <!-- floor -->
+        <rect y="300" width="800" height="120" fill="url(#ctFloor)"/>
+        <path d="M0 300 H800" stroke="#3b6b9c" stroke-width="3" opacity=".7"/>
+        <ellipse cx="400" cy="336" rx="190" ry="34" fill="url(#ctPool)"/>
+
+        <!-- dancer: head is about one quarter of standing height -->
+        <g id="ctBody">
+          <ellipse cx="400" cy="336" rx="42" ry="8" fill="#000" opacity=".35"/>
+          <!-- rear arm and legs drawn first for depth -->
+          <path id="ctLegR" d="M409 272 Q416 302 420 330" stroke="#f2c49c" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path id="ctLegL" d="M391 272 Q384 302 380 330" stroke="#f6cda6" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <ellipse id="ctFootR" cx="420" cy="332" rx="11" ry="5.5" fill="#0E5568"/>
+          <ellipse id="ctFootL" cx="380" cy="332" rx="11" ry="5.5" fill="#0E5568"/>
+          <!-- skirt over hips -->
+          <path d="M378 252 q22 9 44 0 l10 26 q-32 11 -64 0z" fill="url(#ctSkirt)"/>
+          <!-- torso -->
+          <path d="M380 212 q20 -8 40 0 q7 26 2 44 q-22 8 -44 0 q-5 -18 2 -44z" fill="url(#ctTop)"/>
+          <path d="M380 212 q20 -8 40 0 l-2 7 q-18 6 -36 0z" fill="#1f93b5" opacity=".8"/>
+          <!-- neck -->
+          <rect x="393" y="194" width="14" height="18" rx="6" fill="#e8b98e"/>
+          <!-- arms -->
+          <path id="ctArmL" d="M382 216 Q366 240 362 266" stroke="#f6cda6" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path id="ctArmR" d="M418 216 Q434 240 438 266" stroke="#f2c49c" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <!-- head -->
+          <circle cx="400" cy="176" r="22" fill="#f6cda6"/>
+          <path d="M378 174 q4 -26 24 -26 q20 0 20 26 q-4 -12 -20 -14 q-16 -2 -24 14z" fill="#2f2015"/>
+          <path d="M420 168 q16 6 14 26 q-2 14 -12 16 q6 -22 -2 -42z" fill="#2f2015"/>
+          <circle cx="392" cy="178" r="2.2" fill="#2d3748"/><circle cx="408" cy="178" r="2.2" fill="#2d3748"/>
+          <path d="M395 188 q5 4 10 0" stroke="#b07a52" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- 8-count pulse strip -->
+        <g>
+          <rect x="112" y="356" width="576" height="42" rx="12" fill="#0a1527" stroke="#2c466f" stroke-width="2"/>
+          <g fill="#6f87ad" font-size="13" font-weight="700" text-anchor="middle" font-family="inherit">
+            <text x="148" y="383">1</text><text x="220" y="383">2</text><text x="292" y="383">3</text><text x="364" y="383">4</text>
+            <text x="436" y="383">5</text><text x="508" y="383">6</text><text x="580" y="383">7</text><text x="652" y="383">8</text>
+          </g>
+          <rect id="ctBar" x="116" y="360" width="68" height="34" rx="9" fill="url(#ctBarG)" opacity="0"/>
+        </g>
+        <text id="ctLabel" x="400" y="54" fill="#dce3ea" font-size="19" font-weight="700" text-anchor="middle" font-family="inherit">Lock a prediction to start the test</text>
+      </svg>
+
+      <div class="ct-read">
+        <div class="ct-tile"><span class="ct-k" id="ctOnBeat">—</span><span class="ct-l">On-beat accuracy</span></div>
+        <div class="ct-tile"><span class="ct-k" id="ctAccents">—</span><span class="ct-l">Accents the eye catches</span></div>
+        <div class="ct-tile"><span class="ct-k" id="ctTests">0 / 3</span><span class="ct-l">Phrasings tested</span></div>
+      </div>
+
+      <div class="ct-fb" aria-live="polite">Lock in a prediction to unlock the three phrasing tests.</div>
+      <div class="ct-done" id="ctDone"></div>
+      <p class="ct-note">Visual pulse only — count out loud yourself: "1-2-3-4, 5-6-7-8." Then stand up and dance your grid phrase for real.</p>
+
+      <script>
+      (function(){
+        var lab=document.getElementById('countlab');
+        if(!lab)return;
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('.ct-fb'),doneEl=$('#ctDone'),bar=$('#ctBar'),label=$('#ctLabel'),
+            body=$('#ctBody'),armL=$('#ctArmL'),armR=$('#ctArmR'),legL=$('#ctLegL'),legR=$('#ctLegR'),
+            footL=$('#ctFootL'),footR=$('#ctFootR'),
+            onBeatEl=$('#ctOnBeat'),accentEl=$('#ctAccents'),testsEl=$('#ctTests');
+        var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pred=null,tested={},busy=false;
+
+        var poses={
+          open:{aL:'M382 216 Q352 198 338 166',aR:'M418 216 Q448 198 462 166',
+                lL:'M391 272 Q374 300 360 330',lR:'M409 272 Q426 300 440 330',fL:[360,332],fR:[440,332]},
+          rest:{aL:'M382 216 Q366 240 362 266',aR:'M418 216 Q434 240 438 266',
+                lL:'M391 272 Q384 302 380 330',lR:'M409 272 Q416 302 420 330',fL:[380,332],fR:[420,332]},
+          reach:{aL:'M382 216 Q370 238 394 252',aR:'M418 216 Q452 220 470 200',
+                lL:'M391 272 Q380 302 368 330',lR:'M409 272 Q422 300 434 330',fL:[368,332],fR:[434,332]},
+          turn:{aL:'M382 216 Q356 226 342 206',aR:'M418 216 Q430 238 406 254',
+                lL:'M391 272 Q396 302 388 330',lR:'M409 272 Q420 298 430 330',fL:[388,332],fR:[430,332]}
+        };
+        function setPose(p,lift){
+          var o=poses[p]||poses.rest;
+          armL.setAttribute('d',o.aL);armR.setAttribute('d',o.aR);
+          legL.setAttribute('d',o.lL);legR.setAttribute('d',o.lR);
+          footL.setAttribute('cx',o.fL[0]);footL.setAttribute('cy',o.fL[1]);
+          footR.setAttribute('cx',o.fR[0]);footR.setAttribute('cy',o.fR[1]);
+          body.setAttribute('transform','translate(0 '+(lift||0).toFixed(1)+')');
+        }
+        setPose('rest',0);
+
+        var cells=[],i;
+        for(i=1;i<=8;i++)cells.push(lab.querySelector('#ctCell'+i));
+        var order=['accent','move','hold'],names={accent:'Accent',move:'Trans',hold:'Hold'},
+            spoken={accent:'accent',move:'transition',hold:'hold'};
+        function paint(){
+          for(var k=0;k<8;k++){
+            var c=cells[k],st=c.getAttribute('data-ct-state');
+            lab.querySelector('#ctLab'+(k+1)).textContent=names[st];
+            c.setAttribute('aria-label','Count '+(k+1)+' — set to '+spoken[st]+'. Press to change.');
+          }
+        }
+        function loadPattern(arr){
+          for(var k=0;k<8;k++)cells[k].setAttribute('data-ct-state',arr[k]);
+          paint();
+        }
+        function readPattern(){
+          var a=[];for(var k=0;k<8;k++)a.push(cells[k].getAttribute('data-ct-state'));return a;
+        }
+        for(i=0;i<8;i++){(function(c){
+          c.addEventListener('click',function(){
+            if(busy)return;
+            var st=c.getAttribute('data-ct-state');
+            c.setAttribute('data-ct-state',order[(order.indexOf(st)+1)%3]);
+            paint();
+          });
+        })(cells[i]);}
+        paint();
+
+        var cases={
+          every:{name:'A · MOVE ON EVERY COUNT',
+            pat:['accent','accent','accent','accent','accent','accent','accent','accent'],
+            onBeat:100,accents:'0 readable',
+            msg:'🌀 <b>A move on every count</b> — your timing is perfect, but every count shouts the same volume. With no quieter counts around them, nothing stands out as an accent, so the phrase reads as one blur of motion. Contrast is what makes an accent visible.'},
+          holds:{name:'B · MOVES ON 1 AND 5 ONLY',
+            pat:['accent','hold','hold','hold','accent','hold','hold','hold'],
+            onBeat:64,accents:'2, but late',
+            msg:'⏳ <b>Long holds with nothing between</b> — during counts 2–4 and 6–8 your body stops tracking the pulse, so you have to guess when 5 comes back around. Accuracy drops and the audience&rsquo;s eye drifts away. Freezes work only if something keeps the beat alive.'},
+          accent:{name:'C · ACCENTS + TRANSITIONS',
+            pat:['accent','move','move','move','accent','move','move','move'],
+            onBeat:97,accents:'2, sharp',
+            msg:'🎯 <b>Accents on 1 and 5, transitions filling 2–4 and 6–8</b> — the big shapes land exactly on the strong counts, and the smaller travelling moves between them keep your body riding the pulse. The phrase gets a shape the eye can follow, and you never lose the beat.'}
+        };
+
+        function unlock(){
+          lab.querySelectorAll('[data-ct-run]').forEach(function(r){r.disabled=false});
+          lab.querySelector('#ctPlayMine').disabled=false;
+        }
+        lab.querySelectorAll('[data-ct-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy)return;
+            lab.querySelectorAll('[data-ct-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');
+            pred=b.getAttribute('data-ct-pred');
+            unlock();
+            fb.className='ct-fb';
+            fb.innerHTML='Prediction locked: <b>'+cases[pred].name+'</b>. Now run all three phrasings and compare the ON-BEAT score — and the accents.';
+            label.textContent='Prediction locked — run the tests';
+          });
+        });
+
+        function lit(idx){
+          for(var k=0;k<8;k++)cells[k].classList.toggle('ct-lit',k===idx);
+        }
+        function clearLit(){for(var k=0;k<8;k++)cells[k].classList.remove('ct-lit')}
+
+        var step=560;
+        function play(pat,title,after){
+          busy=true;
+          lab.querySelectorAll('button').forEach(function(b){b.disabled=true});
+          label.textContent=title;
+          bar.setAttribute('opacity','1');
+          var poseFor=function(st,n){
+            if(st==='accent')return n%2?'open':'turn';
+            if(st==='move')return n%2?'reach':'rest';
+            return 'rest';
+          };
+          function finish(){
+            clearLit();
+            bar.setAttribute('opacity','0');
+            setPose('rest',0);
+            busy=false;
+            lab.querySelectorAll('button').forEach(function(b){b.disabled=false});
+            if(!pred)lab.querySelectorAll('[data-ct-run]').forEach(function(r){r.disabled=true});
+            if(!pred)lab.querySelector('#ctPlayMine').disabled=true;
+            if(after)after();
+          }
+          if(reduce){
+            lit(7);setPose(poseFor(pat[7],8),0);
+            bar.setAttribute('x',116+7*72);
+            finish();return;
+          }
+          var t0=null,total=step*8,last=-1;
+          function frame(t){
+            if(t0===null)t0=t;
+            var e=t-t0,q=Math.min(e/total,1),n=Math.min(Math.floor(e/step),7),ph=(e-n*step)/step;
+            bar.setAttribute('x',(116+n*72).toFixed(1));
+            if(n!==last){
+              last=n;lit(n);
+              setPose(poseFor(pat[n],n+1),0);
+            }
+            var st=pat[n],lift=st==='hold'?0:-6*Math.sin(Math.PI*Math.min(ph*1.6,1));
+            body.setAttribute('transform','translate(0 '+lift.toFixed(1)+')');
+            if(q<1)requestAnimationFrame(frame);else finish();
+          }
+          requestAnimationFrame(frame);
+        }
+
+        lab.querySelectorAll('[data-ct-run]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;
+            var key=b.getAttribute('data-ct-run'),c=cases[key];
+            loadPattern(c.pat);
+            play(c.pat,c.name,function(){
+              tested[key]=true;
+              onBeatEl.textContent=c.onBeat+'%';
+              accentEl.textContent=c.accents;
+              var n=0;for(var k in tested)if(tested.hasOwnProperty(k))n++;
+              testsEl.textContent=n+' / 3';
+              fb.className='ct-fb'+(key==='accent'?' ct-good':'');
+              fb.innerHTML=c.msg;
+              label.textContent=c.name+' — '+c.onBeat+'% on beat';
+              if(n>=3){
+                var right=pred==='accent';
+                doneEl.style.display='block';
+                doneEl.innerHTML=(right
+                  ?'🏅 Your prediction held up under testing! '
+                  :'🔬 You predicted <b>'+cases[pred].name+'</b> — the evidence picked <b>C · accents + transitions</b>. That is how testing works: the data wins. ')+
+                  'Phrase A was 100% on beat but produced 0 readable accents, phrase B produced accents yet fell to 64% on beat, and phrase C held 97% <em>and</em> delivered two sharp accents. A phrase needs loud counts <b>and</b> quiet counts: the accents give the eye something to catch, the transitions keep the body locked to the pulse. Now rebuild the grid your own way, press "Play MY phrase," and take your best 8-count out onto the floor.';
+              }
+            });
+          });
+        });
+
+        lab.querySelector('#ctPlayMine').addEventListener('click',function(){
+          if(busy||!pred)return;
+          var pat=readPattern();
+          play(pat,'MY PHRASE',function(){
+            var acc=0,mv=0,hd=0;
+            for(var k=0;k<8;k++){
+              if(pat[k]==='accent')acc++;else if(pat[k]==='move')mv++;else hd++;
+            }
+            var score=Math.max(40,Math.min(99,100-hd*9-(acc>=6?18:0)));
+            var readable=(acc>=1&&acc<=3&&mv>=2)?acc+', sharp':(acc===0?'0 readable':acc+', blurred');
+            onBeatEl.textContent=score+'%';
+            accentEl.textContent=readable;
+            label.textContent='MY PHRASE — '+score+'% on beat';
+            fb.className='ct-fb';
+            fb.innerHTML='Your phrase: <b>'+acc+'</b> accent'+(acc===1?'':'s')+', <b>'+mv+'</b> transition'+(mv===1?'':'s')+', <b>'+hd+'</b> hold'+(hd===1?'':'s')+'. '+
+              (hd>=4?'That many empty holds drags the pulse away from you — fill some with travelling moves.':
+               acc>=6?'Almost everything is an accent, so nothing reads as one. Trade some for quieter transitions.':
+               'Good balance: a couple of loud counts, the rest keeping the body moving with the beat.');
+          });
+        });
+
+        lab.querySelector('#ctReset').addEventListener('click',function(){
+          if(busy)return;
+          pred=null;tested={};
+          lab.querySelectorAll('[data-ct-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+          lab.querySelectorAll('[data-ct-run]').forEach(function(r){r.disabled=true});
+          lab.querySelector('#ctPlayMine').disabled=true;
+          loadPattern(['accent','move','move','move','accent','move','move','move']);
+          onBeatEl.textContent='—';accentEl.textContent='—';testsEl.textContent='0 / 3';
+          doneEl.style.display='none';doneEl.innerHTML='';
+          fb.className='ct-fb';fb.innerHTML='Lab reset. Lock in a prediction to unlock the three phrasing tests.';
+          label.textContent='Lock a prediction to start the test';
+          setPose('rest',0);bar.setAttribute('opacity','0');clearLit();
+        });
+      })();
+      </script>
+    </div>
+
     <div class="callout co-know">
       <div class="co-head"><span>💡</span>Did You Know?</div>
       <p>Humans are the only species besides parrots and a few other birds that can "keep a beat" — moving in sync with an external rhythm. Scientists call this <em>beat-induction ability</em>. Other primates, including chimpanzees, generally can't do it. It's connected to language and complex social behavior. So when you dance with friends, you're using one of the most uniquely human skills in nature.</p>

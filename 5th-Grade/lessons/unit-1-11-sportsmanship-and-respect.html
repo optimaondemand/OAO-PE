@@ -146,6 +146,321 @@
       </div>
     </div>
 
+    <div class="act" id="ripplelab">
+      <span class="act-tag">🧪 Coach's Lab · The Ripple Effect</span>
+      <h4>Test what one reaction does to the next three possessions</h4>
+      <div class="act-sub"><strong>The moment:</strong> 48–50, under two minutes left. Your teammate blows an easy layup. <strong>Predict first:</strong> which response keeps your team playing their best for the rest of the game? Lock a prediction, then run all three trials and read the evidence.</div>
+      <style>
+        #ripplelab .rp-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #ripplelab .rp-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #ripplelab .rp-btn[aria-pressed="true"]{border-color:#A53E97;background:rgba(165,62,151,.14);color:#6d2064;box-shadow:0 2px 0 #A53E97}
+        #ripplelab .rp-btn.rp-run{border-color:#55C8E8;color:#0E5568}
+        #ripplelab .rp-btn.rp-reset{border-color:#dbe2ee;color:#8691a8;font-weight:600}
+        #ripplelab .rp-btn:disabled{opacity:.45;cursor:default}
+        #ripplelab .rp-lead{font-weight:800;font-size:13px;align-self:center}
+        #ripplelab .rp-stage{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0b1630}
+        #ripplelab .rp-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #ripplelab .rp-fb.rp-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #ripplelab .rp-fb.rp-bad{border-color:#F78F1E;background:rgba(247,143,30,.1)}
+        #ripplelab .rp-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #ripplelab .rp-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#ripplelab *{transition:none!important}}
+      </style>
+      <div class="rp-row" role="group" aria-label="Your prediction">
+        <span class="rp-lead">My prediction →</span>
+        <button class="rp-btn" type="button" data-rp-pred="blame" aria-pressed="false">Call it out</button>
+        <button class="rp-btn" type="button" data-rp-pred="quiet" aria-pressed="false">Say nothing</button>
+        <button class="rp-btn" type="button" data-rp-pred="reset" aria-pressed="false">Reset cue + next play</button>
+      </div>
+      <div class="rp-row" role="group" aria-label="Run a trial">
+        <span class="rp-lead">Run the trial →</span>
+        <button class="rp-btn rp-run" type="button" data-rp-run="blame" disabled>▶ "You had that!"</button>
+        <button class="rp-btn rp-run" type="button" data-rp-run="quiet" disabled>▶ Silence, look away</button>
+        <button class="rp-btn rp-run" type="button" data-rp-run="reset" disabled>▶ "My bad — next play"</button>
+        <button class="rp-btn rp-reset" type="button" id="rpResetBtn">↺ Reset lab</button>
+      </div>
+      <svg class="rp-stage" viewBox="0 0 820 320" role="img" aria-label="A drawn arena side view: a lit scoreboard and two meters on the left, three teammates seated on a bench at mid court, and a hoop on the right wall. Shots arc toward the rim as each trial plays out.">
+        <defs>
+          <linearGradient id="rpSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#070f24"/><stop offset=".65" stop-color="#0E1C42"/><stop offset="1" stop-color="#17305e"/>
+          </linearGradient>
+          <linearGradient id="rpFloor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b9793c"/><stop offset="1" stop-color="#7d4a1f"/>
+          </linearGradient>
+          <linearGradient id="rpPanel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#15264f"/><stop offset="1" stop-color="#0c1736"/>
+          </linearGradient>
+          <linearGradient id="rpEgrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#F78F1E"/><stop offset="1" stop-color="#76C043"/>
+          </linearGradient>
+          <linearGradient id="rpTgrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#A53E97"/><stop offset="1" stop-color="#55C8E8"/>
+          </linearGradient>
+          <radialGradient id="rpBall" cx=".35" cy=".3" r="1">
+            <stop offset="0" stop-color="#ffc98a"/><stop offset=".65" stop-color="#F78F1E"/><stop offset="1" stop-color="#9c5308"/>
+          </radialGradient>
+          <radialGradient id="rpHalo" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#bfe3ff" stop-opacity=".26"/><stop offset="1" stop-color="#bfe3ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="820" height="320" fill="url(#rpSky)"/>
+        <ellipse cx="410" cy="150" rx="420" ry="150" fill="url(#rpHalo)"/>
+        <!-- crowd band -->
+        <path d="M0 126 L0 86 L90 86 L90 100 L180 100 L180 84 L280 84 L280 102 L380 102 L380 86 L500 86 L500 104 L620 104 L620 88 L740 88 L740 104 L820 104 L820 126 Z" fill="#081128"/>
+        <g fill="#2c466f" opacity=".75">
+          <circle cx="36" cy="112" r="4"/><circle cx="70" cy="110" r="4"/><circle cx="118" cy="114" r="4"/>
+          <circle cx="212" cy="110" r="4"/><circle cx="256" cy="113" r="4"/><circle cx="330" cy="114" r="4"/>
+          <circle cx="430" cy="114" r="4"/><circle cx="540" cy="115" r="4"/><circle cx="596" cy="113" r="4"/>
+          <circle cx="672" cy="112" r="4"/><circle cx="724" cy="114" r="4"/><circle cx="784" cy="113" r="4"/>
+        </g>
+        <!-- floor -->
+        <rect y="238" width="820" height="82" fill="url(#rpFloor)"/>
+        <g opacity=".18" stroke="#ffe3c2" stroke-width="1.4">
+          <path d="M0 254 H820"/><path d="M0 276 H820"/><path d="M0 300 H820"/>
+        </g>
+        <path d="M0 238 H820" stroke="#f1c48e" stroke-width="2.5" opacity=".5"/>
+        <!-- scoreboard -->
+        <g>
+          <rect x="26" y="20" width="252" height="86" rx="12" fill="url(#rpPanel)" stroke="#2f4a84" stroke-width="2"/>
+          <text x="152" y="41" fill="#8fa8d6" font-size="11" font-weight="800" letter-spacing="2" text-anchor="middle" font-family="inherit">4TH QUARTER · 1:48</text>
+          <text x="86" y="62" fill="#8fa8d6" font-size="11" font-weight="800" text-anchor="middle" font-family="inherit">HOME</text>
+          <text x="218" y="62" fill="#8fa8d6" font-size="11" font-weight="800" text-anchor="middle" font-family="inherit">AWAY</text>
+          <text id="rpHome" x="86" y="94" fill="#F78F1E" font-size="30" font-weight="700" text-anchor="middle" font-family="inherit">48</text>
+          <text x="152" y="92" fill="#55C8E8" font-size="22" font-weight="700" text-anchor="middle" font-family="inherit">–</text>
+          <text id="rpAway" x="218" y="94" fill="#dce3ea" font-size="30" font-weight="700" text-anchor="middle" font-family="inherit">50</text>
+        </g>
+        <!-- meters -->
+        <g>
+          <text x="26" y="140" fill="#8fa8d6" font-size="11" font-weight="800" letter-spacing="1.5" font-family="inherit">TEAM ENERGY</text>
+          <rect x="26" y="148" width="252" height="16" rx="8" fill="#0a152f" stroke="#2f4a84" stroke-width="1.5"/>
+          <rect id="rpEBar" x="28" y="150" width="155" height="12" rx="6" fill="url(#rpEgrad)"/>
+          <text id="rpEVal" x="278" y="140" fill="#dce3ea" font-size="12" font-weight="700" text-anchor="end" font-family="inherit"></text>
+          <text x="26" y="188" fill="#8fa8d6" font-size="11" font-weight="800" letter-spacing="1.5" font-family="inherit">TRUST IN THE HUDDLE</text>
+          <rect x="26" y="196" width="252" height="16" rx="8" fill="#0a152f" stroke="#2f4a84" stroke-width="1.5"/>
+          <rect id="rpTBar" x="28" y="198" width="176" height="12" rx="6" fill="url(#rpTgrad)"/>
+          <text id="rpTVal" x="278" y="188" fill="#dce3ea" font-size="12" font-weight="700" text-anchor="end" font-family="inherit"></text>
+        </g>
+        <!-- hoop on the right -->
+        <g>
+          <rect x="784" y="96" width="10" height="74" fill="#243b61"/>
+          <rect x="744" y="86" width="12" height="62" rx="3" fill="#e9f1fb" opacity=".92"/>
+          <rect x="756" y="96" width="30" height="8" fill="#243b61"/>
+          <rect x="722" y="104" width="6" height="30" rx="3" fill="#F78F1E"/>
+          <path d="M718 134 l5 20 l6 -20" fill="none" stroke="#e9f1fb" stroke-width="2" opacity=".85"/>
+          <path d="M728 134 l1 20" fill="none" stroke="#e9f1fb" stroke-width="2" opacity=".85"/>
+          <circle id="rpRim" cx="725" cy="134" r="20" fill="none" stroke="#76C043" stroke-width="3" opacity="0"/>
+        </g>
+        <!-- bench -->
+        <g>
+          <rect x="398" y="268" width="316" height="9" rx="4" fill="#3d2a16"/>
+          <rect x="412" y="277" width="8" height="22" fill="#2b1d0f"/>
+          <rect x="692" y="277" width="8" height="22" fill="#2b1d0f"/>
+        </g>
+        <!-- teammates, seated side view facing the court -->
+        <g id="rpP1" transform="translate(432,0)">
+          <ellipse cx="14" cy="301" rx="27" ry="4.5" fill="#000" opacity=".35"/>
+          <path d="M0 260 L27 264" stroke="#30467a" stroke-width="13" stroke-linecap="round"/>
+          <path d="M27 264 L29 292" stroke="#f0bb8c" stroke-width="9" stroke-linecap="round"/>
+          <path d="M22 295 h17 a4 4 0 0 1 0 8 h-19 z" fill="#e9f1fb"/>
+          <path d="M-7 222 q11 -7 22 0 q8 20 6 40 q-16 7 -31 0 q-3 -22 3 -40z" fill="#55C8E8"/>
+          <path d="M-7 222 q11 -7 22 0 l-2 7 q-9 4 -18 0z" fill="#2f9cc0"/>
+          <path d="M9 229 q7 8 10 16" stroke="#55C8E8" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M19 245 q4 7 5 12" stroke="#f0bb8c" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="25" cy="259" r="4.2" fill="#f0bb8c"/>
+          <rect x="5" y="203" width="9" height="18" rx="4" fill="#f0bb8c"/>
+          <circle cx="12" cy="195" r="12.5" fill="#f0bb8c"/>
+          <path d="M0 191 q4 -13 18 -9 q6 2 5 8 q-10 -6 -23 1z" fill="#2c1b11"/>
+          <circle cx="19" cy="194" r="1.9" fill="#2d3748"/>
+        </g>
+        <g id="rpP2" transform="translate(528,0)">
+          <ellipse cx="14" cy="301" rx="27" ry="4.5" fill="#000" opacity=".35"/>
+          <path d="M0 260 L27 264" stroke="#30467a" stroke-width="13" stroke-linecap="round"/>
+          <path d="M27 264 L29 292" stroke="#c98d5c" stroke-width="9" stroke-linecap="round"/>
+          <path d="M22 295 h17 a4 4 0 0 1 0 8 h-19 z" fill="#e9f1fb"/>
+          <path d="M-7 222 q11 -7 22 0 q8 20 6 40 q-16 7 -31 0 q-3 -22 3 -40z" fill="#55C8E8"/>
+          <path d="M-7 222 q11 -7 22 0 l-2 7 q-9 4 -18 0z" fill="#2f9cc0"/>
+          <path d="M9 229 q7 8 10 16" stroke="#55C8E8" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M19 245 q4 7 5 12" stroke="#f0bb8c" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="25" cy="259" r="4.2" fill="#c98d5c"/>
+          <rect x="5" y="203" width="9" height="18" rx="4" fill="#c98d5c"/>
+          <circle cx="12" cy="195" r="12.5" fill="#c98d5c"/>
+          <path d="M-1 193 q2 -15 15 -12 q10 2 8 12 q-11 -7 -23 0z" fill="#1d1109"/>
+          <circle cx="19" cy="194" r="1.9" fill="#2d3748"/>
+        </g>
+        <g id="rpP3" transform="translate(624,0)">
+          <ellipse cx="14" cy="301" rx="27" ry="4.5" fill="#000" opacity=".35"/>
+          <path d="M0 260 L27 264" stroke="#30467a" stroke-width="13" stroke-linecap="round"/>
+          <path d="M27 264 L29 292" stroke="#8a5a34" stroke-width="9" stroke-linecap="round"/>
+          <path d="M22 295 h17 a4 4 0 0 1 0 8 h-19 z" fill="#e9f1fb"/>
+          <path d="M-7 222 q11 -7 22 0 q8 20 6 40 q-16 7 -31 0 q-3 -22 3 -40z" fill="#A53E97"/>
+          <path d="M-7 222 q11 -7 22 0 l-2 7 q-9 4 -18 0z" fill="#7e2b73"/>
+          <path d="M9 229 q7 8 10 16" stroke="#A53E97" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M19 245 q4 7 5 12" stroke="#f0bb8c" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="25" cy="259" r="4.2" fill="#8a5a34"/>
+          <rect x="5" y="203" width="9" height="18" rx="4" fill="#8a5a34"/>
+          <circle cx="12" cy="195" r="12.5" fill="#8a5a34"/>
+          <path d="M-1 192 q3 -14 16 -11 q9 3 7 12 q-11 -8 -23 -1z" fill="#241408"/>
+          <circle cx="19" cy="194" r="1.9" fill="#2d3748"/>
+        </g>
+        <!-- the player who missed, standing at the left of the bench, side view -->
+        <g id="rpMisser" transform="translate(330,0)">
+          <ellipse cx="6" cy="303" rx="24" ry="4.5" fill="#000" opacity=".35"/>
+          <path d="M2 252 L10 276" stroke="#30467a" stroke-width="13" stroke-linecap="round"/>
+          <path d="M10 276 L12 296" stroke="#e0a874" stroke-width="9" stroke-linecap="round"/>
+          <path d="M5 298 h16 a4 4 0 0 1 0 8 h-18 z" fill="#e9f1fb"/>
+          <path d="M-5 208 q11 -7 21 0 q7 24 4 46 q-15 6 -29 0 q-2 -24 4 -46z" fill="#A53E97"/>
+          <path d="M-5 208 q11 -7 21 0 l-2 7 q-9 4 -17 0z" fill="#7e2b73"/>
+          <path id="rpArm" d="M10 216 q13 14 12 30" stroke="#A53E97" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <circle id="rpHand" cx="22" cy="246" r="4.4" fill="#e0a874"/>
+          <rect x="4" y="189" width="9" height="18" rx="4" fill="#e0a874"/>
+          <circle cx="11" cy="181" r="12.5" fill="#e0a874"/>
+          <path d="M-1 178 q3 -14 17 -10 q7 2 5 9 q-11 -7 -22 1z" fill="#2c1b11"/>
+          <circle cx="18" cy="180" r="1.9" fill="#2d3748"/>
+        </g>
+        <circle id="rpBallC" cx="372" cy="250" r="11" fill="url(#rpBall)" stroke="#7d4109" stroke-width="1.2"/>
+        <path id="rpTrace" d="" fill="none" stroke="#55C8E8" stroke-width="2.2" stroke-dasharray="5 6" opacity="0"/>
+        <text id="rpCap" x="410" y="36" fill="#dce3ea" font-size="17" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+        <text id="rpSub" x="540" y="58" fill="#8fa8d6" font-size="13" font-weight="600" text-anchor="middle" font-family="inherit"></text>
+      </svg>
+      <div class="rp-fb" id="rpFb" aria-live="polite">Lock in a prediction to unlock the three trials.</div>
+      <div class="rp-done" id="rpDone"></div>
+      <p class="rp-note">A drawn model of real team dynamics — the numbers are a simulation, but the pattern is what coaches and sport psychologists actually measure.</p>
+      <script>
+      (function(){
+        var lab=document.getElementById('ripplelab');
+        var $=function(s){return lab.querySelector(s)};
+        var fb=$('#rpFb'),doneEl=$('#rpDone'),cap=$('#rpCap'),sub=$('#rpSub'),
+            eBar=$('#rpEBar'),tBar=$('#rpTBar'),eVal=$('#rpEVal'),tVal=$('#rpTVal'),
+            home=$('#rpHome'),ball=$('#rpBallC'),trace=$('#rpTrace'),rim=$('#rpRim'),
+            P=[$('#rpP1'),$('#rpP2'),$('#rpP3')],misser=$('#rpMisser');
+        var BASE=[432,528,624],MX=330,MAXW=248,E0=62,T0=70;
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pred=null,tried={},busy=false;
+        var cases={
+          blame:{
+            name:'"You had that!"', tone:'bad',
+            plays:[
+              {t:'Possession 1 — No. 7 is open at the elbow… and passes it back.',reach:.45,make:false,e:46,tr:44,slump:[1,0,0],mis:true},
+              {t:'Possession 2 — No. 4 hesitates, then forces a bad pass.',reach:.35,make:false,e:36,tr:32,slump:[1,1,0],mis:true},
+              {t:'Possession 3 — Nobody wants the last shot. Rushed, short.',reach:.72,make:false,e:28,tr:22,slump:[1,1,1],mis:true}
+            ],
+            msg:'📉 <b>Blame drops the floor out.</b> Once a mistake gets called out in front of everybody, the rest of the team starts playing <i>not to be blamed next</i>. Watch the trust meter: two more players stopped taking open shots. A team that is afraid to make mistakes takes fewer shots, and fewer shots means fewer points. Final: you lose by two.'
+          },
+          quiet:{
+            name:'Silence, look away', tone:'bad',
+            plays:[
+              {t:'Possession 1 — Same play, same shooters. One falls.',reach:1,make:true,e:60,tr:62,slump:[0,0,0]},
+              {t:'Possession 2 — The misser drifts to the corner and never calls for it.',reach:.8,make:false,e:56,tr:50,slump:[0,0,0],mis:true},
+              {t:'Possession 3 — Four players in the action instead of five.',reach:.85,make:false,e:52,tr:44,slump:[0,0,0],mis:true}
+            ],
+            msg:'😶 <b>Silence is not neutral — it gets read.</b> The team energy barely moves, but look at trust: the player who missed stops asking for the ball. In a close game your teammate&rsquo;s brain fills the silence with the worst guess (&ldquo;they&rsquo;re mad at me&rdquo;). You end up playing four-on-five. Final: tied, and you needed a win.'
+          },
+          reset:{
+            name:'"My bad — next play"', tone:'good',
+            plays:[
+              {t:'Possession 1 — A quick tap on the shoulder. Heads come up.',reach:1,make:true,e:74,tr:80,slump:[0,0,0]},
+              {t:'Possession 2 — The misser calls for it in the post — and finishes.',reach:1,make:true,e:84,tr:90,slump:[0,0,0]},
+              {t:'Possession 3 — Five players hunting the best shot, not hiding.',reach:1,make:true,e:92,tr:94,slump:[0,0,0]}
+            ],
+            msg:'🏀 <b>A short reset cue moves attention forward.</b> Naming the next play (not the last one) gives the brain something to do with the adrenaline, so composure comes back fast. Trust climbs, the misser asks for the ball again, and the team takes <i>more</i> shots in the final two minutes. More attempts, more points. Final: you win by four.'
+          }
+        };
+        function lerp(a,b,q){return a+(b-a)*q}
+        function setMeters(e,t){
+          eBar.setAttribute('width',Math.max(4,MAXW*e/100).toFixed(1));
+          tBar.setAttribute('width',Math.max(4,MAXW*t/100).toFixed(1));
+          eVal.textContent=Math.round(e)+'%';tVal.textContent=Math.round(t)+'%';
+        }
+        function setPose(slump,mis){
+          for(var i=0;i<3;i++){
+            P[i].setAttribute('transform','translate('+BASE[i]+','+(slump&&slump[i]?5:0)+')');
+          }
+          misser.setAttribute('transform','translate('+MX+','+(mis?6:0)+')');
+        }
+        function arcPt(reach,q){
+          var x0=372,y0=250,x1=lerp(372,725,reach),y1=lerp(250,134,reach);
+          return{x:lerp(x0,x1,q),y:lerp(y0,y1,q)-110*reach*Math.sin(Math.PI*q)};
+        }
+        function drawTrace(reach){
+          var d='M 372 250';
+          for(var i=1;i<=22;i++){var p=arcPt(reach,i/22);d+=' L '+p.x.toFixed(1)+' '+p.y.toFixed(1)}
+          trace.setAttribute('d',d);trace.setAttribute('opacity','.75');
+        }
+        function resetScene(){
+          setMeters(E0,T0);setPose(null);home.textContent='48';
+          ball.setAttribute('cx',372);ball.setAttribute('cy',250);
+          trace.setAttribute('opacity','0');rim.setAttribute('opacity','0');
+          cap.textContent='';sub.textContent='';
+        }
+        function finish(key){
+          var c=cases[key];
+          tried[key]=true;
+          fb.innerHTML=c.msg;
+          fb.className='rp-fb '+(c.tone==='good'?'rp-good':'rp-bad');
+          if(tried.blame&&tried.quiet&&tried.reset){
+            var right=pred==='reset';
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right
+              ?'🏅 Your prediction held up under test. '
+              :'🔬 You predicted <b>'+cases[pred].name+'</b> — the trials pointed to the <b>reset cue</b>. That is what evidence is for.')+
+              ' All three trials say the same thing: the response is not about being nice, it is about how many good shots your team takes next. Blame and silence both shrink the number of players willing to try. A three-second reset cue keeps all five in the game. Use it in your next PE game, then write what happened in the Mission Log.';
+          }
+          busy=false;
+        }
+        function run(key){
+          if(busy||!pred)return;busy=true;
+          var c=cases[key],score=48,e=E0,t=T0,i=0;
+          resetScene();cap.textContent=c.name;
+          function play(){
+            if(i>=c.plays.length){finish(key);return}
+            var p=c.plays[i],e0=e,t0=t;
+            sub.textContent=p.t;
+            trace.setAttribute('opacity','0');rim.setAttribute('opacity','0');
+            function land(){
+              drawTrace(p.reach);
+              if(p.make){score+=2;home.textContent=String(score);rim.setAttribute('opacity','1')}
+              setPose(p.slump,p.mis);e=p.e;t=p.tr;setMeters(e,t);
+              i++;
+              if(reduce)play();else setTimeout(play,620);
+            }
+            if(reduce){
+              var q=arcPt(p.reach,1);ball.setAttribute('cx',q.x.toFixed(1));ball.setAttribute('cy',q.y.toFixed(1));
+              land();return;
+            }
+            var t0ms=null,dur=820;
+            requestAnimationFrame(function step(ts){
+              if(t0ms===null)t0ms=ts;
+              var q=Math.min((ts-t0ms)/dur,1),pt=arcPt(p.reach,q);
+              ball.setAttribute('cx',pt.x.toFixed(1));ball.setAttribute('cy',pt.y.toFixed(1));
+              setMeters(lerp(e0,p.e,q),lerp(t0,p.tr,q));
+              if(q<1)requestAnimationFrame(step);else land();
+            });
+          }
+          play();
+        }
+        lab.querySelectorAll('[data-rp-pred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            lab.querySelectorAll('[data-rp-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');pred=b.getAttribute('data-rp-pred');
+            lab.querySelectorAll('[data-rp-run]').forEach(function(r){r.disabled=false});
+            fb.className='rp-fb';
+            fb.innerHTML='Prediction locked: <b>'+cases[pred].name+'</b>. Now run all three trials and watch the energy and trust meters.';
+          });
+        });
+        lab.querySelectorAll('[data-rp-run]').forEach(function(b){
+          b.addEventListener('click',function(){run(b.getAttribute('data-rp-run'))});
+        });
+        $('#rpResetBtn').addEventListener('click',function(){
+          if(busy)return;
+          pred=null;tried={};
+          lab.querySelectorAll('[data-rp-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+          lab.querySelectorAll('[data-rp-run]').forEach(function(r){r.disabled=true});
+          doneEl.style.display='none';doneEl.innerHTML='';
+          fb.className='rp-fb';fb.textContent='Lab reset. Lock in a prediction to unlock the three trials.';
+          resetScene();
+        });
+        resetScene();
+      })();
+      </script>
+    </div>
+
     <div class="callout co-science">
       <div class="co-head"><span>🧪</span>Sport Science</div>
       <p>When you lose a close game, the same brain regions activate as when you experience <em>physical pain</em>. That's why a tough loss can feel almost like getting hurt. Scientists who study athletes say the ability to stay composed after a loss — to "lose the right way" — is one of the strongest predictors of long-term success. The athletes who can regulate their emotions improve faster than those who can't.</p>

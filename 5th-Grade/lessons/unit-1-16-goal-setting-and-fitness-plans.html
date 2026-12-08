@@ -187,6 +187,306 @@
       <div class="co-head"><span>💡</span>Did You Know?</div>
       <p>NFL teams plan their seasons years in advance, using something called <em>periodization</em> — alternating phases of building strength, building speed, building endurance, and recovering. Pro athletes don't try to be at peak fitness all year; they peak for the games that matter. Your fitness plan should do the same: train hard, but build in rest days. Recovery is part of the plan, not the absence of one.</p>
     </div>
+
+    <div class="act" id="planlab">
+      <span class="act-tag">🧪 Coach's Lab · 8-Week Plan Simulator</span>
+      <h4>Three plans. One goal. Only one of them gets there.</h4>
+      <div class="act-sub"><strong>The goal:</strong> run your mile <strong>two minutes faster</strong> — from 11:00 down to 9:00 — in eight weeks. <strong>Predict first:</strong> which plan reaches it? Lock your prediction, then run all three and watch the fitness line and the fatigue line fight it out.</div>
+      <style>
+        #planlab .pl-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+        #planlab .pl-btn{font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;border:1.5px solid #dbe2ee;background:#fff;color:#37415a;border-radius:12px;padding:9px 14px;transition:all .15s}
+        #planlab .pl-btn[aria-pressed="true"]{border-color:#76C043;background:rgba(118,192,67,.16);color:#2f5d17;box-shadow:0 2px 0 #76C043}
+        #planlab .pl-btn.pl-run{border-color:#55C8E8;color:#0E5568}
+        #planlab .pl-btn.pl-run.pl-ran{border-color:#C7922C;color:#7a5a12;background:rgba(199,146,44,.1)}
+        #planlab .pl-btn:disabled{opacity:.45;cursor:default}
+        #planlab .pl-stage{display:block;width:100%;height:auto;border-radius:14px;margin-top:10px;background:#0d1b33}
+        #planlab .pl-fb{min-height:44px;margin-top:10px;padding:10px 13px;border-radius:12px;border:1.5px dashed #c5cede;background:#f8fafd;color:#37415a;font-size:14px;line-height:1.5}
+        #planlab .pl-fb.pl-good{border-color:#76C043;background:rgba(118,192,67,.1)}
+        #planlab .pl-done{display:none;margin-top:10px;padding:11px 13px;border-radius:12px;border:2px solid #76C043;background:rgba(118,192,67,.12);color:#2f5d17;font-weight:700;font-size:14px;line-height:1.5}
+        #planlab .pl-note{font-size:12px;color:#8691a8;margin-top:8px}
+        @media (prefers-reduced-motion: reduce){#planlab *{transition:none!important}}
+      </style>
+      <div class="pl-row" role="group" aria-label="Your prediction">
+        <span style="font-weight:800;font-size:13px;align-self:center">My prediction →</span>
+        <button class="pl-btn" data-plpred="allout" aria-pressed="false">A · All-out every session</button>
+        <button class="pl-btn" data-plpred="flat" aria-pressed="false">B · Same easy session, no change</button>
+        <button class="pl-btn" data-plpred="progressive" aria-pressed="false">C · Progressive + recovery week</button>
+      </div>
+      <div class="pl-row" role="group" aria-label="Run an eight-week trial">
+        <span style="font-weight:800;font-size:13px;align-self:center">Run 8 weeks →</span>
+        <button class="pl-btn pl-run" data-plrun="allout" disabled>▶ Plan A</button>
+        <button class="pl-btn pl-run" data-plrun="flat" disabled>▶ Plan B</button>
+        <button class="pl-btn pl-run" data-plrun="progressive" disabled>▶ Plan C</button>
+        <button class="pl-btn" id="plReset" disabled>↺ Clear chart</button>
+      </div>
+      <svg class="pl-stage" viewBox="0 0 800 360" role="img" aria-label="A drawn dusk running-track scene with an eight-week chart: a green fitness line and an orange fatigue line climb across the weeks, a row of weekly adherence dots sits underneath, and a runner silhouette finishes a week-8 time trial on the right.">
+        <defs>
+          <linearGradient id="plSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0E1C42"/><stop offset=".62" stop-color="#17345c"/><stop offset="1" stop-color="#0E5568"/>
+          </linearGradient>
+          <linearGradient id="plPanel" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".09"/><stop offset="1" stop-color="#ffffff" stop-opacity=".02"/>
+          </linearGradient>
+          <linearGradient id="plFitG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#76C043"/><stop offset="1" stop-color="#a7e46b"/>
+          </linearGradient>
+          <linearGradient id="plFatG" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#F78F1E"/><stop offset="1" stop-color="#ff6a6a"/>
+          </linearGradient>
+          <radialGradient id="plSun" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#F78F1E" stop-opacity=".34"/><stop offset="1" stop-color="#F78F1E" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="plTrack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b4512f"/><stop offset="1" stop-color="#7d3420"/>
+          </linearGradient>
+          <linearGradient id="plBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1222"/><stop offset="1" stop-color="#15213b"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="360" fill="url(#plSky)"/>
+        <circle cx="690" cy="92" r="150" fill="url(#plSun)"/>
+        <g fill="#cfe2ff" opacity=".8">
+          <circle cx="70" cy="26" r="1.5"/><circle cx="188" cy="18" r="1.1"/><circle cx="300" cy="34" r="1.4"/>
+          <circle cx="418" cy="16" r="1.1"/><circle cx="534" cy="30" r="1.5"/><circle cx="742" cy="22" r="1.2"/>
+        </g>
+        <!-- chart panel -->
+        <rect x="56" y="36" width="560" height="248" rx="16" fill="url(#plPanel)" stroke="#2c466f"/>
+        <g stroke="#ffffff" stroke-opacity=".10">
+          <line x1="76" y1="72" x2="600" y2="72"/><line x1="76" y1="124" x2="600" y2="124"/>
+          <line x1="76" y1="176" x2="600" y2="176"/><line x1="76" y1="228" x2="600" y2="228"/>
+        </g>
+        <line x1="76" y1="264" x2="600" y2="264" stroke="#7d8db0" stroke-width="2"/>
+        <line x1="76" y1="56" x2="76" y2="264" stroke="#7d8db0" stroke-width="2"/>
+        <text x="66" y="62" fill="#9fb2d4" font-size="10" text-anchor="end" font-family="inherit">high</text>
+        <text x="66" y="266" fill="#9fb2d4" font-size="10" text-anchor="end" font-family="inherit">low</text>
+        <g id="plWeekLabels" fill="#9fb2d4" font-size="10.5" text-anchor="middle" font-family="inherit"></g>
+        <text x="338" y="300" fill="#7d8db0" font-size="10.5" text-anchor="middle" font-family="inherit">WEEKLY ADHERENCE — how many planned sessions actually got done</text>
+        <g id="plAdh"></g>
+        <polyline id="plFit" points="" fill="none" stroke="url(#plFitG)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline id="plFat" points="" fill="none" stroke="url(#plFatG)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="8 6"/>
+        <circle id="plFitHead" cx="76" cy="264" r="5.5" fill="#d7f5b4" opacity="0"/>
+        <circle id="plFatHead" cx="76" cy="264" r="5.5" fill="#ffd0a3" opacity="0"/>
+        <!-- legend -->
+        <g font-family="inherit" font-size="12" font-weight="700">
+          <line x1="330" y1="50" x2="360" y2="50" stroke="#76C043" stroke-width="4" stroke-linecap="round"/>
+          <text x="366" y="54" fill="#d7f5b4">FITNESS</text>
+          <line x1="452" y1="50" x2="482" y2="50" stroke="#F78F1E" stroke-width="4" stroke-dasharray="7 5" stroke-linecap="round"/>
+          <text x="488" y="54" fill="#ffd0a3">FATIGUE</text>
+        </g>
+        <text id="plTitle" x="76" y="54" fill="#eaf4ff" font-size="15" font-weight="700" font-family="inherit">Pick a plan and run it</text>
+        <!-- time-trial lane on the right -->
+        <rect x="628" y="36" width="144" height="248" rx="16" fill="url(#plPanel)" stroke="#2c466f"/>
+        <text x="700" y="60" fill="#9fb2d4" font-size="11" font-weight="700" text-anchor="middle" font-family="inherit">WEEK 8 TIME TRIAL</text>
+        <rect x="644" y="238" width="112" height="30" rx="6" fill="url(#plTrack)"/>
+        <g stroke="#ffffff" stroke-opacity=".35" stroke-width="2">
+          <line x1="672" y1="238" x2="672" y2="268"/><line x1="700" y1="238" x2="700" y2="268"/><line x1="728" y1="238" x2="728" y2="268"/>
+        </g>
+        <text id="plClock" x="700" y="98" fill="#55C8E8" font-size="30" font-weight="700" text-anchor="middle" font-family="inherit">—:—</text>
+        <text id="plVerdict" x="700" y="120" fill="#9fb2d4" font-size="11.5" font-weight="700" text-anchor="middle" font-family="inherit">goal: 9:00</text>
+        <!-- runner silhouette, side view: total height ~104px, head r 10 (head ≈ 1/5 of height) -->
+        <g id="plRunner" transform="translate(690 240)">
+          <ellipse cx="0" cy="22" rx="24" ry="5" fill="#000" opacity=".35"/>
+          <!-- rear arm -->
+          <path d="M-4 -62 q-16 8 -18 24" stroke="#0b1222" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <!-- rear leg -->
+          <path d="M-2 -34 q-16 8 -20 24 q-1 8 4 12" stroke="#0b1222" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <!-- torso -->
+          <path d="M-9 -70 q10 -6 20 0 q6 18 2 36 q-13 5 -24 0 q-4 -18 2 -36z" fill="url(#plBody)"/>
+          <!-- front leg: thigh from hip, shin from knee, foot on track -->
+          <path d="M5 -34 q14 10 14 26 q0 10 -4 16" stroke="#15213b" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M15 20 h11" stroke="#55C8E8" stroke-width="5" stroke-linecap="round"/>
+          <!-- front arm: upper arm from shoulder, forearm from elbow -->
+          <path d="M8 -64 q16 6 18 20" stroke="#15213b" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+          <!-- neck -->
+          <rect x="-3.5" y="-80" width="8" height="11" rx="3.5" fill="#15213b"/>
+          <!-- head, r=10 on a ~104px figure -->
+          <circle cx="2" cy="-89" r="10" fill="#15213b"/>
+          <path d="M-8 -92 q8 -10 20 -5 q1 -8 -9 -9 q-13 -1 -12 9 q0 3 1 5z" fill="#0b1222"/>
+        </g>
+        <g id="plBanner" opacity="0">
+          <rect x="632" y="146" width="136" height="74" rx="10" fill="#0E1C42" stroke="#C7922C" stroke-width="2"/>
+          <text id="plBan1" x="700" y="172" fill="#C7922C" font-size="13" font-weight="700" text-anchor="middle" font-family="inherit"></text>
+          <text id="plBan2" x="700" y="192" fill="#eaf4ff" font-size="11" text-anchor="middle" font-family="inherit"></text>
+          <text id="plBan3" x="700" y="208" fill="#9fb2d4" font-size="11" text-anchor="middle" font-family="inherit"></text>
+        </g>
+      </svg>
+      <div class="pl-fb" id="plFb" aria-live="polite">Lock in a prediction to unlock the three 8-week trials.</div>
+      <div class="pl-done" id="plDone"></div>
+      <p class="pl-note">The weekly numbers, adherence percentages and mile times in this simulator are <strong>invented teaching values</strong> — a simplified model, not measured data. Real training responses differ from athlete to athlete; the <em>pattern</em> (overload, then recovery) is the real sport science.</p>
+      <script>
+      (function(){
+        var lab=document.getElementById('planlab');
+        if(!lab)return;
+        var $=function(s){return lab.querySelector(s)};
+        var SVGNS='http://www.w3.org/2000/svg';
+        var pred=null,busy=false,ran={};
+        var fb=$('#plFb'),doneEl=$('#plDone'),fitLine=$('#plFit'),fatLine=$('#plFat'),
+            fitHead=$('#plFitHead'),fatHead=$('#plFatHead'),title=$('#plTitle'),
+            clock=$('#plClock'),verdict=$('#plVerdict'),adhG=$('#plAdh'),weekG=$('#plWeekLabels'),
+            runner=$('#plRunner'),banner=$('#plBanner'),ban1=$('#plBan1'),ban2=$('#plBan2'),ban3=$('#plBan3'),
+            resetBtn=$('#plReset');
+        var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var X0=76,X1=600,YT=56,YB=264;
+        function px(w){return X0+(X1-X0)*(w/8)}
+        function py(v){return YB-(YB-YT)*(v/100)}
+
+        var cases={
+          allout:{
+            name:'PLAN A — all-out every session',
+            fit:[18,34,46,52,50,46,42,39,36],
+            fat:[8,34,54,70,80,86,90,92,94],
+            adh:[100,95,80,55,35,25,20,15,15],
+            time:'10:34',goal:false,
+            ban:['MISSED','11:00 → 10:34','fatigue buried the gains'],
+            msg:'🔥 <b>Plan A — all-out from week 1.</b> Fitness jumped fast for about three weeks, but look at the orange line: fatigue climbed <b>faster than fitness and never drained</b>. By week 4 adherence collapsed (55% → 25%) because sessions hurt, and sore, skipped weeks can’t build anything. Week 8 mile: <b>10:34</b> — 26 seconds better, not two minutes.'
+          },
+          flat:{
+            name:'PLAN B — same easy session, every week',
+            fit:[18,22,25,26,26,26,26,26,26],
+            fat:[8,13,15,15,15,15,15,15,15],
+            adh:[100,95,95,90,90,90,90,90,90],
+            time:'10:41',goal:false,
+            ban:['MISSED','11:00 → 10:41','nothing to adapt to'],
+            msg:'😴 <b>Plan B — no progression.</b> Adherence stayed high and fatigue stayed low, so nothing broke — but the green line <b>flattens after week 3</b>. Your body only adapts to work that is a little harder than what it already handles. Repeat the same easy session and you give it nothing new to answer. Week 8 mile: <b>10:41</b>.'
+          },
+          progressive:{
+            name:'PLAN C — progressive overload + recovery week',
+            fit:[18,28,36,44,51,57,59,66,73],
+            fat:[8,22,31,40,48,56,28,41,34],
+            adh:[100,95,95,90,90,85,95,90,90],
+            time:'8:58',goal:true,
+            ban:['GOAL MET','11:00 → 8:58','recovery let fitness show'],
+            msg:'🏅 <b>Plan C — progressive overload with a planned recovery week.</b> Each week asked for a little more, so fitness kept climbing. Then watch <b>week 6</b>: the orange fatigue line drops hard while the green fitness line barely dips — fatigue drains fast, fitness fades slowly. That gap is where performance lives. Adherence never fell below 85%. Week 8 mile: <b>8:58</b> — goal met.'
+          }
+        };
+
+        // week labels + adherence dot slots
+        var dots=[],dotTexts=[];
+        for(var w=0;w<=8;w++){
+          var t=document.createElementNS(SVGNS,'text');
+          t.setAttribute('x',px(w));t.setAttribute('y',282);
+          t.textContent=(w===0?'start':'wk '+w);
+          weekG.appendChild(t);
+          var c=document.createElementNS(SVGNS,'circle');
+          c.setAttribute('cx',px(w));c.setAttribute('cy',318);c.setAttribute('r',9);
+          c.setAttribute('fill','#1c2c4e');c.setAttribute('stroke','#2c466f');
+          adhG.appendChild(c);dots.push(c);
+          var d=document.createElementNS(SVGNS,'text');
+          d.setAttribute('x',px(w));d.setAttribute('y',340);d.setAttribute('fill','#7d8db0');
+          d.setAttribute('font-size','10');d.setAttribute('text-anchor','middle');
+          d.setAttribute('font-family','inherit');d.textContent='';
+          adhG.appendChild(d);dotTexts.push(d);
+        }
+
+        function adhColor(a){return a>=85?'#76C043':a>=50?'#F78F1E':'#e05252'}
+
+        function clearChart(){
+          fitLine.setAttribute('points','');fatLine.setAttribute('points','');
+          fitHead.setAttribute('opacity',0);fatHead.setAttribute('opacity',0);
+          banner.setAttribute('opacity',0);
+          clock.textContent='—:—';verdict.textContent='goal: 9:00';verdict.setAttribute('fill','#9fb2d4');
+          runner.setAttribute('transform','translate(690 240)');
+          title.textContent='Pick a plan and run it';
+          for(var i=0;i<dots.length;i++){
+            dots[i].setAttribute('fill','#1c2c4e');dots[i].setAttribute('stroke','#2c466f');
+            dotTexts[i].textContent='';
+          }
+        }
+
+        function drawTo(c,q){
+          // q is a fractional week position from 0 to 8
+          var fp='',tp='',w;
+          var last=Math.floor(q);
+          for(w=0;w<=last;w++){fp+=px(w)+','+py(c.fit[w])+' ';tp+=px(w)+','+py(c.fat[w])+' ';}
+          var fx=px(last),fy=py(c.fit[last]),tx=px(last),ty=py(c.fat[last]);
+          if(last<8){
+            var r=q-last;
+            fx=px(last)+(px(last+1)-px(last))*r;
+            fy=py(c.fit[last])+(py(c.fit[last+1])-py(c.fit[last]))*r;
+            tx=fx;
+            ty=py(c.fat[last])+(py(c.fat[last+1])-py(c.fat[last]))*r;
+            fp+=fx+','+fy+' ';tp+=tx+','+ty+' ';
+          }
+          fitLine.setAttribute('points',fp);fatLine.setAttribute('points',tp);
+          fitHead.setAttribute('cx',fx);fitHead.setAttribute('cy',fy);fitHead.setAttribute('opacity',1);
+          fatHead.setAttribute('cx',tx);fatHead.setAttribute('cy',ty);fatHead.setAttribute('opacity',1);
+          for(var i=0;i<=last;i++){
+            if(dotTexts[i].textContent==='')
+              {dots[i].setAttribute('fill',adhColor(c.adh[i]));dots[i].setAttribute('stroke',adhColor(c.adh[i]));
+               dotTexts[i].textContent=c.adh[i]+'%';dotTexts[i].setAttribute('fill',adhColor(c.adh[i]));}
+          }
+        }
+
+        function finish(key){
+          var c=cases[key];
+          drawTo(c,8);
+          clock.textContent=c.time;
+          clock.setAttribute('fill',c.goal?'#76C043':'#F78F1E');
+          verdict.textContent=c.goal?'goal 9:00 — BEATEN':'goal 9:00 — missed';
+          verdict.setAttribute('fill',c.goal?'#a7e46b':'#ffd0a3');
+          ban1.textContent=c.ban[0];ban2.textContent=c.ban[1];ban3.textContent=c.ban[2];
+          banner.setAttribute('opacity',1);
+          fb.innerHTML=c.msg;
+          fb.className='pl-fb'+(c.goal?' pl-good':'');
+          ran[key]=true;
+          var btn=lab.querySelector('[data-plrun="'+key+'"]');
+          if(btn)btn.classList.add('pl-ran');
+          resetBtn.disabled=false;
+          if(ran.allout&&ran.flat&&ran.progressive&&doneEl.style.display!=='block'){
+            var right=pred==='progressive';
+            doneEl.style.display='block';
+            doneEl.innerHTML=(right
+              ? '🏅 Your prediction was right — <b>Plan C</b> is the only one that reaches 9:00.'
+              : '🔬 You predicted <b>'+(pred==='allout'?'Plan A':'Plan B')+'</b>; the evidence picked <b>Plan C</b>. That is what a trial is for — the test beats the hunch.')+
+              ' Three results, three reasons: <b>A</b> stacked fatigue faster than fitness until adherence collapsed, <b>B</b> gave the body nothing new to adapt to so the line flattened, and <b>C</b> added a little each week and then let a recovery week drain fatigue while fitness stayed high. That is periodization — and it is exactly how you should write the schedule and the rest days in your own Mission Log plan below.';
+          }
+          busy=false;
+        }
+
+        lab.querySelectorAll('[data-plpred]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy)return;
+            lab.querySelectorAll('[data-plpred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+            b.setAttribute('aria-pressed','true');
+            pred=b.getAttribute('data-plpred');
+            lab.querySelectorAll('[data-plrun]').forEach(function(r){r.disabled=false});
+            var nm={allout:'Plan A (all-out)',flat:'Plan B (no progression)',progressive:'Plan C (progressive + recovery)'};
+            fb.className='pl-fb';
+            fb.innerHTML='Prediction locked: <b>'+nm[pred]+'</b>. Now run all three 8-week trials and let the evidence answer.';
+          });
+        });
+
+        lab.querySelectorAll('[data-plrun]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(busy||!pred)return;
+            busy=true;
+            var key=b.getAttribute('data-plrun'),c=cases[key];
+            clearChart();
+            title.textContent=c.name;
+            fb.className='pl-fb';
+            fb.innerHTML='Running <b>'+c.name+'</b> — watch the two lines…';
+            if(reduce){runner.setAttribute('transform','translate(748 240)');finish(key);return;}
+            var t0=null,ms=3600;
+            requestAnimationFrame(function step(t){
+              if(t0===null)t0=t;
+              var q=Math.min((t-t0)/ms,1);
+              drawTo(c,q*8);
+              runner.setAttribute('transform','translate('+(690+58*q).toFixed(1)+' 240)');
+              if(q<1)requestAnimationFrame(step);else finish(key);
+            });
+          });
+        });
+
+        resetBtn.addEventListener('click',function(){
+          if(busy)return;
+          clearChart();
+          fb.className='pl-fb';
+          fb.innerHTML='Chart cleared. Run another plan — your prediction and your finished trials are still counted.';
+        });
+      })();
+      </script>
+    </div>
   </section>
 
   <!-- OBJ 4 — TRACK -->
