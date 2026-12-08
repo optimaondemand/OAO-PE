@@ -125,5 +125,218 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Balance Beam Lab (self-contained) ═══ -->
+<style>
+  #beamlab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #beamlab .bb-card{background:#fff;border:3px solid #0E1C42;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(14,28,66,.15)}
+  #beamlab .bb-tag{display:inline-block;background:#A53E97;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #beamlab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #beamlab .bb-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 14px}
+  #beamlab .bb-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  #beamlab .bb-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin-top:6px}
+  #beamlab .bb-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s}
+  #beamlab .bb-pick[aria-pressed="true"]{border-color:#A53E97;background:#fbeefa;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #beamlab .bb-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#4e9420);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #2f5e12;transition:transform .1s}
+  #beamlab .bb-go:active{transform:translateY(3px)}
+  #beamlab .bb-go:disabled{opacity:.5;cursor:default}
+  #beamlab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #beamlab .bb-meterwrap{display:flex;align-items:center;gap:10px;margin-top:12px}
+  #beamlab .bb-mlbl{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;color:#0E1C42;white-space:nowrap}
+  #beamlab .bb-meter{flex:1;height:18px;background:#edf2f7;border:2px solid #cbd5e0;border-radius:999px;overflow:hidden}
+  #beamlab .bb-fill{height:100%;width:0%;background:#76C043;border-radius:999px;transition:background .3s}
+  #beamlab .bb-time{font-weight:800;font-size:14px;color:#0E1C42;min-width:86px;text-align:right}
+  #beamlab .bb-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #beamlab .bb-fb.good{background:#f3fbec;border-color:#76C043}
+  #beamlab .bb-done{display:none;margin-top:12px;background:#fbeefa;border:2.5px solid #A53E97;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #beamlab .bb-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#beamlab *{transition:none!important}}
+</style>
+<section id="beamlab" aria-label="Balance Beam Lab">
+  <div class="bb-card">
+    <span class="bb-tag">⚖️ Bonus Lab · Hold Steady!</span>
+    <h2>Balance Beam Lab</h2>
+    <p class="bb-sub"><strong>Before you watch:</strong> set up how Benny stands on the low beam. Pick his <strong>arms</strong>, pick his <strong>eyes</strong>, then <strong>predict</strong> — steady or wobbly? Tap <strong>TRY IT!</strong> and watch the wobble meter. Find the rock-steady setup, and try at least 3 different setups to finish the lab.</p>
+    <div class="bb-row" role="group" aria-label="Arms">
+      <span class="bb-lbl">1 · Arms?</span>
+      <button class="bb-pick" data-arms="wide" aria-pressed="false">🙆 Out wide</button>
+      <button class="bb-pick" data-arms="crossed" aria-pressed="false">🙅 Crossed</button>
+      <button class="bb-pick" data-arms="down" aria-pressed="false">🧍 Hanging down</button>
+    </div>
+    <div class="bb-row" role="group" aria-label="Eyes">
+      <span class="bb-lbl">2 · Eyes?</span>
+      <button class="bb-pick" data-eyes="spot" aria-pressed="false">🎯 On one still spot</button>
+      <button class="bb-pick" data-eyes="around" aria-pressed="false">👀 Looking around</button>
+      <button class="bb-pick" data-eyes="closed" aria-pressed="false">😌 Closed</button>
+    </div>
+    <div class="bb-row" role="group" aria-label="Your prediction">
+      <span class="bb-lbl">3 · Your prediction?</span>
+      <button class="bb-pick" data-pred="steady" aria-pressed="false">🪨 Rock steady</button>
+      <button class="bb-pick" data-pred="wobbly" aria-pressed="false">〰️ Wobbly</button>
+    </div>
+    <button class="bb-go" id="bbGo" disabled>TRY IT! ⚖️</button>
+    <svg viewBox="0 0 800 420" role="img" aria-label="A drawn gym with a low balance beam and a kid named Benny balancing on one foot">
+      <defs>
+        <linearGradient id="bbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff3fb"/><stop offset="1" stop-color="#b7e4f5"/></linearGradient>
+        <linearGradient id="bbFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c58e"/><stop offset="1" stop-color="#cfa362"/></linearGradient>
+        <linearGradient id="bbBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b57a3e"/><stop offset="1" stop-color="#8a5a28"/></linearGradient>
+      </defs>
+      <rect width="800" height="340" fill="url(#bbWall)"/>
+      <rect y="60" width="800" height="8" fill="#55C8E8" opacity=".5"/>
+      <rect y="76" width="800" height="4" fill="#55C8E8" opacity=".3"/>
+      <rect y="340" width="800" height="80" fill="url(#bbFloor)"/>
+      <path d="M0 340 H800" stroke="#9c7338" stroke-width="3"/>
+      <path d="M100 358 H340 M470 372 H700" stroke="#b98a4a" stroke-width="2" opacity=".6"/>
+      <!-- target star on wall (shows when eyes on a spot) -->
+      <g id="bbStar" style="display:none">
+        <path d="M660 136 l5.5 11.5 12.5 1.8 -9 8.9 2.1 12.6 -11.1 -6 -11.1 6 2.1 -12.6 -9 -8.9 12.5 -1.8z" fill="#F78F1E" stroke="#d96f00" stroke-width="2"/>
+        <path id="bbSight" d="M422 158 L642 150" stroke="#F78F1E" stroke-width="2.5" stroke-dasharray="3 7" opacity=".7"/>
+      </g>
+      <!-- balance beam -->
+      <ellipse cx="400" cy="356" rx="210" ry="12" fill="#1a365d" opacity=".12"/>
+      <rect x="238" y="322" width="14" height="32" rx="3" fill="#8a5a28"/>
+      <rect x="548" y="322" width="14" height="32" rx="3" fill="#8a5a28"/>
+      <rect x="218" y="306" width="364" height="20" rx="7" fill="url(#bbBeam)"/>
+      <rect x="218" y="306" width="364" height="6" rx="3" fill="#d79a56" opacity=".8"/>
+      <!-- Benny: pivots at his foot on the beam (400,308) -->
+      <g id="bbKid">
+        <!-- lifted leg (bent, foot off the beam) -->
+        <path d="M411 254 Q432 262 434 278 Q435 290 427 295" stroke="#f0b98d" stroke-width="11" fill="none" stroke-linecap="round"/>
+        <ellipse cx="428" cy="300" rx="10" ry="5.5" fill="#0E1C42" transform="rotate(-12 428 300)"/>
+        <!-- standing leg -->
+        <rect x="390" y="250" width="11" height="54" rx="5" fill="#f0b98d"/>
+        <ellipse cx="397" cy="305" rx="13" ry="6" fill="#0E1C42"/>
+        <!-- shorts -->
+        <rect x="380" y="234" width="40" height="20" rx="8" fill="#0E1C42"/>
+        <!-- torso (shirt) -->
+        <path d="M382 186 Q400 179 418 186 L422 238 Q400 245 378 238 Z" fill="#76C043"/>
+        <!-- arms: wide -->
+        <g id="bbArmsWide">
+          <path d="M384 194 Q362 190 338 184" stroke="#f0b98d" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M416 194 Q438 190 462 184" stroke="#f0b98d" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="336" cy="184" r="6" fill="#f0b98d"/><circle cx="464" cy="184" r="6" fill="#f0b98d"/>
+        </g>
+        <!-- arms: crossed -->
+        <g id="bbArmsCross" style="display:none">
+          <path d="M384 196 Q398 213 413 207" stroke="#f0b98d" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M416 196 Q402 213 387 207" stroke="#f0b98d" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="413" cy="207" r="5.5" fill="#f0b98d"/><circle cx="387" cy="207" r="5.5" fill="#f0b98d"/>
+        </g>
+        <!-- arms: hanging down -->
+        <g id="bbArmsDown" style="display:none">
+          <path d="M384 194 Q381 215 380 238" stroke="#f0b98d" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M416 194 Q419 215 420 238" stroke="#f0b98d" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="380" cy="241" r="6" fill="#f0b98d"/><circle cx="420" cy="241" r="6" fill="#f0b98d"/>
+        </g>
+        <!-- neck + head -->
+        <rect x="395" y="176" width="10" height="9" fill="#f0b98d"/>
+        <circle cx="400" cy="161" r="19" fill="#f0b98d"/>
+        <path d="M382 156 Q384 140 400 139 Q416 140 418 156 Q412 146 400 146 Q388 146 382 156 Z" fill="#5a3a22"/>
+        <path d="M393 170 Q400 174 407 170" stroke="#5a3a22" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <g id="bbEyesOpen"><circle cx="393" cy="159" r="2.3" fill="#0E1C42"/><circle cx="407" cy="159" r="2.3" fill="#0E1C42"/></g>
+        <g id="bbEyesSpot" style="display:none"><circle cx="395" cy="158" r="2.3" fill="#0E1C42"/><circle cx="409" cy="158" r="2.3" fill="#0E1C42"/></g>
+        <g id="bbEyesClosed" style="display:none">
+          <path d="M390 159 Q393 162 396 159" stroke="#0E1C42" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M404 159 Q407 162 410 159" stroke="#0E1C42" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+      <text id="bbSign" x="400" y="42" font-family="Fredoka,sans-serif" font-size="26" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+    </svg>
+    <div class="bb-meterwrap">
+      <span class="bb-mlbl">Wobble meter</span>
+      <div class="bb-meter"><div class="bb-fill" id="bbFill"></div></div>
+      <span class="bb-time" id="bbTime">Held: 0.0 s</span>
+    </div>
+    <div class="bb-fb" id="bbFb" aria-live="polite">Set up Benny's arms and eyes, make your prediction, then TRY IT!</div>
+    <div class="bb-count" id="bbCount">Setups tried: 0 · Rock-steady setup found: not yet</div>
+    <div class="bb-done" id="bbDone">🏆 <strong>Lab complete!</strong> You found the balance secret: <strong>arms out wide</strong> work like a tightrope walker's pole, and <strong>eyes on one still spot</strong> give your brain a steady picture to balance by. Next time you stand on one foot, try it for real — arms out, eyes on a spot, and count how long you can hold it!</div>
+  </div>
+</section>
+<script>
+(function(){
+  var arms=null,eyes=null,pred=null,busy=false,tried={},foundSteady=false,runs=0;
+  var $=function(id){return document.getElementById(id)};
+  var go=$('bbGo'),fb=$('bbFb'),count=$('bbCount'),done=$('bbDone'),
+      kid=$('bbKid'),fill=$('bbFill'),timeEl=$('bbTime'),sign=$('bbSign'),star=$('bbStar');
+  var armG={wide:$('bbArmsWide'),crossed:$('bbArmsCross'),down:$('bbArmsDown')};
+  var eyeG={spot:$('bbEyesSpot'),around:$('bbEyesOpen'),closed:$('bbEyesClosed')};
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var armW={wide:0,down:1,crossed:1.5}, eyeW={spot:0,around:1,closed:2};
+  var armTxt={
+    wide:'🙆 Arms out wide work like a tightrope walker’s pole — they let the body make tiny fixes before a small wobble grows big.',
+    crossed:'🙅 Crossed arms are locked up, so the body can’t use them to fix small wobbles.',
+    down:'🧍 Arms hanging down just go along for the ride — they don’t help catch a wobble.'};
+  var eyeTxt={
+    spot:'🎯 Eyes on one still spot give the brain a steady reference point, so it knows right away when the body starts to lean.',
+    around:'👀 When the eyes jump around, the brain’s reference point keeps moving — it gets confused news about which way is steady.',
+    closed:'😌 With eyes closed, the brain has no picture to balance by at all — every lean is a surprise!'};
+  function ready(){go.disabled=!(arms&&eyes&&pred)||busy}
+  function pose(){
+    for(var k in armG)armG[k].style.display=(k===arms?'':'none');
+    for(var k in eyeG)eyeG[k].style.display=(k===eyes?'':'none');
+    star.style.display=(eyes==='spot')?'':'none';
+  }
+  document.querySelectorAll('#beamlab .bb-pick').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy)return;
+      var grp=b.dataset.arms!==undefined?'arms':(b.dataset.eyes!==undefined?'eyes':'pred');
+      document.querySelectorAll('#beamlab .bb-pick[data-'+grp+']').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      if(grp==='arms')arms=b.dataset.arms;else if(grp==='eyes')eyes=b.dataset.eyes;else pred=b.dataset.pred;
+      if(grp!=='pred')pose();
+      ready();
+    });
+  });
+  function setWobble(pct){
+    fill.style.width=Math.min(100,Math.round(pct*100))+'%';
+    fill.style.background=pct<0.3?'#76C043':(pct<0.65?'#F78F1E':'#e53e3e');
+  }
+  function finish(steady,held){
+    var txt;
+    if(steady){
+      sign.textContent='ROCK STEADY! 🪨';
+      txt='Benny held it the whole time! '+armTxt[arms]+' '+eyeTxt[eyes];
+    }else{
+      sign.textContent='WOBBLE! 〰️';
+      txt='Benny stepped off after '+held.toFixed(1)+' seconds. '+armTxt[arms]+' '+eyeTxt[eyes];
+    }
+    var predRight=(pred==='steady')===steady;
+    txt+=predRight?' ✅ Your prediction was right!':' 🔮 Not what you predicted — now you know why!';
+    fb.textContent=txt;fb.className='bb-fb'+(steady?' good':'');
+    tried[arms+'-'+eyes]=true;runs=Object.keys(tried).length;
+    if(steady)foundSteady=true;
+    count.textContent='Setups tried: '+runs+' · Rock-steady setup found: '+(foundSteady?'YES! 🪨':'not yet');
+    if(runs>=3&&foundSteady){done.style.display='block'}
+    setTimeout(function(){kid.removeAttribute('transform');setWobble(0);busy=false;ready()},reduce?50:1400);
+  }
+  go.addEventListener('click',function(){
+    if(busy)return;busy=true;go.disabled=true;sign.textContent='';fb.textContent='Watch the wobble meter…';fb.className='bb-fb';
+    var ws=armW[arms]+eyeW[eyes];
+    var steady=(ws===0);
+    var fallT=steady?6:Math.max(1.2,6-ws*1.4+(Math.random()*0.6-0.3));
+    if(reduce){
+      setWobble(steady?0.06:1);
+      timeEl.textContent='Held: '+(steady?'6.0':fallT.toFixed(1))+' s';
+      kid.setAttribute('transform',steady?'':'rotate(10 400 308)');
+      finish(steady,fallT);
+      return;
+    }
+    var t0=null;
+    function step(ts){
+      if(!t0)t0=ts;
+      var t=(ts-t0)/1000;
+      var amp=steady?1.5:25*Math.pow(Math.min(t/fallT,1),1.3);
+      var tilt=amp*Math.sin(t*5.5);
+      kid.setAttribute('transform','rotate('+tilt.toFixed(2)+' 400 308)');
+      setWobble(steady?0.06:amp/25);
+      timeEl.textContent='Held: '+Math.min(t,fallT).toFixed(1)+' s';
+      if(t<fallT){requestAnimationFrame(step)}
+      else if(steady){finish(true,6)}
+      else{kid.setAttribute('transform','rotate('+(tilt>=0?22:-22)+' 400 308)');setWobble(1);finish(false,fallT)}
+    }
+    requestAnimationFrame(step);
+  });
+})();
+</script>
 </body>
 </html>

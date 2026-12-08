@@ -368,6 +368,265 @@
           <div class="ctag">🌎 Real-World Connection</div>
           <p><strong>Real talk:</strong> Ever notice how recess makes you feel awesome? Or how a quick dance break wakes you up when you're tired? That's not magic — that's your body and brain working together because you MOVED. 🎮 You can use this power any time you feel grumpy or stuck. Just take 2 minutes to wiggle, hop, or stretch and watch what happens!</p>
         </div>
+
+        <!-- ═══ BONUS LAB · Power-Up Day Lab (self-contained) ═══ -->
+        <section id="pwrlab" aria-label="Power-Up Day Lab">
+        <style>
+          #pwrlab{margin:26px 0 10px;font-family:'Nunito',sans-serif}
+          #pwrlab .pl-card{background:#fff;border:3px solid #0E1C42;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(14,28,66,.14)}
+          #pwrlab .pl-tag{display:inline-block;background:#0E1C42;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+          #pwrlab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+          #pwrlab .pl-sub{color:#46506b;font-size:15px;line-height:1.5;margin:0 0 12px}
+          #pwrlab .pl-row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+          #pwrlab .pl-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin-top:8px}
+          #pwrlab .pl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #d9dee8;background:#f7fafd;color:#2c3148;border-radius:14px;padding:9px 16px;transition:all .15s}
+          #pwrlab .pl-pick[aria-pressed="true"]{border-color:#A53E97;background:#f9effa;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+          #pwrlab .pl-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#4d8a1f);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #33610f;transition:transform .1s}
+          #pwrlab .pl-go:active{transform:translateY(3px)}
+          #pwrlab .pl-go:disabled{opacity:.5;cursor:default}
+          #pwrlab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+          #pwrlab .pl-fb{min-height:48px;font-size:15.5px;line-height:1.5;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2c3148}
+          #pwrlab .pl-fb.good{background:#f1faea;border-color:#76C043}
+          #pwrlab .pl-fb p{margin:4px 0}
+          #pwrlab .pl-done{display:none;margin-top:12px;background:#eaf7fc;border:2.5px solid #55C8E8;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+          #pwrlab .pl-count{font-size:13px;color:#6b7590;margin-top:8px;font-weight:700}
+          @media (prefers-reduced-motion: reduce){#pwrlab *{transition:none!important}}
+        </style>
+          <div class="pl-card">
+            <span class="pl-tag">🔋 Bonus Lab · You Design the Day</span>
+            <h2>Power-Up Day Lab</h2>
+            <p class="pl-sub">Meet <strong>Kai</strong>. You get to plan Kai's whole day! Pick what Kai does at <strong>3 moments</strong>, then <strong>predict</strong> how Kai will feel by bedtime. Press <strong>PLAY THE DAY</strong> and watch Kai's energy, mood, and focus meters. To finish the lab, try a <strong>full power-up day</strong> (all 3 active picks) AND a <strong>sit-down day</strong> (all 3 resting picks).</p>
+            <div class="pl-row" role="group" aria-label="Morning choice">
+              <span class="pl-lbl">1 · Morning — how does Kai get to school?</span>
+              <button class="pl-pick" data-slot="am" data-act="1" aria-pressed="false">🚶 Walk to school</button>
+              <button class="pl-pick" data-slot="am" data-act="0" aria-pressed="false">🚗 Ride in the car</button>
+            </div>
+            <div class="pl-row" role="group" aria-label="Recess choice">
+              <span class="pl-lbl">2 · Recess — what does Kai do?</span>
+              <button class="pl-pick" data-slot="rec" data-act="1" aria-pressed="false">🏃 Play tag with friends</button>
+              <button class="pl-pick" data-slot="rec" data-act="0" aria-pressed="false">🪑 Sit on the bench</button>
+            </div>
+            <div class="pl-row" role="group" aria-label="After-school choice">
+              <span class="pl-lbl">3 · After school — then what?</span>
+              <button class="pl-pick" data-slot="pm" data-act="1" aria-pressed="false">🚲 Ride a bike outside</button>
+              <button class="pl-pick" data-slot="pm" data-act="0" aria-pressed="false">📱 Long screen time</button>
+            </div>
+            <div class="pl-row" role="group" aria-label="Your prediction">
+              <span class="pl-lbl">4 · Predict: by bedtime, Kai will feel…</span>
+              <button class="pl-pick" data-pred="hi" aria-pressed="false">😄 Powered up!</button>
+              <button class="pl-pick" data-pred="mid" aria-pressed="false">🙂 Just okay</button>
+              <button class="pl-pick" data-pred="lo" aria-pressed="false">🥱 Low battery</button>
+            </div>
+            <button class="pl-go" id="plGo" disabled>PLAY THE DAY ▶</button>
+            <svg viewBox="0 0 760 370" role="img" aria-label="A drawn scene: Kai the kid next to three meters for energy, mood, and focus, above a day timeline from sunrise to bedtime">
+              <defs>
+                <linearGradient id="plSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe8f8"/><stop offset=".7" stop-color="#eaf7fc"/><stop offset="1" stop-color="#fdf3e3"/></linearGradient>
+                <linearGradient id="plGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ccf63"/><stop offset="1" stop-color="#5fa736"/></linearGradient>
+                <linearGradient id="plMe1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F78F1E"/><stop offset="1" stop-color="#ffc06b"/></linearGradient>
+                <linearGradient id="plMe2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#A53E97"/><stop offset="1" stop-color="#d98bcf"/></linearGradient>
+                <linearGradient id="plMe3" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0E5568"/><stop offset="1" stop-color="#55C8E8"/></linearGradient>
+                <linearGradient id="plShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd25d"/><stop offset="1" stop-color="#76C043"/></linearGradient>
+              </defs>
+              <rect width="760" height="370" fill="url(#plSky)"/>
+              <rect y="300" width="760" height="70" fill="url(#plGround)"/>
+              <!-- Kai: waist-up, picture-book proportions -->
+              <g id="plKai">
+                <ellipse cx="110" cy="232" rx="58" ry="10" fill="#0E1C42" opacity=".12"/>
+                <!-- arms behind torso -->
+                <path d="M84 134 L68 192" stroke="#76C043" stroke-width="14" stroke-linecap="round" fill="none"/>
+                <path d="M136 134 L152 192" stroke="#76C043" stroke-width="14" stroke-linecap="round" fill="none"/>
+                <circle cx="67" cy="197" r="7.5" fill="#f6c89f"/>
+                <circle cx="153" cy="197" r="7.5" fill="#f6c89f"/>
+                <!-- torso with shoulders -->
+                <path d="M84 126 Q110 116 136 126 Q146 130 148 150 L150 222 Q110 234 70 222 L72 150 Q74 130 84 126 Z" fill="url(#plShirt)"/>
+                <!-- neck -->
+                <rect x="101" y="98" width="18" height="16" rx="7" fill="#f6c89f"/>
+                <!-- head -->
+                <circle cx="110" cy="76" r="27" fill="#f6c89f"/>
+                <!-- hair -->
+                <path d="M83 74 Q82 46 110 45 Q138 46 137 74 Q137 60 124 57 Q112 54 100 59 Q86 63 83 74 Z" fill="#5a3b24"/>
+                <!-- ears -->
+                <circle cx="83" cy="78" r="5" fill="#f6c89f"/>
+                <circle cx="137" cy="78" r="5" fill="#f6c89f"/>
+                <!-- face -->
+                <g id="plEyesOpen">
+                  <circle cx="100" cy="76" r="3.4" fill="#2c3148"/>
+                  <circle cx="120" cy="76" r="3.4" fill="#2c3148"/>
+                </g>
+                <g id="plEyesTired" style="display:none">
+                  <path d="M95 76 Q100 80 105 76" stroke="#2c3148" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                  <path d="M115 76 Q120 80 125 76" stroke="#2c3148" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                </g>
+                <circle cx="94" cy="86" r="4" fill="#f4a37c" opacity=".55"/>
+                <circle cx="126" cy="86" r="4" fill="#f4a37c" opacity=".55"/>
+                <path id="plMouth" d="M101 91 Q110 97 119 91" stroke="#2c3148" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+                <text id="plZzz" x="146" y="52" font-family="Fredoka,sans-serif" font-size="18" fill="#0E5568" style="display:none">z z z</text>
+                <text x="110" y="256" font-family="Fredoka,sans-serif" font-size="16" font-weight="600" fill="#0E1C42" text-anchor="middle">Kai</text>
+              </g>
+              <!-- meters -->
+              <g font-family="Fredoka,sans-serif" font-size="14" font-weight="600" fill="#0E1C42" text-anchor="middle">
+                <rect x="228" y="48" width="54" height="162" rx="12" fill="#fff" opacity=".65" stroke="#0E1C42" stroke-width="2"/>
+                <rect x="318" y="48" width="54" height="162" rx="12" fill="#fff" opacity=".65" stroke="#0E1C42" stroke-width="2"/>
+                <rect x="408" y="48" width="54" height="162" rx="12" fill="#fff" opacity=".65" stroke="#0E1C42" stroke-width="2"/>
+                <rect id="plM1" x="233" y="123" width="44" height="82" rx="9" fill="url(#plMe1)"/>
+                <rect id="plM2" x="323" y="123" width="44" height="82" rx="9" fill="url(#plMe2)"/>
+                <rect id="plM3" x="413" y="123" width="44" height="82" rx="9" fill="url(#plMe3)"/>
+                <text x="255" y="232">⚡ Energy</text>
+                <text x="345" y="232">😊 Mood</text>
+                <text x="435" y="232">🎯 Focus</text>
+              </g>
+              <!-- verdict -->
+              <text id="plSign" x="610" y="110" font-family="Fredoka,sans-serif" font-size="26" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+              <text id="plSign2" x="610" y="140" font-family="Fredoka,sans-serif" font-size="16" fill="#46506b" text-anchor="middle"></text>
+              <!-- timeline -->
+              <g>
+                <rect x="50" y="326" width="660" height="8" rx="4" fill="#fff" opacity=".8"/>
+                <!-- sunrise -->
+                <circle cx="70" cy="296" r="13" fill="#ffd166"/>
+                <g stroke="#ffd166" stroke-width="3" stroke-linecap="round">
+                  <path d="M70 276 V270 M70 322 V316 M50 296 H44 M96 296 H90 M56 282 L52 278 M88 282 L92 278"/>
+                </g>
+                <!-- school -->
+                <g>
+                  <rect x="250" y="286" width="44" height="30" rx="3" fill="#e8655a"/>
+                  <path d="M246 286 L272 270 L298 286 Z" fill="#b84a41"/>
+                  <rect x="266" y="298" width="12" height="18" rx="2" fill="#5a3b24"/>
+                  <rect x="255" y="291" width="8" height="8" fill="#fff" opacity=".85"/>
+                  <rect x="281" y="291" width="8" height="8" fill="#fff" opacity=".85"/>
+                </g>
+                <!-- park tree -->
+                <g>
+                  <rect x="466" y="296" width="8" height="22" rx="3" fill="#8a5a33"/>
+                  <circle cx="470" cy="286" r="17" fill="#5fa736"/>
+                  <circle cx="458" cy="294" r="11" fill="#76C043"/>
+                  <circle cx="482" cy="294" r="11" fill="#76C043"/>
+                </g>
+                <!-- moon -->
+                <g>
+                  <circle cx="690" cy="290" r="14" fill="#f3e9c9"/>
+                  <circle cx="696" cy="286" r="12" fill="#eaf7fc"/>
+                </g>
+                <g font-family="Fredoka,sans-serif" font-size="13" font-weight="600" fill="#0E1C42" text-anchor="middle">
+                  <text x="70" y="356">Morning</text>
+                  <text x="272" y="356">School</text>
+                  <text x="470" y="356">After school</text>
+                  <text x="690" y="356">Bedtime</text>
+                </g>
+                <circle id="plDot" cx="70" cy="330" r="10" fill="#F78F1E" stroke="#fff" stroke-width="3"/>
+              </g>
+            </svg>
+            <div class="pl-fb" id="plFb" aria-live="polite">Make your 3 picks, predict how Kai will feel, then PLAY THE DAY!</div>
+            <div class="pl-count" id="plCount">Days tried — Full power-up day: ✖ · Sit-down day: ✖</div>
+            <div class="pl-done" id="plDone">🏆 <strong>Lab complete!</strong> You proved it: when Kai MOVES, energy, mood, and focus all charge UP — and a sit-still day leaves the battery low. Your body works the same way. Pick one real power-up for YOUR day tomorrow: walk, play, or ride! 🔋</div>
+          </div>
+        <script>
+        (function(){
+          var $=function(id){return document.getElementById(id)};
+          var picks={am:null,rec:null,pm:null},pred=null,busy=false,triedA=false,triedI=false;
+          var go=$('plGo'),fb=$('plFb'),count=$('plCount'),doneEl=$('plDone'),dot=$('plDot'),
+              m=[$('plM1'),$('plM2'),$('plM3')],sign=$('plSign'),sign2=$('plSign2'),
+              mouth=$('plMouth'),eyesO=$('plEyesOpen'),eyesT=$('plEyesTired'),zzz=$('plZzz');
+          var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var D={ // [energy, mood, focus] deltas
+            am1:[15,10,15], am0:[-5,0,-5],
+            rec1:[15,20,10], rec0:[-10,-10,-5],
+            pm1:[15,15,10], pm0:[-15,-5,-10],
+            eve:[-10,0,0]
+          };
+          var WHY={
+            am1:'🚶 Walking woke up Kai’s body! Blood zoomed to the brain, so energy AND focus went up.',
+            am0:'🚗 The car ride was comfy, but Kai’s body stayed half-asleep. No power-up yet.',
+            rec1:'🏃 Tag at recess! Kai’s brain made happiness sparkles (endorphins), so mood jumped UP.',
+            rec0:'🪑 Sitting all recess let energy leak out. No sparkles, and the wiggles got stuck inside.',
+            pm1:'🚲 A bike ride after school = a big power-up for energy, mood, AND focus.',
+            pm0:'📱 A long screen sit made Kai’s body feel heavy and the brain foggy. A little screen time is fine — but bodies need to MOVE.'
+          };
+          function ready(){go.disabled=busy||!(picks.am!==null&&picks.rec!==null&&picks.pm!==null&&pred!==null)}
+          document.querySelectorAll('#pwrlab .pl-pick').forEach(function(b){
+            b.addEventListener('click',function(){
+              if(busy)return;
+              var slot=b.dataset.slot, sel;
+              if(slot){sel='#pwrlab .pl-pick[data-slot="'+slot+'"]'}else{sel='#pwrlab .pl-pick[data-pred]'}
+              document.querySelectorAll(sel).forEach(function(o){o.setAttribute('aria-pressed','false')});
+              b.setAttribute('aria-pressed','true');
+              if(slot){picks[slot]=b.dataset.act}else{pred=b.dataset.pred}
+              ready();
+            });
+          });
+          function clamp(v){return Math.max(5,Math.min(100,v))}
+          function setMeters(v){
+            for(var i=0;i<3;i++){
+              var h=152*clamp(v[i])/100;
+              m[i].setAttribute('height',h);
+              m[i].setAttribute('y',205-h);
+            }
+          }
+          function face(tier){
+            eyesO.style.display=tier==='lo'?'none':'';
+            eyesT.style.display=tier==='lo'?'':'none';
+            zzz.style.display=tier==='lo'?'':'none';
+            mouth.setAttribute('d',
+              tier==='hi'?'M99 89 Q110 101 121 89':
+              tier==='lo'?'M102 94 Q110 90 118 94':'M101 91 Q110 97 119 91');
+          }
+          function tierOf(v){var a=(v[0]+v[1]+v[2])/3;return a>=72?'hi':(a>=45?'mid':'lo')}
+          go.addEventListener('click',function(){
+            if(busy)return;busy=true;ready();
+            sign.textContent='';sign2.textContent='';face('mid');
+            var keys=['am'+picks.am,'rec'+picks.rec,'pm'+picks.pm];
+            // keyframe meter values at timeline stops
+            var kv=[[55,55,55]];
+            [D[keys[0]],D[keys[1]],D[keys[2]],D.eve].forEach(function(d){
+              var p=kv[kv.length-1];
+              kv.push([clamp(p[0]+d[0]),clamp(p[1]+d[1]),clamp(p[2]+d[2])]);
+            });
+            var fin=kv[4],tier=tierOf(fin);
+            var stops=[0,.3,.55,.8,1],xs=[70,272,470,690];
+            function xAt(p){ // dot position: 70 -> 690
+              return 70+620*p;
+            }
+            function vAt(p){ // interpolate meters along keyframes
+              var i=0;while(i<4&&p>stops[i+1])i++;
+              var t=(p-stops[i])/(stops[i+1]-stops[i]);
+              var a=kv[i],b=kv[i+1],out=[];
+              for(var k=0;k<3;k++)out.push(a[k]+(b[k]-a[k])*t);
+              return out;
+            }
+            function finish(){
+              setMeters(fin);dot.setAttribute('cx',690);
+              face(tier);
+              var names={hi:'POWERED UP! 😄',mid:'Just okay 🙂',lo:'Low battery 🥱'};
+              sign.textContent=names[tier];
+              sign2.textContent=(pred===tier)?'Your prediction was RIGHT!':'Not what you predicted!';
+              var html='';
+              keys.forEach(function(k){html+='<p>'+WHY[k]+'</p>'});
+              html+='<p>😴 At bedtime, energy drops — that’s normal! Kids who moved a lot fall asleep faster and sleep better.</p>';
+              html+='<p><strong>'+(pred===tier?'Great predicting — you were right: ':'Surprise! You predicted something else, but ')+'Kai ended the day feeling '+({hi:'powered up',mid:'just okay',lo:'low-battery tired'})[tier]+'.</strong></p>';
+              var allA=keys.join('')==='am1rec1pm1',allI=keys.join('')==='am0rec0pm0';
+              if(allA)triedA=true;if(allI)triedI=true;
+              count.textContent='Days tried — Full power-up day: '+(triedA?'✔':'✖')+' · Sit-down day: '+(triedI?'✔':'✖');
+              if(triedA&&triedI){doneEl.style.display='block'}
+              else if(allA){html+='<p>Now try the opposite: pick all 3 sit-down choices and see what happens!</p>'}
+              else if(allI){html+='<p>Now try the opposite: pick all 3 moving choices and see what happens!</p>'}
+              else{html+='<p>Try a FULL power-up day (all 3 moving picks) and a full sit-down day to finish the lab.</p>'}
+              fb.innerHTML=html;fb.className='pl-fb'+(tier==='hi'?' good':'');
+              busy=false;ready();
+            }
+            if(reduce){finish();return}
+            fb.textContent='Watch the meters as Kai’s day goes by…';fb.className='pl-fb';
+            var t0=null,ms=4200;
+            function step(t){
+              if(!t0)t0=t;
+              var p=Math.min((t-t0)/ms,1);
+              dot.setAttribute('cx',xAt(p));
+              setMeters(vAt(p));
+              if(p<1)requestAnimationFrame(step);else finish();
+            }
+            requestAnimationFrame(step);
+          });
+        })();
+        </script>
+        </section>
       </div>
     </section>
 

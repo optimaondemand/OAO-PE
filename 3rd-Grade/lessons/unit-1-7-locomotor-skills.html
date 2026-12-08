@@ -102,5 +102,216 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Movement Decoder Lab (self-contained) ═══ -->
+<style>
+  #movelab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #movelab .mvl-card{background:#fff;border:3px solid #0E1C42;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(14,28,66,.15)}
+  #movelab .mvl-tag{display:inline-block;background:#A53E97;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #movelab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #movelab .mvl-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 12px}
+  #movelab .mvl-move{font-family:'Fredoka',sans-serif;font-weight:700;font-size:21px;color:#fff;background:linear-gradient(180deg,#55C8E8,#2a9cc0);border-radius:14px;padding:10px 16px;text-align:center;margin:4px 0 10px;box-shadow:0 4px 0 #1d7a99}
+  #movelab .mvl-lbl{font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin:6px 0 2px}
+  #movelab .mvl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+  @media(max-width:560px){#movelab .mvl-row{grid-template-columns:1fr}}
+  #movelab .mvl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:14.5px;line-height:1.3;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:10px 12px;text-align:left;transition:all .15s}
+  #movelab .mvl-pick[aria-pressed="true"]{border-color:#A53E97;background:#fbf0fa;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #movelab .mvl-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#55922c);color:#fff;border-radius:999px;padding:13px 40px;box-shadow:0 5px 0 #3e6b20;transition:transform .1s}
+  #movelab .mvl-go:active{transform:translateY(3px)}
+  #movelab .mvl-go:disabled{opacity:.5;cursor:default}
+  #movelab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #movelab .mvl-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #movelab .mvl-fb.good{background:#f0fff4;border-color:#76C043}
+  #movelab .mvl-done{display:none;margin-top:12px;background:#fbf0fa;border:2.5px solid #A53E97;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42;line-height:1.45}
+  #movelab .mvl-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  #movelab .mvl-next{display:none;margin:12px auto 2px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:16px;cursor:pointer;border:none;background:linear-gradient(180deg,#F78F1E,#cf6e07);color:#fff;border-radius:999px;padding:10px 30px;box-shadow:0 4px 0 #9c5304}
+  @media (prefers-reduced-motion: reduce){#movelab *{transition:none!important}}
+</style>
+<section id="movelab" aria-label="Movement Decoder Lab">
+  <div class="mvl-card">
+    <span class="mvl-tag">🔍 Bonus Lab · Footprint Detective</span>
+    <h2>Movement Decoder Lab</h2>
+    <p class="mvl-sub"><strong>Every locomotor move leaves its own footprint code!</strong> Read the move, <strong>predict</strong> which footprint pattern it makes, then tap <strong>DECODE!</strong> and watch our mover travel the playground path. Blue prints = left foot 🟦, orange prints = right foot 🟧. Decode all 4 moves to finish!</p>
+    <div class="mvl-move" id="mvlMove">Move 1 of 4: HOP 🐇</div>
+    <div class="mvl-lbl">Which footprint pattern do you think this move leaves?</div>
+    <div class="mvl-row" role="group" aria-label="Footprint pattern choices">
+      <button class="mvl-pick" data-pat="one" aria-pressed="false">1️⃣ Same foot, again and again</button>
+      <button class="mvl-pick" data-pat="stephop" aria-pressed="false">🔁 Step then hop, switching feet</button>
+      <button class="mvl-pick" data-pat="lead" aria-pressed="false">🐎 One foot always in front, other catches up</button>
+      <button class="mvl-pick" data-pat="side" aria-pressed="false">↔️ Sideways steps, feet stay apart</button>
+    </div>
+    <button class="mvl-go" id="mvlGo" disabled>DECODE! 🔍</button>
+    <svg viewBox="0 0 800 420" role="img" aria-label="A drawn playground path where a kid travels and leaves colored footprints">
+      <defs>
+        <linearGradient id="mvlSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#d6f1fa"/></linearGradient>
+        <linearGradient id="mvlGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd468"/><stop offset="1" stop-color="#76C043"/></linearGradient>
+        <linearGradient id="mvlPath" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d9a7"/><stop offset="1" stop-color="#e0bb78"/></linearGradient>
+      </defs>
+      <rect width="800" height="250" fill="url(#mvlSky)"/>
+      <circle cx="690" cy="62" r="34" fill="#ffe08a"/><circle cx="690" cy="62" r="26" fill="#ffd166"/>
+      <ellipse cx="150" cy="80" rx="52" ry="18" fill="#fff" opacity=".85"/><ellipse cx="195" cy="70" rx="38" ry="14" fill="#fff" opacity=".7"/>
+      <ellipse cx="460" cy="55" rx="44" ry="15" fill="#fff" opacity=".8"/>
+      <rect y="250" width="800" height="170" fill="url(#mvlGrass)"/>
+      <!-- playground bits -->
+      <g opacity=".95">
+        <rect x="60" y="178" width="8" height="74" rx="3" fill="#0E1C42"/><rect x="118" y="178" width="8" height="74" rx="3" fill="#0E1C42"/>
+        <rect x="56" y="172" width="74" height="10" rx="5" fill="#F78F1E"/>
+        <line x1="78" y1="182" x2="78" y2="222" stroke="#718096" stroke-width="3"/><line x1="106" y1="182" x2="106" y2="222" stroke="#718096" stroke-width="3"/>
+        <rect x="72" y="222" width="12" height="7" rx="3" fill="#A53E97"/><rect x="100" y="222" width="12" height="7" rx="3" fill="#A53E97"/>
+        <path d="M700 252 L740 170 L780 252 Z" fill="#F78F1E"/><rect x="733" y="170" width="14" height="60" rx="6" fill="#ffd166"/>
+        <circle cx="740" cy="168" r="9" fill="#A53E97"/>
+      </g>
+      <!-- path -->
+      <path d="M40 300 Q400 268 760 300 L760 412 Q400 378 40 412 Z" fill="url(#mvlPath)"/>
+      <path d="M40 300 Q400 268 760 300" fill="none" stroke="#c89b55" stroke-width="3" opacity=".6"/>
+      <path d="M40 412 Q400 378 760 412" fill="none" stroke="#c89b55" stroke-width="3" opacity=".6"/>
+      <g id="mvlPrints"></g>
+      <!-- kid -->
+      <g id="mvlKid">
+        <ellipse id="mvlKShadow" cx="0" cy="48" rx="20" ry="6" fill="#0E1C42" opacity=".22"/>
+        <g id="mvlKBody">
+          <circle cx="0" cy="-34" r="14" fill="#f6c89f"/>
+          <path d="M-10 -40 a14 14 0 0 1 20 0 l2 -6 a16 16 0 0 0 -24 0 z" fill="#5a3825"/>
+          <circle cx="-4.5" cy="-36" r="1.8" fill="#0E1C42"/><circle cx="4.5" cy="-36" r="1.8" fill="#0E1C42"/>
+          <path d="M-4 -29 q4 3 8 0" stroke="#0E1C42" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <rect x="-3" y="-22" width="6" height="6" fill="#f6c89f"/>
+          <path d="M-10 -13 q-5 9 -4 18" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M10 -13 q5 9 4 18" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <circle cx="-14.2" cy="6" r="2.6" fill="#f6c89f"/><circle cx="14.2" cy="6" r="2.6" fill="#f6c89f"/>
+          <path d="M-11 -17 Q0 -22 11 -17 L13 -8 Q11 -4 8 -6 L10 9 Q0 14 -10 9 L-8 -6 Q-11 -4 -13 -8 Z" fill="#A53E97"/>
+          <rect id="mvlLegL" x="-9" y="11" width="7" height="30" rx="3.5" fill="#55C8E8"/>
+          <rect id="mvlLegR" x="2" y="11" width="7" height="30" rx="3.5" fill="#55C8E8"/>
+          <ellipse id="mvlShoeL" cx="-5" cy="43" rx="7" ry="4" fill="#0E1C42"/>
+          <ellipse id="mvlShoeR" cx="6" cy="43" rx="7" ry="4" fill="#F78F1E"/>
+        </g>
+      </g>
+      <text id="mvlSign" x="400" y="40" font-family="Fredoka,sans-serif" font-size="26" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+    </svg>
+    <div class="mvl-fb" id="mvlFb" aria-live="polite">Pick the footprint pattern you predict, then tap DECODE!</div>
+    <button class="mvl-next" id="mvlNext">Next move ➡️</button>
+    <div class="mvl-count" id="mvlCount">Moves decoded: 0 of 4</div>
+    <div class="mvl-done" id="mvlDone">🏆 <strong>Lab complete, Footprint Detective!</strong> You cracked all 4 codes: <strong>hop</strong> = same foot again and again, <strong>skip</strong> = step-then-hop that switches feet, <strong>gallop</strong> = one foot always leads, and <strong>slide</strong> = sideways steps. Now go outside and leave some real footprint codes! <button class="mvl-next" id="mvlAgain" style="display:inline-block;margin:8px 0 0">Play again 🔄</button></div>
+  </div>
+</section>
+<script>
+(function(){
+  var SVGNS='http://www.w3.org/2000/svg';
+  var $=function(id){return document.getElementById(id)};
+  var go=$('mvlGo'),fb=$('mvlFb'),count=$('mvlCount'),done=$('mvlDone'),next=$('mvlNext'),
+      moveBox=$('mvlMove'),kid=$('mvlKid'),prints=$('mvlPrints'),sign=$('mvlSign'),again=$('mvlAgain');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var X0=110,X1=690,GY=352; // path start/end, ground y for kid feet
+  // footprint generators: list of {x,y,foot('L'|'R'),rot}
+  function spread(n,fn){var a=[],i;for(i=0;i<n;i++)a=a.concat(fn(X0+30+(X1-X0-60)*i/(n-1),i));return a}
+  var MOVES=[
+    {key:'hop',name:'HOP 🐇',pat:'one',
+     prints:function(){return spread(7,function(x){return[{x:x,y:GY+8,foot:'R',rot:0}]})},
+     bounce:{h:46,per:7},
+     why:'A hop takes off on ONE foot and lands on the SAME foot — so every print is the same orange foot, in one straight line.',
+     wrong:{stephop:'Good thinking, but step-then-hop is a SKIP. Look at the path: every print is the same orange foot! A hop never switches feet — same foot up, same foot down.',
+            lead:'That lead-foot pattern belongs to a GALLOP. Look at the path: there is only ONE foot printing, again and again. A hop uses the same foot the whole time.',
+            side:'Sideways steps are a SLIDE. Look at the path: the prints go straight ahead, and they are all the SAME orange foot. A hop is one foot, again and again.'}},
+    {key:'gallop',name:'GALLOP 🐎',pat:'lead',
+     prints:function(){return spread(5,function(x){return[{x:x,y:GY+2,foot:'L',rot:0},{x:x+26,y:GY+18,foot:'R',rot:0}]})},
+     bounce:{h:26,per:5},
+     why:'In a gallop, one foot is ALWAYS the leader and the other foot chases it but never passes. See how the blue foot is in front every single time?',
+     wrong:{one:'One foot repeating is a HOP. Look at the path: there are TWO feet — but the blue one is always in front and the orange one never passes it. That chasing pattern is the gallop code.',
+            stephop:'Step-then-hop that switches feet is a SKIP. Look closely: in this pattern the feet never switch! The blue foot leads every time and the orange foot just catches up.',
+            side:'Sideways steps are a SLIDE. This mover is going straight ahead — with the blue foot always leading and the orange foot catching up behind. That is a gallop.'}},
+    {key:'skip',name:'SKIP 💃',pat:'stephop',
+     prints:function(){return spread(4,function(x,i){var f=i%2?'R':'L',y=i%2?GY+16:GY+4;return[{x:x,y:y,foot:f,rot:0},{x:x+30,y:y,foot:f,rot:0}]})},
+     bounce:{h:34,per:8},
+     why:'A skip is a step THEN a hop on that same foot — that makes a close pair of prints — and then it SWITCHES to the other foot. Blue pair, orange pair, blue pair!',
+     wrong:{one:'Same foot forever is a HOP. Look at the pairs: two blue prints, then two orange prints! A skip is step-then-hop on one foot, then it switches — that is what gives skipping its bouncy rhythm.',
+            lead:'One foot always leading is a GALLOP. In this pattern the feet take TURNS: a blue pair, then an orange pair. Step, hop, switch — that is the skip code.',
+            side:'Sideways steps are a SLIDE. These prints march straight ahead in pairs that switch colors — step then hop on one foot, then the other. That rhythm is a skip!'}},
+    {key:'slide',name:'SLIDE ↔️',pat:'side',
+     prints:function(){return spread(6,function(x){return[{x:x,y:GY-2,foot:'L',rot:90},{x:x,y:GY+22,foot:'R',rot:90}]})},
+     bounce:{h:8,per:6},
+     why:'A slide moves SIDEWAYS — your body faces the front while your feet step out and together. Both prints point sideways and the feet stay apart, never crossing.',
+     wrong:{one:'One repeating foot is a HOP. Look: BOTH feet print at the same time, pointing sideways! In a slide you face front and step side-together-side, so your feet never cross.',
+            stephop:'Step-then-hop is a SKIP. These prints point SIDEWAYS, two by two. A slide moves you side to side — great for dodging in tag — with feet that never cross.',
+            lead:'One foot leading forward is a GALLOP. These sideways prints are different: the body faces front and both feet point to the side. Step out, slide together — that is the slide code.'}}
+  ];
+  var idx=0,pick=null,busy=false,decoded=0;
+  var picks=document.querySelectorAll('#movelab .mvl-pick');
+  picks.forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy)return;
+      picks.forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      pick=b.dataset.pat;
+      go.disabled=false;
+    });
+  });
+  function setKid(x,y){kid.setAttribute('transform','translate('+x+','+(y-48)+')')}
+  function drawPrint(p){
+    var g=document.createElementNS(SVGNS,'g');
+    var c=p.foot==='L'?'#2a9cc0':'#F78F1E';
+    g.setAttribute('transform','translate('+p.x+','+p.y+') rotate('+p.rot+')');
+    var sole=document.createElementNS(SVGNS,'ellipse');
+    sole.setAttribute('rx','5.5');sole.setAttribute('ry','9');sole.setAttribute('fill',c);sole.setAttribute('opacity','.9');
+    var toe=document.createElementNS(SVGNS,'circle');
+    toe.setAttribute('cy','-12');toe.setAttribute('r','3.4');toe.setAttribute('fill',c);toe.setAttribute('opacity','.9');
+    g.appendChild(sole);g.appendChild(toe);
+    prints.appendChild(g);
+  }
+  function clearScene(){
+    while(prints.firstChild)prints.removeChild(prints.firstChild);
+    setKid(X0,GY);sign.textContent='';
+  }
+  function loadMove(){
+    clearScene();
+    moveBox.textContent='Move '+(idx+1)+' of 4: '+MOVES[idx].name;
+    pick=null;go.disabled=true;
+    picks.forEach(function(o){o.setAttribute('aria-pressed','false')});
+    fb.textContent='Pick the footprint pattern you predict, then tap DECODE!';
+    fb.className='mvl-fb';
+    next.style.display='none';
+  }
+  function reveal(){
+    var m=MOVES[idx],right=(pick===m.pat);
+    sign.textContent=right?'You cracked it! 🎉':'Pattern revealed! 🔍';
+    fb.textContent=(right?'✅ Correct prediction! ':'🔍 Not this time — your guess was a different move’s code. ')+(right?m.why:m.wrong[pick]);
+    fb.className='mvl-fb'+(right?' good':'');
+    decoded++;
+    count.textContent='Moves decoded: '+decoded+' of 4';
+    if(decoded>=4){done.style.display='block';moveBox.textContent='All moves decoded! 🏆'}
+    else{next.style.display='block'}
+    busy=false;
+  }
+  go.addEventListener('click',function(){
+    if(busy||!pick)return;
+    busy=true;go.disabled=true;
+    var m=MOVES[idx],pts=m.prints(),shown=0;
+    if(reduce){
+      pts.forEach(drawPrint);setKid(X1,GY);reveal();return;
+    }
+    var ms=2400,t0=null;
+    function step(t){
+      if(!t0)t0=t;
+      var p=Math.min((t-t0)/ms,1);
+      var x=X0+(X1-X0)*p;
+      var y=GY-m.bounce.h*Math.abs(Math.sin(Math.PI*m.bounce.per*p));
+      setKid(x,y);
+      while(shown<pts.length&&pts[shown].x<=x+10){drawPrint(pts[shown]);shown++}
+      if(p<1)requestAnimationFrame(step);else{while(shown<pts.length){drawPrint(pts[shown]);shown++}reveal()}
+    }
+    requestAnimationFrame(step);
+  });
+  next.addEventListener('click',function(){
+    if(busy)return;
+    idx++;loadMove();
+  });
+  again.addEventListener('click',function(){
+    if(busy)return;
+    idx=0;decoded=0;
+    count.textContent='Moves decoded: 0 of 4';
+    done.style.display='none';
+    loadMove();
+  });
+  loadMove();
+})();
+</script>
 </body>
 </html>

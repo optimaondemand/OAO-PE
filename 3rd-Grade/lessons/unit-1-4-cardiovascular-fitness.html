@@ -109,5 +109,209 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Happy Heart Pump Lab (self-contained) ═══ -->
+<style>
+  #pumplab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #pumplab .pl-card{background:#fff;border:3px solid #A53E97;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(165,62,151,.15)}
+  #pumplab .pl-tag{display:inline-block;background:#A53E97;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #pumplab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #pumplab .pl-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 14px}
+  #pumplab .pl-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  #pumplab .pl-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin-top:6px}
+  #pumplab .pl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s}
+  #pumplab .pl-pick[aria-pressed="true"]{border-color:#A53E97;background:#fbeafa;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #pumplab .pl-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#4f9623);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #33631a;transition:transform .1s}
+  #pumplab .pl-go:active{transform:translateY(3px)}
+  #pumplab .pl-go:disabled{opacity:.5;cursor:default}
+  #pumplab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #pumplab .pl-bpm{text-align:center;font-family:'Fredoka',sans-serif;color:#0E1C42;margin-top:10px;font-size:15px;font-weight:600}
+  #pumplab .pl-bpm b{font-size:30px;color:#A53E97;font-weight:700}
+  #pumplab .pl-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #pumplab .pl-fb.good{background:#f0fff4;border-color:#76C043}
+  #pumplab .pl-done{display:none;margin-top:12px;background:#fbeafa;border:2.5px solid #A53E97;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #pumplab .pl-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#pumplab *{transition:none!important}}
+</style>
+<section id="pumplab" aria-label="Happy Heart Pump Lab">
+  <div class="pl-card">
+    <span class="pl-tag">❤️ Bonus Lab · You're the Heart Coach</span>
+    <h2>Happy Heart Pump Lab</h2>
+    <p class="pl-sub"><strong>Before you watch:</strong> pick what the kid is doing, then <em>predict</em> what their heart will do. Tap <strong>GO!</strong> and watch the heart pump oxygen to the leg muscles. Try all four activity levels to finish the lab.</p>
+    <div class="pl-row" role="group" aria-label="Activity level">
+      <span class="pl-lbl">1 · What is the kid doing?</span>
+      <button class="pl-pick" data-lvl="rest" aria-pressed="false">🛋️ Resting</button>
+      <button class="pl-pick" data-lvl="walk" aria-pressed="false">🚶 Walking</button>
+      <button class="pl-pick" data-lvl="run" aria-pressed="false">🏃 Running</button>
+      <button class="pl-pick" data-lvl="sprint" aria-pressed="false">💨 Sprinting</button>
+    </div>
+    <div class="pl-row" role="group" aria-label="Your prediction">
+      <span class="pl-lbl">2 · Predict: compared to resting, the heart will beat…</span>
+      <button class="pl-pick" data-pred="slower" aria-pressed="false">🐢 Slower</button>
+      <button class="pl-pick" data-pred="same" aria-pressed="false">😐 The same</button>
+      <button class="pl-pick" data-pred="faster" aria-pressed="false">⚡ Faster</button>
+    </div>
+    <button class="pl-go" id="plGo" disabled>GO! ❤️</button>
+    <svg viewBox="0 0 800 460" role="img" aria-label="A drawn kid with a friendly heart in their chest; red tubes carry oxygen dots down to the leg muscles">
+      <defs>
+        <linearGradient id="plSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#d9f2fb"/></linearGradient>
+        <linearGradient id="plGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ed05f"/><stop offset="1" stop-color="#76C043"/></linearGradient>
+        <radialGradient id="plHeartG" cx=".35" cy=".3" r="1"><stop offset="0" stop-color="#ff7d9c"/><stop offset="1" stop-color="#e5355f"/></radialGradient>
+        <linearGradient id="plShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fdcf5"/><stop offset="1" stop-color="#2fa8cd"/></linearGradient>
+        <radialGradient id="plMus" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#ffd9a3"/><stop offset="1" stop-color="#F78F1E"/></radialGradient>
+      </defs>
+      <rect width="800" height="380" fill="url(#plSky)"/>
+      <ellipse cx="150" cy="80" rx="64" ry="22" fill="#fff" opacity=".8"/>
+      <ellipse cx="640" cy="120" rx="80" ry="26" fill="#fff" opacity=".7"/>
+      <rect y="380" width="800" height="80" fill="url(#plGround)"/>
+      <ellipse cx="400" cy="430" rx="150" ry="16" fill="#0E1C42" opacity=".15"/>
+      <!-- kid -->
+      <g>
+        <!-- head + hair + neck -->
+        <circle cx="400" cy="76" r="30" fill="#f6c89f"/>
+        <path d="M371 68 q8 -26 29 -26 q21 0 29 26 q-13 -12 -29 -12 q-16 0 -29 12z" fill="#6b4a2b"/>
+        <circle cx="389" cy="76" r="3.6" fill="#2d3748"/><circle cx="411" cy="76" r="3.6" fill="#2d3748"/>
+        <path d="M391 90 q9 7 18 0" stroke="#2d3748" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="392" y="104" width="16" height="14" fill="#f6c89f"/>
+        <!-- arms: attached at the shoulders, resting at the sides -->
+        <path d="M362 142 q-20 26 -18 72" stroke="#f6c89f" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <path d="M438 142 q20 26 18 72" stroke="#f6c89f" stroke-width="13" fill="none" stroke-linecap="round"/>
+        <circle cx="344" cy="219" r="8.5" fill="#f6c89f"/><circle cx="456" cy="219" r="8.5" fill="#f6c89f"/>
+        <!-- shirt: shoulders, short sleeves, waist -->
+        <path d="M366 126 Q400 112 434 126 L448 142 Q452 158 444 166 L434 160 L438 244 Q400 254 362 244 L366 160 L356 166 Q348 158 352 142 Z" fill="url(#plShirt)"/>
+        <!-- shorts -->
+        <path d="M362 244 Q400 253 438 244 L438 282 Q438 290 430 290 L412 290 L400 266 L388 290 L370 290 Q362 290 362 282 Z" fill="#0E1C42"/>
+        <!-- legs (muscle view) -->
+        <rect x="372" y="288" width="22" height="104" rx="10" fill="#F78F1E"/>
+        <rect x="406" y="288" width="22" height="104" rx="10" fill="#F78F1E"/>
+        <!-- sneakers, one per foot -->
+        <path d="M370 390 h22 q12 2 14 10 q0 6 -7 6 h-31 q-5 0 -5 -8 q0 -8 7 -8z" fill="#fff" stroke="#0E1C42" stroke-width="3"/>
+        <path d="M404 390 h22 q12 2 14 10 q0 6 -7 6 h-31 q-5 0 -5 -8 q0 -8 7 -8z" fill="#fff" stroke="#0E1C42" stroke-width="3"/>
+      </g>
+      <!-- leg muscles -->
+      <ellipse id="plMusL" cx="383" cy="338" rx="12" ry="26" fill="url(#plMus)" opacity=".85"/>
+      <ellipse id="plMusR" cx="417" cy="338" rx="12" ry="26" fill="url(#plMus)" opacity=".85"/>
+      <!-- vessels -->
+      <path id="plVesL" d="M394 210 C 380 250, 376 290, 383 334" stroke="#c53050" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>
+      <path id="plVesR" d="M406 210 C 420 250, 424 290, 417 334" stroke="#c53050" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>
+      <g id="plDots"></g>
+      <!-- friendly heart -->
+      <g id="plHeart" transform-origin="400 182">
+        <path d="M400 214 C 362 188, 358 152, 380 142 C 394 136, 400 148, 400 154 C 400 148, 406 136, 420 142 C 442 152, 438 188, 400 214z" fill="url(#plHeartG)" stroke="#b32247" stroke-width="3"/>
+        <ellipse cx="386" cy="152" rx="7" ry="5" fill="#fff" opacity=".55"/>
+        <circle cx="391" cy="168" r="3.4" fill="#5a1026"/><circle cx="409" cy="168" r="3.4" fill="#5a1026"/>
+        <path d="M392 180 q8 7 16 0" stroke="#5a1026" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </g>
+      <text id="plSign" x="400" y="40" font-family="Fredoka,sans-serif" font-size="26" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+    </svg>
+    <div class="pl-bpm">Heartbeat: <b id="plBpm">—</b> <span>beats per minute</span></div>
+    <div class="pl-fb" id="plFb" aria-live="polite">Pick an activity and make your prediction, then tap GO!</div>
+    <div class="pl-count" id="plCount">Activity levels tried: 0 of 4</div>
+    <div class="pl-done" id="plDone">🏆 <strong>Lab complete!</strong> You found the heart's big secret: the harder your muscles work, the faster your heart pumps oxygen to them. And here's the best part — your heart is a muscle too, so every time it works hard during cardio, it gets a little <strong>stronger</strong>. Now go get YOUR heart pumping!</div>
+  </div>
+</section>
+<script>
+(function(){
+  var LVLS={
+    rest:{bpm:90, name:'Resting', pred:'same',
+      why:'🛋️ Resting: about 90 beats a minute. Still muscles only need a little oxygen, so the heart pumps slow and easy. This is its calm, steady resting speed.'},
+    walk:{bpm:115, name:'Walking', pred:'faster',
+      why:'🚶 Walking: about 115 beats a minute. The leg muscles are working now, so they ask for more oxygen. The heart speeds up a bit to deliver it.'},
+    run:{bpm:150, name:'Running', pred:'faster',
+      why:'🏃 Running: about 150 beats a minute! Running muscles burn lots of fuel, so the heart pumps fast to rush oxygen down to the legs.'},
+    sprint:{bpm:180, name:'Sprinting', pred:'faster',
+      why:'💨 Sprinting: about 180 beats a minute — top speed! The heart is working its hardest. And because the heart is a muscle, working hard like this makes it STRONGER over time.'}
+  };
+  var lvl=null,pred=null,busy=false,tried={};
+  var $=function(id){return document.getElementById(id)};
+  var go=$('plGo'),fb=$('plFb'),count=$('plCount'),done=$('plDone'),
+      heart=$('plHeart'),bpmEl=$('plBpm'),sign=$('plSign'),
+      musL=$('plMusL'),musR=$('plMusR');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // build oxygen dots on each vessel
+  var SVGNS='http://www.w3.org/2000/svg';
+  var paths=[$('plVesL'),$('plVesR')], dots=[];
+  paths.forEach(function(p){
+    var len=p.getTotalLength();
+    for(var i=0;i<4;i++){
+      var c=document.createElementNS(SVGNS,'circle');
+      c.setAttribute('r','5.5');c.setAttribute('fill','#ff5c7a');
+      c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.6');
+      $('plDots').appendChild(c);
+      dots.push({el:c,path:p,len:len,p:i/4});
+      var pt=p.getPointAtLength((i/4)*len);
+      c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);
+    }
+  });
+  function ready(){go.disabled=!(lvl&&pred)||busy}
+  document.querySelectorAll('#pumplab .pl-pick').forEach(function(b){
+    b.addEventListener('click',function(){
+      var grp=b.dataset.lvl!==undefined?'lvl':'pred';
+      document.querySelectorAll('#pumplab .pl-pick[data-'+grp+']').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      if(grp==='lvl')lvl=b.dataset.lvl;else pred=b.dataset.pred;
+      ready();
+    });
+  });
+  function placeDots(adv){
+    dots.forEach(function(d){
+      d.p=(d.p+adv)%1;
+      var pt=d.path.getPointAtLength(d.p*d.len);
+      d.el.setAttribute('cx',pt.x);d.el.setAttribute('cy',pt.y);
+    });
+  }
+  function finish(L){
+    bpmEl.textContent=L.bpm;
+    sign.textContent=L.name+'!';
+    var right=(pred===L.pred), text=L.why+' ';
+    if(right){
+      text+='✅ You predicted it! Nice thinking, heart coach.';
+    }else if(pred==='slower'){
+      text+='🤔 You guessed slower — lots of kids think the heart slows down to save energy. It’s the opposite: working muscles need MORE oxygen, so the heart speeds UP.';
+    }else if(pred==='same'){
+      text+='🤔 You guessed it stays the same — but moving muscles need more oxygen than resting ones, so the heart has to beat faster to deliver it.';
+    }else{
+      text+='🤔 You guessed faster — but when the body is resting, the muscles only need a little oxygen, so the heart stays at its calm resting speed.';
+    }
+    fb.textContent=text;fb.className='pl-fb'+(right?' good':'');
+    tried[lvl]=true;var n=Object.keys(tried).length;
+    count.textContent='Activity levels tried: '+n+' of 4';
+    if(n>=4){done.style.display='block'}
+    busy=false;ready();
+  }
+  var animId=null;
+  go.addEventListener('click',function(){
+    if(busy||!lvl||!pred)return;busy=true;go.disabled=true;sign.textContent='';
+    if(animId){cancelAnimationFrame(animId);animId=null}
+    var L=LVLS[lvl];
+    if(reduce){
+      heart.setAttribute('transform','scale(1)');
+      placeDots(0.13);
+      finish(L);
+      return;
+    }
+    var dur=3600, t0=null, bpm0=parseInt(bpmEl.textContent,10)||70, last=null;
+    function step(t){
+      if(!t0){t0=t;last=t}
+      var el=t-t0, dt=(t-last)/1000; last=t;
+      var p=Math.min(el/dur,1);
+      var bpmNow=bpm0+(L.bpm-bpm0)*Math.min(p*2,1);
+      bpmEl.textContent=Math.round(bpmNow);
+      // heart pulse: a quick squeeze each beat
+      var phase=(el/1000)*(bpmNow/60)%1;
+      var s=1+0.14*Math.pow(Math.max(0,Math.sin(phase*Math.PI*2)),3);
+      heart.setAttribute('transform','scale('+s.toFixed(3)+')');
+      // oxygen dots travel toward the leg muscles, faster at higher bpm
+      placeDots(dt*(bpmNow/60)*0.22);
+      // muscles glow brighter when fed more oxygen
+      var glow=(0.55+0.45*Math.min(p*2,1)*((L.bpm-80)/100)).toFixed(2);
+      musL.setAttribute('opacity',glow);musR.setAttribute('opacity',glow);
+      if(p<1){animId=requestAnimationFrame(step)}
+      else{animId=null;heart.setAttribute('transform','scale(1)');finish(L)}
+    }
+    animId=requestAnimationFrame(step);
+  });
+})();
+</script>
 </body>
 </html>

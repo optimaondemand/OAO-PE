@@ -95,5 +95,204 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Target Toss Lab (self-contained) ═══ -->
+<style>
+  #tosslab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #tosslab .tt-card{background:#fff;border:3px solid #0E1C42;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(14,28,66,.15)}
+  #tosslab .tt-tag{display:inline-block;background:#F78F1E;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #tosslab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #tosslab .tt-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 14px}
+  #tosslab .tt-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  #tosslab .tt-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin-top:6px}
+  #tosslab .tt-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s}
+  #tosslab .tt-pick[aria-pressed="true"]{border-color:#A53E97;background:#faf0f8;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #tosslab .tt-guess{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s}
+  #tosslab .tt-guess[aria-pressed="true"]{border-color:#55C8E8;background:#eefaff;color:#0E1C42;box-shadow:0 3px 0 #55C8E8}
+  #tosslab .tt-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#55912f);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #3c6b20;transition:transform .1s}
+  #tosslab .tt-go:active{transform:translateY(3px)}
+  #tosslab .tt-go:disabled{opacity:.5;cursor:default}
+  #tosslab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #tosslab .tt-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #tosslab .tt-fb.good{background:#f0fff4;border-color:#76C043}
+  #tosslab .tt-done{display:none;margin-top:12px;background:#eefaff;border:2.5px solid #55C8E8;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #tosslab .tt-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#tosslab *{transition:none!important}}
+</style>
+<section id="tosslab" aria-label="Target Toss Lab">
+  <div class="tt-card">
+    <span class="tt-tag">🎯 Bonus Lab · Build the Perfect Throw</span>
+    <h2>Target Toss Lab</h2>
+    <p class="tt-sub"><strong>You're in the backyard</strong> with a beanbag and a target. A good overhand throw has secret parts. Build your throw: pick a <strong>step</strong>, pick where to <strong>look</strong>, then make your <strong>prediction</strong> and tap <strong>THROW!</strong> Can you find the combo that hits the bullseye?</p>
+    <div class="tt-row" role="group" aria-label="Which foot steps forward">
+      <span class="tt-lbl">1 · Step with which foot? (You throw with your right hand.)</span>
+      <button class="tt-pick" data-step="opp" aria-pressed="false">🦶 Step with my LEFT foot (opposite)</button>
+      <button class="tt-pick" data-step="same" aria-pressed="false">🦶 Step with my RIGHT foot (same side)</button>
+      <button class="tt-pick" data-step="none" aria-pressed="false">🧍 Don't step — just use my arm</button>
+    </div>
+    <div class="tt-row" role="group" aria-label="Where to look">
+      <span class="tt-lbl">2 · Look where?</span>
+      <button class="tt-pick" data-look="target" aria-pressed="false">👀 Eyes on the target</button>
+      <button class="tt-pick" data-look="shoes" aria-pressed="false">👟 Look at my shoes</button>
+    </div>
+    <div class="tt-row" role="group" aria-label="Your prediction">
+      <span class="tt-lbl">3 · Predict: will this throw hit the bullseye?</span>
+      <button class="tt-guess" data-guess="hit" aria-pressed="false">✅ It will HIT</button>
+      <button class="tt-guess" data-guess="miss" aria-pressed="false">❌ It will MISS</button>
+    </div>
+    <button class="tt-go" id="ttGo" disabled>THROW! 🎯</button>
+    <svg viewBox="0 0 800 420" role="img" aria-label="A drawn backyard with a kid holding a beanbag on the left and a bullseye target on the right">
+      <defs>
+        <linearGradient id="ttSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#d6f1fb"/></linearGradient>
+        <linearGradient id="ttGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ed15f"/><stop offset="1" stop-color="#76C043"/></linearGradient>
+        <linearGradient id="ttFence" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a05f"/><stop offset="1" stop-color="#b57b3d"/></linearGradient>
+        <radialGradient id="ttSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="ttBag" cx=".35" cy=".3" r="1"><stop offset="0" stop-color="#ffb45e"/><stop offset="1" stop-color="#F78F1E"/></radialGradient>
+      </defs>
+      <rect width="800" height="300" fill="url(#ttSky)"/>
+      <circle cx="700" cy="60" r="70" fill="url(#ttSun)"/>
+      <circle cx="700" cy="60" r="28" fill="#ffd966"/>
+      <ellipse cx="180" cy="70" rx="55" ry="18" fill="#fff" opacity=".85"/>
+      <ellipse cx="230" cy="82" rx="40" ry="14" fill="#fff" opacity=".7"/>
+      <ellipse cx="470" cy="50" rx="48" ry="15" fill="#fff" opacity=".8"/>
+      <!-- fence -->
+      <g>
+        <rect x="0" y="210" width="800" height="12" fill="url(#ttFence)"/>
+        <rect x="0" y="246" width="800" height="12" fill="url(#ttFence)"/>
+        <g fill="url(#ttFence)" stroke="#9a6630" stroke-width="1">
+          <path d="M20 200 h26 v80 h-26z M72 200 h26 v80 h-26z M124 200 h26 v80 h-26z M176 200 h26 v80 h-26z M228 200 h26 v80 h-26z M280 200 h26 v80 h-26z M332 200 h26 v80 h-26z M384 200 h26 v80 h-26z M436 200 h26 v80 h-26z M488 200 h26 v80 h-26z M540 200 h26 v80 h-26z M592 200 h26 v80 h-26z M644 200 h26 v80 h-26z M696 200 h26 v80 h-26z M748 200 h26 v80 h-26z"/>
+        </g>
+      </g>
+      <rect y="280" width="800" height="140" fill="url(#ttGrass)"/>
+      <rect y="280" width="800" height="18" fill="#6ab338" opacity=".5"/>
+      <g stroke="#5ea32f" stroke-width="2.5" opacity=".6" stroke-linecap="round">
+        <path d="M90 400 l4 -14 M98 400 l-3 -12 M300 390 l4 -13 M308 390 l-3 -11 M520 404 l4 -14 M528 404 l-3 -12 M680 388 l4 -13 M688 388 l-3 -11"/>
+      </g>
+      <!-- bullseye target on a stand -->
+      <g id="ttTarget">
+        <ellipse cx="648" cy="392" rx="46" ry="9" fill="#0E1C42" opacity=".18"/>
+        <path d="M630 388 L648 300 L666 388" stroke="#8c6239" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <circle cx="648" cy="268" r="58" fill="#fff" stroke="#0E1C42" stroke-width="3"/>
+        <circle cx="648" cy="268" r="42" fill="#55C8E8"/>
+        <circle cx="648" cy="268" r="27" fill="#fff"/>
+        <circle cx="648" cy="268" r="13" fill="#F78F1E"/>
+      </g>
+      <!-- kid thrower -->
+      <g id="ttKid">
+        <ellipse cx="170" cy="396" rx="42" ry="8" fill="#0E1C42" opacity=".18"/>
+        <circle cx="168" cy="282" r="17" fill="#f6c89f"/>
+        <path d="M152 274 q4 -14 16 -14 q12 0 16 14 q-8 -6 -16 -6 q-8 0 -16 6z" fill="#5a3825"/>
+        <circle id="ttEyeL" cx="163" cy="282" r="2" fill="#0E1C42"/>
+        <circle id="ttEyeR" cx="173" cy="282" r="2" fill="#0E1C42"/>
+        <path id="ttSmile" d="M162 290 q6 5 12 0" stroke="#0E1C42" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M168 299 q-15 4 -17 36 l8 2 q7 -18 9 -18 q2 0 9 18 l8 -2 q-2 -32 -17 -36z" fill="#A53E97"/>
+        <rect id="ttLegL" x="156" y="335" width="9" height="30" rx="4" fill="#0E1C42"/>
+        <rect id="ttLegR" x="172" y="335" width="9" height="30" rx="4" fill="#0E1C42"/>
+        <rect id="ttShoeL" x="152" y="363" width="16" height="8" rx="4" fill="#F78F1E"/>
+        <rect id="ttShoeR" x="170" y="363" width="16" height="8" rx="4" fill="#F78F1E"/>
+        <path d="M156 306 q-14 2 -20 16" stroke="#A53E97" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path id="ttArm" d="M180 306 q14 -8 20 -22" stroke="#A53E97" stroke-width="9" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- beanbag -->
+      <g id="ttBagG">
+        <ellipse id="ttBagShadow" cx="202" cy="394" rx="14" ry="5" fill="#0E1C42" opacity="0"/>
+        <rect id="ttBagR" x="192" y="274" width="22" height="16" rx="6" fill="url(#ttBag)" stroke="#c96f0e" stroke-width="1.5" transform-origin="203 282"/>
+      </g>
+      <text id="ttSign" x="400" y="44" font-family="Fredoka,sans-serif" font-size="27" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+    </svg>
+    <div class="tt-fb" id="ttFb" aria-live="polite">Build your throw, make your prediction, then THROW!</div>
+    <div class="tt-count" id="ttCount">Throw combos tried: 0 · Bullseye found: not yet</div>
+    <div class="tt-done" id="ttDone">🏆 <strong>Lab complete!</strong> You found the thrower's secret: <strong>step with the OPPOSITE foot</strong> and keep your <strong>eyes on the target</strong>. The step turns your whole body into the throw for power and balance, and your eyes tell your arm where to aim. Now grab a sock ball and a laundry basket and try it for real!</div>
+  </div>
+</section>
+<script>
+(function(){
+  var step=null,look=null,guess=null,busy=false,tried={},won=false;
+  var $=function(id){return document.getElementById(id)};
+  var go=$('ttGo'),fb=$('ttFb'),count=$('ttCount'),done=$('ttDone'),
+      bag=$('ttBagR'),bagShadow=$('ttBagShadow'),sign=$('ttSign'),
+      kid=document.getElementById('ttKid'),eyeL=$('ttEyeL'),eyeR=$('ttEyeR'),
+      legL=$('ttLegL'),shoeL=$('ttShoeL');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var START={x:203,y:282};
+  function ready(){go.disabled=!(step&&look&&guess)||busy}
+  document.querySelectorAll('#tosslab .tt-pick, #tosslab .tt-guess').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy)return;
+      var grp=b.dataset.step!==undefined?'step':(b.dataset.look!==undefined?'look':'guess');
+      document.querySelectorAll('#tosslab [data-'+grp+']').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      if(grp==='step')step=b.dataset.step;else if(grp==='look')look=b.dataset.look;else guess=b.dataset.guess;
+      ready();
+    });
+  });
+  // outcomes: where the bag lands + what each miss teaches
+  var OUT={
+    'opp-target':{x:648,y:268,arc:120,wob:0,hit:true,
+      t:'BULLSEYE! 🎯 Stepping with your opposite foot turned your whole body into the throw, and your eyes told your arm exactly where to send it. That\'s the real thrower\'s combo!'},
+    'opp-shoes':{x:560,y:396,arc:60,wob:0,hit:false,
+      t:'Great step — but you were looking at your shoes! Your arm can only aim where your eyes are looking, so the beanbag dove into the grass. Keep the step, and lift your eyes to the target.'},
+    'same-target':{x:648,y:170,arc:130,wob:1,hit:false,
+      t:'You saw the target, but stepping with your SAME-side foot twisted you off balance — so the throw wobbled and sailed over the top. Try stepping with the opposite foot to stay steady.'},
+    'same-shoes':{x:470,y:396,arc:70,wob:1,hit:false,
+      t:'Off balance AND aiming blind — the beanbag wobbled and flopped into the grass. The same-side step tips you over, and shoe-watching means your arm has no aim. Change both!'},
+    'none-target':{x:430,y:396,arc:90,wob:0,hit:false,
+      t:'Good eyes! But with no step, only your arm worked — no body power — so the beanbag fell short. A step forward lets your legs and body push the throw farther.'},
+    'none-shoes':{x:330,y:396,arc:50,wob:0,hit:false,
+      t:'No step and no eyes on the target — the beanbag plopped right in front of you. Your body had no power, and your arm had no aim. Add a step with the opposite foot and look up!'}
+  };
+  function setBag(x,y,rot,scale){
+    bag.setAttribute('transform','translate('+(x-START.x)+','+(y-START.y)+') rotate('+rot+') scale('+scale+')');
+  }
+  function animBag(o,fn){
+    if(reduce){setBag(o.x,o.y,0,o.hit?0.8:1);bagShadow.setAttribute('opacity',o.y>380?.2:0);
+      bagShadow.setAttribute('cx',o.x);if(fn)fn();return}
+    var t0=null,ms=900;
+    function stepFrame(t){
+      if(!t0)t0=t;var p=Math.min((t-t0)/ms,1);
+      var x=START.x+(o.x-START.x)*p;
+      var y=START.y+(o.y-START.y)*p - o.arc*Math.sin(Math.PI*p);
+      if(o.wob){x+=14*Math.sin(p*18)*(1-p)}
+      setBag(x,y,p*(o.wob?900:360),1-(o.hit?0.2:0)*p);
+      if(o.y>380){bagShadow.setAttribute('cx',x);bagShadow.setAttribute('opacity',.2*p)}
+      if(p<1)requestAnimationFrame(stepFrame);else if(fn)fn();
+    }
+    requestAnimationFrame(stepFrame);
+  }
+  function poseKid(){
+    // eyes + stance mirror the chosen combo
+    var eyeY=look==='shoes'?285:281;
+    eyeL.setAttribute('cy',eyeY);eyeR.setAttribute('cy',eyeY);
+    if(step==='opp'){legL.setAttribute('x',148);shoeL.setAttribute('x',142)}
+    else{legL.setAttribute('x',156);shoeL.setAttribute('x',152)}
+    kid.setAttribute('transform',step==='same'?'rotate(-8 168 330)':'');
+  }
+  function resetScene(){
+    bag.removeAttribute('transform');bagShadow.setAttribute('opacity',0);
+    kid.removeAttribute('transform');
+    eyeL.setAttribute('cy',282);eyeR.setAttribute('cy',282);
+    legL.setAttribute('x',156);shoeL.setAttribute('x',152);
+    sign.textContent='';
+  }
+  go.addEventListener('click',function(){
+    if(busy||!(step&&look&&guess))return;
+    busy=true;go.disabled=true;sign.textContent='';
+    var key=step+'-'+look,o=OUT[key];
+    poseKid();
+    animBag(o,function(){
+      var right=(guess==='hit')===o.hit;
+      sign.textContent=o.hit?'BULLSEYE! 🎉':'MISS!';
+      var pred=right?'Your prediction was right! ':'Surprised? ';
+      fb.textContent=pred+o.t;
+      fb.className='tt-fb'+(o.hit?' good':'');
+      tried[key]=true;if(o.hit)won=true;
+      var n=Object.keys(tried).length;
+      count.textContent='Throw combos tried: '+n+' · Bullseye found: '+(won?'YES! 🎯':'not yet');
+      if(won&&n>=3){done.style.display='block'}
+      setTimeout(function(){resetScene();busy=false;ready()},reduce?50:1300);
+    });
+  });
+})();
+</script>
 </body>
 </html>

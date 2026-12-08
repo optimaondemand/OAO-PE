@@ -111,5 +111,296 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Pool Safety Spotter Lab (self-contained) ═══ -->
+<style>
+  #spotlab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #spotlab .sp-card{background:#fff;border:3px solid #0E1C42;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(14,28,66,.15)}
+  #spotlab .sp-tag{display:inline-block;background:#0E1C42;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #spotlab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #spotlab .sp-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 10px}
+  #spotlab .sp-sit{font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;color:#0E1C42;background:#eaf7fc;border:2.5px solid #55C8E8;border-radius:14px;padding:10px 14px;margin:10px 0 10px}
+  #spotlab .sp-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0 4px}
+  #spotlab .sp-btn{font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;color:#fff;border-radius:999px;padding:12px 38px;transition:transform .1s}
+  #spotlab .sp-btn:active{transform:translateY(3px)}
+  #spotlab .sp-btn:disabled{opacity:.45;cursor:default}
+  #spotlab .sp-safe{background:linear-gradient(180deg,#8dd45e,#76C043);box-shadow:0 5px 0 #4e8a27}
+  #spotlab .sp-stop{background:linear-gradient(180deg,#fda94e,#F78F1E);box-shadow:0 5px 0 #b05f07}
+  #spotlab .sp-next{background:linear-gradient(180deg,#6fd2ee,#55C8E8);box-shadow:0 5px 0 #2b8cab;display:none}
+  #spotlab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #spotlab .sp-fb{min-height:52px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #spotlab .sp-fb.good{background:#f3fbec;border-color:#76C043}
+  #spotlab .sp-done{display:none;margin-top:12px;background:#eaf7fc;border:2.5px solid #0E1C42;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #spotlab .sp-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#spotlab *{transition:none!important}}
+</style>
+<section id="spotlab" aria-label="Pool Safety Spotter Lab">
+  <div class="sp-card">
+    <span class="sp-tag">🛟 Bonus Lab · You're the Safety Spotter</span>
+    <h2>Pool Safety Spotter Lab</h2>
+    <p class="sp-sub"><strong>Before anything happens,</strong> YOU make the call. Watch each kid at the pool and predict: is that <strong>SAFE</strong>, or should it be a <strong>STOP</strong>? Then see what the lifeguard says. Don't worry — at this pool, everyone gets caught in time and nobody gets hurt. Spot all 4 situations to finish!</p>
+    <div class="sp-sit" id="spSit" aria-live="polite"></div>
+    <div class="sp-row">
+      <button class="sp-btn sp-safe" id="spSafe">✅ SAFE</button>
+      <button class="sp-btn sp-stop" id="spStop">✋ STOP</button>
+      <button class="sp-btn sp-next" id="spNext">Next situation ➡️</button>
+    </div>
+    <svg viewBox="0 0 760 400" role="img" aria-label="A drawn swimming pool scene with a lifeguard on a tall chair, a pool with a shallow end and a deep end, and a friendly rules sign">
+      <defs>
+        <linearGradient id="spSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#c9ecf8"/></linearGradient>
+        <linearGradient id="spDeck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d9a8"/><stop offset="1" stop-color="#dcba7d"/></linearGradient>
+        <linearGradient id="spWater" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fdcf2"/><stop offset="1" stop-color="#2e9ec4"/></linearGradient>
+      </defs>
+      <rect width="760" height="110" fill="url(#spSky)"/>
+      <circle cx="680" cy="48" r="26" fill="#ffe9a8"/><circle cx="680" cy="48" r="19" fill="#ffd95e"/>
+      <path d="M60 60 q30 -18 60 0 q22 -14 48 0 q-10 10 -54 10 q-44 0 -54 -10z" fill="#fff" opacity=".85"/>
+      <path d="M560 34 q24 -14 48 0 q18 -11 38 0 q-8 8 -43 8 q-35 0 -43 -8z" fill="#fff" opacity=".8"/>
+      <rect y="110" width="760" height="290" fill="url(#spDeck)"/>
+      <!-- pool -->
+      <rect x="180" y="196" width="540" height="182" rx="18" fill="#b7dbe8"/>
+      <rect x="190" y="204" width="520" height="166" rx="14" fill="url(#spWater)"/>
+      <path d="M200 230 q40 10 80 0 q40 -10 80 0 q40 10 80 0 q40 -10 80 0 q40 10 80 0 q40 -10 80 0" stroke="#e6f7fd" stroke-width="3" fill="none" opacity=".7"/>
+      <path d="M200 300 q40 10 80 0 q40 -10 80 0 q40 10 80 0 q40 -10 80 0 q40 10 80 0 q40 -10 80 0" stroke="#e6f7fd" stroke-width="3" fill="none" opacity=".5"/>
+      <g font-family="Fredoka,sans-serif" font-weight="600" fill="#0E1C42">
+        <text x="252" y="190" font-size="15">SHALLOW · 3 ft</text>
+        <text x="596" y="190" font-size="15">DEEP · 9 ft</text>
+      </g>
+      <!-- lane rope between shallow and deep -->
+      <g><line x1="452" y1="206" x2="452" y2="368" stroke="#fff" stroke-width="3" opacity=".7"/>
+      <circle cx="452" cy="220" r="5" fill="#F78F1E"/><circle cx="452" cy="250" r="5" fill="#fff"/><circle cx="452" cy="280" r="5" fill="#F78F1E"/><circle cx="452" cy="310" r="5" fill="#fff"/><circle cx="452" cy="340" r="5" fill="#F78F1E"/></g>
+      <!-- pool ladder, shallow end -->
+      <g stroke="#dfe8ee" stroke-width="5" fill="none" stroke-linecap="round">
+        <path d="M206 198 v44 M226 198 v44 M206 214 h20 M206 230 h20"/>
+      </g>
+      <!-- lifeguard chair + lifeguard (waist-up, seated) -->
+      <g>
+        <path d="M52 230 L68 128 h58 L142 230" stroke="#c8761f" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <line x1="60" y1="196" x2="134" y2="196" stroke="#c8761f" stroke-width="7"/>
+        <rect x="62" y="118" width="70" height="14" rx="6" fill="#F78F1E"/>
+        <rect x="124" y="70" width="10" height="52" rx="4" fill="#F78F1E"/>
+        <!-- lifeguard: head, neck, torso, arms at shoulders -->
+        <circle cx="93" cy="74" r="11" fill="#f6c89f"/>
+        <path d="M82 70 a11 11 0 0 1 22 0 l-2 -2 q-9 -7 -18 0z" fill="#6b4a2f"/>
+        <circle cx="89" cy="75" r="1.5" fill="#0E1C42"/><circle cx="97" cy="75" r="1.5" fill="#0E1C42"/>
+        <path d="M89 80 q4 3 8 0" stroke="#0E1C42" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <rect x="90" y="85" width="6" height="5" fill="#f6c89f"/>
+        <path d="M84 90 h18 q6 2 7 28 h-32 q1 -26 7 -28z" fill="#e2474b"/>
+        <path d="M85 93 q-8 6 -9 20" stroke="#e2474b" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M101 93 q9 4 12 14" stroke="#e2474b" stroke-width="7" fill="none" stroke-linecap="round" id="spArm"/>
+        <circle cx="76" cy="113" r="4" fill="#f6c89f"/><circle cx="114" cy="108" r="4" fill="#f6c89f"/>
+        <circle cx="118" cy="110" r="3.5" fill="#ffd95e" stroke="#c8961f" stroke-width="1"/>
+        <!-- whistle TWEET bubble -->
+        <g id="spTweet" opacity="0">
+          <path d="M126 86 q34 -16 58 2 q4 16 -14 22 q-30 8 -46 -6 q-4 -12 2 -18z" fill="#fff" stroke="#0E1C42" stroke-width="2"/>
+          <text x="155" y="100" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#0E1C42" text-anchor="middle">TWEET!</text>
+        </g>
+      </g>
+      <!-- friendly rules sign -->
+      <g id="spSign" opacity="0">
+        <rect x="455" y="30" width="250" height="52" rx="14" fill="#fff" stroke="#A53E97" stroke-width="3.5"/>
+        <text id="spSignT" x="580" y="62" font-family="Fredoka,sans-serif" font-weight="600" font-size="17" fill="#A53E97" text-anchor="middle"></text>
+      </g>
+      <!-- Scenario 1: running kid on deck → walking kid -->
+      <g id="spS1" display="none">
+        <g id="spS1a">
+          <g transform="translate(400,120)">
+            <circle cx="6" cy="14" r="10" fill="#f6c89f"/>
+            <path d="M-4 11 a10 10 0 0 1 20 0 l-1 -2 q-9 -8 -18 0z" fill="#2d1e12"/>
+            <circle cx="9" cy="14" r="1.4" fill="#0E1C42"/><circle cx="14" cy="14" r="1.4" fill="#0E1C42"/>
+            <line x1="5" y1="24" x2="4" y2="28" stroke="#f6c89f" stroke-width="5"/>
+            <path d="M-5 28 h18 q5 2 5 26 h-26 q-2 -24 3 -26z" fill="#76C043"/>
+            <path d="M-4 32 q-12 4 -16 14" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M12 32 q12 -2 16 -12" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M-2 54 q-10 14 -18 20" stroke="#27417e" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <path d="M8 54 q8 14 14 22" stroke="#27417e" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <ellipse cx="-22" cy="75" rx="6" ry="3.5" fill="#0E1C42"/><ellipse cx="25" cy="78" rx="6" ry="3.5" fill="#0E1C42"/>
+            <path d="M-16 22 q-8 -2 -12 2 M-14 30 q-8 0 -12 4" stroke="#9db8c6" stroke-width="2" fill="none" opacity=".8"/>
+          </g>
+        </g>
+        <g id="spS1b" display="none">
+          <g transform="translate(400,120)">
+            <circle cx="0" cy="14" r="10" fill="#f6c89f"/>
+            <path d="M-10 11 a10 10 0 0 1 20 0 l-1 -2 q-9 -8 -18 0z" fill="#2d1e12"/>
+            <circle cx="-3" cy="14" r="1.4" fill="#0E1C42"/><circle cx="3" cy="14" r="1.4" fill="#0E1C42"/>
+            <path d="M-3 19 q3 2.5 6 0" stroke="#0E1C42" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <line x1="0" y1="24" x2="0" y2="28" stroke="#f6c89f" stroke-width="5"/>
+            <path d="M-9 28 h18 q5 2 5 26 h-28 q0 -24 5 -26z" fill="#76C043"/>
+            <path d="M-8 32 q-5 8 -4 18" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M8 32 q5 8 4 18" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M-4 54 l-2 22 M4 54 l4 20" stroke="#27417e" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <ellipse cx="-7" cy="79" rx="6" ry="3.5" fill="#0E1C42"/><ellipse cx="10" cy="77" rx="6" ry="3.5" fill="#0E1C42"/>
+          </g>
+        </g>
+      </g>
+      <!-- Scenario 2: kid alone at the deep end edge → back at shallow end with buddy -->
+      <g id="spS2" display="none">
+        <g id="spS2a">
+          <g transform="translate(640,112)">
+            <circle cx="0" cy="14" r="10" fill="#f6c89f"/>
+            <path d="M-10 11 a10 10 0 0 1 20 0 q-4 -6 -10 -6 q-6 0 -10 6z" fill="#8a4a1f"/>
+            <circle cx="-3" cy="15" r="1.4" fill="#0E1C42"/><circle cx="3" cy="15" r="1.4" fill="#0E1C42"/>
+            <ellipse cx="0" cy="20" rx="2" ry="1.4" fill="#0E1C42"/>
+            <line x1="0" y1="24" x2="0" y2="28" stroke="#f6c89f" stroke-width="5"/>
+            <path d="M-9 28 h18 q5 2 5 26 h-28 q0 -24 5 -26z" fill="#A53E97"/>
+            <path d="M-8 32 q-6 9 -5 19 M8 32 q6 9 5 19" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M-4 54 l-1 22 M4 54 l1 22" stroke="#27417e" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <ellipse cx="-6" cy="78" rx="6" ry="3.5" fill="#0E1C42"/><ellipse cx="7" cy="78" rx="6" ry="3.5" fill="#0E1C42"/>
+          </g>
+        </g>
+        <g id="spS2b" display="none">
+          <g transform="translate(265,112)">
+            <circle cx="0" cy="14" r="10" fill="#f6c89f"/>
+            <path d="M-10 11 a10 10 0 0 1 20 0 q-4 -6 -10 -6 q-6 0 -10 6z" fill="#8a4a1f"/>
+            <circle cx="-3" cy="15" r="1.4" fill="#0E1C42"/><circle cx="3" cy="15" r="1.4" fill="#0E1C42"/>
+            <path d="M-3 20 q3 2.5 6 0" stroke="#0E1C42" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <line x1="0" y1="24" x2="0" y2="28" stroke="#f6c89f" stroke-width="5"/>
+            <path d="M-9 28 h18 q5 2 5 26 h-28 q0 -24 5 -26z" fill="#A53E97"/>
+            <path d="M-8 32 q-6 9 -5 19 M8 32 q8 2 14 -4" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M-4 54 l-1 22 M4 54 l1 22" stroke="#27417e" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <ellipse cx="-6" cy="78" rx="6" ry="3.5" fill="#0E1C42"/><ellipse cx="7" cy="78" rx="6" ry="3.5" fill="#0E1C42"/>
+          </g>
+          <g transform="translate(305,112)">
+            <circle cx="0" cy="14" r="10" fill="#e8b48c"/>
+            <path d="M-10 11 a10 10 0 0 1 20 0 l-1 -2 q-9 -8 -18 0z" fill="#1b1b1b"/>
+            <circle cx="-3" cy="15" r="1.4" fill="#0E1C42"/><circle cx="3" cy="15" r="1.4" fill="#0E1C42"/>
+            <path d="M-3 20 q3 2.5 6 0" stroke="#0E1C42" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <line x1="0" y1="24" x2="0" y2="28" stroke="#e8b48c" stroke-width="5"/>
+            <path d="M-9 28 h18 q5 2 5 26 h-28 q0 -24 5 -26z" fill="#55C8E8"/>
+            <path d="M-8 32 q-8 2 -14 -4 M8 32 q6 9 5 19" stroke="#e8b48c" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M-4 54 l-1 22 M4 54 l1 22" stroke="#27417e" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <ellipse cx="-6" cy="78" rx="6" ry="3.5" fill="#0E1C42"/><ellipse cx="7" cy="78" rx="6" ry="3.5" fill="#0E1C42"/>
+          </g>
+        </g>
+      </g>
+      <!-- Scenario 3: kid about to dive at shallow end → sitting, feet-first slide -->
+      <g id="spS3" display="none">
+        <g id="spS3a">
+          <g transform="translate(300,104)">
+            <path d="M-9 -5 q9 -8 18 0 a10 10 0 0 1 -18 0z" fill="#2d1e12" transform="translate(0,8)"/>
+            <circle cx="0" cy="14" r="10" fill="#f6c89f"/>
+            <path d="M-10 11 a10 10 0 0 1 20 0 l-1 -2 q-9 -8 -18 0z" fill="#2d1e12"/>
+            <circle cx="-3" cy="15" r="1.4" fill="#0E1C42"/><circle cx="3" cy="15" r="1.4" fill="#0E1C42"/>
+            <line x1="0" y1="24" x2="0" y2="28" stroke="#f6c89f" stroke-width="5"/>
+            <path d="M-9 28 h18 q5 2 5 26 h-28 q0 -24 5 -26z" fill="#F78F1E"/>
+            <path d="M-8 30 q-6 -14 -4 -26 M8 30 q6 -14 4 -26" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M-4 54 l-1 22 M4 54 l1 22" stroke="#27417e" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <ellipse cx="-6" cy="78" rx="6" ry="3.5" fill="#0E1C42"/><ellipse cx="7" cy="78" rx="6" ry="3.5" fill="#0E1C42"/>
+          </g>
+        </g>
+        <g id="spS3b" display="none">
+          <g transform="translate(300,130)">
+            <circle cx="0" cy="14" r="10" fill="#f6c89f"/>
+            <path d="M-10 11 a10 10 0 0 1 20 0 l-1 -2 q-9 -8 -18 0z" fill="#2d1e12"/>
+            <circle cx="-3" cy="15" r="1.4" fill="#0E1C42"/><circle cx="3" cy="15" r="1.4" fill="#0E1C42"/>
+            <path d="M-3 20 q3 2.5 6 0" stroke="#0E1C42" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            <line x1="0" y1="24" x2="0" y2="28" stroke="#f6c89f" stroke-width="5"/>
+            <path d="M-9 28 h18 q5 2 5 24 h-28 q0 -22 5 -24z" fill="#F78F1E"/>
+            <path d="M-8 32 q-7 8 -8 18 M8 32 q7 8 8 18" stroke="#f6c89f" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M-4 52 q2 14 2 22 M5 52 q3 14 3 22" stroke="#f6c89f" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path d="M-6 80 q8 4 18 0" stroke="#e6f7fd" stroke-width="3" fill="none" opacity=".9"/>
+          </g>
+        </g>
+      </g>
+      <!-- Scenario 4: two buddies swimming right in front of the lifeguard -->
+      <g id="spS4" display="none">
+        <g>
+          <path d="M226 262 a16 16 0 0 1 32 0z" fill="#76C043"/>
+          <circle cx="242" cy="248" r="10" fill="#f6c89f"/>
+          <path d="M232 245 a10 10 0 0 1 20 0 l-1 -2 q-9 -8 -18 0z" fill="#6b4a2f"/>
+          <circle cx="239" cy="249" r="1.4" fill="#0E1C42"/><circle cx="245" cy="249" r="1.4" fill="#0E1C42"/>
+          <path d="M239 254 q3 2.5 6 0" stroke="#0E1C42" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M290 262 a16 16 0 0 1 32 0z" fill="#A53E97"/>
+          <circle cx="306" cy="248" r="10" fill="#e8b48c"/>
+          <path d="M296 245 a10 10 0 0 1 20 0 q-4 -6 -10 -6 q-6 0 -10 6z" fill="#1b1b1b"/>
+          <circle cx="303" cy="249" r="1.4" fill="#0E1C42"/><circle cx="309" cy="249" r="1.4" fill="#0E1C42"/>
+          <path d="M303 254 q3 2.5 6 0" stroke="#0E1C42" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <path d="M214 264 q30 8 68 0 M286 264 q30 8 48 0" stroke="#e6f7fd" stroke-width="3" fill="none" opacity=".9"/>
+        </g>
+        <g id="spS4b" display="none" font-size="18" text-anchor="middle">
+          <text x="242" y="226">✨</text><text x="306" y="226">✨</text><text x="274" y="212">⭐</text>
+        </g>
+      </g>
+    </svg>
+    <div class="sp-fb" id="spFb" aria-live="polite">Look at the scene, read the situation, and make your call!</div>
+    <div class="sp-count" id="spCount">Situations spotted: 0 of 4</div>
+    <div class="sp-done" id="spDone">🏆 <strong>Lab complete — you're an official Safety Spotter!</strong> You know the smart-swimmer rules: <strong>walk, don't run</strong> · <strong>never swim alone</strong> · <strong>stay where you can stand</strong> · <strong>swim with a buddy where the lifeguard can see you</strong>. And at this pool, everyone got caught in time — that's what spotters and lifeguards are for! Want to spot again? <button class="sp-btn sp-next" id="spAgain" style="display:inline-block;font-size:14px;padding:7px 18px;margin-left:6px">🔁 Play again</button></div>
+  </div>
+</section>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var sit=$('spSit'),safeB=$('spSafe'),stopB=$('spStop'),nextB=$('spNext'),fb=$('spFb'),
+      count=$('spCount'),done=$('spDone'),tweet=$('spTweet'),sign=$('spSign'),signT=$('spSignT');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var scenes=[
+    {g:'spS1',a:'spS1a',b:'spS1b',safe:false,whistle:true,sign:'🚶 Walk, please!',
+     text:'A kid spots their towel across the pool deck and starts to RUN for it. Safe or stop?',
+     right:'✋ STOP is right! TWEET — the lifeguard\'s whistle caught it in time. Wet pool decks are super slippery, and running feet can slide. The kid smiled, slowed to a walk, and got the towel anyway. Walk, don\'t run!',
+     wrong:'Good watching — but this one needs a STOP. Running feels fine on dry ground, but a WET deck is slippery like ice. TWEET — the lifeguard caught it in time, and the kid walked the rest of the way. Walk, don\'t run near the pool!'},
+    {g:'spS2',a:'spS2a',b:'spS2b',safe:false,whistle:false,sign:'🙋 Shallow end, buddy!',
+     text:'A kid who is still learning to swim heads for the DEEP end — all alone, with nobody watching. Safe or stop?',
+     right:'✋ STOP is right! The friendly sign lit up just in time. Two rules were missing: never swim alone, and know your limits — stay where you can stand. The kid grabbed a buddy and splashed happily in the shallow end instead. There\'s no prize for the deep end!',
+     wrong:'Good watching — but this one needs a STOP. The deep end is over that kid\'s head, and nobody was watching. Smart swimmers never swim alone and stay where they can stand. The sign lit up in time, and the kid found a buddy in the shallow end!'},
+    {g:'spS3',a:'spS3a',b:'spS3b',safe:false,whistle:true,sign:'🦶 Feet first here!',
+     text:'A kid lifts their arms up to DIVE headfirst — right into the SHALLOW end. Safe or stop?',
+     right:'✋ STOP is right! TWEET — caught in time. Shallow water is only 3 feet deep — way too shallow for a headfirst dive. Smart swimmers know their limits: in shallow water, go FEET FIRST. The kid sat on the edge and slid in with a happy splash!',
+     wrong:'Good watching — but this one needs a STOP. Diving looks fun, but shallow water is only 3 feet deep — not enough room for a headfirst dive. TWEET — the lifeguard caught it in time, and the kid slid in feet first with a big grin instead.'},
+    {g:'spS4',a:null,b:'spS4b',safe:true,whistle:false,sign:'⭐ Smart swimmers!',
+     text:'Two buddies swim together in the shallow end, right where the lifeguard can see them. Safe or stop?',
+     right:'✅ SAFE is right! This is exactly how smart swimmers do it: never swim alone — a buddy plus a lifeguard watching means eyes on you the whole time. The sign lit up with a gold star. Keep splashing, buddies!',
+     wrong:'Look again — this one is actually SAFE! They have a buddy, they\'re where they can stand, and the lifeguard can see them. That\'s the smart-swimmer way: never swim alone, and swim near a lifeguard. They earned a gold star!'}
+  ];
+  var i=0,spotted=0,busy=false;
+  function show(el,on){el.setAttribute('display',on?'inline':'none')}
+  function load(n){
+    scenes.forEach(function(s,k){
+      show($(s.g),k===n);
+      if(s.a){show($(s.a),k===n);}
+      show($(s.b),false);
+    });
+    tweet.setAttribute('opacity','0');sign.setAttribute('opacity','0');
+    sit.textContent='Situation '+(n+1)+' of 4: '+scenes[n].text;
+    fb.textContent='Make your call: SAFE or STOP?';fb.className='sp-fb';
+    safeB.disabled=false;stopB.disabled=false;nextB.style.display='none';
+  }
+  function reveal(s){
+    var t0=null;
+    function set(p){
+      sign.setAttribute('opacity',p);
+      sign.setAttribute('transform','translate(0,'+(-8*(1-p))+')');
+      if(s.whistle)tweet.setAttribute('opacity',p);
+    }
+    function finish(){
+      set(1);
+      if(s.a)show($(s.a),false);
+      show($(s.b),true);
+    }
+    if(reduce){finish();return}
+    function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/450,1);set(p);if(p<1)requestAnimationFrame(step);else finish()}
+    requestAnimationFrame(step);
+  }
+  function pick(choseSafe){
+    if(busy)return;busy=true;
+    safeB.disabled=true;stopB.disabled=true;
+    var s=scenes[i],correct=(choseSafe===s.safe);
+    signT.textContent=s.sign;
+    reveal(s);
+    fb.textContent=correct?s.right:s.wrong;
+    fb.className='sp-fb'+(correct?' good':'');
+    spotted++;count.textContent='Situations spotted: '+spotted+' of 4';
+    if(i<scenes.length-1){nextB.style.display='inline-block'}
+    else{done.style.display='block'}
+    busy=false;
+  }
+  safeB.addEventListener('click',function(){pick(true)});
+  stopB.addEventListener('click',function(){pick(false)});
+  nextB.addEventListener('click',function(){i++;load(i)});
+  $('spAgain').addEventListener('click',function(){
+    i=0;spotted=0;count.textContent='Situations spotted: 0 of 4';
+    done.style.display='none';load(0);
+  });
+  load(0);
+})();
+</script>
 </body>
 </html>

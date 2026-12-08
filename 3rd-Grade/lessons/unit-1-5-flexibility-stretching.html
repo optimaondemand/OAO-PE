@@ -107,5 +107,170 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Stretchy Muscle Lab (self-contained) ═══ -->
+<style>
+  #stretchlab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #stretchlab .sl-card{background:#fff;border:3px solid #A53E97;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(165,62,151,.15)}
+  #stretchlab .sl-tag{display:inline-block;background:#A53E97;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #stretchlab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #stretchlab .sl-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 14px}
+  #stretchlab .sl-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  #stretchlab .sl-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin-top:6px}
+  #stretchlab .sl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s}
+  #stretchlab .sl-pick[aria-pressed="true"]{border-color:#A53E97;background:#fbeefa;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #stretchlab .sl-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#4f9a22);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #2f6410;transition:transform .1s}
+  #stretchlab .sl-go:active{transform:translateY(3px)}
+  #stretchlab .sl-go:disabled{opacity:.5;cursor:default}
+  #stretchlab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #stretchlab .sl-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #stretchlab .sl-fb.good{background:#f0fff4;border-color:#76C043}
+  #stretchlab .sl-done{display:none;margin-top:12px;background:#fbeefa;border:2.5px solid #A53E97;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #stretchlab .sl-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#stretchlab *{transition:none!important}}
+</style>
+<section id="stretchlab" aria-label="Stretchy Muscle Lab">
+  <div class="sl-card">
+    <span class="sl-tag">🤸 Bonus Lab · Muscle Scientist</span>
+    <h2>Stretchy Muscle Lab</h2>
+    <p class="sl-sub"><strong>Before you stretch:</strong> meet Max! Max wants to touch his toes. Inside the magnifying glass you can see one of his leg muscles — it works like a stretchy band. Pick HOW Max should stretch, <strong>predict</strong> what will happen, then tap <strong>TRY IT!</strong> and watch the muscle. Try all three ways to finish the lab.</p>
+    <div class="sl-row" role="group" aria-label="How to stretch">
+      <span class="sl-lbl">1 · How should Max stretch?</span>
+      <button class="sl-pick" data-way="slow" aria-pressed="false">🐢 Slow, gentle hold</button>
+      <button class="sl-pick" data-way="bounce" aria-pressed="false">⚡ Fast bouncing</button>
+      <button class="sl-pick" data-way="skip" aria-pressed="false">🏃 Skip it — reach right away</button>
+    </div>
+    <div class="sl-row" role="group" aria-label="Your prediction">
+      <span class="sl-lbl">2 · Predict: what will the muscle do?</span>
+      <button class="sl-pick" data-pred="long" aria-pressed="false">💪 Relax and get longer</button>
+      <button class="sl-pick" data-pred="tight" aria-pressed="false">😖 Pull back and get tighter</button>
+      <button class="sl-pick" data-pred="stiff" aria-pressed="false">🥶 Stay cold and stiff</button>
+    </div>
+    <button class="sl-go" id="slGo" disabled>TRY IT! 🤸</button>
+    <svg viewBox="0 0 800 420" role="img" aria-label="A drawn kid sitting on a gym floor reaching for their toes, next to a magnifying-glass close-up of a muscle drawn as a stretchy band">
+      <defs>
+        <linearGradient id="slWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff4fb"/><stop offset="1" stop-color="#b7e6f5"/></linearGradient>
+        <linearGradient id="slFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3c57d"/><stop offset="1" stop-color="#d99a44"/></linearGradient>
+        <linearGradient id="slMusBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9f6"/><stop offset="1" stop-color="#ffd2ec"/></linearGradient>
+        <linearGradient id="slBandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1739b"/><stop offset="1" stop-color="#c2255c"/></linearGradient>
+        <linearGradient id="slMat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#2d9dbd"/></linearGradient>
+      </defs>
+      <rect width="800" height="300" fill="url(#slWall)"/>
+      <rect y="300" width="800" height="120" fill="url(#slFloor)"/>
+      <rect y="300" width="800" height="8" fill="#b57c2c" opacity=".45"/>
+      <line x1="0" y1="352" x2="800" y2="352" stroke="#b57c2c" stroke-width="2" opacity=".3"/>
+      <line x1="0" y1="392" x2="800" y2="392" stroke="#b57c2c" stroke-width="2" opacity=".3"/>
+      <!-- exercise mat -->
+      <rect x="110" y="322" width="290" height="16" rx="8" fill="url(#slMat)"/>
+      <ellipse cx="255" cy="342" rx="150" ry="8" fill="#0E1C42" opacity=".12"/>
+      <!-- Max: legs out to the right, torso rotates at the hip -->
+      <g id="slKid">
+        <path d="M205 318 Q265 310 330 314 L342 314 Q352 314 352 306 L352 300 Q352 294 344 296 L332 302 Q262 300 205 306 z" fill="#0E1C42"/>
+        <path d="M344 296 l8 -2 q6 -2 6 6 l0 6 q0 8 -10 8 l-6 0 z" fill="#F78F1E"/>
+        <path id="slStar" d="M352 268 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1 z" fill="#ffd166" stroke="#F78F1E" stroke-width="2" opacity="0"/>
+        <g id="slTorso">
+          <path d="M200 322 q-18 -4 -16 -40 q1 -26 18 -30 q17 4 18 30 q2 36 -16 40 z" fill="#55C8E8"/>
+          <path id="slArmB" d="M202 268 q26 8 44 24" stroke="#55C8E8" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path id="slArmF" d="M206 272 q28 6 48 20" stroke="#f6c89f" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="202" cy="236" r="17" fill="#f6c89f"/>
+          <path d="M187 230 q2 -14 15 -14 q13 0 15 14 q-8 -7 -15 -6 q-7 -1 -15 6 z" fill="#5b3a1e"/>
+          <circle cx="208" cy="236" r="2.2" fill="#0E1C42"/>
+          <path id="slMouth" d="M206 245 q4 3 8 0" stroke="#0E1C42" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+      <!-- magnifying-glass close-up of the muscle -->
+      <line x1="330" y1="310" x2="470" y2="200" stroke="#A53E97" stroke-width="4" stroke-dasharray="8 7" opacity=".55"/>
+      <circle cx="605" cy="165" r="128" fill="url(#slMusBg)" stroke="#A53E97" stroke-width="7"/>
+      <rect x="517" y="268" width="36" height="14" rx="7" transform="rotate(38 535 275)" fill="#A53E97"/>
+      <text x="605" y="68" font-family="Fredoka,sans-serif" font-size="16" font-weight="600" fill="#A53E97" text-anchor="middle">Inside Max's leg</text>
+      <!-- bones -->
+      <rect x="497" y="150" width="52" height="26" rx="13" fill="#fdf6ec" stroke="#d9c6a8" stroke-width="2.5"/>
+      <g id="slBone2"><rect x="648" y="150" width="52" height="26" rx="13" fill="#fdf6ec" stroke="#d9c6a8" stroke-width="2.5"/></g>
+      <!-- muscle band between the bones -->
+      <path id="slBand" d="M545 163 Q600 185 652 163" stroke="url(#slBandG)" stroke-width="26" fill="none" stroke-linecap="round"/>
+      <path id="slFiber" d="M549 163 Q600 180 648 163" stroke="#ffffff" stroke-width="3" fill="none" opacity=".4"/>
+      <text id="slSign" x="605" y="255" font-family="Fredoka,sans-serif" font-size="22" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+      <text id="slBigSign" x="230" y="110" font-family="Fredoka,sans-serif" font-size="30" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+    </svg>
+    <div class="sl-fb" id="slFb" aria-live="polite">Pick how Max should stretch, make your prediction, then TRY IT!</div>
+    <div class="sl-count" id="slCount">Ways tried: 0 of 3</div>
+    <div class="sl-done" id="slDone">🏆 <strong>Lab complete!</strong> You discovered the muscle secret: a <strong>slow, gentle hold</strong> lets the muscle relax and get longer. <strong>Bouncing</strong> makes it pull back tight, and <strong>skipping</strong> leaves it cold and stiff. Stretch slow, breathe, and hold — no pain, no bouncing. Now try a real sit-and-reach, nice and slow!</div>
+  </div>
+</section>
+<script>
+(function(){
+  var way=null,pred=null,busy=false,tried={};
+  var $=function(id){return document.getElementById(id)};
+  var go=$('slGo'),fb=$('slFb'),count=$('slCount'),done=$('slDone'),
+      torso=$('slTorso'),band=$('slBand'),fiber=$('slFiber'),bone2=$('slBone2'),
+      sign=$('slSign'),big=$('slBigSign'),star=$('slStar'),mouth=$('slMouth');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var outcome={slow:'long',bounce:'tight',skip:'stiff'};
+  var predName={long:'relax and get longer',tight:'pull back and get tighter',stiff:'stay cold and stiff'};
+  function ready(){go.disabled=!(way&&pred)||busy}
+  document.querySelectorAll('#stretchlab .sl-pick').forEach(function(b){
+    b.addEventListener('click',function(){
+      var grp=b.dataset.way!==undefined?'way':'pred';
+      document.querySelectorAll('#stretchlab .sl-pick[data-'+grp+']').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      if(grp==='way')way=b.dataset.way;else pred=b.dataset.pred;
+      ready();
+    });
+  });
+  // draw the scene for a given moment: lean = torso lean 0..1, s = band stretch (-1 tight .. 0 rest .. 1 long)
+  function set(lean,s){
+    torso.setAttribute('transform','rotate('+(58*lean)+' 200 318)');
+    var slide=34*s;                       // right bone slides as the muscle lengthens
+    bone2.setAttribute('transform','translate('+slide+',0)');
+    var x2=652+slide, midY=163+22-14*s;   // longer band = flatter and thinner
+    band.setAttribute('d','M545 163 Q'+((545+x2)/2)+' '+midY+' '+x2+' 163');
+    fiber.setAttribute('d','M549 163 Q'+((545+x2)/2)+' '+(midY-5)+' '+(x2-4)+' 163');
+    band.setAttribute('stroke-width',26-7*s);
+  }
+  function reset(){set(0,0);sign.textContent='';big.textContent='';star.setAttribute('opacity','0');
+    mouth.setAttribute('d','M206 245 q4 3 8 0')}
+  function finish(){
+    var text='',good=false,o=outcome[way];
+    if(way==='slow'){
+      good=true;star.setAttribute('opacity','1');
+      text='🐢 Slow and gentle wins! When Max holds the stretch and breathes, the muscle feels safe. It relaxes and slowly gets longer — like warm taffy. That is why his hands reached his toes! Hold a stretch and count to 20, with no pain.';
+    }else if(way==='bounce'){
+      mouth.setAttribute('d','M206 246 q4 -3 8 0');
+      text='⚡ TWANG! Bouncing yanks the muscle fast. The muscle thinks it is getting hurt, so it pulls back and gets TIGHTER to protect itself. Max could not reach farther — and bouncing like this can cause an injury. No bouncy stretches!';
+    }else{
+      mouth.setAttribute('d','M206 246 q4 -3 8 0');
+      text='🥶 With no warm-up, the muscle is cold and stiff — like a cold rubber band. It does not want to stretch yet, so Max’s reach stays short. Pulling hard on a cold muscle can even hurt it. Warm up first, then stretch slow!';
+    }
+    text=(pred===o?'✅ Your prediction was right — it did '+predName[o]+'! ':'🔍 Surprise! You predicted it would '+predName[pred]+', but it chose to '+predName[o]+'. ')+text;
+    fb.textContent=text;fb.className='sl-fb'+(good?' good':'');
+    tried[way]=true;var n=Object.keys(tried).length;
+    count.textContent='Ways tried: '+n+' of 3';
+    if(n>=3){done.style.display='block'}
+    setTimeout(function(){reset();busy=false;ready()},reduce?50:1600);
+  }
+  go.addEventListener('click',function(){
+    if(busy)return;busy=true;go.disabled=true;
+    fb.textContent='Watch the muscle…';fb.className='sl-fb';
+    var ms,frame,endLean,endS;
+    if(way==='slow'){ms=2600;endLean=1;endS=1;
+      frame=function(p){var e=p*p*(3-2*p);set(e,e)}}
+    else if(way==='bounce'){ms=1900;endLean=0.45;endS=-0.55;
+      frame=function(p){var j=Math.sin(p*22)* (1-p)*0.25;
+        set(0.45*Math.min(p*3,1)+j, 0.3*Math.sin(p*22)*(1-p)-0.55*p)}}
+    else{ms=900;endLean=0.4;endS=0.1;
+      frame=function(p){set(0.4*p,0.1*p)}}
+    function words(){
+      sign.textContent = way==='slow'?'Ahhh… longer!':(way==='bounce'?'TWANG! Too tight!':'Brrr… stiff!');
+      big.textContent  = way==='slow'?'Got my toes! 🌟':(way==='bounce'?'Ouch, bouncy!':'Can’t reach…');
+    }
+    if(reduce){set(endLean,endS);words();finish();return}
+    var t0=null;
+    function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/ms,1);frame(p);
+      if(p<1)requestAnimationFrame(step);else{set(endLean,endS);words();finish()}}
+    requestAnimationFrame(step);
+  });
+  reset();
+})();
+</script>
 </body>
 </html>

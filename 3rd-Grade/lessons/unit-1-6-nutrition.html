@@ -118,5 +118,197 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Fuel Tank Lab (self-contained) ═══ -->
+<style>
+  #fuellab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #fuellab .ft-card{background:#fff;border:3px solid #0E1C42;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(14,28,66,.15)}
+  #fuellab .ft-tag{display:inline-block;background:#F78F1E;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #fuellab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #fuellab .ft-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 14px}
+  #fuellab .ft-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  #fuellab .ft-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin-top:6px}
+  #fuellab .ft-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s}
+  #fuellab .ft-pick[aria-pressed="true"]{border-color:#A53E97;background:#fbf0f9;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #fuellab .ft-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#4e9420);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #2f5e12;transition:transform .1s}
+  #fuellab .ft-go:active{transform:translateY(3px)}
+  #fuellab .ft-go:disabled{opacity:.5;cursor:default}
+  #fuellab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #fuellab .ft-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #fuellab .ft-fb.good{background:#f3fbec;border-color:#76C043}
+  #fuellab .ft-done{display:none;margin-top:12px;background:#eaf7fc;border:2.5px solid #0E1C42;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #fuellab .ft-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#fuellab *{transition:none!important}}
+</style>
+<section id="fuellab" aria-label="Fuel Tank Lab">
+  <div class="ft-card">
+    <span class="ft-tag">⛽ Bonus Lab · Food Is Fuel</span>
+    <h2>Fuel Tank Lab</h2>
+    <p class="ft-sub"><strong>Soccer practice starts soon!</strong> Pick what Max eats before practice. Then <strong>predict</strong> what his energy tank will do. Tap <strong>PLAY PRACTICE!</strong> and watch the fuel gauge. Try all four snacks to finish the lab.</p>
+    <div class="ft-row" role="group" aria-label="What does Max eat before practice?">
+      <span class="ft-lbl">1 · What should Max have before practice?</span>
+      <button class="ft-pick" data-snack="banana" aria-pressed="false">💧🍌 Water + a banana</button>
+      <button class="ft-pick" data-snack="candy" aria-pressed="false">🍫 A candy bar</button>
+      <button class="ft-pick" data-snack="meal" aria-pressed="false">🍝 A big heavy meal</button>
+      <button class="ft-pick" data-snack="none" aria-pressed="false">🚫 Nothing at all</button>
+    </div>
+    <div class="ft-row" role="group" aria-label="Your prediction">
+      <span class="ft-lbl">2 · Predict: what will his fuel tank do?</span>
+      <button class="ft-pick" data-pred="0" aria-pressed="false">⚡ Stay strong to the end</button>
+      <button class="ft-pick" data-pred="1" aria-pressed="false">📉 Zoom up, then crash</button>
+      <button class="ft-pick" data-pred="2" aria-pressed="false">🐌 Feel slow and heavy</button>
+      <button class="ft-pick" data-pred="3" aria-pressed="false">🪫 Run out of fuel</button>
+    </div>
+    <button class="ft-go" id="ftGo" disabled>PLAY PRACTICE! ⚽</button>
+    <svg viewBox="0 0 800 420" role="img" aria-label="A drawn soccer field with a kid named Max, a ball, and a fuel tank energy gauge">
+      <defs>
+        <linearGradient id="ftSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#cdeefa"/></linearGradient>
+        <linearGradient id="ftGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#76C043"/><stop offset="1" stop-color="#4e9420"/></linearGradient>
+        <linearGradient id="ftTank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe4ee"/></linearGradient>
+        <radialGradient id="ftSun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="800" height="220" fill="url(#ftSky)"/>
+      <circle cx="90" cy="70" r="60" fill="url(#ftSun)"/><circle cx="90" cy="70" r="26" fill="#ffd166"/>
+      <ellipse cx="300" cy="60" rx="58" ry="18" fill="#fff" opacity=".85"/><ellipse cx="350" cy="72" rx="42" ry="14" fill="#fff" opacity=".7"/>
+      <rect y="220" width="800" height="200" fill="url(#ftGrass)"/>
+      <rect y="220" width="800" height="26" fill="#8ed25e" opacity=".5"/>
+      <rect y="280" width="800" height="30" fill="#8ed25e" opacity=".35"/>
+      <rect y="346" width="800" height="34" fill="#8ed25e" opacity=".25"/>
+      <!-- goal in the distance -->
+      <g stroke="#ffffff" stroke-width="5" fill="none" opacity=".95">
+        <path d="M470 150 L470 226 M610 150 L610 226 M468 150 L612 150"/>
+      </g>
+      <g stroke="#e8eef4" stroke-width="1" opacity=".7">
+        <path d="M476 160 H604 M476 176 H604 M476 192 H604 M476 208 H604"/>
+        <path d="M490 152 V224 M510 152 V224 M530 152 V224 M550 152 V224 M570 152 V224 M590 152 V224"/>
+      </g>
+      <!-- practice timeline -->
+      <g font-family="Fredoka,sans-serif">
+        <text x="70" y="26" font-size="15" font-weight="600" fill="#0E1C42">Practice time ⏱️</text>
+        <rect x="70" y="34" width="420" height="14" rx="7" fill="#ffffff" opacity=".7"/>
+        <rect id="ftTime" x="70" y="34" width="0" height="14" rx="7" fill="#A53E97"/>
+      </g>
+      <!-- ball -->
+      <g id="ftBallG">
+        <ellipse cx="0" cy="18" rx="13" ry="4" fill="#0E1C42" opacity=".2"/>
+        <circle r="12" fill="#ffffff" stroke="#8a97a5" stroke-width="1.4"/>
+        <path d="M0 -7 l6.3 4.9 -2.5 7.7 h-7.6 l-2.5 -7.7z" fill="#2d3748"/>
+      </g>
+      <!-- Max -->
+      <g id="ftKid">
+        <ellipse cx="0" cy="66" rx="24" ry="6" fill="#0E1C42" opacity=".22"/>
+        <g id="ftLegL"><rect x="-10" y="28" width="9" height="34" rx="4.5" fill="#2d3748"/></g>
+        <g id="ftLegR"><rect x="3" y="28" width="9" height="34" rx="4.5" fill="#1a2a52"/></g>
+        <path d="M0 -8 q-15 3 -17 38 l9 2 q6 -17 8 -17 q2 0 8 17 l9 -2 q-2 -35 -17 -38z" fill="#F78F1E"/>
+        <path d="M-15 0 q-13 6 -16 20" stroke="#F78F1E" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <path d="M15 0 q13 6 16 20" stroke="#F78F1E" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <circle cx="0" cy="-22" r="15" fill="#f6c89f"/>
+        <path d="M-15 -26 a15 15 0 0 1 30 0 l-4 -4 -6 4 -5 -5 -5 5 -6 -4z" fill="#5a3825"/>
+        <circle cx="-5" cy="-23" r="1.8" fill="#2d3748"/><circle cx="5" cy="-23" r="1.8" fill="#2d3748"/>
+        <path id="ftMouth" d="M-5 -16 q5 4 10 0" stroke="#2d3748" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- fuel tank gauge -->
+      <g font-family="Fredoka,sans-serif">
+        <rect x="688" y="52" width="84" height="310" rx="16" fill="url(#ftTank)" stroke="#0E1C42" stroke-width="4"/>
+        <rect id="ftFuel" x="696" y="330" width="68" height="24" rx="8" fill="#76C043"/>
+        <text x="730" y="40" font-size="17" font-weight="600" fill="#0E1C42" text-anchor="middle">FUEL ⚡</text>
+        <g stroke="#0E1C42" stroke-width="2.5" opacity=".5">
+          <path d="M688 130 h14 M688 207 h14 M688 284 h14"/>
+        </g>
+        <text x="760" y="88" font-size="13" fill="#0E1C42" text-anchor="end" opacity=".6">Full</text>
+        <text x="760" y="348" font-size="13" fill="#0E1C42" text-anchor="end" opacity=".6">Empty</text>
+      </g>
+      <text id="ftSign" x="330" y="120" font-family="Fredoka,sans-serif" font-size="30" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+    </svg>
+    <div class="ft-fb" id="ftFb" aria-live="polite">Pick a snack and a prediction, then PLAY PRACTICE!</div>
+    <div class="ft-count" id="ftCount">Snacks tried: 0 of 4</div>
+    <div class="ft-done" id="ftDone">🏆 <strong>Lab complete!</strong> You found the fuel secret: <strong>food is fuel, and the right fuel lasts</strong>. Water + a banana keeps your tank strong. Candy zooms, then crashes. A big meal needs 2–3 hours to digest first. And an empty tank can't play at all! Pick your fuel on purpose, just like a real athlete. 💪</div>
+  </div>
+</section>
+<script>
+(function(){
+  var snack=null,pred=null,busy=false,tried={};
+  var $=function(id){return document.getElementById(id)};
+  var go=$('ftGo'),fb=$('ftFb'),count=$('ftCount'),done=$('ftDone'),
+      fuel=$('ftFuel'),kid=$('ftKid'),ballG=$('ftBallG'),legL=$('ftLegL'),legR=$('ftLegR'),
+      timeBar=$('ftTime'),sign=$('ftSign'),mouth=$('ftMouth');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // energy level 0..1 at practice-progress p (0..1), per snack
+  var energy={
+    banana:function(p){return p<0.25 ? 0.55+0.35*(p/0.25) : 0.9-0.07*(p-0.25)},
+    candy:function(p){return p<0.15 ? 0.5+0.5*(p/0.15) : p<0.55 ? 1-0.85*((p-0.15)/0.4) : 0.15-0.05*((p-0.55)/0.45)},
+    meal:function(p){return 0.45-0.2*p},
+    none:function(p){return Math.max(0.04, 0.4*(1-p/0.7))}
+  };
+  var story={
+    banana:{correct:0,sign:'FULL POWER! ⚡',good:true,
+      text:'💧🍌 Just-right fuel! The banana gives steady energy that lasts, and the water keeps Max’s body cool. His tank stayed strong all the way to the end of practice.'},
+    candy:{correct:1,sign:'CRASH! 📉',good:false,
+      text:'🍫 Candy is quick sugar — Max zoomed at first, then CRASH! Sugar fuel burns up super fast, so his tank hit empty in the middle of practice. Quick fuel doesn’t last.'},
+    meal:{correct:2,sign:'SO FULL… 🐌',good:false,
+      text:'🍝 Uh oh — Max’s tummy is busy digesting that big meal, so his legs feel slow and heavy. Big meals are great fuel, but eat them 2–3 hours BEFORE you play.'},
+    none:{correct:3,sign:'EMPTY! 🪫',good:false,
+      text:'🚫 No fuel, no go! With nothing in his tank, Max ran out of energy fast. Your body can’t make energy from nothing — even a small snack and water helps you keep moving.'}
+  };
+  function ready(){go.disabled=!(snack&&pred!==null)||busy}
+  document.querySelectorAll('#fuellab .ft-pick').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy)return;
+      var grp=b.dataset.snack!==undefined?'snack':'pred';
+      document.querySelectorAll('#fuellab .ft-pick[data-'+grp+']').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      if(grp==='snack')snack=b.dataset.snack;else pred=+b.dataset.pred;
+      ready();
+    });
+  });
+  function setScene(p,dist){
+    var e=energy[snack](p);
+    // fuel tank: inner area y 60..354 (height 294)
+    var h=Math.max(10, 294*e), y=354-h;
+    fuel.setAttribute('y',y);fuel.setAttribute('height',h);
+    fuel.setAttribute('fill', e>0.6?'#76C043':e>0.3?'#F78F1E':'#E53E3E');
+    timeBar.setAttribute('width',420*p);
+    // Max runs back and forth between x=90 and x=600
+    var u=dist%2, t=u<1?u:2-u, x=90+510*t, y0=300;
+    var bob=Math.abs(Math.sin(dist*Math.PI*6))*8*Math.min(e*2,1);
+    kid.setAttribute('transform','translate('+x+','+(y0-bob)+')'+(u>=1?' scale(-1,1)':''));
+    var swing=Math.sin(dist*Math.PI*12)*28*Math.min(e*2.5,1);
+    legL.setAttribute('transform','rotate('+swing+' -5 30)');
+    legR.setAttribute('transform','rotate('+(-swing)+' 7 30)');
+    mouth.setAttribute('d', e>0.45?'M-5 -16 q5 4 10 0':'M-5 -14 q5 -4 10 0');
+    // ball rolls a bit ahead of Max
+    ballG.setAttribute('transform','translate('+(x+(u<1?34:-34))+','+(y0+48)+')');
+  }
+  function finish(){
+    var s=story[snack];
+    sign.textContent=s.sign;
+    var prefix = (pred===s.correct)
+      ? 'You predicted it — nice thinking! '
+      : 'Good guess — but the tank surprised you. ';
+    fb.textContent=prefix+s.text;
+    fb.className='ft-fb'+(s.good?' good':'');
+    tried[snack]=true;
+    var n=Object.keys(tried).length;
+    count.textContent='Snacks tried: '+n+' of 4';
+    if(n>=4){done.style.display='block'}
+    setTimeout(function(){busy=false;ready()},reduce?50:400);
+  }
+  go.addEventListener('click',function(){
+    if(busy||!snack||pred===null)return;
+    busy=true;go.disabled=true;sign.textContent='';
+    fb.textContent='Practice is on… watch the fuel gauge! ⛽';fb.className='ft-fb';
+    if(reduce){setScene(1,0.5);finish();return}
+    var ms=6000,t0=null,dist=0,last=null;
+    function step(t){
+      if(!t0){t0=t;last=t}
+      var p=Math.min((t-t0)/ms,1);
+      dist+=energy[snack](p)*(t-last)*0.0005;last=t;
+      setScene(p,dist);
+      if(p<1)requestAnimationFrame(step);else finish();
+    }
+    requestAnimationFrame(step);
+  });
+})();
+</script>
 </body>
 </html>

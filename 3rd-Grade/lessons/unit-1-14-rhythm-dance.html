@@ -125,5 +125,279 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Beat Builder Lab (self-contained) ═══ -->
+<style>
+  #beatlab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #beatlab .bl-card{background:#fff;border:3px solid #A53E97;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(165,62,151,.15)}
+  #beatlab .bl-tag{display:inline-block;background:#A53E97;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #beatlab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #beatlab .bl-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 14px}
+  #beatlab .bl-lbl{display:block;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin:12px 0 6px}
+  #beatlab .bl-slots{display:flex;gap:8px;justify-content:center}
+  #beatlab .bl-slot{flex:1;max-width:120px;min-height:74px;cursor:pointer;border:2.5px dashed #cbd5e0;background:#f7fafc;border-radius:14px;font-family:'Fredoka',sans-serif;color:#718096;padding:6px 4px;font-size:13px;line-height:1.25}
+  #beatlab .bl-slot .bl-num{display:block;font-size:12px;font-weight:700;color:#A53E97}
+  #beatlab .bl-slot .bl-emo{display:block;font-size:24px;min-height:30px}
+  #beatlab .bl-slot.filled{border-style:solid;border-color:#A53E97;background:#faf0f8;color:#0E1C42;font-weight:600}
+  #beatlab .bl-row{display:flex;flex-wrap:wrap;gap:8px}
+  #beatlab .bl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s}
+  #beatlab .bl-pick[aria-pressed="true"]{border-color:#A53E97;background:#faf0f8;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #beatlab .bl-clear{font-family:'Fredoka',sans-serif;font-size:13px;cursor:pointer;border:2px solid #cbd5e0;background:#fff;color:#718096;border-radius:999px;padding:5px 14px;margin-left:auto}
+  #beatlab .bl-go{display:block;margin:16px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#55912e);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #3c6a1f;transition:transform .1s}
+  #beatlab .bl-go:active{transform:translateY(3px)}
+  #beatlab .bl-go:disabled{opacity:.5;cursor:default}
+  #beatlab .bl-beat{display:flex;gap:14px;justify-content:center;margin:14px 0 2px}
+  #beatlab .bl-dot{width:40px;height:40px;border-radius:50%;background:#e2e8f0;color:#718096;font-family:'Fredoka',sans-serif;font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all .12s;border:3px solid transparent}
+  #beatlab .bl-dot.on{background:#F78F1E;color:#fff;transform:scale(1.25);border-color:#ffd9ae;box-shadow:0 0 0 4px rgba(247,143,30,.25)}
+  #beatlab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:10px}
+  #beatlab .bl-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #beatlab .bl-fb.good{background:#f0fff4;border-color:#76C043}
+  #beatlab .bl-done{display:none;margin-top:12px;background:#faf0f8;border:2.5px solid #A53E97;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #beatlab .bl-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#beatlab *{transition:none!important}}
+</style>
+<section id="beatlab" aria-label="Beat Builder Dance Lab">
+  <div class="bl-card">
+    <span class="bl-tag">💃 Bonus Lab · You're the Choreographer</span>
+    <h2>Beat Builder Lab</h2>
+    <p class="bl-sub"><strong>Build a dance on a 4-count beat!</strong> Pick a move for each count — 1, 2, 3, 4. Then <strong>predict</strong>: will your dance flow <em>smoothly</em>, or feel <em>jumpy</em>? Tap <strong>DANCE!</strong> and watch Dee perform it on the beat. Perform <strong>3 different dances</strong>, and make at least one a <strong>repeating pattern</strong> (like step–clap–step–clap), to finish the lab.</p>
+
+    <span class="bl-lbl">1 · Tap a move to fill the next count (tap a filled count to erase it)</span>
+    <div class="bl-slots" role="group" aria-label="Your four counts">
+      <button class="bl-slot" id="blS0"><span class="bl-num">Count 1</span><span class="bl-emo"></span><span class="bl-nm">pick a move</span></button>
+      <button class="bl-slot" id="blS1"><span class="bl-num">Count 2</span><span class="bl-emo"></span><span class="bl-nm">pick a move</span></button>
+      <button class="bl-slot" id="blS2"><span class="bl-num">Count 3</span><span class="bl-emo"></span><span class="bl-nm">pick a move</span></button>
+      <button class="bl-slot" id="blS3"><span class="bl-num">Count 4</span><span class="bl-emo"></span><span class="bl-nm">pick a move</span></button>
+    </div>
+    <div class="bl-row" role="group" aria-label="Dance moves" style="margin-top:10px">
+      <button class="bl-pick" data-move="step">👣 Step</button>
+      <button class="bl-pick" data-move="clap">👏 Clap</button>
+      <button class="bl-pick" data-move="spin">🔄 Spin</button>
+      <button class="bl-pick" data-move="freeze">🛑 Freeze</button>
+      <button class="bl-clear" id="blClear">✖ Clear all</button>
+    </div>
+
+    <span class="bl-lbl">2 · Predict: how will your dance feel?</span>
+    <div class="bl-row" role="group" aria-label="Your prediction">
+      <button class="bl-pick" data-pred="smooth" aria-pressed="false">🌊 Smooth — it will flow!</button>
+      <button class="bl-pick" data-pred="jumpy" aria-pressed="false">⚡ Jumpy — it will feel bumpy!</button>
+    </div>
+
+    <button class="bl-go" id="blGo" disabled>DANCE! 💃</button>
+
+    <div class="bl-beat" aria-hidden="true">
+      <div class="bl-dot" id="blD0">1</div><div class="bl-dot" id="blD1">2</div><div class="bl-dot" id="blD2">3</div><div class="bl-dot" id="blD3">4</div>
+    </div>
+
+    <svg viewBox="0 0 800 430" role="img" aria-label="A drawn stage with a spotlight and a kid dancer named Dee ready to dance">
+      <defs>
+        <linearGradient id="blBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1C42"/><stop offset="1" stop-color="#2a3f7a"/></linearGradient>
+        <linearGradient id="blFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5e3a1d"/></linearGradient>
+        <linearGradient id="blCurt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A53E97"/><stop offset="1" stop-color="#6e2763"/></linearGradient>
+        <radialGradient id="blSpot" cx=".5" cy=".15" r=".9"><stop offset="0" stop-color="#fff8e1" stop-opacity=".55"/><stop offset="1" stop-color="#fff8e1" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="800" height="330" fill="url(#blBack)"/>
+      <rect y="330" width="800" height="100" fill="url(#blFloor)"/>
+      <path d="M0 330 H800 V338 H0z" fill="#3e2611"/>
+      <path d="M100 338 V430 M250 334 V430 M400 332 V430 M550 334 V430 M700 338 V430" stroke="#3e2611" stroke-width="2" opacity=".5"/>
+      <!-- curtains -->
+      <path d="M0 0 H120 Q96 120 112 330 L84 330 Q60 160 76 330 L48 330 Q32 150 40 330 L0 330z" fill="url(#blCurt)"/>
+      <path d="M800 0 H680 Q704 120 688 330 L716 330 Q740 160 724 330 L752 330 Q768 150 760 330 L800 330z" fill="url(#blCurt)"/>
+      <circle cx="180" cy="60" r="3" fill="#ffd166"/><circle cx="640" cy="90" r="3" fill="#ffd166"/>
+      <circle cx="260" cy="110" r="2.5" fill="#55C8E8"/><circle cx="560" cy="50" r="2.5" fill="#55C8E8"/>
+      <circle cx="330" cy="45" r="2" fill="#F78F1E"/><circle cx="480" cy="120" r="2" fill="#F78F1E"/>
+      <!-- spotlight -->
+      <path d="M400 0 L250 405 Q400 435 550 405z" fill="url(#blSpot)"/>
+      <ellipse cx="400" cy="398" rx="150" ry="20" fill="#fff8e1" opacity=".18"/>
+      <text id="blSign" x="400" y="40" font-family="Fredoka,sans-serif" font-size="26" font-weight="600" fill="#fff8e1" text-anchor="middle"></text>
+      <!-- dancer Dee: four hand-drawn poses, one shown at a time -->
+      <g id="blDancer">
+        <ellipse id="blShadow" cx="400" cy="396" rx="48" ry="9" fill="#000" opacity=".3"/>
+        <!-- pose: CLAP (also the ready pose) -->
+        <g id="blPclap">
+          <path d="M390 290 L387 384 Q387 390 392 390 L397 390 L398 290z" fill="#f6c89f"/>
+          <path d="M410 290 L413 384 Q413 390 408 390 L403 390 L402 290z" fill="#edb98a"/>
+          <ellipse cx="390" cy="390" rx="11" ry="6.5" fill="#76C043"/><ellipse cx="410" cy="390" rx="11" ry="6.5" fill="#76C043"/>
+          <rect x="382" y="284" width="36" height="30" rx="8" fill="#0E1C42"/>
+          <path d="M378 224 Q376 218 384 216 L416 216 Q424 218 422 224 L419 290 L381 290z" fill="#F78F1E"/>
+          <path d="M381 222 Q372 242 390 258" stroke="#f6c89f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M419 222 Q428 242 410 258" stroke="#f6c89f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="394" cy="260" r="7" fill="#f6c89f"/><circle cx="406" cy="260" r="7" fill="#f6c89f"/>
+          <path d="M386 248 l-7 -7 M414 248 l7 -7 M400 242 v-9" stroke="#fff8e1" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+          <rect x="394" y="202" width="12" height="14" rx="4" fill="#f6c89f"/>
+          <circle cx="400" cy="184" r="22" fill="#f6c89f"/>
+          <path d="M378 180 Q378 158 400 158 Q422 158 422 180 Q414 168 400 169 Q386 168 378 180z" fill="#5b3a21"/>
+          <circle cx="392" cy="184" r="2.6" fill="#0E1C42"/><circle cx="408" cy="184" r="2.6" fill="#0E1C42"/>
+          <path d="M392 194 Q400 200 408 194" stroke="#0E1C42" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- pose: STEP (one leg forward, arms swinging) -->
+        <g id="blPstep" style="display:none">
+          <path d="M408 290 Q422 330 428 362" stroke="#edb98a" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M392 290 Q378 328 370 360" stroke="#f6c89f" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <ellipse cx="366" cy="366" rx="15" ry="7" fill="#76C043"/><ellipse cx="432" cy="368" rx="15" ry="7" fill="#76C043"/>
+          <rect x="382" y="284" width="36" height="30" rx="8" fill="#0E1C42"/>
+          <path d="M378 224 Q376 218 384 216 L416 216 Q424 218 422 224 L419 290 L381 290z" fill="#F78F1E"/>
+          <path d="M381 222 Q362 240 360 258" stroke="#f6c89f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M419 222 Q438 240 440 258" stroke="#f6c89f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="360" cy="261" r="7" fill="#f6c89f"/><circle cx="440" cy="261" r="7" fill="#f6c89f"/>
+          <rect x="394" y="202" width="12" height="14" rx="4" fill="#f6c89f"/>
+          <circle cx="400" cy="184" r="22" fill="#f6c89f"/>
+          <path d="M378 180 Q378 158 400 158 Q422 158 422 180 Q414 168 400 169 Q386 168 378 180z" fill="#5b3a21"/>
+          <circle cx="392" cy="184" r="2.6" fill="#0E1C42"/><circle cx="408" cy="184" r="2.6" fill="#0E1C42"/>
+          <path d="M392 194 Q400 200 408 194" stroke="#0E1C42" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- pose: SPIN (arms out, motion arcs) -->
+        <g id="blPspin" style="display:none">
+          <path d="M391 290 L388 384 Q388 390 393 390 L398 390 L399 290z" fill="#f6c89f"/>
+          <path d="M409 290 L417 380 Q418 387 412 388 L406 389 L403 290z" fill="#edb98a"/>
+          <ellipse cx="391" cy="390" rx="11" ry="6.5" fill="#76C043"/><ellipse cx="414" cy="387" rx="11" ry="6.5" fill="#76C043"/>
+          <rect x="382" y="284" width="36" height="30" rx="8" fill="#0E1C42"/>
+          <path d="M378 224 Q376 218 384 216 L416 216 Q424 218 422 224 L419 290 L381 290z" fill="#F78F1E"/>
+          <path d="M381 222 Q360 220 342 214" stroke="#f6c89f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M419 222 Q440 220 458 214" stroke="#f6c89f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="340" cy="213" r="7" fill="#f6c89f"/><circle cx="460" cy="213" r="7" fill="#f6c89f"/>
+          <rect x="394" y="202" width="12" height="14" rx="4" fill="#f6c89f"/>
+          <circle cx="400" cy="184" r="22" fill="#f6c89f"/>
+          <path d="M378 180 Q378 158 400 158 Q422 158 422 180 Q414 168 400 169 Q386 168 378 180z" fill="#5b3a21"/>
+          <circle cx="392" cy="184" r="2.6" fill="#0E1C42"/><circle cx="408" cy="184" r="2.6" fill="#0E1C42"/>
+          <path d="M392 194 Q400 200 408 194" stroke="#0E1C42" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <path d="M318 250 Q400 282 482 250" stroke="#55C8E8" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="12 10" opacity=".8"/>
+          <path d="M330 300 Q400 326 470 300" stroke="#55C8E8" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="9 9" opacity=".55"/>
+        </g>
+        <!-- pose: FREEZE (star shape, stiff) -->
+        <g id="blPfreeze" style="display:none">
+          <path d="M392 290 Q380 330 372 366" stroke="#f6c89f" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M408 290 Q420 330 428 366" stroke="#edb98a" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <ellipse cx="369" cy="372" rx="15" ry="7" fill="#76C043"/><ellipse cx="431" cy="372" rx="15" ry="7" fill="#76C043"/>
+          <rect x="382" y="284" width="36" height="30" rx="8" fill="#0E1C42"/>
+          <path d="M378 224 Q376 218 384 216 L416 216 Q424 218 422 224 L419 290 L381 290z" fill="#F78F1E"/>
+          <path d="M381 220 Q366 202 356 186" stroke="#f6c89f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <path d="M419 220 Q434 202 444 186" stroke="#f6c89f" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <circle cx="354" cy="184" r="7" fill="#f6c89f"/><circle cx="446" cy="184" r="7" fill="#f6c89f"/>
+          <rect x="394" y="202" width="12" height="14" rx="4" fill="#f6c89f"/>
+          <circle cx="400" cy="184" r="22" fill="#f6c89f"/>
+          <path d="M378 180 Q378 158 400 158 Q422 158 422 180 Q414 168 400 169 Q386 168 378 180z" fill="#5b3a21"/>
+          <circle cx="392" cy="184" r="2.6" fill="#0E1C42"/><circle cx="408" cy="184" r="2.6" fill="#0E1C42"/>
+          <path d="M394 195 H406" stroke="#0E1C42" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M340 160 l4 -8 M460 160 l-4 -8 M336 230 h-9 M464 230 h9" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>
+
+    <div class="bl-fb" id="blFb" aria-live="polite">Fill all 4 counts, make your prediction, then DANCE!</div>
+    <div class="bl-count" id="blCount">Dances performed: 0 of 3 · Repeating pattern: not yet</div>
+    <div class="bl-done" id="blDone">🏆 <strong>Lab complete!</strong> You discovered the choreographer's secret: <strong>rhythm</strong> is a steady beat — 1, 2, 3, 4 — and a <strong>pattern</strong> is moves that repeat in order. When your moves make a pattern, your body knows what's coming next, so the dance flows. That's why line dances and clapping games feel so good. Now stand up and perform YOUR favorite pattern for real — 1, 2, 3, 4!</div>
+  </div>
+</section>
+<script>
+(function(){
+  var MOVES={step:{e:'👣',n:'Step'},clap:{e:'👏',n:'Clap'},spin:{e:'🔄',n:'Spin'},freeze:{e:'🛑',n:'Freeze'}};
+  var seq=[null,null,null,null], pred=null, busy=false, performed={}, repeatDone=false;
+  var $=function(id){return document.getElementById(id)};
+  var go=$('blGo'), fb=$('blFb'), count=$('blCount'), done=$('blDone'), sign=$('blSign'), dancer=$('blDancer');
+  var slots=[$('blS0'),$('blS1'),$('blS2'),$('blS3')];
+  var dots=[$('blD0'),$('blD1'),$('blD2'),$('blD3')];
+  var poses={step:$('blPstep'),clap:$('blPclap'),spin:$('blPspin'),freeze:$('blPfreeze')};
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var BEAT=600, TOTAL=8; // 4-count pattern, performed twice
+
+  function drawSlots(){
+    slots.forEach(function(s,i){
+      var m=seq[i];
+      s.className='bl-slot'+(m?' filled':'');
+      s.querySelector('.bl-emo').textContent=m?MOVES[m].e:'';
+      s.querySelector('.bl-nm').textContent=m?MOVES[m].n:'pick a move';
+      s.setAttribute('aria-label','Count '+(i+1)+': '+(m?MOVES[m].n:'empty'));
+    });
+    ready();
+  }
+  function ready(){go.disabled=busy||pred===null||seq.some(function(m){return !m});}
+  function showPose(m){
+    for(var k in poses){poses[k].style.display=(k===m?'':'none');}
+  }
+  document.querySelectorAll('#beatlab .bl-pick[data-move]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy)return;
+      for(var i=0;i<4;i++){if(!seq[i]){seq[i]=b.dataset.move;break;}}
+      drawSlots();
+    });
+  });
+  slots.forEach(function(s,i){
+    s.addEventListener('click',function(){if(busy)return;seq[i]=null;drawSlots();});
+  });
+  $('blClear').addEventListener('click',function(){if(busy)return;seq=[null,null,null,null];drawSlots();});
+  document.querySelectorAll('#beatlab .bl-pick[data-pred]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy)return;
+      document.querySelectorAll('#beatlab .bl-pick[data-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');pred=b.dataset.pred;ready();
+    });
+  });
+
+  function classify(s){
+    var repeating=(s[0]===s[2]&&s[1]===s[3]);
+    var allSame=(s[0]===s[1]&&s[1]===s[2]&&s[2]===s[3]);
+    var smooth=repeating&&!(allSame&&s[0]==='spin');
+    return {repeating:repeating,allSame:allSame,smooth:smooth};
+  }
+  function feedback(){
+    var c=classify(seq), actual=c.smooth?'smooth':'jumpy';
+    var right=(pred===actual);
+    var t=right?'🎯 Great prediction — ':'🤔 Surprise! Not what you guessed — ';
+    if(c.allSame&&seq[0]==='spin'){
+      t+='four spins in a row felt JUMPY. It repeats, but Dee got dizzy — her body never got a count to balance. Even a strong pattern needs moves your body can keep doing. Try spin–freeze–spin–freeze!';
+    }else if(c.allSame){
+      t+='the same move on every count felt SMOOTH and steady, like a clapping game. That is a pattern too — the simplest one! Try mixing two moves, like '+MOVES[seq[0]].n.toLowerCase()+'–clap, to make it feel more like a dance.';
+    }else if(c.repeating){
+      t+='your dance felt SMOOTH! Counts 1–2 repeat on counts 3–4, so it is a repeating pattern. Dee’s body knew what was coming next — that is what rhythm feels like in line dances and clapping games.';
+    }else{
+      t+='your dance felt JUMPY. The moves never repeat, so Dee’s body could not guess what was next — every count was a surprise. That is why random moves feel bumpy. Try a repeating pattern, like step–clap–step–clap!';
+    }
+    fb.textContent=t;fb.className='bl-fb'+(right?' good':'');
+    sign.textContent=c.smooth?'SMOOTH! 🌊':'JUMPY! ⚡';
+    performed[seq.join('-')]=true;
+    if(c.repeating)repeatDone=true;
+    var n=Object.keys(performed).length;
+    count.textContent='Dances performed: '+Math.min(n,3)+' of 3 · Repeating pattern: '+(repeatDone?'done ✔':'not yet');
+    if(n>=3&&repeatDone){done.style.display='block';}
+    else if(n>=3&&!repeatDone){count.textContent+=' — build one pattern that repeats to finish!';}
+  }
+  function endRun(){
+    dancer.removeAttribute('transform');
+    feedback();
+    setTimeout(function(){
+      dots.forEach(function(d){d.classList.remove('on')});
+      showPose('clap');sign.textContent='';
+      busy=false;ready();
+    },reduce?50:1500);
+  }
+  go.addEventListener('click',function(){
+    if(busy)return;busy=true;go.disabled=true;sign.textContent='';fb.textContent='1… 2… 3… 4…';fb.className='bl-fb';
+    if(reduce){ // skip animation: show last pose + all dots lit, then feedback
+      dots.forEach(function(d){d.classList.add('on')});
+      showPose(seq[3]);
+      endRun();
+      return;
+    }
+    var t0=null,last=-1;
+    function step(t){
+      if(!t0)t0=t;
+      var i=Math.floor((t-t0)/BEAT);
+      if(i>=TOTAL){endRun();return;}
+      if(i!==last){
+        last=i;var b=i%4;
+        dots.forEach(function(d,j){d.classList.toggle('on',j===b)});
+        showPose(seq[b]);
+      }
+      // little bounce on the beat
+      var p=((t-t0)%BEAT)/BEAT;
+      dancer.setAttribute('transform','translate(0,'+(-7*Math.sin(Math.PI*Math.min(p*2,1)))+')');
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  drawSlots();
+})();
+</script>
 </body>
 </html>

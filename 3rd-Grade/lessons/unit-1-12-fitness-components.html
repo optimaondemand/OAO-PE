@@ -133,5 +133,284 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Fitness Detective Lab (self-contained) ═══ -->
+<style>
+  #fitlab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #fitlab .fl-card{background:#fff;border:3px solid #0E1C42;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(14,28,66,.15)}
+  #fitlab .fl-tag{display:inline-block;background:#A53E97;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #fitlab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #fitlab .fl-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 12px}
+  #fitlab .fl-clue{font-size:15.5px;line-height:1.5;background:#eef7fc;border:2px solid #55C8E8;border-radius:12px;padding:10px 14px;margin:12px 0 10px;color:#0E1C42}
+  #fitlab .fl-clue strong{color:#A53E97}
+  #fitlab .fl-choices{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+  #fitlab .fl-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px}
+  #fitlab .fl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:14.5px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 14px;transition:all .15s}
+  #fitlab .fl-pick:hover:not(:disabled){border-color:#55C8E8}
+  #fitlab .fl-pick.wrong{opacity:.45;border-style:dashed;cursor:default}
+  #fitlab .fl-pick.right{border-color:#76C043;background:#f0fff4;color:#22543d;box-shadow:0 3px 0 #76C043}
+  #fitlab .fl-pick:disabled{cursor:default}
+  #fitlab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #fitlab .fl-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #fitlab .fl-fb.good{background:#f0fff4;border-color:#76C043}
+  #fitlab .fl-next{display:none;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#4e9627);color:#fff;border-radius:999px;padding:12px 40px;box-shadow:0 5px 0 #2f6b12;transition:transform .1s}
+  #fitlab .fl-next:active{transform:translateY(3px)}
+  #fitlab .fl-done{display:none;margin-top:12px;background:#f3e8f6;border:2.5px solid #A53E97;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42;line-height:1.5}
+  #fitlab .fl-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#fitlab *{transition:none!important}}
+</style>
+<section id="fitlab" aria-label="Fitness Detective Lab">
+  <div class="fl-card">
+    <span class="fl-tag">🕵️ Bonus Lab · Fitness Detective</span>
+    <h2>Fitness Detective Lab</h2>
+    <p class="fl-sub"><strong>Your mission:</strong> watch each kid in the gym, read the clue, and <strong>guess first</strong> — which fitness component are they training the most? Solve all 5 cases to close the lab!</p>
+    <div class="fl-clue" id="flClue" aria-live="polite"></div>
+    <div class="fl-choices" role="group" aria-label="Pick the fitness component">
+      <span class="fl-lbl">Detective, which component is it?</span>
+      <button class="fl-pick" data-c="cardio">❤️ Cardiorespiratory Endurance</button>
+      <button class="fl-pick" data-c="strength">💪 Muscular Strength</button>
+      <button class="fl-pick" data-c="endurM">🔁 Muscular Endurance</button>
+      <button class="fl-pick" data-c="flex">🤸 Flexibility</button>
+      <button class="fl-pick" data-c="body">⚖️ Body Composition</button>
+    </div>
+    <svg viewBox="0 0 800 420" role="img" aria-label="A drawn gym where one kid at a time demonstrates an activity">
+      <defs>
+        <linearGradient id="flWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dceef8"/><stop offset="1" stop-color="#b8dcef"/></linearGradient>
+        <linearGradient id="flFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b36f"/><stop offset="1" stop-color="#c98f45"/></linearGradient>
+        <linearGradient id="flBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9742f"/><stop offset="1" stop-color="#8a5a1e"/></linearGradient>
+      </defs>
+      <rect width="800" height="300" fill="url(#flWall)"/>
+      <rect y="300" width="800" height="120" fill="url(#flFloor)"/>
+      <g stroke="#b07a35" stroke-width="2" opacity=".5"><path d="M0 330 H800 M0 365 H800 M0 398 H800"/></g>
+      <path d="M0 352 H800" stroke="#fff" stroke-width="5" opacity=".7"/>
+      <!-- banner + hoop for gym feel -->
+      <path d="M90 0 L90 56 L112 40 L134 56 L134 0 Z" fill="#F78F1E" opacity=".9"/>
+      <path d="M150 0 L150 56 L172 40 L194 56 L194 0 Z" fill="#76C043" opacity=".9"/>
+      <g opacity=".55">
+        <rect x="690" y="60" width="10" height="150" fill="#9aa7b5"/>
+        <rect x="640" y="60" width="106" height="66" rx="6" fill="#eef4f8" stroke="#9aa7b5" stroke-width="4"/>
+        <rect x="668" y="96" width="50" height="30" fill="none" stroke="#F78F1E" stroke-width="4"/>
+        <path d="M672 126 h42 l-5 24 h-32 z" fill="none" stroke="#c6ced6" stroke-width="3"/>
+      </g>
+      <!-- CASE 1 · jump rope (front view) -->
+      <g id="flK1" style="display:none">
+        <ellipse cx="400" cy="354" rx="42" ry="8" fill="#0E1C42" opacity=".18"/>
+        <g id="flK1b">
+          <path id="flRopeDown" d="M352 296 Q400 396 448 296" fill="none" stroke="#A53E97" stroke-width="4" stroke-linecap="round"/>
+          <path id="flRopeUp" d="M352 296 Q400 148 448 296" fill="none" stroke="#A53E97" stroke-width="4" stroke-linecap="round" style="display:none"/>
+          <path d="M392 292 L390 344" stroke="#0E1C42" stroke-width="11" stroke-linecap="round"/>
+          <path d="M408 292 L410 344" stroke="#0E1C42" stroke-width="11" stroke-linecap="round"/>
+          <ellipse cx="388" cy="348" rx="10" ry="5" fill="#2d3748"/><ellipse cx="412" cy="348" rx="10" ry="5" fill="#2d3748"/>
+          <path d="M382 240 L418 240 L414 294 L386 294 Z" fill="#76C043"/>
+          <path d="M384 246 Q366 266 352 292" stroke="#76C043" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M416 246 Q434 266 448 292" stroke="#76C043" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="352" cy="294" r="5.5" fill="#f6c89f"/><circle cx="448" cy="294" r="5.5" fill="#f6c89f"/>
+          <rect x="346" y="289" width="4" height="12" rx="2" fill="#4a5568"/><rect x="450" y="289" width="4" height="12" rx="2" fill="#4a5568"/>
+          <rect x="394" y="232" width="12" height="10" fill="#f6c89f"/>
+          <circle cx="400" cy="219" r="16" fill="#f6c89f"/>
+          <path d="M386 212 Q400 196 414 212 L414 206 Q400 192 386 206 Z" fill="#5a3b1e"/>
+          <circle cx="394" cy="219" r="1.8" fill="#2d3748"/><circle cx="406" cy="219" r="1.8" fill="#2d3748"/>
+          <path d="M394 226 Q400 231 406 226" stroke="#2d3748" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        </g>
+        <g stroke="#55C8E8" stroke-width="3" stroke-linecap="round" opacity=".8">
+          <path d="M340 236 h-16 M342 252 h-13 M460 236 h16 M458 252 h13"/>
+        </g>
+      </g>
+      <!-- CASE 2 · carrying heavy box (side view, facing right) -->
+      <g id="flK2" style="display:none">
+        <ellipse cx="420" cy="354" rx="52" ry="8" fill="#0E1C42" opacity=".18"/>
+        <g id="flK2b">
+          <path d="M401 293 Q396 322 408 348" stroke="#0E1C42" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path d="M405 293 Q404 324 418 348" stroke="#1a2b57" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <ellipse cx="414" cy="351" rx="11" ry="5" fill="#2d3748"/><ellipse cx="424" cy="351" rx="11" ry="5" fill="#2d3748"/>
+          <path d="M386 248 L410 248 L416 296 L392 296 Z" fill="#F78F1E"/>
+          <rect x="424" y="262" width="58" height="48" rx="4" fill="url(#flBox)"/>
+          <path d="M424 276 h58" stroke="#6e4515" stroke-width="3"/>
+          <text x="453" y="298" font-family="Fredoka,sans-serif" font-size="15" font-weight="600" fill="#f4e3c8" text-anchor="middle">BALLS</text>
+          <path d="M400 254 Q414 268 428 281" stroke="#F78F1E" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M404 252 Q418 258 430 268" stroke="#e07d10" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="429" cy="283" r="5.5" fill="#8a5a33"/><circle cx="431" cy="269" r="5.5" fill="#8a5a33"/>
+          <rect x="392" y="236" width="11" height="14" fill="#8a5a33"/>
+          <circle cx="398" cy="223" r="16" fill="#8a5a33"/>
+          <path d="M383 218 Q388 198 406 202 Q416 204 413 214 Q402 208 392 212 Q385 214 383 218 Z" fill="#241a12"/>
+          <circle cx="406" cy="222" r="1.8" fill="#1a1208"/>
+          <path d="M406 230 Q410 231 412 228" stroke="#1a1208" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M376 216 q-3 -8 2 -12 M372 228 q-6 -2 -7 -8" stroke="#55C8E8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+      <!-- CASE 3 · wall sit (side view, back on wall at left) -->
+      <g id="flK3" style="display:none">
+        <rect x="300" y="120" width="26" height="232" fill="#8fb6cc"/>
+        <rect x="300" y="120" width="8" height="232" fill="#7aa3bb"/>
+        <ellipse cx="368" cy="354" rx="54" ry="8" fill="#0E1C42" opacity=".18"/>
+        <g id="flK3b">
+          <path d="M340 300 L392 300 L392 346" stroke="#0E1C42" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M342 304 L384 306 L384 348" stroke="#1a2b57" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="398" cy="350" rx="11" ry="5" fill="#2d3748"/><ellipse cx="390" cy="352" rx="11" ry="5" fill="#2d3748"/>
+          <path d="M330 250 L352 250 L350 302 L332 302 Z" fill="#A53E97"/>
+          <path d="M344 256 Q362 274 376 294" stroke="#A53E97" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="377" cy="296" r="5.5" fill="#f6c89f"/>
+          <rect x="336" y="238" width="11" height="14" fill="#f6c89f"/>
+          <circle cx="342" cy="226" r="16" fill="#f6c89f"/>
+          <path d="M328 222 Q330 204 348 206 Q358 208 356 218 Q346 212 336 216 Q330 218 328 222 Z" fill="#b3471f"/>
+          <circle cx="350" cy="225" r="1.8" fill="#2d3748"/>
+          <path d="M349 233 Q353 234 355 231" stroke="#2d3748" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <g stroke="#F78F1E" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".85">
+            <path d="M360 288 l5 -5 M402 312 l6 -4 M370 318 l6 -3"/>
+          </g>
+        </g>
+      </g>
+      <!-- CASE 4 · toe touch (side view, folded forward) -->
+      <g id="flK4" style="display:none">
+        <ellipse cx="412" cy="354" rx="48" ry="8" fill="#0E1C42" opacity=".18"/>
+        <g id="flK4b">
+          <path d="M398 290 L396 348" stroke="#0E1C42" stroke-width="11" stroke-linecap="round"/>
+          <path d="M404 290 L406 348" stroke="#1a2b57" stroke-width="11" stroke-linecap="round"/>
+          <ellipse cx="394" cy="351" rx="10" ry="5" fill="#2d3748"/><ellipse cx="408" cy="351" rx="10" ry="5" fill="#2d3748"/>
+          <path d="M392 288 Q396 282 404 284 Q428 294 434 316 Q428 326 418 324 Q400 308 392 288 Z" fill="#55C8E8"/>
+          <path d="M428 320 Q424 336 414 344" stroke="#55C8E8" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M432 316 Q432 334 422 346" stroke="#3fb2d6" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="413" cy="346" r="5.5" fill="#caa06e"/><circle cx="421" cy="348" r="5.5" fill="#caa06e"/>
+          <path d="M432 318 L440 324" stroke="#caa06e" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="447" cy="331" r="15" fill="#caa06e"/>
+          <path d="M436 322 Q448 312 460 326 Q462 318 452 314 Q440 310 434 318 Z" fill="#3a2a18"/>
+          <circle cx="451" cy="334" r="1.8" fill="#2d3748"/>
+          <path d="M443 341 Q447 344 451 342" stroke="#2d3748" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+      <!-- CASE 5 · apple + active (front view) -->
+      <g id="flK5" style="display:none">
+        <ellipse cx="400" cy="354" rx="42" ry="8" fill="#0E1C42" opacity=".18"/>
+        <g id="flK5b">
+          <path d="M392 292 L390 344" stroke="#0E1C42" stroke-width="11" stroke-linecap="round"/>
+          <path d="M408 292 L410 344" stroke="#0E1C42" stroke-width="11" stroke-linecap="round"/>
+          <ellipse cx="388" cy="348" rx="10" ry="5" fill="#2d3748"/><ellipse cx="412" cy="348" rx="10" ry="5" fill="#2d3748"/>
+          <path d="M382 240 L418 240 L414 294 L386 294 Z" fill="#F78F1E"/>
+          <path d="M384 246 Q374 272 372 296" stroke="#F78F1E" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="372" cy="299" r="5.5" fill="#f1b98a"/>
+          <path d="M416 246 Q430 238 436 226" stroke="#F78F1E" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="438" cy="223" r="5.5" fill="#f1b98a"/>
+          <circle cx="442" cy="212" r="9" fill="#d9403a"/>
+          <path d="M442 204 q1 -6 6 -7" stroke="#4e9627" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="447" cy="200" rx="4" ry="2.4" fill="#76C043" transform="rotate(-24 447 200)"/>
+          <rect x="394" y="232" width="12" height="10" fill="#f1b98a"/>
+          <circle cx="400" cy="219" r="16" fill="#f1b98a"/>
+          <path d="M386 214 Q388 198 404 200 Q416 202 414 214 Q407 205 400 207 Q390 208 386 214 Z" fill="#2e2017"/>
+          <circle cx="394" cy="219" r="1.8" fill="#2d3748"/><circle cx="406" cy="219" r="1.8" fill="#2d3748"/>
+          <path d="M394 226 Q400 231 406 226" stroke="#2d3748" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        </g>
+        <circle cx="448" cy="338" r="13" fill="#fff" stroke="#8a97a5" stroke-width="1.5"/>
+        <path d="M448 330 l7 5 -2.7 8.4 h-8.6 l-2.7 -8.4 z" fill="#2d3748"/>
+      </g>
+      <!-- reveal highlight -->
+      <g id="flHi" style="display:none">
+        <circle id="flHiC" cx="400" cy="260" r="40" fill="none" stroke="#F78F1E" stroke-width="5" stroke-dasharray="9 7"/>
+        <text id="flHiT" x="400" y="60" font-family="Fredoka,sans-serif" font-size="25" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+      </g>
+      <text id="flName" x="400" y="392" font-family="Fredoka,sans-serif" font-size="17" font-weight="600" fill="#5a3a12" text-anchor="middle"></text>
+    </svg>
+    <div class="fl-fb" id="flFb" aria-live="polite">Read the clue, then tap the component you think it is!</div>
+    <button class="fl-next" id="flNext">Next case ➜</button>
+    <div class="fl-count" id="flCount">Cases solved: 0 of 5</div>
+    <div class="fl-done" id="flDone">🏆 <strong>Case closed, Detective!</strong> You matched all 5 fitness components: <strong>heart &amp; lungs</strong> keep you going, <strong>strength</strong> lifts heavy things, <strong>endurance muscles</strong> don't give up, <strong>flexibility</strong> stretches and bends, and <strong>body composition</strong> grows from moving and eating healthy every day. Now spot the components in YOUR next recess! <button class="fl-next" id="flReset" style="display:block">🔁 Play again</button></div>
+  </div>
+</section>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var clue=$('flClue'),fb=$('flFb'),next=$('flNext'),count=$('flCount'),done=$('flDone'),
+      hi=$('flHi'),hiC=$('flHiC'),hiT=$('flHiT'),name=$('flName'),reset=$('flReset'),
+      ropeUp=$('flRopeUp'),ropeDown=$('flRopeDown');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var names={cardio:'Cardiorespiratory Endurance',strength:'Muscular Strength',endurM:'Muscular Endurance',flex:'Flexibility',body:'Body Composition'};
+  var cases=[
+    {kid:'flK1',bob:'flK1b',label:'Jayden · jumping rope',ans:'cardio',hx:400,hy:258,hr:34,
+     clue:'<strong>Case 1:</strong> Jayden has been jumping rope for five whole minutes — hop, hop, hop! He is breathing hard and his heart is pounding, but he keeps going.',
+     why:'❤️ Yes! Jumping rope for a long time makes the heart beat fast and the lungs breathe deep. That trains <b>cardiorespiratory endurance</b> — a heart and lungs that can keep you moving without getting tired.',
+     wrong:{strength:'Good eye — his legs do push! But he is not lifting anything heavy one time. The big clue is his pounding heart and hard breathing. Which component is about the heart and lungs?',
+            endurM:'So close! His leg muscles are working, but the BIGGEST clue is the huffing and puffing. Which component is about the heart and lungs working a long time?',
+            flex:'Flexibility means stretching and bending far. Jayden is not stretching — he is hopping and breathing hard. What does all that moving train?',
+            body:'Body composition is the healthy balance of muscles, bones, and body fat. The clue here is a pounding heart and big breaths. Which component is that?'}},
+    {kid:'flK2',bob:'flK2b',label:'Maya · carrying a heavy box',ans:'strength',hx:424,hy:268,hr:34,
+     clue:'<strong>Case 2:</strong> Coach asked Maya to carry a big, heavy box of balls across the gym. It takes all her muscle power to lift it!',
+     why:'💪 Exactly! Lifting or carrying something heavy uses <b>muscular strength</b> — how strong your muscles are. Strong muscles help Maya carry the box safely without dropping it.',
+     wrong:{cardio:'Her heart beats a little faster, but the real work is her muscles lifting something HEAVY. Which component is pure muscle power?',
+            endurM:'Endurance means doing something again and again, or for a long time. Maya is doing ONE heavy carry. Which component is about how strong muscles are?',
+            flex:'She is not stretching or bending far — she is lifting something heavy. Which component gives her that power?',
+            body:'Body composition is about a healthy balance in the body, not one activity. The clue is a HEAVY box. What do her muscles need to lift it?'}},
+    {kid:'flK3',bob:'flK3b',label:'Leo · holding a wall sit',ans:'endurM',hx:368,hy:302,hr:36,
+     clue:'<strong>Case 3:</strong> Leo is holding a wall sit. His legs started shaking at 20 seconds… and he is STILL holding on, longer and longer!',
+     why:'🔁 You got it! A wall sit asks the leg muscles to <b>keep working without stopping</b>. That is <b>muscular endurance</b> — muscles that don\'t give up, even when they shake!',
+     wrong:{cardio:'Tricky one! Leo is barely moving, so his lungs are okay. The clue is his muscles working a LONG time without stopping. Which component is that?',
+            strength:'Close! Strength is one big push or lift. Leo already got into the wall sit — now the challenge is HOLDING it a long time. Which component keeps muscles going?',
+            flex:'He is not stretching far — he is frozen in place while his muscles burn. Which component helps muscles keep working?',
+            body:'Body composition is the balance of muscles, bones, and fat. The clue is muscles holding on and on. Which component is that?'}},
+    {kid:'flK4',bob:'flK4b',label:'Zoe · touching her toes',ans:'flex',hx:424,hy:316,hr:38,
+     clue:'<strong>Case 4:</strong> Zoe reaches down, down, down… and gently touches her toes while keeping her legs straight. Nice and slow, no bouncing!',
+     why:'🤸 Correct! Reaching for your toes stretches the back of your legs. That is <b>flexibility</b> — how well your body can stretch and bend. It helps you move easily and keeps you safe from injuries.',
+     wrong:{cardio:'Her heart is calm and her breathing is slow. The clue is her body folding and s-t-r-e-t-c-h-i-n-g. Which component is that?',
+            strength:'She is not lifting anything heavy — she is reaching and stretching gently. Which component is about stretching and bending?',
+            endurM:'Her muscles are not working over and over — they are relaxing into a long stretch. Which component is about how far you can bend?',
+            body:'Body composition is a healthy balance inside the body. The clue is a big gentle stretch. Which component is that?'}},
+    {kid:'flK5',bob:'flK5b',label:'Sam · healthy snack + play every day',ans:'body',hx:400,hy:278,hr:62,
+     clue:'<strong>Case 5:</strong> Every single day, Sam picks a crunchy apple for a snack and plays outside after school. It\'s not one exercise — it\'s a healthy habit!',
+     why:'⚖️ Brilliant detective work! Eating healthy foods and staying active every day builds a healthy balance of muscles, bones, and body fat. That is <b>body composition</b> — the component you grow with daily habits, not one single exercise.',
+     wrong:{cardio:'Playing outside does help the heart — but the clue says apple + active EVERY day. That daily habit builds the healthy balance of the whole body. Which component is that?',
+            strength:'An apple can\'t be lifted for strength training — it\'s a snack! The clue is healthy eating plus staying active every day. Which component grows from those habits?',
+            endurM:'This isn\'t one exercise repeated over and over. It\'s eating well and moving every day. Which component is about the body\'s healthy balance?',
+            flex:'Sam isn\'t stretching — he\'s snacking smart and staying active daily. Which component is about a healthy balance of muscles, bones, and body fat?'}}
+  ];
+  var idx=0,solved=0,locked=false,phase=0;
+  var picks=document.querySelectorAll('#fitlab .fl-pick');
+  function showCase(i){
+    var c=cases[i];
+    for(var k=0;k<cases.length;k++){$(cases[k].kid).style.display=(k===i?'':'none')}
+    hi.style.display='none';clue.innerHTML=c.clue;name.textContent=c.label;
+    fb.textContent='Hmm… study the scene, then make your guess!';fb.className='fl-fb';
+    next.style.display='none';locked=false;
+    picks.forEach(function(b){b.disabled=false;b.classList.remove('wrong','right')});
+  }
+  picks.forEach(function(b){
+    b.addEventListener('click',function(){
+      if(locked||b.classList.contains('wrong'))return;
+      var c=cases[idx];
+      if(b.dataset.c===c.ans){
+        locked=true;b.classList.add('right');
+        picks.forEach(function(o){o.disabled=true});
+        hiC.setAttribute('cx',c.hx);hiC.setAttribute('cy',c.hy);hiC.setAttribute('r',c.hr);
+        hiT.textContent=names[c.ans]+'!';hi.style.display='';
+        fb.innerHTML=c.why;fb.className='fl-fb good';
+        solved++;count.textContent='Cases solved: '+solved+' of 5';
+        if(solved>=5){done.style.display='block'}else{next.style.display='block'}
+      }else{
+        b.classList.add('wrong');
+        fb.textContent='🔍 Not this one. '+c.wrong[b.dataset.c];fb.className='fl-fb';
+      }
+    });
+  });
+  next.addEventListener('click',function(){idx++;showCase(idx)});
+  reset.addEventListener('click',function(){idx=0;solved=0;count.textContent='Cases solved: 0 of 5';done.style.display='none';showCase(0)});
+  // gentle animation
+  if(!reduce){
+    var t0=null;
+    function step(t){
+      if(!t0)t0=t;var s=(t-t0)/1000;
+      var c=cases[idx],g=$(c.bob);
+      if(idx===0){
+        var ph=(s*2.4)%1, up=ph<0.45;
+        ropeUp.style.display=up?'':'none';ropeDown.style.display=up?'none':'';
+        g.setAttribute('transform','translate(0,'+(up?-7:0)+')');
+      }else if(idx===2){
+        g.setAttribute('transform','translate('+(Math.sin(s*22)*1.2)+',0)');
+      }else{
+        g.setAttribute('transform','translate(0,'+(Math.sin(s*2.2)*2.5)+')');
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  showCase(0);
+})();
+</script>
 </body>
 </html>

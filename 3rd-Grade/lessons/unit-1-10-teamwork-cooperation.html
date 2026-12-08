@@ -138,5 +138,257 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · The Great Relay Lab (self-contained) ═══ -->
+<style>
+  #relaylab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #relaylab .rl-card{background:#fff;border:3px solid #A53E97;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(165,62,151,.15)}
+  #relaylab .rl-tag{display:inline-block;background:#A53E97;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #relaylab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #relaylab .rl-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 10px}
+  #relaylab .rl-scene{font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;background:#eaf7fc;border:2.5px solid #55C8E8;border-radius:14px;padding:10px 14px;font-size:16px;margin:10px 0 6px}
+  #relaylab .rl-lbl{display:block;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin:10px 0 4px}
+  #relaylab .rl-row{display:flex;flex-wrap:wrap;gap:8px}
+  #relaylab .rl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 14px;text-align:left;transition:all .15s}
+  #relaylab .rl-pick[aria-pressed="true"]{border-color:#A53E97;background:#faeefa;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #relaylab .rl-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#76C043,#4e9a22);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #2f6b10;transition:transform .1s}
+  #relaylab .rl-go:active{transform:translateY(3px)}
+  #relaylab .rl-go:disabled{opacity:.5;cursor:default}
+  #relaylab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #relaylab .rl-meters{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;align-items:center}
+  #relaylab .rl-meter{flex:1;min-width:200px}
+  #relaylab .rl-mlbl{font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;color:#0E1C42;margin-bottom:3px}
+  #relaylab .rl-bar{height:16px;background:#e2e8f0;border-radius:999px;overflow:hidden}
+  #relaylab .rl-fill{height:100%;border-radius:999px;transition:width .6s ease}
+  #relaylab #rlMoodFill{background:linear-gradient(90deg,#F78F1E,#76C043);width:50%}
+  #relaylab #rlRaceFill{background:linear-gradient(90deg,#55C8E8,#0E1C42);width:4%}
+  #relaylab .rl-face{font-size:28px;line-height:1}
+  #relaylab .rl-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #relaylab .rl-fb.good{background:#f3fbec;border-color:#76C043}
+  #relaylab .rl-done{display:none;margin-top:12px;background:#faeefa;border:2.5px solid #A53E97;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #relaylab .rl-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  #relaylab .rl-reset{display:none;margin:10px auto 0;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;cursor:pointer;border:2.5px solid #0E1C42;background:#fff;color:#0E1C42;border-radius:999px;padding:8px 24px}
+  @media (prefers-reduced-motion: reduce){#relaylab *{transition:none!important}}
+</style>
+<section id="relaylab" aria-label="The Great Relay Lab">
+  <div class="rl-card">
+    <span class="rl-tag">🏃 Bonus Lab · You're on the Team</span>
+    <h2>The Great Relay Lab</h2>
+    <p class="rl-sub">Your relay team is you, <strong>Zoe</strong>, and <strong>Max</strong>. Three tricky moments are coming. At each one: <strong>pick what you do</strong>, <strong>predict</strong> what will happen to your team, then tap <strong>GO!</strong> and watch. Kind choices move the whole team. Can you get to the finish line?</p>
+    <div class="rl-scene" id="rlScene" aria-live="polite"></div>
+    <span class="rl-lbl">1 · What do you do?</span>
+    <div class="rl-row" id="rlChoices" role="group" aria-label="Your choice"></div>
+    <span class="rl-lbl">2 · Predict: what happens to the TEAM?</span>
+    <div class="rl-row" role="group" aria-label="Your prediction">
+      <button class="rl-pick" data-pred="up" aria-pressed="false">😀 Team feels better &amp; goes faster</button>
+      <button class="rl-pick" data-pred="down" aria-pressed="false">😟 Team feels worse &amp; slows down</button>
+      <button class="rl-pick" data-pred="same" aria-pressed="false">😐 Nothing really changes</button>
+    </div>
+    <button class="rl-go" id="rlGo" disabled>GO! 🏁</button>
+    <svg viewBox="0 0 800 340" role="img" aria-label="A drawn relay race track with three kid teammates, a baton, and a finish flag">
+      <defs>
+        <linearGradient id="rlSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#d8f1fb"/></linearGradient>
+        <linearGradient id="rlTrack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F78F1E"/><stop offset="1" stop-color="#d06f0b"/></linearGradient>
+        <linearGradient id="rlGrassG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ed05f"/><stop offset="1" stop-color="#76C043"/></linearGradient>
+      </defs>
+      <rect width="800" height="180" fill="url(#rlSky)"/>
+      <circle cx="680" cy="56" r="30" fill="#ffe28a"/><circle cx="680" cy="56" r="22" fill="#ffd166"/>
+      <ellipse cx="170" cy="70" rx="52" ry="18" fill="#fff" opacity=".85"/><ellipse cx="215" cy="62" rx="36" ry="14" fill="#fff" opacity=".7"/>
+      <ellipse cx="480" cy="44" rx="44" ry="15" fill="#fff" opacity=".8"/>
+      <rect y="180" width="800" height="50" fill="url(#rlGrassG)"/>
+      <rect y="230" width="800" height="110" fill="url(#rlTrack)"/>
+      <g stroke="#fff" stroke-width="4" stroke-dasharray="22 16" opacity=".85">
+        <path d="M0 265 H800 M0 302 H800"/>
+      </g>
+      <!-- exchange zone marks at thirds -->
+      <g stroke="#ffe28a" stroke-width="5" opacity=".9"><path d="M300 232 V338 M545 232 V338"/></g>
+      <!-- finish flag -->
+      <g>
+        <rect x="748" y="150" width="7" height="186" rx="3" fill="#0E1C42"/>
+        <path d="M755 154 h38 l-10 12 10 12 h-38z" fill="#A53E97"/>
+        <rect x="738" y="232" width="8" height="106" fill="#fff" opacity=".9"/>
+      </g>
+      <!-- waiting teammates: Zoe (pink) and Max (green) -->
+      <g id="rlZoe">
+        <ellipse cx="335" cy="331" rx="18" ry="5" fill="#0E1C42" opacity=".2"/>
+        <circle cx="335" cy="256" r="12" fill="#f6c89f"/>
+        <path d="M325 248 q10 -12 20 0 q4 6 -2 6 h-16 q-6 0 -2 -6z" fill="#5a3825"/>
+        <path d="M335 268 q-11 3 -13 26 l6 1 q5 -13 7 -13 q2 0 7 13 l6 -1 q-2 -23 -13 -26z" fill="#A53E97"/>
+        <rect x="327" y="294" width="7" height="22" rx="3.5" fill="#2d3748"/>
+        <rect x="338" y="294" width="7" height="22" rx="3.5" fill="#2d3748"/>
+        <g id="rlZoeFace"><circle cx="331" cy="255" r="1.6" fill="#0E1C42"/><circle cx="339" cy="255" r="1.6" fill="#0E1C42"/><path id="rlZoeMouth" d="M331 261 q4 3 8 0" stroke="#0E1C42" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
+      </g>
+      <g id="rlMax">
+        <ellipse cx="580" cy="331" rx="18" ry="5" fill="#0E1C42" opacity=".2"/>
+        <circle cx="580" cy="256" r="12" fill="#c98e62"/>
+        <path d="M569 252 q2 -12 11 -12 q9 0 11 12 q-11 -5 -22 0z" fill="#1a1a2e"/>
+        <path d="M580 268 q-11 3 -13 26 l6 1 q5 -13 7 -13 q2 0 7 13 l6 -1 q-2 -23 -13 -26z" fill="#76C043"/>
+        <rect x="572" y="294" width="7" height="22" rx="3.5" fill="#2d3748"/>
+        <rect x="583" y="294" width="7" height="22" rx="3.5" fill="#2d3748"/>
+        <g id="rlMaxFace"><circle cx="576" cy="255" r="1.6" fill="#0E1C42"/><circle cx="584" cy="255" r="1.6" fill="#0E1C42"/><path id="rlMaxMouth" d="M576 261 q4 3 8 0" stroke="#0E1C42" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
+      </g>
+      <!-- the runner (you) with baton -->
+      <g id="rlRunner" transform="translate(60,0)">
+        <ellipse cx="0" cy="331" rx="20" ry="5" fill="#0E1C42" opacity=".25"/>
+        <circle cx="0" cy="254" r="13" fill="#f6c89f"/>
+        <path d="M-11 248 q4 -13 11 -13 q7 0 11 13 q-11 -6 -22 0z" fill="#3b2a1a"/>
+        <path d="M0 267 q-12 3 -14 28 l7 1 q5 -14 7 -14 q2 0 7 14 l7 -1 q-2 -25 -14 -28z" fill="#0E1C42"/>
+        <g id="rlLegs"><rect x="-9" y="295" width="7" height="24" rx="3.5" fill="#2d3748"/><rect x="2" y="295" width="7" height="24" rx="3.5" fill="#2d3748"/></g>
+        <path d="M11 272 q12 -3 18 4" stroke="#0E1C42" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <rect id="rlBaton" x="24" y="266" width="7" height="24" rx="3.5" fill="#F78F1E" stroke="#d06f0b" stroke-width="1.5"/>
+        <g><circle cx="-4" cy="253" r="1.8" fill="#0E1C42"/><circle cx="5" cy="253" r="1.8" fill="#0E1C42"/><path id="rlYouMouth" d="M-4 260 q4 3 9 0" stroke="#0E1C42" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>
+      </g>
+      <text id="rlSign" x="400" y="130" font-family="Fredoka,sans-serif" font-size="28" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+    </svg>
+    <div class="rl-meters">
+      <div class="rl-face" id="rlFace" aria-hidden="true">🙂</div>
+      <div class="rl-meter"><div class="rl-mlbl">Team Mood</div><div class="rl-bar"><div class="rl-fill" id="rlMoodFill"></div></div></div>
+      <div class="rl-meter"><div class="rl-mlbl">Race Progress 🏁</div><div class="rl-bar"><div class="rl-fill" id="rlRaceFill"></div></div></div>
+    </div>
+    <div class="rl-fb" id="rlFb" aria-live="polite">Read the moment, pick what you do, make your prediction — then GO!</div>
+    <div class="rl-count" id="rlCount">Moment 1 of 3</div>
+    <div class="rl-done" id="rlDone">🏆 <strong>Lab complete — your team crossed the finish line!</strong> You found the teamwork secret: when something goes wrong, <strong>kind words and helping</strong> make the whole team faster — even when one runner is slow or drops the baton. Cheering, listening, and planning together are real teamwork moves you can use in any game!</div>
+    <button class="rl-reset" id="rlReset">🔁 Race again</button>
+  </div>
+</section>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var scene=$('rlScene'),choicesBox=$('rlChoices'),go=$('rlGo'),fb=$('rlFb'),count=$('rlCount'),
+      doneBox=$('rlDone'),resetBtn=$('rlReset'),runner=$('rlRunner'),legs=$('rlLegs'),sign=$('rlSign'),
+      moodFill=$('rlMoodFill'),raceFill=$('rlRaceFill'),face=$('rlFace'),
+      zoeMouth=$('rlZoeMouth'),maxMouth=$('rlMaxMouth'),youMouth=$('rlYouMouth');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var moments=[
+    { scene:"😮 Moment 1: Zoe drops the baton right in the middle of her run!",
+      choices:[
+        {t:"🙌 Call out: \"It's okay, Zoe! Grab it and go!\"", best:true, mood:+20,
+         fb:"That's it! Zoe grabbed the baton and kept running. Everyone drops things sometimes — a kind voice helps a teammate bounce back FAST. The team sped up!"},
+        {t:"😤 Groan and throw your hands up", best:false, mood:-15,
+         fb:"Zoe saw you groan and froze — now she's scared to run at all. Groaning feels honest, but it makes a mistake feel bigger and slows the WHOLE team down. Try again!"},
+        {t:"😠 Yell: \"Zoe, you always mess up!\"", best:false, mood:-25,
+         fb:"Ouch. Blame doesn't pick up the baton — it just makes Zoe feel awful, and now nobody is running. Teams fix problems; they don't point fingers. Try again!"}
+      ]},
+    { scene:"🐢 Moment 2: Max is the slowest runner on the team, and it's his turn next.",
+      choices:[
+        {t:"📣 Cheer: \"Go Max! You've got this!\"", best:true, mood:+20,
+         fb:"YES! Max heard you and ran his very best. A team's speed isn't one runner — it's everyone doing THEIR best. Cheering made slow-and-steady Max faster, and the team moved up!"},
+        {t:"🙅 Tell Max to sit out so you can win", best:false, mood:-20,
+         fb:"Hold on — a relay needs every runner. Leaving Max out isn't teamwork, it's leaving a teammate behind. Winning without your whole team doesn't feel like winning. Try again!"},
+        {t:"🏃 Push past and run his part for him", best:false, mood:-10,
+         fb:"Doing someone's job for them seems helpful, but it tells Max \"you can't do it\" — and it breaks the relay rules too! Good teammates help teammates DO their part, not take it away. Try again!"}
+      ]},
+    { scene:"🗺️ Moment 3: Final stretch! The team must plan who runs the last leg.",
+      choices:[
+        {t:"👂 Talk it out and listen to everyone's idea", best:true, mood:+20,
+         fb:"Perfect! You listened, Zoe had a smart idea, and everyone agreed on a plan. Planning together means everyone knows their job — and the team flew to the finish line!"},
+        {t:"✋ Grab the last spot: \"I'm the best, I'll run it!\"", best:false, mood:-15,
+         fb:"Maybe you ARE fast — but grabbing without asking made Zoe and Max stop trying. A plan nobody agreed to isn't really a plan. Try again!"},
+        {t:"🗯️ Argue about it until time runs out", best:false, mood:-15,
+         fb:"Uh oh — while the team argued, the race kept going without you! Arguing uses up time and energy that could move the team forward. Use calm words and listen instead. Try again!"}
+      ]}
+  ];
+  var m=0, choice=null, pred=null, busy=false, mood=50, progress=4;
+  var checkpoints=[4,34,66,98];
+  function setMood(v){
+    mood=Math.max(0,Math.min(100,v));
+    moodFill.style.width=mood+'%';
+    var f=mood>=70?'😄':mood>=45?'🙂':mood>=25?'😟':'😢';
+    face.textContent=f;
+    var smile='q4 3 8 0',frown='q4 -3 8 0';
+    var mouth=mood>=45?smile:frown;
+    zoeMouth.setAttribute('d','M331 261 '+mouth);
+    maxMouth.setAttribute('d','M576 261 '+mouth);
+    youMouth.setAttribute('d','M-4 260 q4 '+(mood>=45?'3':'-3')+' 9 0');
+  }
+  function renderMoment(){
+    var mo=moments[m];
+    scene.textContent=mo.scene;
+    count.textContent='Moment '+(m+1)+' of 3';
+    choicesBox.innerHTML='';
+    mo.choices.forEach(function(c,i){
+      var b=document.createElement('button');
+      b.className='rl-pick';b.type='button';b.textContent=c.t;
+      b.setAttribute('aria-pressed','false');b.dataset.ci=i;
+      b.addEventListener('click',function(){
+        if(busy)return;
+        choicesBox.querySelectorAll('.rl-pick').forEach(function(o){o.setAttribute('aria-pressed','false')});
+        b.setAttribute('aria-pressed','true');choice=i;ready();
+      });
+      choicesBox.appendChild(b);
+    });
+    choice=null;clearPred();ready();
+  }
+  function clearPred(){pred=null;document.querySelectorAll('#relaylab .rl-pick[data-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')})}
+  document.querySelectorAll('#relaylab .rl-pick[data-pred]').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy)return;
+      document.querySelectorAll('#relaylab .rl-pick[data-pred]').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');pred=b.dataset.pred;ready();
+    });
+  });
+  function ready(){go.disabled=busy||choice===null||pred===null||m>=3}
+  // runner x position mapped from progress 0..100 -> 60..730
+  function runnerX(p){return 60+(730-60)*(p/100)}
+  function setRunner(p){runner.setAttribute('transform','translate('+runnerX(p)+',0)')}
+  function animRun(from,to,ms,fn){
+    if(reduce){setRunner(to);if(fn)fn();return}
+    var t0=null;
+    function step(t){
+      if(!t0)t0=t;var k=Math.min((t-t0)/ms,1);
+      var p=from+(to-from)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2);
+      setRunner(p);
+      legs.setAttribute('transform','translate(0,'+(Math.sin(k*ms/40)*2)+')');
+      if(k<1)requestAnimationFrame(step);else{legs.removeAttribute('transform');if(fn)fn()}
+    }
+    requestAnimationFrame(step);
+  }
+  go.addEventListener('click',function(){
+    if(busy||choice===null||pred===null)return;
+    busy=true;go.disabled=true;sign.textContent='';
+    var c=moments[m].choices[choice];
+    var actual=c.best?'up':'down';
+    var predTxt= pred===actual
+      ? ' ✅ Your prediction was right!'
+      : (pred==='same'
+        ? ' 🔎 Surprise — something DID change: choices always change how a team feels!'
+        : ' 🔎 Surprise! It went the other way from your prediction — did you see why?');
+    var from=progress, to;
+    if(c.best){to=checkpoints[m+1]}
+    else{to=Math.min(progress+3,checkpoints[m+1]-6)}
+    animRun(from,to,c.best?1100:600,function(){
+      setMood(mood+c.mood);
+      progress=to;raceFill.style.width=progress+'%';
+      fb.textContent=c.fb+predTxt;
+      fb.className='rl-fb'+(c.best?' good':'');
+      sign.textContent=c.best?(m===2?'FINISH! 🏁':'GO TEAM! 🎉'):'UH OH…';
+      if(c.best){
+        m++;
+        if(m>=3){
+          count.textContent='All 3 moments done!';
+          doneBox.style.display='block';resetBtn.style.display='block';
+          scene.textContent='🏁 You did it — the whole team crossed together!';
+          choicesBox.innerHTML='';clearPred();busy=false;go.disabled=true;
+        }else{
+          setTimeout(function(){renderMoment();busy=false},reduce?50:900);
+        }
+      }else{
+        setTimeout(function(){
+          choicesBox.querySelectorAll('.rl-pick').forEach(function(o){o.setAttribute('aria-pressed','false')});
+          choice=null;clearPred();busy=false;ready();
+        },reduce?50:900);
+      }
+    });
+  });
+  resetBtn.addEventListener('click',function(){
+    m=0;progress=4;busy=false;setMood(50);
+    raceFill.style.width=progress+'%';setRunner(progress);
+    sign.textContent='';doneBox.style.display='none';resetBtn.style.display='none';
+    fb.textContent='Read the moment, pick what you do, make your prediction — then GO!';
+    fb.className='rl-fb';renderMoment();
+  });
+  setMood(50);setRunner(progress);renderMoment();
+})();
+</script>
 </body>
 </html>

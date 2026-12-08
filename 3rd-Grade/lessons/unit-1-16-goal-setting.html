@@ -131,5 +131,224 @@ window.LESSON = {
 };
 </script>
 <script src="../assets/lesson-engine.js"></script>
+
+<!-- ═══ BONUS LAB · Goal Ladder Lab (self-contained) ═══ -->
+<style>
+  #goalladderlab{max-width:760px;margin:26px auto 40px;padding:0 14px;font-family:'Nunito',sans-serif}
+  #goalladderlab .gl-card{background:#fff;border:3px solid #A53E97;border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(165,62,151,.15)}
+  #goalladderlab .gl-tag{display:inline-block;background:#A53E97;color:#fff;font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 14px;border-radius:999px;margin-bottom:8px}
+  #goalladderlab h2{font-family:'Fredoka',sans-serif;color:#0E1C42;font-size:24px;margin:0 0 6px}
+  #goalladderlab .gl-sub{color:#4a5568;font-size:15px;line-height:1.5;margin:0 0 14px}
+  #goalladderlab .gl-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+  #goalladderlab .gl-lbl{width:100%;font-family:'Fredoka',sans-serif;font-weight:600;color:#0E1C42;font-size:14px;margin-top:6px}
+  #goalladderlab .gl-pick{font-family:'Fredoka',sans-serif;font-weight:500;font-size:15px;cursor:pointer;border:2.5px solid #cbd5e0;background:#f7fafc;color:#2d3748;border-radius:14px;padding:9px 16px;transition:all .15s;text-align:left}
+  #goalladderlab .gl-pick[aria-pressed="true"]{border-color:#A53E97;background:#fbeefa;color:#0E1C42;box-shadow:0 3px 0 #A53E97}
+  #goalladderlab .gl-pick.gl-tried::after{content:" ✓";color:#76C043;font-weight:700}
+  #goalladderlab .gl-go{display:block;margin:14px auto 4px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px;cursor:pointer;border:none;background:linear-gradient(180deg,#8bd45c,#5ea832);color:#fff;border-radius:999px;padding:13px 44px;box-shadow:0 5px 0 #3f7420;transition:transform .1s}
+  #goalladderlab .gl-go:active{transform:translateY(3px)}
+  #goalladderlab .gl-go:disabled{opacity:.5;cursor:default}
+  #goalladderlab svg{display:block;width:100%;height:auto;border-radius:16px;margin-top:12px}
+  #goalladderlab .gl-fb{min-height:48px;font-size:15.5px;line-height:1.45;background:#fffaf0;border:2px dashed #F78F1E;border-radius:12px;padding:10px 14px;margin-top:12px;color:#2d3748}
+  #goalladderlab .gl-fb.good{background:#f0fff4;border-color:#76C043}
+  #goalladderlab .gl-done{display:none;margin-top:12px;background:#fbeefa;border:2.5px solid #A53E97;border-radius:12px;padding:12px 14px;font-weight:700;color:#0E1C42}
+  #goalladderlab .gl-count{font-size:13px;color:#718096;margin-top:8px;font-weight:700}
+  @media (prefers-reduced-motion: reduce){#goalladderlab *{transition:none!important}}
+</style>
+<section id="goalladderlab" aria-label="Goal Ladder Lab">
+  <div class="gl-card">
+    <span class="gl-tag">🪜 Bonus Lab · You're the Coach</span>
+    <h2>Goal Ladder Lab</h2>
+    <p class="gl-sub">Maya has a big goal: <strong>jump rope 20 times in a row</strong>. Right now she can do 4. You are her coach! <strong>Before she climbs:</strong> pick a plan, then predict what will happen. Try all three plans to finish the lab.</p>
+    <div class="gl-row" role="group" aria-label="Pick a plan">
+      <span class="gl-lbl">1 · Which plan should Maya try?</span>
+      <button class="gl-pick" data-plan="leap" aria-pressed="false">🚀 Do all 20 tomorrow!</button>
+      <button class="gl-pick" data-plan="steps" aria-pressed="false">🪜 Add 2 jumps each practice, 3 days a week</button>
+      <button class="gl-pick" data-plan="wish" aria-pressed="false">⭐ Just wish really hard</button>
+    </div>
+    <div class="gl-row" role="group" aria-label="Predict what happens">
+      <span class="gl-lbl">2 · Predict: what will happen?</span>
+      <button class="gl-pick" data-guess="top" aria-pressed="false">🚩 She reaches the flag</button>
+      <button class="gl-pick" data-guess="slip" aria-pressed="false">😖 She slips back down</button>
+      <button class="gl-pick" data-guess="stay" aria-pressed="false">🐢 She stays at the bottom</button>
+    </div>
+    <button class="gl-go" id="glGo" disabled>CLIMB! 🪜</button>
+    <svg viewBox="0 0 800 420" role="img" aria-label="A drawn hillside with big steps climbing up to a flag. Maya the jump-roper stands at the bottom.">
+      <defs>
+        <linearGradient id="glSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55C8E8"/><stop offset="1" stop-color="#d9f1fb"/></linearGradient>
+        <linearGradient id="glGrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ed05f"/><stop offset="1" stop-color="#76C043"/></linearGradient>
+        <linearGradient id="glStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e6c8"/><stop offset="1" stop-color="#d9c493"/></linearGradient>
+      </defs>
+      <rect width="800" height="360" fill="url(#glSky)"/>
+      <circle cx="700" cy="60" r="34" fill="#ffe9a8"/><circle cx="700" cy="60" r="26" fill="#ffd166"/>
+      <ellipse cx="170" cy="80" rx="52" ry="18" fill="#fff" opacity=".85"/><ellipse cx="215" cy="90" rx="38" ry="14" fill="#fff" opacity=".7"/>
+      <ellipse cx="520" cy="55" rx="44" ry="15" fill="#fff" opacity=".75"/>
+      <rect y="356" width="800" height="64" fill="url(#glGrass)"/>
+      <!-- staircase of steps -->
+      <path d="M200 360 L200 316 L280 316 L280 272 L360 272 L360 228 L440 228 L440 184 L520 184 L520 140 L770 140 L770 360 Z" fill="url(#glStone)" stroke="#b89d66" stroke-width="3" stroke-linejoin="round"/>
+      <g fill="#0E1C42" opacity=".12">
+        <rect x="200" y="316" width="80" height="6"/><rect x="280" y="272" width="80" height="6"/>
+        <rect x="360" y="228" width="80" height="6"/><rect x="440" y="184" width="80" height="6"/><rect x="520" y="140" width="250" height="6"/>
+      </g>
+      <g font-family="Fredoka,sans-serif" font-size="15" font-weight="600" fill="#8a7444" text-anchor="middle">
+        <text x="240" y="342">6</text><text x="320" y="298">10</text><text x="400" y="254">14</text><text x="480" y="210">18</text><text x="600" y="166">20!</text>
+      </g>
+      <!-- flag -->
+      <g id="glFlag">
+        <rect x="668" y="58" width="5" height="82" rx="2" fill="#6b4f2a"/>
+        <path id="glFlagCloth" d="M673 60 q30 8 58 2 l0 26 q-28 6 -58 -2 Z" fill="#F78F1E" stroke="#d87408" stroke-width="2"/>
+        <text x="702" y="80" font-family="Fredoka,sans-serif" font-size="14" font-weight="600" fill="#fff" text-anchor="middle">20</text>
+      </g>
+      <!-- thought bubble (wish plan) -->
+      <g id="glBubble" opacity="0">
+        <circle cx="158" cy="252" r="4" fill="#fff" stroke="#9db2c7"/><circle cx="170" cy="236" r="7" fill="#fff" stroke="#9db2c7"/>
+        <ellipse cx="206" cy="204" rx="46" ry="28" fill="#fff" stroke="#9db2c7" stroke-width="2"/>
+        <text x="206" y="212" font-size="22" text-anchor="middle">🚩✨</text>
+      </g>
+      <!-- Maya: side view, facing right. Group origin = point between her feet. -->
+      <g id="glKid" transform="translate(130,360)">
+        <ellipse cx="0" cy="2" rx="20" ry="5" fill="#0E1C42" opacity=".18"/>
+        <g id="glKidBody">
+          <!-- back arm (holds rope handle) -->
+          <path d="M1 -51 q-9 4 -11 16" stroke="#e8b48e" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <!-- legs: navy shorts, skin shins, sneakers -->
+          <rect x="-8" y="-32" width="16" height="12" rx="5" fill="#0E1C42"/>
+          <rect x="-7" y="-22" width="6" height="18" rx="3" fill="#e8b48e"/>
+          <rect x="2" y="-22" width="6" height="18" rx="3" fill="#e8b48e"/>
+          <path d="M-8 -5 h9 a3 3 0 0 1 3 3 v2 h-12 z" fill="#fff" stroke="#c2ccd6" stroke-width="1"/>
+          <path d="M1 -5 h9 a3 3 0 0 1 3 3 v2 h-12 z" fill="#fff" stroke="#c2ccd6" stroke-width="1"/>
+          <!-- torso: pink tee, shoulders at top -->
+          <path d="M-9 -56 q0 -4 5 -5 h8 q5 1 5 5 l1 25 q0 4 -4 4 h-12 q-4 0 -4 -4 z" fill="#A53E97"/>
+          <!-- neck -->
+          <rect x="-2" y="-62" width="6" height="8" rx="2.5" fill="#e8b48e"/>
+          <!-- head: profile facing right -->
+          <circle cx="2" cy="-70" r="10" fill="#f6c89f"/>
+          <path d="M-8 -72 a10 10 0 0 1 17 -6 q4 3 3 7 q-6 -5 -12 -3 q-5 2 -5 8 q-4 -2 -3 -6" fill="#5a3b24"/>
+          <circle cx="-5" cy="-64" r="4" fill="#5a3b24"/>
+          <circle cx="7" cy="-71" r="1.6" fill="#2d3748"/>
+          <path id="glMouth" d="M8 -66 q2 1 4 0" stroke="#2d3748" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+          <!-- front arm, bent forward -->
+          <path d="M5 -51 q10 3 12 14" stroke="#f6c89f" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <!-- jump rope handle -->
+          <rect x="14" y="-40" width="4" height="10" rx="2" fill="#F78F1E" transform="rotate(20 16 -35)"/>
+        </g>
+      </g>
+      <text id="glSign" x="400" y="40" font-family="Fredoka,sans-serif" font-size="26" font-weight="600" fill="#0E1C42" text-anchor="middle"></text>
+    </svg>
+    <div class="gl-fb" id="glFb" aria-live="polite">Pick a plan and a prediction, then tap CLIMB!</div>
+    <div class="gl-count" id="glCount">Plans tried: 0 of 3</div>
+    <div class="gl-done" id="glDone">🏆 <strong>Lab complete, Coach!</strong> You found the secret of goal setting: big goals are reached with <strong>small, clear, doable steps</strong> — like adding 2 jumps each practice. A giant leap is too much too fast, and wishing is not a plan. That step-by-step plan is a real <strong>personal fitness plan</strong>: it says what to practice and how often. Now set your own goal ladder!</div>
+  </div>
+</section>
+<script>
+(function(){
+  var plan=null,guess=null,busy=false,tried={};
+  var $=function(id){return document.getElementById(id)};
+  var go=$('glGo'),fb=$('glFb'),count=$('glCount'),done=$('glDone'),
+      kid=$('glKid'),bubble=$('glBubble'),sign=$('glSign'),mouth=$('glMouth');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var START={x:130,y:360};
+  // foot points: ground, then the front edge of each step, then beside the flag
+  var STEPS=[{x:130,y:360},{x:240,y:316},{x:320,y:272},{x:400,y:228},{x:480,y:184},{x:610,y:140}];
+  function ready(){go.disabled=!(plan&&guess)||busy}
+  document.querySelectorAll('#goalladderlab .gl-pick').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(busy)return;
+      var grp=b.dataset.plan!==undefined?'plan':'guess';
+      document.querySelectorAll('#goalladderlab .gl-pick[data-'+grp+']').forEach(function(o){o.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      if(grp==='plan')plan=b.dataset.plan;else guess=b.dataset.guess;
+      ready();
+    });
+  });
+  function place(x,y,rot){kid.setAttribute('transform','translate('+x+','+y+')'+(rot?' rotate('+rot+')':''))}
+  function lerp(a,b,p){return a+(b-a)*p}
+  // run a list of segments; each seg = {ms, fn(p)}; then cb()
+  function run(segs,cb){
+    var i=0,t0=null;
+    function step(t){
+      if(!t0)t0=t;
+      var p=Math.min((t-t0)/segs[i].ms,1);
+      segs[i].fn(p);
+      if(p<1){requestAnimationFrame(step)}
+      else{i++;t0=null;if(i<segs.length)requestAnimationFrame(step);else if(cb)cb()}
+    }
+    requestAnimationFrame(step);
+  }
+  function hopSeg(a,b){
+    return {ms:460,fn:function(p){
+      var x=lerp(a.x,b.x,p),y=lerp(a.y,b.y,p)-26*Math.sin(Math.PI*p);
+      place(x,y);
+    }};
+  }
+  function outcome(){
+    var actual, text;
+    if(plan==='steps'){
+      actual='top';
+      text='🪜 She made it! "Add 2 jumps each practice, 3 days a week" is a great goal: it\'s clear, it\'s safe, and it\'s doable. Small steps add up — 6, 10, 14, 18… 20! That\'s what a personal fitness plan does: it says what to practice and how often.';
+    }else if(plan==='leap'){
+      actual='slip';
+      text='🚀 Whoops — too big, too fast! Maya can do 4 jumps today, so 20 tomorrow is not doable yet. She got tired, tripped, and slid back down (she\'s okay!). A goal that is too big too fast isn\'t safe either. Shrink it into small steps she can really practice.';
+    }else{
+      actual='stay';
+      text='⭐ Nothing happened. Wishing feels nice, but it isn\'t a plan — it doesn\'t say what to do or when to do it. Without practice, Maya stays at 4 jumps. Goals need action: pick an activity, pick how often, and start climbing!';
+    }
+    var hit=(guess===actual);
+    sign.textContent = actual==='top'?'GOAL REACHED! 🎉':(actual==='slip'?'WHOOPS!':'STILL WISHING…');
+    fb.textContent=(hit?'✅ Your prediction was right! ':'🔮 Surprise — not what you predicted! ')+text;
+    fb.className='gl-fb'+(actual==='top'?' good':'');
+    document.querySelectorAll('#goalladderlab .gl-pick[data-plan="'+plan+'"]').forEach(function(b){b.classList.add('gl-tried')});
+    tried[plan]=true;
+    var n=Object.keys(tried).length;
+    count.textContent='Plans tried: '+n+' of 3';
+    if(n>=3){done.style.display='block'}
+    var wait=reduce?50:1600;
+    setTimeout(function(){
+      place(START.x,START.y);bubble.setAttribute('opacity','0');sign.textContent='';
+      mouth.setAttribute('d','M8 -66 q2 1 4 0');
+      busy=false;ready();
+    },wait);
+  }
+  go.addEventListener('click',function(){
+    if(busy||!plan||!guess)return;
+    busy=true;go.disabled=true;sign.textContent='';bubble.setAttribute('opacity','0');
+    if(reduce){ // skip animation: jump to end pose, then explain
+      if(plan==='steps'){place(STEPS[5].x,STEPS[5].y);mouth.setAttribute('d','M7 -66 q3 3 6 0')}
+      else if(plan==='leap'){place(170,360)}
+      else{bubble.setAttribute('opacity','1')}
+      outcome();return;
+    }
+    if(plan==='steps'){
+      var segs=[];
+      for(var i=0;i<STEPS.length-1;i++){segs.push(hopSeg(STEPS[i],STEPS[i+1]))}
+      segs.push({ms:600,fn:function(p){ // little victory bounce by the flag
+        place(STEPS[5].x,STEPS[5].y-10*Math.abs(Math.sin(Math.PI*2*p)));
+        if(p>.1)mouth.setAttribute('d','M7 -66 q3 3 6 0');
+      }});
+      run(segs,outcome);
+    }else if(plan==='leap'){
+      run([
+        {ms:700,fn:function(p){ // one giant arc toward step 4
+          place(lerp(130,470,p),lerp(360,190,p)-120*Math.sin(Math.PI*p));
+        }},
+        {ms:300,fn:function(p){ // wobble on the edge
+          place(470,190,8*Math.sin(p*14));
+          mouth.setAttribute('d','M8 -64 q2 -2 4 0');
+        }},
+        {ms:800,fn:function(p){ // safe tumble-slide back down the steps
+          place(lerp(470,170,p),lerp(190,360,p)+14*Math.abs(Math.sin(Math.PI*3*p)),10*Math.sin(p*16)*(1-p));
+        }},
+        {ms:300,fn:function(p){place(170,360)}}
+      ],outcome);
+    }else{ // wish: bob in place, bubble appears, no progress
+      run([
+        {ms:1500,fn:function(p){
+          bubble.setAttribute('opacity',String(Math.min(1,p*2)));
+          place(START.x,START.y-4*Math.abs(Math.sin(Math.PI*3*p)));
+        }}
+      ],outcome);
+    }
+  });
+})();
+</script>
 </body>
 </html>
