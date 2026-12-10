@@ -1,0 +1,2443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! Substances and the Athlete's Body</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  ================================================================
+  MISSION: MOVE!  —  INTERACTIVE LESSON
+  M/J Comprehensive Physical Education Grade 6/7 · 1508060
+  Semester 2 · Unit 1.12 · Week 27 · Substances and the Athlete's Body
+  ================================================================
+
+  QUIET MODE.  CONFIG.QUIET = true gates the pilot's own machinery:
+  no XP, no badge tray, no badge toasts, no confetti, no celebration.
+  The flag is a gate, not a deletion — the same file pattern copies
+  forward unchanged to the other two Unit 1.14 readings.
+
+  THE OVERDOSE SECTION (station s7) HAS NO ACTIVITY TREATMENT.
+  All four signs and what to do are plain text, visible on load.
+  Nothing there is hidden behind a flip, a reveal, a drag or a score.
+  A student who needs it at 2am must not have to beat an activity.
+  Do not "improve" that station by making it interactive.
+
+  Prose is re-poured from the Canvas reading
+  build/wiki_content/substances-and-the-athletes-body.html — not
+  rewritten. Phone numbers and statute cites are reproduced exactly.
+
+  Delivery: GitHub Pages, embedded in Canvas via <iframe>. Canvas
+  strips <script> from Pages, so the interactivity lives here.
+  No prompt(), alert() or confirm(): they throw in a sandboxed iframe.
+
+  CANVAS EMBED SNIPPET (paste into the Canvas Page HTML editor):
+
+    <p><iframe
+       src="https://optimaondemand.github.io/OAO-PE/grade-6-7/lessons/lesson-s2-substances-interactive.html"
+       width="100%" height="900" frameborder="0" allowfullscreen
+       style="border:0;border-radius:14px;overflow:hidden;"
+       title="Substances and the Athlete's Body — interactive lesson"
+       ></iframe></p>
+
+  No video exists for Unit 1.14. VIDEO_URL is '' and the labelled
+  placeholder renders in place of a player.
+  ================================================================
+-->
+
+<style>
+  :root{
+    /* Optima brand palette — same tokens as the course homepage */
+    --binary-blue:#0E1C42;
+    --bitstream-blue:#55C8E8;
+    --gateway-gold:#C7922C;
+    --portal-purple:#67308F;
+    --pixel-pink:#A53E97;
+    --gamer-green:#76C043;
+    --odyssey-orange:#F78F1E;
+    --dark-bitstream:#0E5568;
+
+    --ink:#1a1d29;
+    --ink-soft:#46506b;
+    --line:#e2e6ee;
+    --paper:#eef1f6;
+    --card:#ffffff;
+
+    /* PE theme — athletic type stack.
+       Barlow Condensed does the jersey/scoreboard work (headings, chips,
+       buttons, every number); Barlow carries the reading text. */
+    --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --display:'Barlow Condensed','Barlow',system-ui,'Arial Narrow',Helvetica,sans-serif;
+    --mono:'Barlow Condensed','Barlow',ui-monospace,SFMono-Regular,Consolas,monospace;
+    --code:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',monospace;
+    --turf:#0f7a3d;
+    --clay:#c05621;
+    --r:12px;
+    --shadow:0 4px 20px rgba(14,28,66,.10);
+    --shadow-lg:0 18px 50px rgba(14,28,66,.22);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--bitstream-blue);outline-offset:3px;border-radius:6px}
+
+  /* ==========================================================
+     1. ANIMATED INTRO — the mission launch sequence
+     ========================================================== */
+  .intro{
+    position:fixed;inset:0;z-index:200;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(85,200,232,.22), transparent 62%),
+      radial-gradient(760px 460px at 12% 108%, rgba(199,146,44,.20), transparent 60%),
+      linear-gradient(145deg,#0a1430 0%,var(--binary-blue) 42%,var(--dark-bitstream) 100%);
+    color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;overflow:hidden;
+  }
+  .intro.is-out{animation:introOut .8s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes introOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+  /* grid floor */
+  .intro-grid{
+    position:absolute;left:-25%;right:-25%;bottom:-30%;height:68%;
+    background-image:
+      linear-gradient(rgba(85,200,232,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,200,232,.16) 1px,transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(420px) rotateX(64deg);
+    mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    animation:gridRun 2.6s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes gridRun{to{background-position:0 46px,0 0}}
+
+  /* expanding pulse rings */
+  .ring{
+    position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border:2px solid rgba(85,200,232,.55);border-radius:50%;
+    animation:ringOut 3.4s cubic-bezier(.2,.7,.3,1) infinite;pointer-events:none;
+  }
+  .ring:nth-of-type(2){animation-delay:1.13s}
+  .ring:nth-of-type(3){animation-delay:2.26s}
+  @keyframes ringOut{
+    0%{transform:scale(.3);opacity:0}
+    18%{opacity:.75}
+    100%{transform:scale(5.4);opacity:0}
+  }
+
+  .intro-inner{position:relative;z-index:3;max-width:760px;width:100%}
+
+  /* EKG trace */
+  .ekg{width:100%;max-width:560px;height:72px;display:block;margin:0 auto 10px;overflow:visible}
+  .ekg path{
+    fill:none;stroke:var(--bitstream-blue);stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(85,200,232,.85));
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:trace 2.1s cubic-bezier(.5,0,.3,1) .15s forwards;
+  }
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .ekg-dot{
+    fill:#fff;opacity:0;
+    filter:drop-shadow(0 0 7px var(--bitstream-blue));
+    animation:dotIn .5s ease 1.9s forwards, dotBeat 1s ease-in-out 2.4s infinite;
+  }
+  @keyframes dotIn{to{opacity:1}}
+  @keyframes dotBeat{0%,100%{r:4}45%{r:7}}
+
+  .intro-eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--bitstream-blue);font-weight:700;margin-bottom:14px;
+    opacity:0;animation:riseIn .7s ease 1.5s forwards;
+  }
+  .intro-title{
+    font-size:clamp(38px,8.5vw,76px);line-height:.96;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:4px;
+  }
+  .intro-title .w{display:inline-block;opacity:0;transform:translateY(32px) rotate(-5deg);
+    animation:wordIn .85s cubic-bezier(.2,.9,.25,1) forwards}
+  .intro-title .w:nth-child(1){animation-delay:1.75s}
+  .intro-title .w:nth-child(2){animation-delay:1.92s;color:var(--gateway-gold)}
+  @keyframes wordIn{to{opacity:1;transform:none}}
+  .bang{
+    display:inline-block;color:var(--odyssey-orange);opacity:0;
+    animation:bangIn .6s cubic-bezier(.2,1.6,.4,1) 2.2s forwards;
+  }
+  @keyframes bangIn{from{opacity:0;transform:scale(2.4) rotate(14deg)}to{opacity:1;transform:none}}
+
+  .intro-sub{
+    font-size:clamp(14px,2.4vw,18px);color:rgba(255,255,255,.82);margin:16px auto 4px;max-width:520px;
+    opacity:0;animation:riseIn .8s ease 2.35s forwards;
+  }
+  .intro-unit{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    background:rgba(85,200,232,.14);border:1px solid rgba(85,200,232,.42);
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bitstream-blue);
+    opacity:0;animation:riseIn .7s ease 2.5s forwards;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* counting stats */
+  .intro-stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 28px;max-width:640px;
+  }
+  .istat{
+    flex:1 1 128px;min-width:118px;padding:13px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(18px);animation:riseIn .7s ease forwards;
+  }
+  .istat:nth-child(1){animation-delay:2.7s}
+  .istat:nth-child(2){animation-delay:2.82s}
+  .istat:nth-child(3){animation-delay:2.94s}
+  .istat:nth-child(4){animation-delay:3.06s}
+  .istat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bitstream-blue);line-height:1.1}
+  .istat span{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:5px}
+
+  .begin{
+    display:inline-flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+    padding:16px 38px;border-radius:999px;box-shadow:0 10px 34px rgba(247,143,30,.42);
+    opacity:0;animation:riseIn .7s ease 3.2s forwards, breathe 2.6s ease-in-out 4s infinite;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .begin:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(247,143,30,.55)}
+  .begin:active{transform:translateY(0) scale(.99)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(247,143,30,.42)}50%{box-shadow:0 10px 44px rgba(247,143,30,.72)}}
+  .begin .chev{font-size:19px;animation:nudge 1.5s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .skip{
+    position:absolute;top:18px;right:20px;z-index:5;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);padding:9px 15px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);transition:.18s;
+  }
+  .skip:hover{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+
+  .resume-note{
+    margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.6);
+    opacity:0;animation:riseIn .6s ease 3.4s forwards;
+  }
+
+  /* ==========================================================
+     2. APP SHELL — HUD + station rail + scrolling body
+     ========================================================== */
+  .app{height:100%;display:flex;flex-direction:column;opacity:0}
+  .app.is-live{animation:appIn .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes appIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .hud{
+    background:var(--binary-blue);color:#fff;flex:0 0 auto;
+    padding:9px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(14,28,66,.3);z-index:30;
+  }
+  .hud-mark{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .hud-logo{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bitstream-blue),var(--dark-bitstream));
+    display:grid;place-items:center;font-size:17px;
+  }
+  .hud-name{line-height:1.15}
+  .hud-name b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .hud-name span{display:block;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px}
+
+  .hud-prog{flex:1 1 180px;min-width:150px}
+  .hud-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:5px}
+  .hud-prog-top b{font-family:var(--mono);font-size:12px;color:var(--bitstream-blue);letter-spacing:0}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--gamer-green));
+    transition:width .7s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .hud-xp{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:rgba(199,146,44,.18);border:1px solid rgba(199,146,44,.5);
+    padding:5px 13px;border-radius:999px;
+  }
+  .hud-xp b{font-family:var(--mono);font-size:14px;color:var(--gateway-gold)}
+  .hud-xp span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .hud-xp.pop{animation:xpPop .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes xpPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .hud-badges{display:flex;gap:5px;flex:0 0 auto}
+  .bslot{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);
+    filter:grayscale(1);opacity:.4;transition:.4s;
+  }
+  .bslot.got{
+    filter:none;opacity:1;border:1px solid var(--gateway-gold);
+    background:rgba(199,146,44,.22);animation:badgeIn .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes badgeIn{0%{transform:scale(0) rotate(-140deg)}100%{transform:none}}
+
+  /* station rail */
+  .rail{
+    flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:7px;padding:9px 18px;overflow-x:auto;scrollbar-width:thin;z-index:20;
+  }
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:#ccd3e0;border-radius:9px}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:6px 13px 6px 7px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    transition:.22s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--bitstream-blue);color:var(--binary-blue);transform:translateY(-1px)}
+  .chip i{
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;
+    background:#dfe4ec;color:#71809b;transition:.22s;flex-shrink:0;
+  }
+  .chip.active{background:var(--binary-blue);border-color:var(--binary-blue);color:#fff}
+  .chip.active i{background:var(--bitstream-blue);color:var(--binary-blue)}
+  .chip.done i{background:var(--gamer-green);color:#fff}
+  .chip.done i::after{content:'✓'}
+  .chip.done i em{display:none}
+
+  /* scrolling lesson body */
+  .body{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;position:relative}
+  .wrap{max-width:860px;margin:0 auto;padding:30px 22px 110px}
+
+  /* ==========================================================
+     3. LESSON TYPOGRAPHY + CONTENT BLOCKS (unchanged prose)
+     ========================================================== */
+  .lead-card{
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:16px;padding:30px 30px 26px;margin-bottom:26px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .lead-card::after{
+    content:'';position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(85,200,232,.35),transparent 70%);
+  }
+  .lead-card h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;position:relative}
+  .lead-card p{font-size:16px;color:rgba(255,255,255,.86);position:relative;max-width:640px}
+
+  .station{margin:38px 0;scroll-margin-top:12px}
+  .st-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .st-num{
+    width:46px;height:46px;min-width:46px;border-radius:11px;display:grid;place-items:center;
+    background:var(--bitstream-blue);color:var(--binary-blue);font-weight:800;font-size:21px;
+    box-shadow:0 5px 16px rgba(85,200,232,.42);transition:.4s;
+  }
+  .station.done .st-num{background:var(--gamer-green);color:#fff;box-shadow:0 5px 16px rgba(118,192,67,.45)}
+  .st-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dark-bitstream);font-weight:700}
+  .st-title{font-size:clamp(20px,3.3vw,25px);font-weight:700;color:var(--binary-blue);line-height:1.18}
+
+  .station p{margin:13px 0;color:#2c3148;font-size:15.5px}
+  .term{background:rgba(199,146,44,.18);padding:1px 6px;border-radius:4px;font-weight:600;cursor:help;border-bottom:1px dotted rgba(199,146,44,.8)}
+
+  .callout{border-left:5px solid;border-radius:9px;padding:15px 19px;margin:18px 0}
+  .callout .ctitle{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .callout p{margin:0;font-size:15px}
+  .c-science{border-color:var(--portal-purple);background:#f5edfb}
+  .c-science .ctitle{color:#4f2370}
+  .c-know{border-color:var(--odyssey-orange);background:#fff5ea}
+  .c-know .ctitle{color:#b15c00}
+  .c-real{border-color:var(--gamer-green);background:#f1faea}
+  .c-real .ctitle{color:#4d8a1f}
+  .c-lab{border-color:var(--dark-bitstream);background:#e8f4f8}
+  .c-lab .ctitle{color:var(--dark-bitstream)}
+  .c-reflect{border-color:var(--pixel-pink);background:#fdf0fa}
+  .c-reflect .ctitle{color:var(--pixel-pink)}
+  .c-next{border-color:var(--gateway-gold);background:#fff8e8}
+  .c-next .ctitle{color:#8a6418}
+
+  /* video */
+  .vid{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:20px 0;background:#000}
+  .vid video{width:100%;display:block}
+  .vid-ph{
+    aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));color:#fff;
+  }
+  .vid-ph b{display:block;font-size:17px;margin-bottom:6px}
+  .vid-ph span{font-size:13px;color:rgba(255,255,255,.65);max-width:380px;display:block}
+
+  /* ==========================================================
+     4. ACTIVITY FRAME — shared chrome for every activity type
+     ========================================================== */
+  .act{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:22px 0;box-shadow:var(--shadow);overflow:hidden;position:relative;
+  }
+  .act::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--portal-purple),var(--gateway-gold));
+  }
+  .act-head{padding:17px 21px 0;display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+  .act-kind{
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+    background:var(--binary-blue);color:var(--bitstream-blue);
+    padding:5px 10px;border-radius:6px;flex:0 0 auto;margin-top:2px;
+  }
+  .act-head h3{font-size:18px;color:var(--binary-blue);line-height:1.25;flex:1 1 220px}
+  .act-head p{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:2px 0 0}
+  .act-body{padding:17px 21px 21px}
+  .act-done{
+    display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 15px;border-radius:10px;
+    background:#f1faea;border:1px solid rgba(118,192,67,.42);color:#3d6f18;font-weight:700;font-size:14px;
+  }
+  .act-done[hidden]{display:none}
+  .act-done .tick{
+    width:22px;height:22px;border-radius:50%;background:var(--gamer-green);color:#fff;
+    display:grid;place-items:center;font-size:12px;animation:badgeIn .5s cubic-bezier(.2,1.6,.4,1);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:9px;
+    background:var(--binary-blue);color:#fff;font-weight:700;font-size:13.5px;transition:.18s;
+  }
+  .btn:hover{background:var(--dark-bitstream);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--binary-blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--bitstream-blue);background:#f2fbfe;transform:translateY(-1px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange))}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* ==========================================================
+     5. TYPE A — DRAG / CLICK BUILDER  (Build Your 60-Minute Day)
+     ========================================================== */
+  .meter{margin-bottom:16px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .meter-top b{font-family:var(--mono);font-size:26px;color:var(--binary-blue);transition:color .3s}
+  .meter-top b.hit{color:var(--gamer-green)}
+  .meter-top span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .meter-bar{height:16px;border-radius:999px;background:#eceff4;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .meter-bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--odyssey-orange),var(--gateway-gold));
+    transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s;
+  }
+  .meter-bar i.hit{background:linear-gradient(90deg,var(--gamer-green),#4e9e1f)}
+  .meter-note{font-size:13px;color:var(--ink-soft);margin-top:7px;min-height:20px}
+
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;min-height:46px}
+  .tile{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--binary-blue);
+    cursor:grab;transition:.16s;user-select:none;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.13);border-color:var(--bitstream-blue)}
+  .tile.picked{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.18);transform:translateY(-2px)}
+  .tile .min{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .tile .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tile[data-i="vig"] .dot{background:var(--pixel-pink)}
+  .tile[data-i="mod"] .dot{background:var(--odyssey-orange)}
+  .tile[data-i="light"] .dot{background:var(--bitstream-blue)}
+  .tile[data-i="sed"] .dot{background:#aeb6c6}
+  .tile.placed{cursor:pointer}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+  .slot{
+    border:2px dashed #d3dae6;border-radius:12px;padding:11px;min-height:112px;
+    background:#fafbfd;transition:.2s;
+  }
+  .slot.over,.slot.armed{border-color:var(--portal-purple);background:#f7f1fc;transform:scale(1.015)}
+  .slot h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .slot .drops{display:flex;flex-direction:column;gap:6px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;font-size:12px;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* ==========================================================
+     6. TYPE B — HOTSPOT EXPLORER  (Five Systems)
+     ========================================================== */
+  .explore{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  @media(max-width:620px){.explore{grid-template-columns:1fr}}
+  .figure{
+    position:relative;aspect-ratio:220/380;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.16),transparent 66%),#f3f6fa;
+    border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  }
+  .figure svg{position:absolute;inset:0;width:100%;height:100%}
+  .hot{
+    position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--bitstream-blue);display:grid;place-items:center;
+    font-size:15px;box-shadow:0 4px 12px rgba(14,28,66,.2);transition:.2s;z-index:2;
+  }
+  .hot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:2px solid var(--bitstream-blue);opacity:.55;animation:hotPing 2.2s ease-out infinite;
+  }
+  .hot.seen::after{display:none}
+  .hot.seen{border-color:var(--gamer-green)}
+  .hot.on{transform:scale(1.22);border-color:var(--portal-purple);box-shadow:0 0 0 5px rgba(103,48,143,.2),0 6px 16px rgba(14,28,66,.26);z-index:3}
+  @keyframes hotPing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  .detail{
+    background:#fafbfd;border:1px solid var(--line);border-radius:14px;padding:19px;min-height:214px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .detail .ph{text-align:center;color:var(--ink-soft);font-size:14px}
+  .detail .ph b{display:block;font-size:30px;margin-bottom:8px}
+  .detail .pane{animation:paneIn .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .detail .pane h4{font-size:20px;color:var(--binary-blue);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .detail .pane .role{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--portal-purple);font-weight:700;margin-bottom:9px}
+  .detail .pane p{font-size:14.5px;color:#2c3148;margin:0 0 11px}
+  .detail .pane .fact{
+    font-size:13px;color:var(--dark-bitstream);background:#e8f4f8;border-radius:8px;padding:9px 12px;
+    border-left:3px solid var(--dark-bitstream);
+  }
+  .tally{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--ink-soft)}
+  .tally .pips{display:flex;gap:4px}
+  .tally .pips i{width:10px;height:10px;border-radius:50%;background:#dde3ec;transition:.3s}
+  .tally .pips i.on{background:var(--gamer-green);transform:scale(1.18)}
+
+  /* ==========================================================
+     7. TYPE C — LIVE SIMULATOR  (Heart-Rate Zone Lab)
+     ========================================================== */
+  .sim{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:center}
+  @media(max-width:620px){.sim{grid-template-columns:1fr}}
+  .heart-stage{display:grid;place-items:center;gap:9px}
+  .heart{font-size:72px;line-height:1;transform-origin:center;will-change:transform}
+  .heart.beat{animation:beat var(--bd,1s) ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+  .bpm{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--binary-blue);line-height:1}
+  .bpm small{font-size:12px;color:var(--ink-soft);letter-spacing:.12em;display:block;margin-top:3px;font-family:var(--font)}
+
+  .zones{display:flex;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin:4px 0 7px}
+  .zone{flex:1;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.04em;opacity:.34;transition:.3s;text-align:center;line-height:1.1;padding:0 3px}
+  .zone.on{opacity:1;transform:scaleY(1.1)}
+  .z1{background:#8fd4ea}.z2{background:var(--bitstream-blue)}.z3{background:var(--gamer-green)}
+  .z4{background:var(--odyssey-orange)}.z5{background:var(--pixel-pink)}
+  .zone-label{font-size:13px;color:var(--ink-soft);min-height:22px;margin-bottom:11px}
+  .zone-label b{color:var(--binary-blue)}
+
+  input[type=range]{width:100%;accent-color:var(--portal-purple);height:28px}
+  .sim-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+  .mini input{
+    width:62px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-size:14px;text-align:center;
+  }
+  .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:13px}
+  .ro{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ro b{display:block;font-family:var(--mono);font-size:18px;color:var(--binary-blue)}
+  .ro span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .scen{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+
+  /* ==========================================================
+     8. TYPE D — REVEAL / FLIP CARDS  (Brain Lab)
+     ========================================================== */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .flip{perspective:900px;aspect-ratio:1/1.08;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:13px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border:1px solid var(--line);
+  }
+  .face.front{background:linear-gradient(145deg,#fff,#f4f7fb)}
+  .face.front .ic{font-size:30px;margin-bottom:9px}
+  .face.front b{font-size:14px;color:var(--binary-blue);line-height:1.25}
+  .face.front em{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--portal-purple);font-style:normal;font-weight:700;margin-top:9px}
+  .face.back{
+    transform:rotateY(180deg);background:linear-gradient(145deg,var(--portal-purple),#4a1f6b);
+    color:#fff;border-color:transparent;justify-content:center;
+  }
+  .face.back p{font-size:12.8px;line-height:1.45;color:rgba(255,255,255,.93);margin:0}
+  .face.back b{display:block;font-size:13px;color:var(--bitstream-blue);margin-bottom:6px}
+
+  /* ==========================================================
+     9. TYPE E — SORTER  (Character Skills)
+     ========================================================== */
+  .sorter-q{
+    background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:13px;
+  }
+  .sorter-q .count{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .sorter-q p{font-size:15.5px;color:#2c3148;margin:7px 0 0}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px}
+  .bucket{
+    border:2px solid var(--line);border-radius:11px;padding:13px 10px;text-align:center;transition:.18s;background:#fff;
+  }
+  .bucket:hover{border-color:var(--bitstream-blue);transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.11)}
+  .bucket .ic{font-size:22px;display:block;margin-bottom:5px}
+  .bucket b{font-size:13.5px;color:var(--binary-blue);display:block}
+  .bucket.right{border-color:var(--gamer-green);background:#f1faea;animation:badgeIn .45s}
+  .bucket.wrong{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(7px)}74%{transform:translateX(-4px)}}
+  .fb{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:14px;animation:paneIn .35s}
+  .fb.ok{background:#f1faea;border-left:4px solid var(--gamer-green);color:#3d6f18}
+  .fb.no{background:#fdeeee;border-left:4px solid #e05252;color:#9b2c2c}
+
+  /* ==========================================================
+     10. TYPE F — DATA LOGGER  (Coach's Lab: resting heart rate)
+     ========================================================== */
+  .pulse-pad{
+    width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,var(--dark-bitstream),var(--binary-blue));
+    color:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:0 12px 36px rgba(14,28,66,.3);transition:transform .08s;user-select:none;
+  }
+  .pulse-pad:active{transform:scale(.965)}
+  .pulse-pad.live{animation:padGlow 1.1s ease-in-out infinite}
+  @keyframes padGlow{0%,100%{box-shadow:0 12px 36px rgba(14,28,66,.3)}50%{box-shadow:0 12px 46px rgba(85,200,232,.55)}}
+  .pulse-pad .big{font-family:var(--mono);font-size:50px;font-weight:700;line-height:1}
+  .pulse-pad .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:7px}
+  .pulse-pad .hint{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:9px;max-width:180px}
+  .tap-flash{animation:tapF .22s ease}
+  @keyframes tapF{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .log-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+  .log-table th{
+    text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);padding:7px 9px;border-bottom:2px solid var(--line);
+  }
+  .log-table td{padding:9px;border-bottom:1px solid var(--line)}
+  .log-table td.num{font-family:var(--mono);font-weight:700;color:var(--binary-blue)}
+  .log-table tr.empty td{color:#aeb6c6;font-style:italic}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
+
+  .scale{margin-top:16px}
+  .scale-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;border:1px solid var(--line);position:relative}
+  .scale-bar div{flex:1;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.05em}
+  .sc1{background:var(--gamer-green);flex:0 0 26%!important}
+  .sc2{background:var(--bitstream-blue);flex:0 0 38%!important}
+  .sc3{background:var(--odyssey-orange);flex:0 0 22%!important}
+  .sc4{background:var(--pixel-pink);flex:0 0 14%!important}
+  .needle{
+    position:absolute;top:-7px;width:3px;height:42px;background:var(--binary-blue);border-radius:2px;
+    transition:left .7s cubic-bezier(.3,.9,.3,1);transform:translateX(-50%);
+  }
+  .needle::after{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--binary-blue);
+  }
+  .scale-key{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:14px;font-family:var(--mono)}
+
+  /* ==========================================================
+     11. TYPE G — MATCHING GAME  (Words to Know)
+     ========================================================== */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.match{grid-template-columns:1fr}}
+  .mcol h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .mcol .stack{display:flex;flex-direction:column;gap:7px}
+  .mitem{
+    padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;text-align:left;transition:.16s;line-height:1.35;
+  }
+  .mitem:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mitem.term-i{font-weight:700;color:var(--binary-blue)}
+  .mitem.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mitem.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;cursor:default;opacity:.9}
+  .mitem.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .match-top .score{font-family:var(--mono);font-size:15px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     12. TYPE H — KNOWLEDGE CHECK  (Mission Check)
+     ========================================================== */
+  .quiz-prog{display:flex;gap:5px;margin-bottom:14px}
+  .quiz-prog i{flex:1;height:5px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .quiz-prog i.on{background:var(--bitstream-blue)}
+  .quiz-prog i.ok{background:var(--gamer-green)}
+  .quiz-prog i.no{background:var(--odyssey-orange)}
+  .qtext{font-size:17px;font-weight:700;color:var(--binary-blue);margin-bottom:14px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    padding:12px 15px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    text-align:left;font-size:14.5px;transition:.16s;display:flex;gap:11px;align-items:flex-start;
+  }
+  .opt:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .opt .k{
+    width:23px;height:23px;border-radius:6px;background:var(--paper);color:var(--ink-soft);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0;margin-top:1px;
+  }
+  .opt.right{border-color:var(--gamer-green);background:#f1faea}
+  .opt.right .k{background:var(--gamer-green);color:#fff}
+  .opt.wrong{border-color:#e05252;background:#fdeeee}
+  .opt.wrong .k{background:#e05252;color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* ==========================================================
+     13. DEBRIEF
+     ========================================================== */
+  textarea{
+    width:100%;min-height:118px;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14.5px;resize:vertical;line-height:1.55;
+  }
+  textarea:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .saved-tag{font-size:12px;color:var(--gamer-green);font-weight:700;opacity:0;transition:.3s}
+  .saved-tag.on{opacity:1}
+
+  .debrief{
+    background:linear-gradient(145deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:18px;padding:28px;margin-top:26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .debrief::after{
+    content:'';position:absolute;width:300px;height:300px;right:-110px;bottom:-140px;border-radius:50%;
+    background:radial-gradient(circle,rgba(199,146,44,.34),transparent 70%);
+  }
+  .debrief h3{font-size:24px;margin-bottom:6px;position:relative}
+  .debrief > p{color:rgba(255,255,255,.78);font-size:15px;position:relative;max-width:560px}
+  .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:20px 0;position:relative}
+  .dstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:13px}
+  .dstat b{display:block;font-family:var(--mono);font-size:23px;color:var(--bitstream-blue)}
+  .dstat span{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+  .debrief .acts{display:flex;flex-wrap:wrap;gap:9px;position:relative}
+  .debrief .btn.ghost{color:#fff;border-color:rgba(255,255,255,.34)}
+  .debrief .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+  /* ==========================================================
+     14. TOASTS + CONFETTI
+     ========================================================== */
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .toast{
+    background:var(--binary-blue);color:#fff;border-radius:13px;padding:13px 19px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:13px;max-width:330px;
+    border-left:4px solid var(--gateway-gold);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .toast.out{animation:toastOut .45s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+  .toast .ic{font-size:24px;flex-shrink:0}
+  .toast b{display:block;font-size:14px}
+  .toast span{display:block;font-size:11.5px;color:rgba(255,255,255,.66);margin-top:1px}
+
+  .conf{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+  .conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+  /* ==========================================================
+     15. PE THEME LAYER
+     Everything above is structure. This block is the look:
+     athletic type, the line-icon set, and a court/track surface
+     under the lesson instead of flat paper.
+     ========================================================== */
+
+  /* ---- 15a. icon set ---------------------------------------- */
+  .sprite{display:none}
+  .ic{
+    width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.14em;
+    fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---- 15b. type -------------------------------------------- */
+  .lead-card h1,.st-title,.act-head h3,.qtext,.debrief h3,.detail .pane h4,
+  .intro-title,.slot h5,.mcol h5,.log-table th,.bucket b,.face.front b,
+  .hud-name b,.dstat span,.ro span,.zone,.act-kind,.st-eyebrow,.chip,.btn,
+  .begin,.skip,.intro-eyebrow,.intro-unit,.istat span,.callout .ctitle,
+  .meter-top span,.hud-prog-top,.hud-xp span,.tally,.sorter-q .count,
+  .pulse-pad .lbl,.legend,.scale-bar div{
+    font-family:var(--display);
+  }
+  .st-title{font-size:clamp(23px,3.6vw,29px);letter-spacing:-.005em}
+  .lead-card h1{font-size:clamp(30px,5vw,42px);letter-spacing:.004em;text-transform:uppercase}
+  .act-head h3{font-size:21px;letter-spacing:.01em}
+  .qtext{font-size:20px}
+  .debrief h3{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+  .detail .pane h4{font-size:22px}
+  .st-eyebrow{font-size:11.5px;letter-spacing:.22em}
+
+  /* every number on the page is a scoreboard number */
+  .hud-prog-top b,.hud-xp b,.meter-top b,.bpm,.ro b,.pulse-pad .big,.istat b,
+  .log-table td.num,.scale-key,.match-top .score,.dstat b,.tile .min,
+  .mini input,.st-num,.chip i,.opt .k,.sorter-q .count{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+  }
+  .hud-prog-top b{font-size:14px}
+  .hud-xp b{font-size:17px}
+  .meter-top b{font-size:30px}
+  .bpm{font-size:42px}
+  .ro b{font-size:21px}
+  .pulse-pad .big{font-size:58px}
+  .dstat b{font-size:27px}
+  .match-top .score{font-size:17px}
+
+  .btn,.act-kind,.chip{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  .btn{font-size:14.5px;border-radius:7px;padding:10px 18px}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .act-kind{
+    font-size:11px;letter-spacing:.2em;border-radius:4px;padding:6px 10px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));color:#fff;
+  }
+
+  /* ---- 15c. the surface: track + court lines ----------------- */
+  body{background:#e9edf4}
+  .body{
+    background:
+      repeating-linear-gradient(118deg,rgba(14,28,66,.021) 0 2px,transparent 2px 11px),
+      radial-gradient(1000px 520px at 50% -4%,rgba(85,200,232,.13),transparent 64%),
+      radial-gradient(780px 460px at 104% 102%,rgba(199,146,44,.10),transparent 62%),
+      #eef1f6;
+  }
+  .court{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .court svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+
+  /* ---- 15d. HUD as a scoreboard ----------------------------- */
+  .hud{
+    background:
+      repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 11px,transparent 11px 26px),
+      linear-gradient(180deg,#16295c 0%,var(--binary-blue) 100%);
+    border-bottom:3px solid var(--gateway-gold);padding:10px 18px;
+  }
+  .hud-logo{
+    background:linear-gradient(140deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;border-radius:8px;
+  }
+  .hud-logo .ic{width:21px;height:21px;stroke-width:1.9}
+  .hud-name b{font-size:16px;text-transform:uppercase;letter-spacing:.035em;font-weight:800}
+  .hud-name span{font-size:9.5px;letter-spacing:.2em}
+  .hud-prog-top{letter-spacing:.2em;font-size:10px}
+  .bar{height:8px;background:rgba(0,0,0,.26);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .hud-xp{border-radius:6px;padding:5px 12px}
+  .hud-xp span{letter-spacing:.2em}
+  .bslot{border-radius:6px}
+  .bslot .ic{width:15px;height:15px;color:rgba(255,255,255,.8)}
+  .bslot.got .ic{color:var(--gateway-gold)}
+
+  /* ---- 15e. rail as lane markers ---------------------------- */
+  .rail{
+    background:linear-gradient(180deg,#fff,#f4f7fb);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(199,146,44,.35);
+  }
+  .chip{
+    border-radius:6px;font-size:13.5px;padding:7px 14px 7px 7px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .chip i{border-radius:5px;font-size:12px;font-weight:800}
+  .chip.active{box-shadow:0 4px 12px rgba(14,28,66,.26)}
+
+  /* ---- 15f. jersey numbers + court lines on the cards ------- */
+  .st-num{
+    border-radius:10px 10px 15px 15px;font-size:26px;font-weight:800;
+    background:linear-gradient(165deg,#1d3570,var(--binary-blue));color:#fff;
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 6px 18px rgba(14,28,66,.3);
+  }
+  .station.done .st-num{
+    background:linear-gradient(165deg,#86cf52,var(--gamer-green));color:#fff;
+    box-shadow:0 6px 18px rgba(118,192,67,.45);
+  }
+  .act::before{height:5px;background:linear-gradient(90deg,var(--gateway-gold),var(--bitstream-blue) 60%,var(--portal-purple))}
+  .act::after{
+    content:'';position:absolute;right:-42px;top:-42px;width:150px;height:150px;border-radius:50%;
+    border:15px solid rgba(85,200,232,.08);pointer-events:none;
+  }
+  .act-head,.act-body{position:relative;z-index:1}
+  .lead-card{background:linear-gradient(135deg,#0a1734,var(--binary-blue) 46%,var(--dark-bitstream))}
+  .lead-card::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 15px,transparent 15px 36px);
+  }
+  .callout{border-radius:4px 10px 10px 4px}
+  .callout .ctitle{font-size:13px;letter-spacing:.18em}
+  .callout .ctitle .ic{width:17px;height:17px}
+
+  /* ---- 15g. icons inside the activities --------------------- */
+  .hot .ic{width:17px;height:17px;color:var(--binary-blue);stroke-width:1.9}
+  .hot.on .ic{color:var(--portal-purple)}
+  .hot.seen .ic{color:#3d7a18}
+  .detail .ph .ic{width:34px;height:34px;color:#9aa6bd;display:block;margin:0 auto 9px}
+  .detail .pane h4 .ic{width:23px;height:23px;color:var(--dark-bitstream)}
+  .face.front .ic{width:31px;height:31px;margin-bottom:9px;color:var(--portal-purple)}
+  .bucket .ic{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--dark-bitstream)}
+  .bucket.right .ic{color:#3d6f18}
+  .bucket.wrong .ic{color:#c23b3b}
+  .toast .tico{display:flex;flex-shrink:0}
+  .toast .tico .ic{width:24px;height:24px;color:var(--gateway-gold)}
+  .face.front .ic{display:block;margin:0 auto 9px}
+  .heart{font-size:0;color:#e0394f;display:grid;place-items:center}
+  .heart .ic{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(224,57,79,.3))}
+  @media(max-width:620px){.heart .ic{width:74px;height:74px}}
+
+  /* ---- 15h. anatomy layer under the hotspots ---------------- */
+  .figure{
+    background:
+      radial-gradient(circle at 50% 34%,rgba(85,200,232,.16),transparent 68%),
+      #f1f5fa;
+  }
+  .anat g{opacity:.45;transition:opacity .35s}
+  .anat g.seen{opacity:.72}
+  .anat g.lit,.anat g.seen.lit{opacity:1}
+  .anat .organ{fill:#fdfeff;stroke:#67748f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .anat g.lit .organ{stroke-width:2.7}
+  /* markers are translucent so the organ underneath stays readable */
+  .hot{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;background:rgba(255,255,255,.9)}
+  .hot.on{background:#fff}
+  .anat g.lit[data-an="cardio"] .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="resp"] .organ{fill:#d8eef9;stroke:#2f8fb5}
+  .anat g.lit[data-an="nervous"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="muscular"] .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="skeletal"] .organ{fill:#f1f3f7;stroke:#5a6880}
+
+  /* ---- 15i. assorted trims ---------------------------------- */
+  .zone{font-size:11px;letter-spacing:.07em}
+  .slot{border-radius:9px}
+  .slot h5{font-size:11.5px;letter-spacing:.17em}
+  .tile{border-radius:7px}
+  .pulse-pad .lbl{letter-spacing:.24em;font-size:12px}
+  .mitem,.opt,.bucket{border-radius:8px}
+  .log-table th{font-size:11.5px;letter-spacing:.17em}
+  .debrief{border-radius:16px}
+  .debrief::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 15px,transparent 15px 36px);
+  }
+  .debrief > *{position:relative}
+  .copy-out{font-family:var(--code)}
+
+  /* ==========================================================
+     16. REDUCED MOTION
+     ========================================================== */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important;
+    }
+    .intro-grid,.ring{display:none}
+    .intro-eyebrow,.intro-sub,.intro-unit,.istat,.begin,.resume-note,
+    .intro-title .w,.bang,.ekg-dot{opacity:1;transform:none}
+    .ekg path{stroke-dashoffset:0}
+    .app{opacity:1}
+  }
+
+/* ==================================================================
+   SECTION X — INLINE MANUAL ENTRY
+   Replaces the prompt()/alert() pair, which is blocked in a sandboxed
+   iframe. Used by the manual-entry button beside a live measuring pad.
+   ================================================================== */
+.manual-entry{
+  margin:14px auto 0; max-width:520px; padding:14px 16px;
+  background:rgba(85,200,232,.08); border:1px solid rgba(85,200,232,.35);
+  border-radius:14px; text-align:left;
+}
+.manual-entry label{
+  display:block; font-size:14px; line-height:1.45; margin-bottom:10px; font-weight:600;
+}
+.manual-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.manual-row input[type=number]{
+  flex:1 1 120px; min-width:110px; padding:10px 12px; font-size:16px;
+  border:1px solid rgba(14,28,66,.3); border-radius:10px; background:#fff;
+}
+.manual-fb{ margin:10px 0 0; font-size:14px; min-height:1.2em; color:#A53E97; font-weight:600; }
+.btn.armed{ outline:2px solid #F78F1E; outline-offset:2px; }
+  </style>
+<style>
+/* ==================================================================
+   APPENDED RULES — serve engine variants and blocks that are new to
+   this lesson only. The block above is the pilot's CSS, byte for byte.
+     · QUIET MODE chrome (station rail / HUD read wording)
+     · READ TOGGLE  (prose sections with no activity)
+     · HELP BAR + OVERDOSE SECTION (plain text, never an activity)
+     · WORDS TO KNOW / PLAIN-TEXT DUPLICATES of card + hotspot content
+     · HOTSPOT variant: a liver in the anatomy layer
+   ================================================================== */
+
+/* ---- read toggle: prose stations ---------------------------------- */
+.readmark{display:flex;flex-wrap:wrap;align-items:center;gap:11px;margin:18px 0 4px}
+.readnote{font-size:12.5px;color:var(--gamer-green);font-weight:700}
+.readbtn[aria-pressed="true"]{
+  border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;
+}
+
+/* ---- ordered lesson list ------------------------------------------ */
+.lesson-list{margin:13px 0 13px 22px;padding-left:10px;color:#2c3148;font-size:15.5px}
+.lesson-list li{margin:9px 0}
+
+/* ---- words to know ------------------------------------------------ */
+.wordbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 22px;margin:18px 0;box-shadow:var(--shadow)}
+.wordbox-t{font-family:var(--display);font-weight:700;color:var(--binary-blue);font-size:18px;letter-spacing:.02em;
+  display:flex;align-items:center;gap:9px;margin-bottom:6px;text-transform:uppercase}
+.wordbox-t .ic{width:20px;height:20px;color:var(--dark-bitstream)}
+.wordbox ul{padding-left:20px;margin:8px 0 0;list-style:disc}
+.wordbox li{margin:8px 0;font-size:14.5px;color:#2c3148}
+
+/* ---- plain-text duplicate of card / hotspot content --------------- */
+.plainlist{background:#fafbfd;border:1px dashed #cbd5e1;border-radius:11px;padding:14px 18px;margin:16px 0}
+.plainlist-t{font-family:var(--display);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--dark-bitstream);font-weight:700;margin-bottom:8px}
+.plainlist ul{padding-left:20px;margin:0;list-style:disc}
+.plainlist li{margin:8px 0;font-size:14px;color:#2c3148;line-height:1.5}
+
+/* ---- help bar: pinned at the top of the reading ------------------- */
+.helpbar{border-left:5px solid #D14343;background:#fdeeee;border-radius:4px 10px 10px 4px;padding:14px 18px;margin:18px 0 6px}
+.helpbar-t{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;
+  color:#a32020;display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.helpbar-t .ic{width:18px;height:18px}
+.helpbar p{margin:0;font-size:15px;color:#2c3148}
+.helpbar a{color:#a32020;font-weight:700}
+
+/* ---- overdose section: plain text, no activity chrome ------------- */
+.od{background:#fff;border:2px solid #f0c9c9;border-radius:14px;padding:20px 22px;margin:16px 0;box-shadow:var(--shadow)}
+.od-lead{margin:0 0 6px;font-size:16px;color:#2c3148}
+.od-signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;margin:16px 0}
+.od-sign{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.od-sign-h{font-family:var(--display);font-weight:700;color:var(--binary-blue);font-size:17px;letter-spacing:.01em;
+  display:flex;align-items:center;gap:9px;margin-bottom:6px}
+.od-sign-h .ic{width:20px;height:20px;color:#a32020}
+.od-sign p{margin:0;font-size:14px;color:#46506b;line-height:1.45}
+.od-do{border-left:5px solid #D14343;background:#fdeeee;border-radius:4px 10px 10px 4px;padding:14px 18px;margin:16px 0}
+.od-do-t{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;
+  color:#a32020;display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.od-do-t .ic{width:18px;height:18px}
+.od-do p{margin:0;font-size:15.5px;color:#2c3148}
+.callout.c-safety{border-color:#D14343;background:#fdeeee}
+.callout.c-safety .ctitle{color:#a32020}
+
+/* ---- hotspot variant: liver in the anatomy layer ------------------ */
+.anat g.lit[data-an="liver"] .organ{fill:#f6dfcf;stroke:#9c5a2b}
+
+/* ---- quiet mode: nothing here celebrates --------------------------- */
+.hud-xp[hidden],.hud-badges[hidden],.dstat[hidden]{display:none}
+
+  /* QUIET MODE — the hidden attribute must win.
+     [hidden]{display:none} and .hud-xp{display:flex} have equal specificity,
+     so the later rule won and the XP pill stayed on screen with QUIET on. */
+  [hidden]{display:none !important}
+</style>
+
+</head>
+
+<body>
+
+<!-- ============================================================
+     ICON SET — line icons, PE themed, one sprite, no dependencies.
+     Referenced as <svg class="ic"><use href="#i-name"/></svg>
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <symbol id="i-whistle" viewBox="0 0 24 24">
+    <circle cx="10" cy="13.2" r="6.8"/>
+    <circle cx="10" cy="13.2" r="2.2"/>
+    <path d="M15.6 8.5 20.2 6.2a1.4 1.4 0 0 1 2 1.3v1.2a1.4 1.4 0 0 1-1.4 1.4h-3.5"/>
+  </symbol>
+
+  <symbol id="i-stopwatch" viewBox="0 0 24 24">
+    <circle cx="12" cy="14" r="7"/>
+    <path d="M12 10.8V14l2.2 1.7"/>
+    <path d="M9.6 3.2h4.8M12 3.2V7M18.4 7.6 19.9 6.2"/>
+  </symbol>
+
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <rect x="4.8" y="4.6" width="14.4" height="16" rx="2.2"/>
+    <path d="M9.2 4.6V3.5A1.4 1.4 0 0 1 10.6 2.1h2.8a1.4 1.4 0 0 1 1.4 1.4v1.1Z"/>
+    <path d="M8.4 10.8h7.2M8.4 14.2h4.8"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 19.4h16"/>
+    <path d="M4.4 15.6 9 10.6l3.3 2.9L19.4 6"/>
+    <path d="M15.6 6h3.8v3.8"/>
+  </symbol>
+
+  <symbol id="i-brain" viewBox="0 0 24 24">
+    <path d="M12 5.4a2.9 2.9 0 0 0-5.4 1.3A2.7 2.7 0 0 0 4.9 9.4a2.7 2.7 0 0 0 1 2.1 2.8 2.8 0 0 0 .7 3.5A2.9 2.9 0 0 0 12 18.8Z"/>
+    <path d="M12 5.4a2.9 2.9 0 0 1 5.4 1.3 2.7 2.7 0 0 1 1.7 2.7 2.7 2.7 0 0 1-1 2.1 2.8 2.8 0 0 1-.7 3.5A2.9 2.9 0 0 1 12 18.8Z"/>
+    <path d="M12 5.4v13.4"/>
+  </symbol>
+
+  <symbol id="i-lungs" viewBox="0 0 24 24">
+    <path d="M12 3.4v8.2"/><path d="M9.4 7h5.2"/>
+    <path d="M12 11.3c-2.1 0-3 1.2-3.5 2.8l-1.7 5.1a1.8 1.8 0 0 0 1.5 2.3l1.7.2A2.1 2.1 0 0 0 12 19.5Z"/>
+    <path d="M12 11.3c2.1 0 3 1.2 3.5 2.8l1.7 5.1a1.8 1.8 0 0 1-1.5 2.3l-1.7.2A2.1 2.1 0 0 1 12 19.5Z"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4C7 16.8 3.8 13.9 3.8 10.7A4 4 0 0 1 12 8.1a4 4 0 0 1 8.2 2.6c0 3.2-3.2 6.1-8.2 9.7Z"/>
+    <path d="M4.6 12.4h3.2l1.5-2.9 2 4.6 1.5-2.6h4.4"/>
+  </symbol>
+
+  <symbol id="i-heart-solid" viewBox="0 0 24 24">
+    <path class="hs-body" d="M12 21C6.4 17 3 13.9 3 10.4A4.6 4.6 0 0 1 12 7.6a4.6 4.6 0 0 1 9 2.8C21 13.9 17.6 17 12 21Z" fill="currentColor" stroke="none"/>
+    <path d="M3.9 12.6h3.4l1.6-3.1 2.2 4.9 1.6-2.8h4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-dumbbell" viewBox="0 0 24 24">
+    <path d="M4.2 9.4v5.2M7 7.2v9.6M17 7.2v9.6M19.8 9.4v5.2M7 12h10"/>
+  </symbol>
+
+  <symbol id="i-bone" viewBox="0 0 24 24">
+    <path d="M9.3 14.7 14.7 9.3"/>
+    <circle cx="7" cy="15.3" r="2.2"/><circle cx="8.7" cy="17" r="2.2"/>
+    <circle cx="15.3" cy="7" r="2.2"/><circle cx="17" cy="8.7" r="2.2"/>
+  </symbol>
+
+  <symbol id="i-team" viewBox="0 0 24 24">
+    <circle cx="9" cy="8.2" r="2.7"/>
+    <path d="M3.8 19.2v-1.3A4.1 4.1 0 0 1 7.9 13.8h2.2a4.1 4.1 0 0 1 4.1 4.1v1.3"/>
+    <circle cx="17.2" cy="9.4" r="2.2"/>
+    <path d="M15.4 14.2h1.6a3.5 3.5 0 0 1 3.5 3.5v1.5"/>
+  </symbol>
+
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M3.8 5.3A1.8 1.8 0 0 1 5.6 3.5h4.9a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1 1.5-1.5h4.9a1.8 1.8 0 0 1 1.8 1.8v12a1.3 1.3 0 0 1-1.3 1.3h-5.4a1.5 1.5 0 0 0-1.5 1.4 1.5 1.5 0 0 0-1.5-1.4H5.1a1.3 1.3 0 0 1-1.3-1.3Z"/>
+    <path d="M12 5v15"/>
+  </symbol>
+
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/>
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 3.6h8v4.8a4 4 0 0 1-8 0Z"/>
+    <path d="M8 5.2H5.5a.9.9 0 0 0-.9 1.1A3.7 3.7 0 0 0 8.2 9.6"/>
+    <path d="M16 5.2h2.5a.9.9 0 0 1 .9 1.1A3.7 3.7 0 0 1 15.8 9.6"/>
+    <path d="M12 12.4v3.4"/>
+    <path d="M8.6 20.4h6.8l-.6-2.8a1.3 1.3 0 0 0-1.3-1h-3a1.3 1.3 0 0 0-1.3 1Z"/>
+  </symbol>
+
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3.2v6.2l-5 8.3a2 2 0 0 0 1.7 3.1h10.6a2 2 0 0 0 1.7-3.1l-5-8.3V3.2"/>
+    <path d="M8.8 3.2h6.4M7.4 14.8h9.2"/>
+  </symbol>
+
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+    <path d="M12 3.4a5.7 5.7 0 0 1 3.4 10.2 2.2 2.2 0 0 0-.9 1.7v.4h-5v-.4a2.2 2.2 0 0 0-.9-1.7A5.7 5.7 0 0 1 12 3.4Z"/>
+    <path d="M9.3 18.2h5.4M10.4 20.8h3.2"/>
+  </symbol>
+
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21.2s6.4-5.7 6.4-10.3A6.4 6.4 0 0 0 5.6 10.9C5.6 15.5 12 21.2 12 21.2Z"/>
+    <circle cx="12" cy="10.8" r="2.4"/>
+  </symbol>
+
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M4 20.2h4.2L19.9 8.5a2.1 2.1 0 0 0-3-3L5.2 17.2Z"/>
+    <path d="M14.9 6.6l3 3"/>
+  </symbol>
+
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path d="M6 21V3.6"/>
+    <path d="M6 4.6h11l-2 3.9 2 3.9H6"/>
+  </symbol>
+
+  <symbol id="i-speech" viewBox="0 0 24 24">
+    <path d="M21 12.8a3.4 3.4 0 0 1-3.4 3.4H10l-4.4 3.3V16A3.4 3.4 0 0 1 3 12.6V7.5A3.4 3.4 0 0 1 6.4 4.1h11.2A3.4 3.4 0 0 1 21 7.5Z"/>
+  </symbol>
+
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-balance" viewBox="0 0 24 24">
+    <path d="M12 4.2v15.4M6.6 7h10.8M8.6 19.6h6.8"/>
+    <path d="M6.6 7 4 13.2h5.2ZM17.4 7l-2.6 6.2H20Z"/>
+  </symbol>
+
+  <symbol id="i-rebound" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.7-6"/>
+    <path d="M20 4.2v4.6h-4.6"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.4 14 8.4 19 10.4 14 12.4 12 17.4 10 12.4 5 10.4 10 8.4Z"/>
+    <path d="M18.4 16.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>
+  </symbol>
+
+  <symbol id="i-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.6v-7"/>
+    <path d="M12 13.6c0-3.1-2.5-5.5-5.7-5.5 0 3.1 2.5 5.5 5.7 5.5Z"/>
+    <path d="M12 13.6c0-3.5 2.5-6 5.7-6 0 3.5-2.5 6-5.7 6Z"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.2 14.4A8.3 8.3 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 5.8v5.5c0 4.2-2.9 7.7-7 9.7-4.1-2-7-5.5-7-9.7V5.8Z"/>
+    <path d="M9.2 12.1l2 2 3.6-3.8"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.1"/>
+    <path d="M5.6 15.2H5a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2h9a1.2 1.2 0 0 1 1.2 1.2v.6"/>
+  </symbol>
+
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11.2v5.2"/>
+    <circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-alert" viewBox="0 0 24 24">
+    <path d="M12 3.6 21.4 19.8H2.6Z"/>
+    <path d="M12 9.6v4.6"/>
+    <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-phone" viewBox="0 0 24 24">
+    <path d="M7.4 3.6 9.8 8l-2 2.1a13.6 13.6 0 0 0 6.1 6.1l2.1-2 4.4 2.4v3.1a1.6 1.6 0 0 1-1.8 1.6C11.2 20.5 3.5 12.8 2.7 5.4A1.6 1.6 0 0 1 4.3 3.6Z"/>
+  </symbol>
+
+  <symbol id="i-pill" viewBox="0 0 24 24">
+    <rect x="2.6" y="8.4" width="18.8" height="7.2" rx="3.6" transform="rotate(-45 12 12)"/>
+    <path d="M8.5 8.5 15.5 15.5"/>
+  </symbol>
+
+</defs></svg>
+
+
+<!-- ============================================================
+     ANIMATED INTRO — mission launch sequence
+     ============================================================ -->
+<div class="intro" id="intro" role="dialog" aria-label="Lesson intro">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+
+  <button class="skip" id="skip">Skip intro</button>
+
+  <div class="intro-inner">
+    <svg class="ekg" viewBox="0 0 560 72" aria-hidden="true">
+      <path d="M0 36 H92 l13 -4 l11 10 l14 -30 l15 56 l14 -34 l12 2 H230 l13 -5 l10 11 l15 -31 l14 56 l13 -33 l12 2 H560"/>
+      <circle class="ekg-dot" cx="552" cy="36" r="4"/>
+    </svg>
+
+    <div class="intro-eyebrow">Optima Academy Online · Grade 6/7 Physical Education</div>
+
+    <h1 class="intro-title">
+      <span class="w">Mission:</span> <span class="w">Move</span>
+    </h1>
+
+    <p class="intro-sub">Training is an input. Food is an input. Sleep is an input. Substances are inputs too.</p>
+    <div class="intro-unit">Unit 1.12 · Week 27 · Substances and the Athlete's Body</div>
+
+    <div class="intro-stats">
+      <div class="istat"><b data-to="6">0</b><span>Lessons</span></div>
+      <div class="istat"><b data-to="4">0</b><span>Decision checks</span></div>
+      <div class="istat"><b data-to="4">0</b><span>Myths tested</span></div>
+      <div class="istat"><b data-to="9">0</b><span>Sections</span></div>
+    </div>
+
+    <button class="begin" id="begin">Begin the reading <span class="chev">›</span></button>
+    <div class="resume-note" id="resumeNote" hidden></div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ---------- HUD ---------- -->
+  <header class="hud">
+    <div class="hud-mark">
+      <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-whistle"/></svg></div>
+      <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.12 · Week 27</span></div>
+    </div>
+
+    <div class="hud-prog">
+      <div class="hud-prog-top"><span>Sections read</span><b id="progTxt">0 of 9 read</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <!-- QUIET MODE: the XP pill and the badge tray are present in the shell
+         but hidden by the CONFIG.QUIET gate in the script, so the same
+         markup copies forward to a loud lesson unchanged. -->
+    <div class="hud-xp" id="xpBox"><b id="xpTxt">0</b><span>XP</span></div>
+
+    <div class="hud-badges" id="badges" aria-label="Badges earned"></div>
+  </header>
+
+  <!-- ---------- STATION RAIL ---------- -->
+  <nav class="rail" id="rail" aria-label="Lesson sections">
+    <button class="chip" data-go="s1"><i><em>1</em></i>Deciding First</button>
+    <button class="chip" data-go="s2"><i><em>2</em></i>Alcohol</button>
+    <button class="chip" data-go="s3"><i><em>3</em></i>Nicotine &amp; Vaping</button>
+    <button class="chip" data-go="s4"><i><em>4</em></i>Marijuana &amp; THC</button>
+    <button class="chip" data-go="s5"><i><em>5</em></i>Body Systems</button>
+    <button class="chip" data-go="s6"><i><em>6</em></i>Opioids &amp; Fentanyl</button>
+    <button class="chip" data-go="s7"><i><em>7</em></i>Recognizing an Overdose</button>
+    <button class="chip" data-go="s8"><i><em>8</em></i>Knowledge Check</button>
+    <button class="chip" data-go="s9"><i><em>9</em></i>Debrief</button>
+  </nav>
+
+  <!-- ---------- LESSON BODY ---------- -->
+  <div class="body" id="scroller">
+
+  <!-- court markings under the lesson — fixed, decorative only -->
+  <div class="court" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#0E1C42" stroke-opacity=".055" stroke-width="2.6">
+        <circle cx="600" cy="400" r="235"/>
+        <circle cx="600" cy="400" r="62"/>
+        <path d="M-200 400h1600"/>
+        <path d="M600 -200v1200"/>
+      </g>
+      <g fill="none" stroke="#C7922C" stroke-opacity=".085" stroke-width="2.2">
+        <path d="M-200 110h1600M-200 690h1600"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wrap">
+
+    <div class="lead-card">
+      <h1>Substances and the Athlete's Body</h1>
+      <p>You have spent this year learning to treat your body as a system you can measure and improve. Training is an input. Food is an input. Sleep is an input. Substances are inputs too — and they are the only category on that list that can undo a whole season of work in a single decision. This unit looks at alcohol, nicotine, marijuana, and prescription and illicit drugs the way a sport scientist looks at anything else: what does the evidence actually show?</p>
+    </div>
+
+    <div class="vid" id="vidBox"></div>
+
+    <!-- The help information students may need in a hurry is also pinned
+         here, at the top of the reading, so it is never more than one
+         scroll away. It is plain text. Nothing gates it. -->
+    <div class="helpbar" role="note" aria-label="If you think someone is overdosing">
+      <div class="helpbar-t"><svg class="ic"><use href="#i-phone"/></svg>If you think someone is overdosing</div>
+      <p>Call <strong>911</strong> immediately and say you think it is an overdose. Stay with the person. <a href="#s7">Full signs and what to do &rarr;</a></p>
+    </div>
+
+
+    <!-- ===================== STATION 1 ===================== -->
+    <section class="station" id="s1" data-station="s1">
+      <div class="st-head">
+        <div class="st-num">1</div>
+        <div>
+          <div class="st-eyebrow">Lesson 1</div>
+          <div class="st-title">Deciding Before the Moment</div>
+        </div>
+      </div>
+
+      <p>Every substance decision you will ever face has the same shape. Someone offers. You have a few seconds. What you do in those seconds is not really about willpower — it is about whether you decided in advance.</p>
+
+      <p>Sport scientists call this <span class="term">pre-commitment</span>, and elite athletes use it constantly. A distance runner decides on Sunday what Tuesday's workout will be, so Tuesday's tired brain does not get a vote. The same tool works here. A responsible decision runs through four checks:</p>
+
+      <ol class="lesson-list">
+        <li><strong>Name the actual choice.</strong> Not "do I want to fit in" but "do I want this substance in my body."</li>
+        <li><strong>Check the consequences — all of them.</strong> Health, legal, academic, athletic, and the effect on people who count on you.</li>
+        <li><strong>Check the perspectives of others.</strong> Who else is affected by this choice? A teammate, a driver, a younger sibling watching you?</li>
+        <li><strong>Decide in advance, and have the words ready.</strong> The refusal you have already practiced comes out in one second. The one you invent on the spot takes ten — and ten seconds is a long time under pressure.</li>
+      </ol>
+
+      <div class="callout c-science">
+        <div class="ctitle"><svg class="ic"><use href="#i-flask"/></svg>Sport Science</div>
+        <p>Your brain is not finished. The <strong>prefrontal cortex</strong> — the region you met in the sportsmanship unit, responsible for planning, judgment, and impulse control — is one of the last areas to fully develop, continuing into the mid-twenties. The reward system underneath it develops earlier. That gap is normal and temporary, but it means substances hit an adolescent brain differently than an adult one: the pull is stronger and the brakes are still being installed. This is exactly why starting young raises addiction risk, and why pre-committing to a decision works so well — it lets your planning brain answer while it is calm instead of while it is being rushed.</p>
+      </div>
+
+      <div class="readmark">
+        <button class="btn ghost sm readbtn" data-read="s1" aria-pressed="false">Mark Lesson 1 as read</button>
+        <span class="readnote" id="readnote-s1" aria-live="polite"></span>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 2 ===================== -->
+    <section class="station" id="s2" data-station="s2">
+      <div class="st-head">
+        <div class="st-num">2</div>
+        <div>
+          <div class="st-eyebrow">Lesson 2</div>
+          <div class="st-title">Alcohol: The Terms and the Evidence</div>
+        </div>
+      </div>
+
+      <p>Alcohol is a <span class="term">depressant</span>. That word does not mean it makes you sad — it means it slows down the central nervous system: reaction time, coordination, balance, judgment, and breathing. Every one of those is something you have spent this year training to improve.</p>
+
+      <p><strong>Short-term effects</strong> of drinking include impaired judgment and coordination, slowed reaction time, slurred speech, nausea and vomiting, dehydration, memory gaps or blackouts, and — at high doses — alcohol poisoning, which is a medical emergency. Because alcohol impairs judgment first, the person drinking is the least reliable judge of how impaired they are.</p>
+
+      <p><strong>Long-term effects</strong> of repeated use include damage to the liver, heart, and pancreas, disruption of the brain development happening right now, lasting problems with memory and learning, increased risk of several cancers, and the development of addiction.</p>
+
+      <p>There is also a specific athletic cost. Alcohol dehydrates you, interferes with the muscle protein synthesis you studied in Unit 1.3, disrupts the deep sleep where most recovery happens, and measurably slows reaction time into the following day. An athlete who drinks the night before is training a worse body the next morning.</p>
+
+      <div class="wordbox">
+        <div class="wordbox-t"><svg class="ic"><use href="#i-book"/></svg>Words to Know</div>
+        <ul>
+          <li><strong>Depressant</strong> — A substance that slows down the central nervous system, including reaction time, coordination, and breathing.</li>
+          <li><strong>Binge drinking</strong> — Drinking a large amount in a short period, bringing blood alcohol to a dangerous level quickly.</li>
+          <li><strong>Abstain / avoid</strong> — Choosing not to use a substance at all.</li>
+          <li><strong>Intoxicated</strong> — Physically and mentally impaired by a substance.</li>
+          <li><strong>Under the influence</strong> — Having enough of a substance in the body to affect judgment, coordination, or behavior.</li>
+          <li><strong>Addiction</strong> — A disease in which a person keeps using a substance despite harm, because the brain has adapted to need it.</li>
+          <li><strong>Alcoholism</strong> — Also called alcohol use disorder — addiction specifically to alcohol.</li>
+          <li><strong>Sober / sobriety</strong> — Not under the influence of alcohol or other drugs.</li>
+          <li><strong>Recovery</strong> — The ongoing process of healing and rebuilding a healthy life after addiction.</li>
+          <li><strong>Blood alcohol concentration (BAC)</strong> — The measured amount of alcohol in the bloodstream — the number used by law and by medicine (stretch term).</li>
+        </ul>
+      </div>
+
+      <div class="readmark">
+        <button class="btn ghost sm readbtn" data-read="s2" aria-pressed="false">Mark Lesson 2 as read</button>
+        <span class="readnote" id="readnote-s2" aria-live="polite"></span>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 3 ===================== -->
+    <section class="station" id="s3" data-station="s3">
+      <div class="st-head">
+        <div class="st-num">3</div>
+        <div>
+          <div class="st-eyebrow">Lesson 3</div>
+          <div class="st-title">Nicotine, Tobacco and Vaping</div>
+        </div>
+      </div>
+
+      <p>Nicotine is a stimulant and it is <strong>highly addictive</strong> — more so for an adolescent brain than an adult one. Vaping devices deliver it in a form that is easy to hide and easy to use often, which is precisely what makes dependence form fast.</p>
+
+      <p>"It is just water vapor" is not accurate. The aerosol from a vape can carry nicotine, ultrafine particles that travel deep into the lungs, flavoring chemicals not designed to be inhaled, and metals from the heating coil. Health agencies have also documented serious vaping-associated lung injury, most strongly linked to THC-containing products containing vitamin E acetate.</p>
+
+      <p>For anyone who trains, the measurable cost is direct: reduced lung function, faster shortness of breath, and a lower ceiling on the VO₂ max you studied in Unit 1.4. Nicotine also constricts blood vessels, which works directly against the oxygen-delivery system you have spent a year building.</p>
+
+      <div class="readmark">
+        <button class="btn ghost sm readbtn" data-read="s3" aria-pressed="false">Mark Lesson 3 as read</button>
+        <span class="readnote" id="readnote-s3" aria-live="polite"></span>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 4 ===================== -->
+    <section class="station" id="s4" data-station="s4">
+      <div class="st-head">
+        <div class="st-num">4</div>
+        <div>
+          <div class="st-eyebrow">Lesson 4</div>
+          <div class="st-title">Marijuana and THC: Myth, Fact, and What "Everyone" Actually Does</div>
+        </div>
+      </div>
+
+      <p>Marijuana is the substance surrounded by the most confident-sounding claims, which makes it the best possible place to practice the <strong>fact versus fallacy</strong> test you learned in the nutrition unit: <em>show me the evidence.</em></p>
+
+      <!-- ACTIVITY TYPE D — FLIP / REVEAL CARDS (pilot engine) -->
+      <div class="act" id="actMyth">
+        <div class="act-head">
+          <span class="act-kind">Reveal</span>
+          <h3>Four Claims, Four Pieces of Evidence</h3>
+          <p>Four claims you will hear said with total confidence. Turn each card over for what the evidence actually shows. The same four claims and the same evidence are written out below the cards, so nothing here is only available by flipping.</p>
+        </div>
+        <div class="act-body">
+          <div class="flips" id="flips"></div>
+          <div class="tally">
+            <div class="pips" id="fpips"><i></i><i></i><i></i><i></i></div>
+            <span id="fpipTxt">0 of 4 cards turned over</span>
+          </div>
+          <div class="act-done" id="doneMyth" hidden><span class="tick">✓</span><span>All four claims read.</span></div>
+        </div>
+      </div>
+
+      <!-- Plain-text duplicate of the card content: the cards are a way to
+           read it, never the only way. -->
+      <div class="plainlist">
+        <div class="plainlist-t">The same four claims, in plain text</div>
+        <ul>
+          <li><strong>Myth: "It is natural, so it is safe."</strong> Natural does not mean harmless — tobacco and poison ivy are natural too. Todays THC concentrations are far higher than those in products studied decades ago.</li>
+          <li><strong>Myth: "You cannot get addicted."</strong> Cannabis use disorder is a recognized medical condition, and the risk is substantially higher for people who begin using during adolescence.</li>
+          <li><strong>Myth: "Everyone is doing it."</strong> National surveys consistently find that the large majority of middle schoolers have not used marijuana. Teens routinely overestimate how many peers use.</li>
+          <li><strong>Myth: "It does not affect school or sport."</strong> THC measurably impairs short-term memory, attention, reaction time, and coordination — the exact systems used for learning and for play.</li>
+        </ul>
+      </div>
+
+      <p>The documented effects of THC on a developing brain include impaired short-term memory, reduced attention and ability to learn new material, slowed reaction time, and impaired coordination and judgment — which is also why driving under the influence of THC is dangerous and illegal. Research consistently associates regular adolescent use with poorer academic outcomes.</p>
+
+      <p><strong>Consequences worth naming plainly:</strong> lower grades and lost learning time, removal from athletic eligibility under most school and league policies, legal consequences, damaged trust at home, money spent, and a measurable step away from goals you wrote down yourself in Unit 1.13.</p>
+
+      <div class="callout c-science">
+        <div class="ctitle"><svg class="ic"><use href="#i-flask"/></svg>Sport Science</div>
+        <p>There is a well-studied effect called <span class="term">pluralistic ignorance</span>: people systematically overestimate how common a behavior is among their peers, especially a risky one. Researchers measure it by asking students two questions — "what share of students your age use this?" and then measuring actual use. The estimate is almost always far higher than the reality. This matters because the belief itself drives behavior: students who think "everyone is doing it" are more likely to start. Correcting the perception is one of the few prevention strategies with consistent evidence behind it. So when someone tells you everyone is doing it, treat it exactly like a supplement ad — a claim with no study attached.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 5 ===================== -->
+    <section class="station" id="s5" data-station="s5">
+      <div class="st-head">
+        <div class="st-num">5</div>
+        <div>
+          <div class="st-eyebrow">Systems Check</div>
+          <div class="st-title">What They Do to Each System</div>
+        </div>
+      </div>
+
+      <p>You have met these systems all year. Here is what the three substances in Lessons 2 to 4 do to each of them, taken from the evidence in those lessons and nothing else.</p>
+
+      <!-- ACTIVITY TYPE B — HOTSPOT EXPLORER (Week 23 engine, pilot athlete figure) -->
+      <div class="act" id="actHot">
+        <div class="act-head">
+          <span class="act-kind">Explore</span>
+          <h3>Five Systems, Same Athlete</h3>
+          <p>Tap each point on the athlete to read what alcohol, nicotine or THC does to that system. Every panel is also written out in plain text below the figure.</p>
+        </div>
+        <div class="act-body">
+          <div class="explore">
+            <div class="figure" id="figure">
+              <svg viewBox="0 0 220 380" aria-hidden="true">
+                <!-- body silhouette, copied from the Week 1 pilot. Front-facing,
+                     so the figure's LEFT is on the viewer's RIGHT — which is why
+                     the heart sits right of centre on screen. -->
+                <g fill="#c9d4e2">
+                  <circle cx="110" cy="40" r="25"/>
+                  <rect x="104" y="62" width="12" height="12"/>
+                  <rect x="76" y="70" width="68" height="104" rx="26"/>
+                  <rect x="82" y="168" width="56" height="34" rx="14"/>
+                  <rect x="56" y="80" width="19" height="86" rx="9.5" transform="rotate(8 65 123)"/>
+                  <rect x="145" y="80" width="19" height="86" rx="9.5" transform="rotate(-8 154 123)"/>
+                  <rect x="86" y="196" width="21" height="104" rx="10.5"/>
+                  <rect x="113" y="196" width="21" height="104" rx="10.5"/>
+                  <rect x="84" y="296" width="23" height="56" rx="11"/>
+                  <rect x="113" y="296" width="23" height="56" rx="11"/>
+                  <rect x="78" y="344" width="33" height="14" rx="7"/>
+                  <rect x="109" y="344" width="33" height="14" rx="7"/>
+                </g>
+
+                <!-- anatomy layer: each organ sits where it actually sits, and
+                     lights up when its system is selected -->
+                <g class="anat">
+
+                  <!-- brain, filling the skull, with the stem running into the neck -->
+                  <g data-an="nervous">
+                    <path class="organ" d="M110 21c-11.5 0-19 7-19 16.2 0 3.6 1.4 6.8 3.8 9.3 0 4.8 6.6 8.4 15.2 8.4s15.2-3.6 15.2-8.4c2.4-2.5 3.8-5.7 3.8-9.3C129 28 121.5 21 110 21Z"/>
+                    <path class="organ" fill="none" d="M110 22.5v30"/>
+                    <path class="organ" fill="none" d="M103.5 27c-4 2.2-4.6 7-1.4 10.2-3 2.6-3 7 0 9.6"/>
+                    <path class="organ" fill="none" d="M116.5 27c4 2.2 4.6 7 1.4 10.2 3 2.6 3 7 0 9.6"/>
+                    <path class="organ" fill="none" d="M110 53v12"/>
+                  </g>
+
+                  <!-- lungs flanking the midline, trachea branching into each.
+                       The body's left lung (viewer's right) is the smaller of
+                       the two — the heart takes that space. -->
+                  <g data-an="resp">
+                    <path class="organ" fill="none" d="M110 74v15M110 89l-7 6M110 89l7 6"/>
+                    <path class="organ" d="M105 93c-9 0-14 4.2-16 12l-5 23c-1.6 7.2 1.6 12 8 13l7 1c4.6.5 7-1.8 7-6.4V93Z"/>
+                    <path class="organ" d="M115 93c9 0 14 4.2 16 12l5 23c1.6 7.2-1.6 12-8 13l-7 1c-4.6.5-7-1.8-7-6.4V93Z"/>
+                  </g>
+
+                  <!-- heart: behind the sternum, roughly two thirds of it left
+                       of the body's midline. The figure faces us, so that is
+                       the RIGHT side of the screen. Copied from the pilot. -->
+                  <g data-an="cardio">
+                    <path class="organ" d="M110.5 101c-6.8-1.5-11.6 3.4-10.8 10.8 1 9.2 6.8 18.2 16 24.2 1 .6 2 .4 2.8-.4 6.6-6.6 11.4-14.4 12.4-22.4 1-7.8-3.6-13.6-10.6-13.4-3.2.1-6 1.6-7.8 4-.6-1.4-1.4-2.4-2-2.8Z"/>
+                    <path class="organ" fill="none" d="M120.5 109c3.4 3.2 3.4 8.6 0 11.8"/>
+                    <path class="organ" fill="none" d="M116 101.5c0-4 1.5-6.5 4.5-7.5"/>
+                  </g>
+
+                  <!-- biceps on the figure's right arm (the viewer's left) -->
+                  <g data-an="muscular">
+                    <g transform="rotate(8 65 123)">
+                      <ellipse class="organ" cx="65.5" cy="112" rx="10.5" ry="18"/>
+                      <path class="organ" fill="none" d="M60.5 101c4 6.5 4 15.5 0 22M70.5 101c-4 6.5-4 15.5 0 22"/>
+                    </g>
+                  </g>
+
+                  <!-- liver: under the ribs on the body's right, which is the
+                       viewer's LEFT, with the gallbladder notch on its edge -->
+                  <g data-an="liver">
+                    <path class="organ" d="M83 146h36c5 0 8.5 3.6 8 8.4l-1.4 11c-.6 5-4.6 8.2-9.6 8.2H88c-5 0-8.6-3.4-8.6-8.3v-11.1c0-4.8 3-8.2 3.6-8.2Z"/>
+                    <path class="organ" fill="none" d="M101 147.5v25"/>
+                  </g>
+
+                </g>
+              </svg>
+              <!-- hotspots injected by script -->
+            </div>
+
+            <div class="detail" id="detail">
+              <div class="ph"><svg class="ic"><use href="#i-heart"/></svg>Tap a system on the athlete to read what the evidence shows.</div>
+            </div>
+          </div>
+
+          <div class="tally">
+            <div class="pips" id="pips"><i></i><i></i><i></i><i></i><i></i></div>
+            <span id="pipTxt">0 of 5 systems read</span>
+          </div>
+          <div class="act-done" id="doneHot" hidden><span class="tick">✓</span><span>All five systems read.</span></div>
+
+          <!-- Plain-text duplicate of every hotspot panel. -->
+          <div class="plainlist">
+            <div class="plainlist-t">The same five panels, in plain text</div>
+            <ul id="hotPlain"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout c-real">
+        <div class="ctitle"><svg class="ic"><use href="#i-pin"/></svg>Real-World Connection</div>
+        <p>Professional and Olympic sport takes this seriously enough to build an entire testing infrastructure around it. Athletes at the elite level are subject to year-round testing, must declare every medication and supplement they take, and can lose titles and eligibility for substances they did not know were in a product. The principle underneath all of it is the one in this unit: <em>you are responsible for what goes into your body, and "I did not know what was in it" is not a defense that protects your health or your career.</em></p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 6 ===================== -->
+    <section class="station" id="s6" data-station="s6">
+      <div class="st-head">
+        <div class="st-num">6</div>
+        <div>
+          <div class="st-eyebrow">Lesson 5</div>
+          <div class="st-title">Prescription Drugs, Opioids and Fentanyl</div>
+        </div>
+      </div>
+
+      <p>A prescription drug is a medicine matched to <em>one person</em>, at <em>one dose</em>, for <em>one condition</em>, by a doctor who knows that person's history. <strong>Misuse</strong> is any use outside that: taking someone else's medicine, taking more than prescribed, taking it more often, or taking it to get high.</p>
+
+      <p><span class="term">Opioids</span> are a class of powerful pain medicines that includes oxycodone, hydrocodone, morphine, and <strong>fentanyl</strong>. Opioids slow breathing — that is the mechanism that makes an overdose deadly.</p>
+
+      <p>Fentanyl deserves its own paragraph. It is a synthetic opioid roughly fifty to one hundred times more potent than morphine, which means a quantity too small to see can be a lethal dose. It is now frequently pressed into <strong>counterfeit pills made to look exactly like real prescription medication</strong>, and it is mixed into other substances without the user knowing. This is the single most important fact in this unit: <em>a pill that did not come from a pharmacy with your name on the label cannot be assumed to be what it appears to be.</em></p>
+
+      <p><strong>Short- and long-term effects of prescription drug misuse</strong> include drowsiness and confusion, nausea, dangerously slowed breathing, tolerance requiring more of the drug for the same effect, physical dependence, addiction, and organ damage.</p>
+
+      <div class="readmark">
+        <button class="btn ghost sm readbtn" data-read="s6" aria-pressed="false">Mark Lesson 5 as read</button>
+        <span class="readnote" id="readnote-s6" aria-live="polite"></span>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 7 =====================
+         RECOGNIZING AN OVERDOSE.
+         NO ACTIVITY TREATMENT. EVER.
+         Everything in this section is plain text and visible on load:
+         the four signs, what to do, and the help information. There is
+         nothing to click, drag, flip, reveal or score here, and nothing
+         in this station is ever asked about in the knowledge check.
+         The only button is the "mark as read" toggle, which hides
+         nothing and gates nothing.
+         ===================================================== -->
+    <section class="station" id="s7" data-station="s7">
+      <div class="st-head">
+        <div class="st-num">7</div>
+        <div>
+          <div class="st-eyebrow">Lesson 6</div>
+          <div class="st-title">Recognizing an Overdose — and Acting</div>
+        </div>
+      </div>
+
+      <div class="od">
+        <p class="od-lead">You are not expected to be a paramedic. You are expected to <strong>recognize an emergency and get an adult and 911 fast</strong>. These are the signs of an opioid overdose:</p>
+
+        <div class="od-signs">
+          <div class="od-sign">
+            <div class="od-sign-h"><svg class="ic"><use href="#i-moon"/></svg>Cannot be woken</div>
+            <p>Unresponsive to a loud voice, a shake, or a hard knuckle rub on the breastbone.</p>
+          </div>
+          <div class="od-sign">
+            <div class="od-sign-h"><svg class="ic"><use href="#i-lungs"/></svg>Breathing slowed or stopped</div>
+            <p>Very slow, shallow, or absent breathing. Gurgling, choking, or snoring-like sounds.</p>
+          </div>
+          <div class="od-sign">
+            <div class="od-sign-h"><svg class="ic"><use href="#i-alert"/></svg>Blue or gray lips</div>
+            <p>Lips, fingertips, or skin turning blue, gray, or ashen. Skin cold and clammy.</p>
+          </div>
+          <div class="od-sign">
+            <div class="od-sign-h"><svg class="ic"><use href="#i-target"/></svg>Pinpoint pupils</div>
+            <p>Pupils shrunk to very small dots, even in dim light.</p>
+          </div>
+        </div>
+
+        <div class="od-do">
+          <div class="od-do-t"><svg class="ic"><use href="#i-phone"/></svg>What to do</div>
+          <p>Call <strong>911</strong> immediately and say you think it is an overdose. Stay with the person. If naloxone (often called by the brand name Narcan) is available and an adult can administer it, it can reverse an opioid overdose. Keep the person on their side so they do not choke. Do not leave them alone, and do not assume they will "sleep it off."</p>
+        </div>
+
+        <p>Signs that someone may be <strong>misusing</strong> substances over time are different and slower: sudden drops in grades, losing interest in sport or activities they used to love, big changes in sleep or appetite, new secrecy, missing money or missing medicine from the house, and unexplained changes in mood or energy.</p>
+
+        <div class="callout c-safety">
+          <div class="ctitle"><svg class="ic"><use href="#i-shield"/></svg>Safety &amp; Support</div>
+          <p>Calling for help is the right call, every time. Florida's <strong>911 Good Samaritan Act</strong> (section 893.21, Florida Statutes) exists specifically so that fear of getting in trouble does not stop someone from calling — it provides protection from certain drug-possession charges for a person who in good faith seeks medical help for someone experiencing an overdose. If you are ever unsure: <strong>call.</strong> No one has ever regretted calling 911 for a person who turned out to be fine.</p>
+        </div>
+      </div>
+
+      <div class="wordbox">
+        <div class="wordbox-t"><svg class="ic"><use href="#i-book"/></svg>Words to Know</div>
+        <ul>
+          <li><strong>Substance misuse</strong> — Using a substance in a way it was not intended or prescribed to be used.</li>
+          <li><strong>Prescription drug</strong> — Medicine matched to one person, one dose, and one condition by a doctor.</li>
+          <li><strong>Opioid</strong> — A class of powerful pain medicine that slows breathing; includes oxycodone, morphine, and fentanyl.</li>
+          <li><strong>Fentanyl</strong> — A synthetic opioid many times more potent than morphine, often pressed into counterfeit pills (stretch term).</li>
+          <li><strong>Overdose</strong> — Taking enough of a substance to cause a life-threatening reaction — with opioids, breathing slows or stops.</li>
+          <li><strong>Naloxone (Narcan)</strong> — A medicine that can reverse an opioid overdose if given in time (stretch term).</li>
+          <li><strong>Tolerance</strong> — Needing more of a substance to get the same effect (stretch term).</li>
+          <li><strong>Pluralistic ignorance</strong> — Systematically overestimating how common a behavior is among peers (stretch term).</li>
+          <li><strong>Pre-commitment</strong> — Deciding in advance what you will do, so the decision is not made under pressure (stretch term).</li>
+        </ul>
+      </div>
+
+      <div class="readmark">
+        <button class="btn ghost sm readbtn" data-read="s7" aria-pressed="false">Mark Lesson 6 as read</button>
+        <span class="readnote" id="readnote-s7" aria-live="polite"></span>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 8 ===================== -->
+    <section class="station" id="s8" data-station="s8">
+      <div class="st-head">
+        <div class="st-num">8</div>
+        <div>
+          <div class="st-eyebrow">Knowledge Check</div>
+          <div class="st-title">Check What You Took In</div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY TYPE H — KNOWLEDGE CHECK (pilot engine).
+           Nothing here is about overdose signs or what to do in an
+           emergency. That material is never scored. -->
+      <div class="act" id="actQuiz">
+        <div class="act-head">
+          <span class="act-kind">Check</span>
+          <h3>Five Questions, Instant Feedback</h3>
+          <p>Not graded, and nothing here reaches the gradebook. No question in this check is about overdose signs or what to do in an emergency — that section is never scored. If a question feels shaky, scroll back to the lesson it came from.</p>
+        </div>
+        <div class="act-body">
+          <div class="quiz-prog" id="quizProg"></div>
+          <div id="quizStage"></div>
+          <div class="act-done" id="doneQuiz" hidden><span class="tick">✓</span><span>Knowledge check finished.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 9 ===================== -->
+    <section class="station" id="s9" data-station="s9">
+      <div class="st-head">
+        <div class="st-num">9</div>
+        <div>
+          <div class="st-eyebrow">Debrief</div>
+          <div class="st-title">Reading Log</div>
+        </div>
+      </div>
+
+      <div class="callout c-lab">
+        <div class="ctitle"><svg class="ic"><use href="#i-whistle"/></svg>Coach's Lab</div>
+        <p><strong>Run a perceived-norms experiment.</strong> Before you look anything up, write down your own estimate: out of 100 students your age, how many do you think used marijuana in the past year? How many vaped? Write both numbers down and seal them. Now find the current published figure from a national survey such as Monitoring the Future, or the Florida Youth Substance Abuse Survey. Compare. How far off was your estimate, and in which direction? Then answer the sport-scientist question: if most people your age guess too high, what does believing the wrong number do to a person's decision-making in the moment?</p>
+      </div>
+
+      <div class="callout c-reflect">
+        <div class="ctitle"><svg class="ic"><use href="#i-pencil"/></svg>Weekly Reflection</div>
+        <p><strong>Evidence prompt:</strong> Pick ONE claim from this reading that surprised you. State the claim, then explain what evidence supports it and why that evidence is stronger than a testimonial or something a friend told you. Finally, connect it to a specific goal you wrote in your Unit 1.13 fitness plan: how would using this substance change the data you would see on your day-30 retest? Be specific about the mechanism, not just the outcome.</p>
+      </div>
+
+      <div class="act" id="actReflect">
+        <div class="act-head">
+          <span class="act-kind">Reflect</span>
+          <h3>Write Your Analysis</h3>
+          <p>Draft it here — it saves as you type, on this device only. When you're happy with it, copy it into the Canvas assignment.</p>
+        </div>
+        <div class="act-body">
+          <textarea id="reflect" placeholder="The claim that surprised me was… The evidence behind it is… That is stronger than a testimonial because… On my day-30 retest this would show up as…"></textarea>
+          <div class="sim-row">
+            <button class="btn sm" id="copyLog">Copy my reading log</button>
+            <span class="saved-tag" id="savedTag">Saved</span>
+          </div>
+          <div class="act-done" id="doneReflect" hidden><span class="tick">✓</span><span>Analysis drafted.</span></div>
+        </div>
+      </div>
+
+      <div class="debrief">
+        <h3 id="debriefTitle">Reading in progress</h3>
+        <p id="debriefMsg">Nine sections. The bar at the top tracks what you have read.</p>
+        <div class="dstats">
+          <div class="dstat"><b id="dStations">0 of 9</b><span>Sections read</span></div>
+          <div class="dstat" id="dXpBox"><b id="dXp">0</b><span>XP earned</span></div>
+          <div class="dstat" id="dBadgeBox"><b id="dBadges">0</b><span>Badges</span></div>
+          <div class="dstat"><b id="dQuiz">—</b><span>Check: first-try correct</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="replay">Replay the intro</button>
+          <button class="btn ghost" id="resetAll">Reset my progress</button>
+        </div>
+      </div>
+
+      <div class="callout c-next">
+        <div class="ctitle"><svg class="ic"><use href="#i-flag"/></svg>What's Next</div>
+        <p>Next: the rules and laws that apply, the refusal skills that actually work under pressure, and exactly where to get help — for yourself or for someone else.</p>
+      </div>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+
+<script>
+/* ==================================================================
+   CONFIG — edit this before publishing
+   ================================================================== */
+const CONFIG = {
+  // No video exists for Unit 1.14. '' renders the labelled placeholder.
+  VIDEO_URL: '',
+  STORE_KEY: 'mission_move_67_s2subst_v1',
+  // QUIET MODE. Gates the pilot's XP / badge / confetti / celebration
+  // machinery rather than deleting it, so this file copies forward to
+  // the other two Unit 1.14 readings unchanged.
+  QUIET: true
+};
+
+/* ==================================================================
+   STATE  —  all progress is local to this browser, nothing is graded
+   ================================================================== */
+const STATIONS = ['s1','s2','s3','s4','s5','s6','s7','s8','s9'];
+
+/* Kept so a non-quiet lesson built from this file has its tray. Under
+   CONFIG.QUIET nothing in this list is ever awarded or displayed. */
+const BADGES = [
+  {id:'myths',  icon:'bulb',   label:'Evidence Checker', note:'Read all four claims',     xp:40},
+  {id:'systems',icon:'heart',  label:'Systems Read',     note:'Read all five systems',    xp:50},
+  {id:'check',  icon:'target', label:'Knowledge Check',  note:'Finished the self-check',  xp:60}
+];
+
+let S = { done:{}, badges:[], xp:0, flips:[], hotSeen:[], read:{}, quizIx:0, quizRes:[], reflect:'', started:false };
+let STORAGE_OK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(CONFIG.STORE_KEY);
+    if(raw) S = Object.assign(S, JSON.parse(raw));
+  }catch(e){ STORAGE_OK = false; }
+}
+function save(){
+  if(!STORAGE_OK) return;
+  try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }
+  catch(e){ STORAGE_OK = false; }
+}
+load();
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Icons come from the inline sprite at the top of the body, so there is
+   no font or network dependency and they inherit colour from CSS. */
+function ico(name){
+  return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ==================================================================
+   HUD / PROGRESS / BADGES / TOASTS
+   QUIET MODE gates each of these at the top rather than removing them.
+   ================================================================== */
+function renderBadgeTray(){
+  const tray = $('#badges');
+  if(!tray) return;
+  if(CONFIG.QUIET){ tray.hidden = true; return; }      // no badge tray
+  tray.innerHTML = '';
+  BADGES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className = 'bslot' + (S.badges.includes(b.id) ? ' got' : '');
+    el.id = 'bslot-' + b.id;
+    el.innerHTML = ico(b.icon);
+    el.title = b.label;
+    tray.appendChild(el);
+  });
+}
+
+function toast(icon, title, sub){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="tico">'+ico(icon)+'</div><div><b></b><span></span></div>';
+  t.querySelector('b').textContent = title;
+  t.querySelector('span').textContent = sub;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 460); }, 3600);
+}
+
+/* QUIET MODE: no XP is added, no badge is recorded, no toast fires and
+   no confetti runs. The call sites stay exactly where the pilot has
+   them so a loud lesson built from this file needs no edits. */
+function award(id){
+  if(CONFIG.QUIET) return;
+  const b = BADGES.find(x=>x.id===id);
+  if(!b || S.badges.includes(id)) return;
+  S.badges.push(id);
+  S.xp += b.xp;
+  save();
+  const slot = $('#bslot-'+id);
+  if(slot) slot.classList.add('got');
+  const box = $('#xpBox');
+  if(box){ box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
+  $('#xpTxt').textContent = S.xp;
+  toast(b.icon, b.label + ' earned', '+' + b.xp + ' XP · ' + b.note);
+  confetti(28);
+}
+
+/* "Cleared" is the loud word. In quiet mode a station is read, not won. */
+function markRead(id){
+  if(S.done[id]) return;
+  S.done[id] = true;
+  save();
+  const sec = $('#'+id);
+  if(sec) sec.classList.add('done');
+  const chip = $('.chip[data-go="'+id+'"]');
+  if(chip) chip.classList.add('done');
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishReading();
+}
+/* The pilot's name for the same thing, kept so copied engine code runs. */
+function clearStation(id){ markRead(id); }
+
+function updateProgress(){
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const word = CONFIG.QUIET ? ' of ' : ' / ';
+  $('#progTxt').textContent = CONFIG.QUIET
+    ? (n + ' of ' + STATIONS.length + ' read')
+    : (n + word + STATIONS.length);
+  $('#progBar').style.width = (n/STATIONS.length*100) + '%';
+  $('#xpTxt').textContent = S.xp;
+  $('#dStations').textContent = n + ' of ' + STATIONS.length;
+  $('#dXp').textContent = S.xp;
+  $('#dBadges').textContent = S.badges.length;
+  const res = S.quizRes || [];
+  const answered = res.filter(x=>x==='ok'||x==='no').length;
+  $('#dQuiz').textContent = answered ? (res.filter(x=>x==='ok').length + ' of ' + QUIZ.length) : '—';
+}
+
+/* QUIET MODE: finishing is acknowledged, not celebrated. No confetti,
+   no toast, no exclamation mark. */
+function finishReading(){
+  $('#debriefTitle').textContent = CONFIG.QUIET ? 'You have read all nine sections' : 'Mission complete, Sport Scientist';
+  $('#debriefMsg').textContent = CONFIG.QUIET
+    ? 'That is the whole reading. The overdose section stays on this page — you can come back to it at any time, and you do not need to do anything first to see it.'
+    : 'Nine sections cleared.';
+  if(!CONFIG.QUIET){
+    confetti(90);
+    toast('trophy','Mission complete','All nine stations cleared');
+  }
+}
+
+function confetti(n){
+  if(CONFIG.QUIET || REDUCED) return;
+  const colors = ['#55C8E8','#C7922C','#76C043','#F78F1E','#A53E97','#67308F'];
+  const box = document.createElement('div');
+  box.className = 'conf';
+  for(let i=0;i<n;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.7 + Math.random()*1.5) + 's';
+    p.style.animationDelay = (Math.random()*.35) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 3800);
+}
+
+/* QUIET MODE: hide the XP pill and the two debrief tiles that count
+   points, without removing them from the markup. */
+(function quietChrome(){
+  if(!CONFIG.QUIET) return;
+  const xp = $('#xpBox'); if(xp) xp.hidden = true;
+  const a = $('#dXpBox'); if(a) a.hidden = true;
+  const b = $('#dBadgeBox'); if(b) b.hidden = true;
+})();
+
+/* ==================================================================
+   ANIMATED INTRO
+   ================================================================== */
+function countUp(el){
+  const to = +el.dataset.to;
+  const comma = el.dataset.comma === '1';
+  const suffix = el.dataset.suffix || '';
+  if(REDUCED){ el.textContent = (comma ? to.toLocaleString() : to) + suffix; return; }
+  const dur = 1100, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1, Math.max(0, (t-t0)/dur));
+    const e = 1 - Math.pow(1-k,3);
+    const v = Math.round(to*e);
+    el.textContent = (comma ? v.toLocaleString() : v) + suffix;
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function enterApp(){
+  const intro = $('#intro');
+  intro.classList.add('is-out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    const app = $('#app');
+    app.setAttribute('aria-hidden','false');
+    app.classList.add('is-live');
+    const first = $('.chip');
+    if(first) first.focus({preventScroll:true});
+  }, REDUCED ? 0 : 780);
+  S.started = true; save();
+}
+
+function startIntro(){
+  const intro = $('#intro');
+  intro.style.display = '';
+  intro.classList.remove('is-out');
+  $('#app').classList.remove('is-live');
+  $('#app').setAttribute('aria-hidden','true');
+  $$('.istat b').forEach(el=>el.textContent='0');
+  setTimeout(()=>$$('.istat b').forEach(countUp), REDUCED ? 0 : 2750);
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const note = $('#resumeNote');
+  if(n>0){ note.hidden = false; note.textContent = 'Resuming — ' + n + ' of ' + STATIONS.length + ' sections already read.'; }
+  else note.hidden = true;
+}
+
+$('#begin').addEventListener('click', enterApp);
+$('#skip').addEventListener('click', enterApp);
+$('#replay').addEventListener('click', ()=>{ startIntro(); $('#scroller').scrollTop = 0; });
+
+/* ==================================================================
+   VIDEO — no asset exists for Unit 1.14, so the placeholder renders
+   ================================================================== */
+(function video(){
+  const box = $('#vidBox');
+  if(CONFIG.VIDEO_URL){
+    const v = document.createElement('video');
+    v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+    v.src = CONFIG.VIDEO_URL;
+    box.appendChild(v);
+  }else{
+    box.innerHTML =
+      '<div class="vid-ph"><div><b>'+ico('flag')+' No video for this reading</b>' +
+      '<span>Unit 1.12 has no course video. If one is published later, set ' +
+      '<code>CONFIG.VIDEO_URL</code> at the top of this file and the player replaces this card.</span></div></div>';
+  }
+})();
+
+/* ==================================================================
+   STATION RAIL + SCROLL SPY
+   ================================================================== */
+$$('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const el = $('#'+c.dataset.go);
+    if(el) el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+(function spy(){
+  const root = $('#scroller');
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const id = e.target.dataset.station;
+      $$('.chip').forEach(c=>c.classList.toggle('active', c.dataset.go===id));
+    });
+  }, {root, rootMargin:'-15% 0px -70% 0px', threshold:0});
+  $$('.station').forEach(s=>io.observe(s));
+})();
+
+/* The in-page link to the overdose section scrolls inside the console. */
+$$('a[href^="#s"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const el = document.getElementById(a.getAttribute('href').slice(1));
+    if(!el) return;
+    e.preventDefault();
+    el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+/* ==================================================================
+   READ TOGGLES — the prose sections
+   An aria-pressed toggle, never a bare number. Nothing is hidden
+   behind it: it records that the student has read the section.
+   ================================================================== */
+function bindReadToggles(){
+$$('.readbtn').forEach(btn=>{
+  const id = btn.dataset.read;
+  const note = $('#readnote-'+id);
+  function paint(){
+    const on = !!S.read[id];
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? 'Marked as read' : btn.dataset.label;
+    if(note) note.textContent = on ? 'Recorded on this device.' : '';
+    if(on) markRead(id);
+  }
+  btn.dataset.label = btn.textContent;
+  btn.addEventListener('click', ()=>{
+    S.read[id] = !S.read[id];
+    if(!S.read[id]){ S.done[id] = false; const sec=$('#'+id); if(sec) sec.classList.remove('done');
+      const chip=$('.chip[data-go="'+id+'"]'); if(chip) chip.classList.remove('done'); }
+    save(); paint(); updateProgress();
+  });
+  paint();
+});
+}
+
+/* ==================================================================
+   TYPE D — FLIP CARDS (pilot engine)
+   The reading's four myths, with the reading's own evidence on the
+   back. Both sides are also printed in plain text under the cards.
+   ================================================================== */
+const MYTHS = [
+  {icon:'sprout', t:'"It is natural, so it is safe."', b:'What the evidence shows',
+   p:'Natural does not mean harmless — tobacco and poison ivy are natural too. Todays THC concentrations are far higher than those in products studied decades ago.'},
+  {icon:'shield', t:'"You cannot get addicted."', b:'What the evidence shows',
+   p:'Cannabis use disorder is a recognized medical condition, and the risk is substantially higher for people who begin using during adolescence.'},
+  {icon:'team',   t:'"Everyone is doing it."', b:'What the evidence shows',
+   p:'National surveys consistently find that the large majority of middle schoolers have not used marijuana. Teens routinely overestimate how many peers use.'},
+  {icon:'book',   t:'"It does not affect school or sport."', b:'What the evidence shows',
+   p:'THC measurably impairs short-term memory, attention, reaction time, and coordination — the exact systems used for learning and for play.'}
+];
+
+(function buildFlips(){
+  const host = $('#flips');
+  MYTHS.forEach((c,i)=>{
+    const el = document.createElement('div');
+    el.className = 'flip'; el.tabIndex = 0; el.dataset.ix = i;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label','Turn over the claim: ' + c.t);
+    el.innerHTML =
+      '<div class="flip-in">' +
+        '<div class="face front">'+ico(c.icon)+'<b>'+esc(c.t)+'</b><em>Tap to turn over</em></div>' +
+        '<div class="face back"><b>'+esc(c.b)+'</b><p>'+esc(c.p)+'</p></div>' +
+      '</div>';
+    const flip = ()=>{
+      el.classList.add('on');
+      S.flips = S.flips || [];
+      if(!S.flips.includes(i)){ S.flips.push(i); save(); paintFlips(); }
+    };
+    el.addEventListener('click', flip);
+    el.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } });
+    host.appendChild(el);
+  });
+})();
+
+function paintFlips(){
+  const f = S.flips || [];
+  f.forEach(i=>{ const el = $('.flip[data-ix="'+i+'"]'); if(el) el.classList.add('on'); });
+  $$('#fpips i').forEach((p,i)=>p.classList.toggle('on', i < f.length));
+  $('#fpipTxt').textContent = f.length + ' of ' + MYTHS.length + ' cards turned over';
+  if(f.length === MYTHS.length){
+    $('#doneMyth').hidden = false;
+    award('myths'); markRead('s4');
+  }
+}
+
+/* ==================================================================
+   TYPE B — HOTSPOT EXPLORER (Week 23 engine, pilot athlete figure)
+   x and y are percentages of the figure box. The box is aspect-ratio
+   220/380 and the SVG viewBox is 0 0 220 380, so a percentage maps
+   1:1 onto the drawing. Each marker is parked on the organ it names.
+   Every line of text below is taken from the reading.
+   ================================================================== */
+const SYSTEMS = [
+  {id:'nervous', icon:'brain', name:'Nervous system', role:'Alcohol and THC', x:50, y:9.6,
+   text:'Alcohol is a depressant: it slows down the central nervous system — reaction time, coordination, balance, judgment, and breathing. THC measurably impairs short-term memory, attention, reaction time, and coordination.',
+   fact:'The prefrontal cortex — planning, judgment and impulse control — is one of the last areas to fully develop, continuing into the mid-twenties.'},
+  {id:'resp', icon:'lungs', name:'Respiratory system', role:'Nicotine and vaping', x:41, y:27,
+   text:'The aerosol from a vape can carry nicotine, ultrafine particles that travel deep into the lungs, flavoring chemicals not designed to be inhaled, and metals from the heating coil.',
+   fact:'For anyone who trains: reduced lung function, faster shortness of breath, and a lower ceiling on the VO2 max you studied in Unit 1.4.'},
+  {id:'cardio', icon:'heart', name:'Cardiovascular system', role:'Nicotine and alcohol', x:57, y:30.5,
+   text:'Nicotine constricts blood vessels, which works directly against the oxygen-delivery system you have spent a year building. Long-term alcohol use damages the heart.',
+   fact:'Opioids slow breathing — that is the mechanism that makes an overdose deadly.'},
+  {id:'muscular', icon:'dumbbell', name:'Muscular system', role:'Alcohol', x:28, y:31,
+   text:'Alcohol dehydrates you and interferes with the muscle protein synthesis you studied in Unit 1.3. It also disrupts the deep sleep where most recovery happens.',
+   fact:'An athlete who drinks the night before is training a worse body the next morning.'},
+  {id:'liver', icon:'flask', name:'Liver and organs', role:'Alcohol and misused medicine', x:45.5, y:42,
+   text:'Long-term effects of repeated alcohol use include damage to the liver, heart, and pancreas, increased risk of several cancers, and the development of addiction.',
+   fact:'Prescription drug misuse brings tolerance, physical dependence, addiction, and organ damage.'}
+];
+
+(function buildFigure(){
+  const fig = $('#figure');
+  SYSTEMS.forEach(sy=>{
+    const b = document.createElement('button');
+    b.className = 'hot'; b.dataset.sys = sy.id;
+    b.style.left = sy.x + '%'; b.style.top = sy.y + '%';
+    b.innerHTML = ico(sy.icon);
+    b.setAttribute('aria-label', 'Show the ' + sy.name);
+    b.addEventListener('click', ()=> showSystem(sy.id));
+    fig.appendChild(b);
+  });
+  /* plain-text duplicate of every panel, so the hotspot is a way to
+     read this, never the only way */
+  const plain = $('#hotPlain');
+  SYSTEMS.forEach(sy=>{
+    const li = document.createElement('li');
+    li.innerHTML = '<strong>' + esc(sy.name) + ' (' + esc(sy.role) + ').</strong> ' +
+      esc(sy.text) + ' ' + esc(sy.fact);
+    plain.appendChild(li);
+  });
+})();
+
+function showSystem(id){
+  const sy = SYSTEMS.find(s=>s.id===id);
+  if(!sy) return;
+  $$('.hot').forEach(h=>h.classList.toggle('on', h.dataset.sys===id));
+  $$('.anat g[data-an]').forEach(g=>g.classList.toggle('lit', g.dataset.an===id));
+  const host = $('#detail');
+  host.innerHTML = '';
+  const pane = document.createElement('div');
+  pane.className = 'pane';
+  pane.innerHTML =
+    '<h4>'+ico(sy.icon)+esc(sy.name)+'</h4>' +
+    '<div class="role">'+esc(sy.role)+'</div>' +
+    '<p>'+esc(sy.text)+'</p>' +
+    '<div class="fact"><strong>From the reading:</strong> '+esc(sy.fact)+'</div>';
+  host.appendChild(pane);
+
+  S.hotSeen = S.hotSeen || [];
+  if(!S.hotSeen.includes(id)){ S.hotSeen.push(id); save(); }
+  paintComponents();
+}
+
+function paintComponents(){
+  const seen = S.hotSeen || [];
+  $$('.hot').forEach(h=>h.classList.toggle('seen', seen.includes(h.dataset.sys)));
+  $$('.anat g[data-an]').forEach(g=>g.classList.toggle('seen', seen.includes(g.dataset.an)));
+  $$('#pips i').forEach((p,i)=>p.classList.toggle('on', i < seen.length));
+  $('#pipTxt').textContent = seen.length + ' of ' + SYSTEMS.length + ' systems read';
+  if(seen.length === SYSTEMS.length){
+    $('#doneHot').hidden = false;
+    award('systems'); markRead('s5');
+  }
+}
+
+/* ==================================================================
+   TYPE H — KNOWLEDGE CHECK (pilot engine)
+   NOTE: no question here is about overdose signs or what to do in an
+   emergency. That material is never scored. Do not add one.
+   ================================================================== */
+const QUIZ = [
+  {q:'Alcohol is a depressant. In this reading, what does "depressant" mean?',
+   o:['It makes a person feel sad',
+      'It slows down the central nervous system — reaction time, coordination, balance, judgment, and breathing',
+      'It speeds up the heart',
+      'It only affects adults'],
+   a:1, why:'A depressant slows down the central nervous system: reaction time, coordination, balance, judgment, and breathing. Every one of those is something you have spent this year training to improve.'},
+  {q:'A vape ad says the aerosol is "just water vapor." What does the reading say it can carry?',
+   o:['Only water and flavoring',
+      'Nicotine, ultrafine particles, flavoring chemicals not designed to be inhaled, and metals from the heating coil',
+      'Nothing measurable',
+      'Oxygen in a more usable form'],
+   a:1, why:'"It is just water vapor" is not accurate. The aerosol can carry nicotine, ultrafine particles that travel deep into the lungs, flavoring chemicals not designed to be inhaled, and metals from the heating coil.'},
+  {q:'Someone tells you "everyone is doing it." What does the research on pluralistic ignorance say about that claim?',
+   o:['It is usually accurate',
+      'People systematically overestimate how common a risky behavior is among their peers',
+      'It only applies to adults',
+      'It cannot be measured'],
+   a:1, why:'People systematically overestimate how common a behavior is among their peers, especially a risky one — and the belief itself drives behavior. Treat the claim like a supplement ad: a claim with no study attached.'},
+  {q:'Why does the reading say a pill that did not come from a pharmacy with your name on the label cannot be assumed to be what it appears to be?',
+   o:['Pills expire quickly',
+      'Fentanyl is now frequently pressed into counterfeit pills made to look exactly like real prescription medication',
+      'Pharmacies use different colours',
+      'Pills lose their strength outside the bottle'],
+   a:1, why:'Fentanyl is roughly fifty to one hundred times more potent than morphine, so a quantity too small to see can be a lethal dose — and it is frequently pressed into counterfeit pills made to look exactly like real prescription medication.'},
+  {q:'Pre-commitment is the tool in Lesson 1. What does it actually mean?',
+   o:['Deciding in advance what you will do, so the decision is not made under pressure',
+      'Trying harder in the moment',
+      'Avoiding every social situation',
+      'Asking a friend to decide for you'],
+   a:0, why:'The refusal you have already practiced comes out in one second. The one you invent on the spot takes ten — and ten seconds is a long time under pressure.'}
+];
+
+function quizIx(){ return (S.quizIx || 0); }
+
+function renderQuizProg(){
+  const host = $('#quizProg'); host.innerHTML = '';
+  QUIZ.forEach((_,i)=>{
+    const b = document.createElement('i');
+    const r = (S.quizRes||[])[i];
+    if(r==='ok') b.className='ok'; else if(r==='no') b.className='no';
+    else if(i===quizIx()) b.className='on';
+    host.appendChild(b);
+  });
+}
+
+function renderQuiz(){
+  renderQuizProg();
+  const i = quizIx();
+  const stage = $('#quizStage');
+  stage.innerHTML = '';
+  if(i >= QUIZ.length){
+    const res = S.quizRes || [];
+    const right = res.filter(x=>x==='ok').length;
+    stage.innerHTML =
+      '<div class="qtext">' + right + ' of ' + QUIZ.length + ' first-try correct</div>' +
+      '<p style="font-size:14.5px;color:var(--ink-soft);margin-bottom:14px">Nothing here was graded. If any of these felt shaky, scroll back to that section — the answer is in the reading.</p>';
+    const again = document.createElement('button');
+    again.className = 'btn ghost sm'; again.textContent = 'Run the check again';
+    again.addEventListener('click', ()=>{ S.quizIx=0; S.quizRes=[]; save(); renderQuiz(); });
+    stage.appendChild(again);
+    $('#doneQuiz').hidden = false;
+    award('check'); markRead('s8');
+    updateProgress();
+    return;
+  }
+
+  const item = QUIZ[i];
+  const q = document.createElement('div');
+  q.className = 'qtext';
+  q.innerHTML = '<span style="color:var(--dark-bitstream);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:5px">Question '+(i+1)+' of '+QUIZ.length+'</span>' + esc(item.q);
+  stage.appendChild(q);
+
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  item.o.forEach((text,ix)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="k">'+String.fromCharCode(65+ix)+'</span><span>'+esc(text)+'</span>';
+    b.addEventListener('click', ()=> answerQuiz(ix, b, opts, item, i));
+    opts.appendChild(b);
+  });
+  stage.appendChild(opts);
+}
+
+function answerQuiz(ix, btn, opts, item, i){
+  const ok = ix === item.a;
+  $$('.opt', opts).forEach(o=>o.disabled = true);
+  btn.classList.add(ok ? 'right' : 'wrong');
+  if(!ok) $$('.opt', opts)[item.a].classList.add('right');
+  S.quizRes = S.quizRes || [];
+  if(S.quizRes[i] === undefined) S.quizRes[i] = ok ? 'ok' : 'no';
+  save();
+  renderQuizProg();
+
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.setAttribute('role','status');
+  fb.innerHTML = '<strong>' + (ok ? 'Correct. ' : 'Not quite. ') + '</strong>' + esc(item.why);
+  $('#quizStage').appendChild(fb);
+
+  const next = document.createElement('button');
+  next.className = 'btn sm'; next.style.marginTop = '12px';
+  next.textContent = (i === QUIZ.length-1) ? 'See results' : 'Next question';
+  next.addEventListener('click', ()=>{ S.quizIx = i+1; save(); renderQuiz(); });
+  $('#quizStage').appendChild(next);
+  next.focus({preventScroll:true});
+  updateProgress();
+}
+
+/* ==================================================================
+   DEBRIEF — reflection, copy-out, reset
+   ================================================================== */
+const ref = $('#reflect');
+ref.value = S.reflect || '';
+let refTimer = null;
+ref.addEventListener('input', ()=>{
+  S.reflect = ref.value; save();
+  const tag = $('#savedTag'); tag.classList.add('on');
+  clearTimeout(refTimer);
+  refTimer = setTimeout(()=>tag.classList.remove('on'), 1400);
+  const ok = ref.value.trim().length > 80;
+  $('#doneReflect').hidden = !ok;
+  if(ok) markRead('s9');
+});
+
+$('#copyLog').addEventListener('click', ()=>{
+  const res = S.quizRes || [];
+  const right = res.filter(x=>x==='ok').length;
+  const txt =
+    'READING LOG — Substances and the Athlete\'s Body (Unit 1.12, Week 27)\n' +
+    '====================================================================\n' +
+    'Sections read: ' + STATIONS.filter(x=>S.done[x]).length + ' of ' + STATIONS.length + '\n' +
+    'Claims turned over: ' + (S.flips||[]).length + ' of ' + MYTHS.length + '\n' +
+    'Systems read: ' + (S.hotSeen||[]).length + ' of ' + SYSTEMS.length + '\n' +
+    '\nKNOWLEDGE CHECK\n  First-try correct: ' + right + ' of ' + QUIZ.length + '\n' +
+    '\nIF SOMEONE MAY BE OVERDOSING\n' +
+    '  Call 911 immediately and say you think it is an overdose. Stay with the person.\n' +
+    '  Florida\'s 911 Good Samaritan Act (section 893.21, Florida Statutes) provides\n' +
+    '  protection from certain drug-possession charges for a person who in good faith\n' +
+    '  seeks medical help for someone experiencing an overdose.\n' +
+    '\nMY ANALYSIS\n' + (S.reflect || '(not written yet)') + '\n';
+
+  copyOut(txt);
+});
+
+/* Copy-out fallback. navigator.clipboard rejects in a cross-origin iframe
+   without clipboard-write, and prompt() is blocked in a sandboxed iframe,
+   so the fallback is an inline textarea the student can select and copy. */
+function copyOut(txt){
+  function manual(){
+    var host = document.getElementById('copyManual');
+    if(!host){
+      var btn = document.getElementById('copyLog');
+      host = document.createElement('div');
+      host.id = 'copyManual';
+      host.style.marginTop = '14px';
+      host.innerHTML =
+        '<p id="copyManualMsg" role="status" style="margin:0 0 8px;font-size:14px">' +
+        'This browser will not let the page copy for you. Select all of the text below, ' +
+        'copy it, and paste it into the Canvas assignment.</p>' +
+        '<textarea id="copyManualBox" rows="12" readonly aria-labelledby="copyManualMsg" ' +
+        'style="width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;' +
+        'padding:10px;border-radius:10px;border:1px solid rgba(14,28,66,.25)"></textarea>';
+      btn.parentNode.insertBefore(host, btn.nextSibling);
+    }
+    var box = document.getElementById('copyManualBox');
+    box.value = txt;
+    host.hidden = false;
+    try{ box.focus(); box.select(); }catch(e){}
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        var host = document.getElementById('copyManual');
+        if(host) host.hidden = true;
+        toast('copy','Reading log copied','Paste it into the Canvas assignment');
+      }, manual);
+    } else { manual(); }
+  }catch(e){ manual(); }
+}
+
+/* Two-step reset. confirm() is blocked in a sandboxed iframe, so the guard is
+   the button itself: the first tap arms it, the second clears. It disarms
+   after 6 seconds. */
+(function(){
+  var btn = $('#resetAll');
+  if(!btn) return;
+  var label = btn.textContent, armed = false, timer = null;
+  function disarm(){ armed = false; btn.textContent = label; btn.classList.remove('armed'); }
+  btn.setAttribute('aria-live','polite');
+  btn.addEventListener('click', function(){
+    if(!armed){
+      armed = true;
+      btn.textContent = 'Tap again to clear what you have read and the notes you typed';
+      btn.classList.add('armed');
+      clearTimeout(timer);
+      timer = setTimeout(disarm, 6000);
+      return;
+    }
+    clearTimeout(timer);
+    try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+    location.reload();
+  });
+  btn.addEventListener('blur', function(){ if(armed){ clearTimeout(timer); disarm(); } });
+})();
+
+/* ==================================================================
+   BOOT
+   ================================================================== */
+function boot(){
+  renderBadgeTray();
+  STATIONS.forEach(id=>{
+    if(S.done[id]){
+      const sec = $('#'+id); if(sec) sec.classList.add('done');
+      const chip = $('.chip[data-go="'+id+'"]'); if(chip) chip.classList.add('done');
+    }
+  });
+  bindReadToggles();
+  paintFlips();
+  paintComponents();
+  if((S.hotSeen||[]).length) showSystem(S.hotSeen[S.hotSeen.length-1]);
+  renderQuiz();
+  if((S.reflect||'').trim().length > 80) $('#doneReflect').hidden = false;
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishReading();
+  if(!STORAGE_OK){
+    toast('info','Progress won’t be saved','This browser is blocking storage in an embedded frame.');
+  }
+  startIntro();
+}
+boot();
+</script>
+</body>
+</html>

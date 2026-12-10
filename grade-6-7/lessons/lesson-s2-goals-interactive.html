@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! Goal Setting and Personal Fitness Plans</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  ================================================================
+  MISSION: MOVE!  —  INTERACTIVE LESSON
+  M/J Comprehensive Physical Education Grade 6/7 · 1508060
+  Semester 2 · Unit 1.13 · Week 25 · Goal Setting and Personal
+  Fitness Plans
+  ================================================================
+
+  Built on the Week 1 pilot shell (lesson-s1-w1-interactive.html).
+  CSS, shell, HUD, station rail, badges, day-builder engine, quiz
+  engine and the reflection / copy-out debrief are the pilot's.
+  The profile logger is the Week 23 engine (lesson-s2-w23-interactive.html),
+  reused unchanged apart from its data. Lesson prose is re-poured
+  from the Canvas reading
+  (build/wiki_content/goal-setting-and-personal-fitness-plans-readings.html)
+  — nothing rewritten, nothing invented.
+
+  THE FOUR ACTIVITIES (per the rollout plan)
+  ------------------------------------------
+  1. BUILDER — SMART GOAL (CSS section 19, script "TYPE A2").
+     Five fields, one per letter, each scored live against the
+     reading's own definition of that letter. A vague entry is never
+     just marked wrong: the verdict names what is missing, in the
+     reading's terms ("get fitter" is not measurable — what number
+     will tell you?).
+
+  2. BUILDER — WEEKLY PLAN GRID (CSS section 20, script "TYPE A3").
+     The pilot's day builder scaled from four parts of one day to
+     seven days of one week, with the FITT variables read back off
+     the grid: Frequency, Intensity, Time, Type.
+
+  3. DATA LOGGER — PROFILE OUTPUT (CSS section 18, script "TYPE F2").
+     The Week 23 engine, used here for the spring FitnessGram
+     self-report. CONFIG.BASELINE_KEY points at the Week 23 store,
+     so every bar carries the fall baseline as a dashed line with
+     the change beneath it. With no fall snapshot on the device the
+     logger still runs and says so in plain words.
+
+  4. KNOWLEDGE CHECK (script "TYPE H") — the pilot engine.
+
+  Delivery: hosted on GitHub Pages, embedded in Canvas via <iframe>.
+  Canvas strips <script> from Pages, so the interactivity lives here.
+
+    <p><iframe
+       src="https://optimaondemand.github.io/OAO-PE/grade-6-7/lessons/lesson-s2-goals-interactive.html"
+       width="100%" height="900" frameborder="0" allowfullscreen
+       style="border:0;border-radius:14px;overflow:hidden;"
+       title="Goal Setting and Personal Fitness Plans — interactive lesson"
+       ></iframe></p>
+
+  NOTES FOR REVIEW
+  ----------------
+  · Progress saves per student in their own browser (localStorage).
+    Nothing is graded and nothing leaves the device. If a browser
+    blocks storage inside a cross-origin iframe, the lesson still
+    runs — progress just resets on reload.
+  · Every drag-and-drop also works as click-to-select, click-to-place,
+    so it works on touch and with a keyboard.
+  · Honours prefers-reduced-motion.
+  · The Goal Setting video is not published to the release tag yet;
+    the player falls back to the labelled placeholder until it is.
+  ================================================================
+-->
+
+<style>
+  :root{
+    /* Optima brand palette — same tokens as the course homepage */
+    --binary-blue:#0E1C42;
+    --bitstream-blue:#55C8E8;
+    --gateway-gold:#C7922C;
+    --portal-purple:#67308F;
+    --pixel-pink:#A53E97;
+    --gamer-green:#76C043;
+    --odyssey-orange:#F78F1E;
+    --dark-bitstream:#0E5568;
+
+    --ink:#1a1d29;
+    --ink-soft:#46506b;
+    --line:#e2e6ee;
+    --paper:#eef1f6;
+    --card:#ffffff;
+
+    /* PE theme — athletic type stack.
+       Barlow Condensed does the jersey/scoreboard work (headings, chips,
+       buttons, every number); Barlow carries the reading text. */
+    --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --display:'Barlow Condensed','Barlow',system-ui,'Arial Narrow',Helvetica,sans-serif;
+    --mono:'Barlow Condensed','Barlow',ui-monospace,SFMono-Regular,Consolas,monospace;
+    --code:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',monospace;
+    --turf:#0f7a3d;
+    --clay:#c05621;
+    --r:12px;
+    --shadow:0 4px 20px rgba(14,28,66,.10);
+    --shadow-lg:0 18px 50px rgba(14,28,66,.22);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--bitstream-blue);outline-offset:3px;border-radius:6px}
+
+  /* ==========================================================
+     1. ANIMATED INTRO — the mission launch sequence
+     ========================================================== */
+  .intro{
+    position:fixed;inset:0;z-index:200;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(85,200,232,.22), transparent 62%),
+      radial-gradient(760px 460px at 12% 108%, rgba(199,146,44,.20), transparent 60%),
+      linear-gradient(145deg,#0a1430 0%,var(--binary-blue) 42%,var(--dark-bitstream) 100%);
+    color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;overflow:hidden;
+  }
+  .intro.is-out{animation:introOut .8s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes introOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+  /* grid floor */
+  .intro-grid{
+    position:absolute;left:-25%;right:-25%;bottom:-30%;height:68%;
+    background-image:
+      linear-gradient(rgba(85,200,232,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,200,232,.16) 1px,transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(420px) rotateX(64deg);
+    mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    animation:gridRun 2.6s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes gridRun{to{background-position:0 46px,0 0}}
+
+  /* expanding pulse rings */
+  .ring{
+    position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border:2px solid rgba(85,200,232,.55);border-radius:50%;
+    animation:ringOut 3.4s cubic-bezier(.2,.7,.3,1) infinite;pointer-events:none;
+  }
+  .ring:nth-of-type(2){animation-delay:1.13s}
+  .ring:nth-of-type(3){animation-delay:2.26s}
+  @keyframes ringOut{
+    0%{transform:scale(.3);opacity:0}
+    18%{opacity:.75}
+    100%{transform:scale(5.4);opacity:0}
+  }
+
+  .intro-inner{position:relative;z-index:3;max-width:760px;width:100%}
+
+  /* EKG trace */
+  .ekg{width:100%;max-width:560px;height:72px;display:block;margin:0 auto 10px;overflow:visible}
+  .ekg path{
+    fill:none;stroke:var(--bitstream-blue);stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(85,200,232,.85));
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:trace 2.1s cubic-bezier(.5,0,.3,1) .15s forwards;
+  }
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .ekg-dot{
+    fill:#fff;opacity:0;
+    filter:drop-shadow(0 0 7px var(--bitstream-blue));
+    animation:dotIn .5s ease 1.9s forwards, dotBeat 1s ease-in-out 2.4s infinite;
+  }
+  @keyframes dotIn{to{opacity:1}}
+  @keyframes dotBeat{0%,100%{r:4}45%{r:7}}
+
+  .intro-eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--bitstream-blue);font-weight:700;margin-bottom:14px;
+    opacity:0;animation:riseIn .7s ease 1.5s forwards;
+  }
+  .intro-title{
+    font-size:clamp(38px,8.5vw,76px);line-height:.96;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:4px;
+  }
+  .intro-title .w{display:inline-block;opacity:0;transform:translateY(32px) rotate(-5deg);
+    animation:wordIn .85s cubic-bezier(.2,.9,.25,1) forwards}
+  .intro-title .w:nth-child(1){animation-delay:1.75s}
+  .intro-title .w:nth-child(2){animation-delay:1.92s;color:var(--gateway-gold)}
+  @keyframes wordIn{to{opacity:1;transform:none}}
+  .bang{
+    display:inline-block;color:var(--odyssey-orange);opacity:0;
+    animation:bangIn .6s cubic-bezier(.2,1.6,.4,1) 2.2s forwards;
+  }
+  @keyframes bangIn{from{opacity:0;transform:scale(2.4) rotate(14deg)}to{opacity:1;transform:none}}
+
+  .intro-sub{
+    font-size:clamp(14px,2.4vw,18px);color:rgba(255,255,255,.82);margin:16px auto 4px;max-width:520px;
+    opacity:0;animation:riseIn .8s ease 2.35s forwards;
+  }
+  .intro-unit{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    background:rgba(85,200,232,.14);border:1px solid rgba(85,200,232,.42);
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bitstream-blue);
+    opacity:0;animation:riseIn .7s ease 2.5s forwards;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* counting stats */
+  .intro-stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 28px;max-width:640px;
+  }
+  .istat{
+    flex:1 1 128px;min-width:118px;padding:13px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(18px);animation:riseIn .7s ease forwards;
+  }
+  .istat:nth-child(1){animation-delay:2.7s}
+  .istat:nth-child(2){animation-delay:2.82s}
+  .istat:nth-child(3){animation-delay:2.94s}
+  .istat:nth-child(4){animation-delay:3.06s}
+  .istat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bitstream-blue);line-height:1.1}
+  .istat span{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:5px}
+
+  .begin{
+    display:inline-flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+    padding:16px 38px;border-radius:999px;box-shadow:0 10px 34px rgba(247,143,30,.42);
+    opacity:0;animation:riseIn .7s ease 3.2s forwards, breathe 2.6s ease-in-out 4s infinite;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .begin:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(247,143,30,.55)}
+  .begin:active{transform:translateY(0) scale(.99)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(247,143,30,.42)}50%{box-shadow:0 10px 44px rgba(247,143,30,.72)}}
+  .begin .chev{font-size:19px;animation:nudge 1.5s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .skip{
+    position:absolute;top:18px;right:20px;z-index:5;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);padding:9px 15px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);transition:.18s;
+  }
+  .skip:hover{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+
+  .resume-note{
+    margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.6);
+    opacity:0;animation:riseIn .6s ease 3.4s forwards;
+  }
+
+  /* ==========================================================
+     2. APP SHELL — HUD + station rail + scrolling body
+     ========================================================== */
+  .app{height:100%;display:flex;flex-direction:column;opacity:0}
+  .app.is-live{animation:appIn .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes appIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .hud{
+    background:var(--binary-blue);color:#fff;flex:0 0 auto;
+    padding:9px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(14,28,66,.3);z-index:30;
+  }
+  .hud-mark{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .hud-logo{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bitstream-blue),var(--dark-bitstream));
+    display:grid;place-items:center;font-size:17px;
+  }
+  .hud-name{line-height:1.15}
+  .hud-name b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .hud-name span{display:block;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px}
+
+  .hud-prog{flex:1 1 180px;min-width:150px}
+  .hud-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:5px}
+  .hud-prog-top b{font-family:var(--mono);font-size:12px;color:var(--bitstream-blue);letter-spacing:0}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--gamer-green));
+    transition:width .7s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .hud-xp{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:rgba(199,146,44,.18);border:1px solid rgba(199,146,44,.5);
+    padding:5px 13px;border-radius:999px;
+  }
+  .hud-xp b{font-family:var(--mono);font-size:14px;color:var(--gateway-gold)}
+  .hud-xp span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .hud-xp.pop{animation:xpPop .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes xpPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .hud-badges{display:flex;gap:5px;flex:0 0 auto}
+  .bslot{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);
+    filter:grayscale(1);opacity:.4;transition:.4s;
+  }
+  .bslot.got{
+    filter:none;opacity:1;border:1px solid var(--gateway-gold);
+    background:rgba(199,146,44,.22);animation:badgeIn .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes badgeIn{0%{transform:scale(0) rotate(-140deg)}100%{transform:none}}
+
+  /* station rail */
+  .rail{
+    flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:7px;padding:9px 18px;overflow-x:auto;scrollbar-width:thin;z-index:20;
+  }
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:#ccd3e0;border-radius:9px}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:6px 13px 6px 7px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    transition:.22s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--bitstream-blue);color:var(--binary-blue);transform:translateY(-1px)}
+  .chip i{
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;
+    background:#dfe4ec;color:#71809b;transition:.22s;flex-shrink:0;
+  }
+  .chip.active{background:var(--binary-blue);border-color:var(--binary-blue);color:#fff}
+  .chip.active i{background:var(--bitstream-blue);color:var(--binary-blue)}
+  .chip.done i{background:var(--gamer-green);color:#fff}
+  .chip.done i::after{content:'✓'}
+  .chip.done i em{display:none}
+
+  /* scrolling lesson body */
+  .body{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;position:relative}
+  .wrap{max-width:860px;margin:0 auto;padding:30px 22px 110px}
+
+  /* ==========================================================
+     3. LESSON TYPOGRAPHY + CONTENT BLOCKS (unchanged prose)
+     ========================================================== */
+  .lead-card{
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:16px;padding:30px 30px 26px;margin-bottom:26px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .lead-card::after{
+    content:'';position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(85,200,232,.35),transparent 70%);
+  }
+  .lead-card h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;position:relative}
+  .lead-card p{font-size:16px;color:rgba(255,255,255,.86);position:relative;max-width:640px}
+
+  .station{margin:38px 0;scroll-margin-top:12px}
+  .st-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .st-num{
+    width:46px;height:46px;min-width:46px;border-radius:11px;display:grid;place-items:center;
+    background:var(--bitstream-blue);color:var(--binary-blue);font-weight:800;font-size:21px;
+    box-shadow:0 5px 16px rgba(85,200,232,.42);transition:.4s;
+  }
+  .station.done .st-num{background:var(--gamer-green);color:#fff;box-shadow:0 5px 16px rgba(118,192,67,.45)}
+  .st-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dark-bitstream);font-weight:700}
+  .st-title{font-size:clamp(20px,3.3vw,25px);font-weight:700;color:var(--binary-blue);line-height:1.18}
+
+  .station p{margin:13px 0;color:#2c3148;font-size:15.5px}
+  .term{background:rgba(199,146,44,.18);padding:1px 6px;border-radius:4px;font-weight:600;cursor:help;border-bottom:1px dotted rgba(199,146,44,.8)}
+
+  .callout{border-left:5px solid;border-radius:9px;padding:15px 19px;margin:18px 0}
+  .callout .ctitle{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .callout p{margin:0;font-size:15px}
+  .c-science{border-color:var(--portal-purple);background:#f5edfb}
+  .c-science .ctitle{color:#4f2370}
+  .c-know{border-color:var(--odyssey-orange);background:#fff5ea}
+  .c-know .ctitle{color:#b15c00}
+  .c-real{border-color:var(--gamer-green);background:#f1faea}
+  .c-real .ctitle{color:#4d8a1f}
+  .c-lab{border-color:var(--dark-bitstream);background:#e8f4f8}
+  .c-lab .ctitle{color:var(--dark-bitstream)}
+  .c-reflect{border-color:var(--pixel-pink);background:#fdf0fa}
+  .c-reflect .ctitle{color:var(--pixel-pink)}
+  .c-next{border-color:var(--gateway-gold);background:#fff8e8}
+  .c-next .ctitle{color:#8a6418}
+
+  /* video */
+  .vid{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:20px 0;background:#000}
+  .vid video{width:100%;display:block}
+  .vid-ph{
+    aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));color:#fff;
+  }
+  .vid-ph b{display:block;font-size:17px;margin-bottom:6px}
+  .vid-ph span{font-size:13px;color:rgba(255,255,255,.65);max-width:380px;display:block}
+
+  /* ==========================================================
+     4. ACTIVITY FRAME — shared chrome for every activity type
+     ========================================================== */
+  .act{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:22px 0;box-shadow:var(--shadow);overflow:hidden;position:relative;
+  }
+  .act::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--portal-purple),var(--gateway-gold));
+  }
+  .act-head{padding:17px 21px 0;display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+  .act-kind{
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+    background:var(--binary-blue);color:var(--bitstream-blue);
+    padding:5px 10px;border-radius:6px;flex:0 0 auto;margin-top:2px;
+  }
+  .act-head h3{font-size:18px;color:var(--binary-blue);line-height:1.25;flex:1 1 220px}
+  .act-head p{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:2px 0 0}
+  .act-body{padding:17px 21px 21px}
+  .act-done{
+    display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 15px;border-radius:10px;
+    background:#f1faea;border:1px solid rgba(118,192,67,.42);color:#3d6f18;font-weight:700;font-size:14px;
+  }
+  .act-done[hidden]{display:none}
+  .act-done .tick{
+    width:22px;height:22px;border-radius:50%;background:var(--gamer-green);color:#fff;
+    display:grid;place-items:center;font-size:12px;animation:badgeIn .5s cubic-bezier(.2,1.6,.4,1);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:9px;
+    background:var(--binary-blue);color:#fff;font-weight:700;font-size:13.5px;transition:.18s;
+  }
+  .btn:hover{background:var(--dark-bitstream);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--binary-blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--bitstream-blue);background:#f2fbfe;transform:translateY(-1px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange))}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* ==========================================================
+     5. TYPE A — DRAG / CLICK BUILDER  (Build Your 60-Minute Day)
+     ========================================================== */
+  .meter{margin-bottom:16px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .meter-top b{font-family:var(--mono);font-size:26px;color:var(--binary-blue);transition:color .3s}
+  .meter-top b.hit{color:var(--gamer-green)}
+  .meter-top span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .meter-bar{height:16px;border-radius:999px;background:#eceff4;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .meter-bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--odyssey-orange),var(--gateway-gold));
+    transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s;
+  }
+  .meter-bar i.hit{background:linear-gradient(90deg,var(--gamer-green),#4e9e1f)}
+  .meter-note{font-size:13px;color:var(--ink-soft);margin-top:7px;min-height:20px}
+
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;min-height:46px}
+  .tile{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--binary-blue);
+    cursor:grab;transition:.16s;user-select:none;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.13);border-color:var(--bitstream-blue)}
+  .tile.picked{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.18);transform:translateY(-2px)}
+  .tile .min{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .tile .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tile[data-i="vig"] .dot{background:var(--pixel-pink)}
+  .tile[data-i="mod"] .dot{background:var(--odyssey-orange)}
+  .tile[data-i="light"] .dot{background:var(--bitstream-blue)}
+  .tile[data-i="sed"] .dot{background:#aeb6c6}
+  .tile.placed{cursor:pointer}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+  .slot{
+    border:2px dashed #d3dae6;border-radius:12px;padding:11px;min-height:112px;
+    background:#fafbfd;transition:.2s;
+  }
+  .slot.over,.slot.armed{border-color:var(--portal-purple);background:#f7f1fc;transform:scale(1.015)}
+  .slot h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .slot .drops{display:flex;flex-direction:column;gap:6px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;font-size:12px;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* ==========================================================
+     6. TYPE B — HOTSPOT EXPLORER  (Five Systems)
+     ========================================================== */
+  .explore{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  @media(max-width:620px){.explore{grid-template-columns:1fr}}
+  .figure{
+    position:relative;aspect-ratio:220/380;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.16),transparent 66%),#f3f6fa;
+    border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  }
+  .figure svg{position:absolute;inset:0;width:100%;height:100%}
+  .hot{
+    position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--bitstream-blue);display:grid;place-items:center;
+    font-size:15px;box-shadow:0 4px 12px rgba(14,28,66,.2);transition:.2s;z-index:2;
+  }
+  .hot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:2px solid var(--bitstream-blue);opacity:.55;animation:hotPing 2.2s ease-out infinite;
+  }
+  .hot.seen::after{display:none}
+  .hot.seen{border-color:var(--gamer-green)}
+  .hot.on{transform:scale(1.22);border-color:var(--portal-purple);box-shadow:0 0 0 5px rgba(103,48,143,.2),0 6px 16px rgba(14,28,66,.26);z-index:3}
+  @keyframes hotPing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  .detail{
+    background:#fafbfd;border:1px solid var(--line);border-radius:14px;padding:19px;min-height:214px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .detail .ph{text-align:center;color:var(--ink-soft);font-size:14px}
+  .detail .ph b{display:block;font-size:30px;margin-bottom:8px}
+  .detail .pane{animation:paneIn .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .detail .pane h4{font-size:20px;color:var(--binary-blue);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .detail .pane .role{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--portal-purple);font-weight:700;margin-bottom:9px}
+  .detail .pane p{font-size:14.5px;color:#2c3148;margin:0 0 11px}
+  .detail .pane .fact{
+    font-size:13px;color:var(--dark-bitstream);background:#e8f4f8;border-radius:8px;padding:9px 12px;
+    border-left:3px solid var(--dark-bitstream);
+  }
+  .tally{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--ink-soft)}
+  .tally .pips{display:flex;gap:4px}
+  .tally .pips i{width:10px;height:10px;border-radius:50%;background:#dde3ec;transition:.3s}
+  .tally .pips i.on{background:var(--gamer-green);transform:scale(1.18)}
+
+  /* ==========================================================
+     7. TYPE C — LIVE SIMULATOR  (Heart-Rate Zone Lab)
+     ========================================================== */
+  .sim{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:center}
+  @media(max-width:620px){.sim{grid-template-columns:1fr}}
+  .heart-stage{display:grid;place-items:center;gap:9px}
+  .heart{font-size:72px;line-height:1;transform-origin:center;will-change:transform}
+  .heart.beat{animation:beat var(--bd,1s) ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+  .bpm{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--binary-blue);line-height:1}
+  .bpm small{font-size:12px;color:var(--ink-soft);letter-spacing:.12em;display:block;margin-top:3px;font-family:var(--font)}
+
+  .zones{display:flex;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin:4px 0 7px}
+  .zone{flex:1;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.04em;opacity:.34;transition:.3s;text-align:center;line-height:1.1;padding:0 3px}
+  .zone.on{opacity:1;transform:scaleY(1.1)}
+  .z1{background:#8fd4ea}.z2{background:var(--bitstream-blue)}.z3{background:var(--gamer-green)}
+  .z4{background:var(--odyssey-orange)}.z5{background:var(--pixel-pink)}
+  .zone-label{font-size:13px;color:var(--ink-soft);min-height:22px;margin-bottom:11px}
+  .zone-label b{color:var(--binary-blue)}
+
+  input[type=range]{width:100%;accent-color:var(--portal-purple);height:28px}
+  .sim-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+  .mini input{
+    width:62px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-size:14px;text-align:center;
+  }
+  .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:13px}
+  .ro{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ro b{display:block;font-family:var(--mono);font-size:18px;color:var(--binary-blue)}
+  .ro span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .scen{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+
+  /* ==========================================================
+     8. TYPE D — REVEAL / FLIP CARDS  (Brain Lab)
+     ========================================================== */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .flip{perspective:900px;aspect-ratio:1/1.08;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:13px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border:1px solid var(--line);
+  }
+  .face.front{background:linear-gradient(145deg,#fff,#f4f7fb)}
+  .face.front .ic{font-size:30px;margin-bottom:9px}
+  .face.front b{font-size:14px;color:var(--binary-blue);line-height:1.25}
+  .face.front em{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--portal-purple);font-style:normal;font-weight:700;margin-top:9px}
+  .face.back{
+    transform:rotateY(180deg);background:linear-gradient(145deg,var(--portal-purple),#4a1f6b);
+    color:#fff;border-color:transparent;justify-content:center;
+  }
+  .face.back p{font-size:12.8px;line-height:1.45;color:rgba(255,255,255,.93);margin:0}
+  .face.back b{display:block;font-size:13px;color:var(--bitstream-blue);margin-bottom:6px}
+
+  /* ==========================================================
+     9. TYPE E — SORTER  (Character Skills)
+     ========================================================== */
+  .sorter-q{
+    background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:13px;
+  }
+  .sorter-q .count{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .sorter-q p{font-size:15.5px;color:#2c3148;margin:7px 0 0}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px}
+  .bucket{
+    border:2px solid var(--line);border-radius:11px;padding:13px 10px;text-align:center;transition:.18s;background:#fff;
+  }
+  .bucket:hover{border-color:var(--bitstream-blue);transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.11)}
+  .bucket .ic{font-size:22px;display:block;margin-bottom:5px}
+  .bucket b{font-size:13.5px;color:var(--binary-blue);display:block}
+  .bucket.right{border-color:var(--gamer-green);background:#f1faea;animation:badgeIn .45s}
+  .bucket.wrong{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(7px)}74%{transform:translateX(-4px)}}
+  .fb{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:14px;animation:paneIn .35s}
+  .fb.ok{background:#f1faea;border-left:4px solid var(--gamer-green);color:#3d6f18}
+  .fb.no{background:#fdeeee;border-left:4px solid #e05252;color:#9b2c2c}
+
+  /* ==========================================================
+     10. TYPE F — DATA LOGGER  (Coach's Lab: resting heart rate)
+     ========================================================== */
+  .pulse-pad{
+    width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,var(--dark-bitstream),var(--binary-blue));
+    color:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:0 12px 36px rgba(14,28,66,.3);transition:transform .08s;user-select:none;
+  }
+  .pulse-pad:active{transform:scale(.965)}
+  .pulse-pad.live{animation:padGlow 1.1s ease-in-out infinite}
+  @keyframes padGlow{0%,100%{box-shadow:0 12px 36px rgba(14,28,66,.3)}50%{box-shadow:0 12px 46px rgba(85,200,232,.55)}}
+  .pulse-pad .big{font-family:var(--mono);font-size:50px;font-weight:700;line-height:1}
+  .pulse-pad .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:7px}
+  .pulse-pad .hint{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:9px;max-width:180px}
+  .tap-flash{animation:tapF .22s ease}
+  @keyframes tapF{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .log-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+  .log-table th{
+    text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);padding:7px 9px;border-bottom:2px solid var(--line);
+  }
+  .log-table td{padding:9px;border-bottom:1px solid var(--line)}
+  .log-table td.num{font-family:var(--mono);font-weight:700;color:var(--binary-blue)}
+  .log-table tr.empty td{color:#aeb6c6;font-style:italic}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
+
+  .scale{margin-top:16px}
+  .scale-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;border:1px solid var(--line);position:relative}
+  .scale-bar div{flex:1;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.05em}
+  .sc1{background:var(--gamer-green);flex:0 0 26%!important}
+  .sc2{background:var(--bitstream-blue);flex:0 0 38%!important}
+  .sc3{background:var(--odyssey-orange);flex:0 0 22%!important}
+  .sc4{background:var(--pixel-pink);flex:0 0 14%!important}
+  .needle{
+    position:absolute;top:-7px;width:3px;height:42px;background:var(--binary-blue);border-radius:2px;
+    transition:left .7s cubic-bezier(.3,.9,.3,1);transform:translateX(-50%);
+  }
+  .needle::after{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--binary-blue);
+  }
+  .scale-key{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:14px;font-family:var(--mono)}
+
+  /* ==========================================================
+     11. TYPE G — MATCHING GAME  (Words to Know)
+     ========================================================== */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.match{grid-template-columns:1fr}}
+  .mcol h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .mcol .stack{display:flex;flex-direction:column;gap:7px}
+  .mitem{
+    padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;text-align:left;transition:.16s;line-height:1.35;
+  }
+  .mitem:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mitem.term-i{font-weight:700;color:var(--binary-blue)}
+  .mitem.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mitem.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;cursor:default;opacity:.9}
+  .mitem.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .match-top .score{font-family:var(--mono);font-size:15px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     12. TYPE H — KNOWLEDGE CHECK  (Mission Check)
+     ========================================================== */
+  .quiz-prog{display:flex;gap:5px;margin-bottom:14px}
+  .quiz-prog i{flex:1;height:5px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .quiz-prog i.on{background:var(--bitstream-blue)}
+  .quiz-prog i.ok{background:var(--gamer-green)}
+  .quiz-prog i.no{background:var(--odyssey-orange)}
+  .qtext{font-size:17px;font-weight:700;color:var(--binary-blue);margin-bottom:14px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    padding:12px 15px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    text-align:left;font-size:14.5px;transition:.16s;display:flex;gap:11px;align-items:flex-start;
+  }
+  .opt:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .opt .k{
+    width:23px;height:23px;border-radius:6px;background:var(--paper);color:var(--ink-soft);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0;margin-top:1px;
+  }
+  .opt.right{border-color:var(--gamer-green);background:#f1faea}
+  .opt.right .k{background:var(--gamer-green);color:#fff}
+  .opt.wrong{border-color:#e05252;background:#fdeeee}
+  .opt.wrong .k{background:#e05252;color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* ==========================================================
+     13. DEBRIEF
+     ========================================================== */
+  textarea{
+    width:100%;min-height:118px;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14.5px;resize:vertical;line-height:1.55;
+  }
+  textarea:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .saved-tag{font-size:12px;color:var(--gamer-green);font-weight:700;opacity:0;transition:.3s}
+  .saved-tag.on{opacity:1}
+
+  .debrief{
+    background:linear-gradient(145deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:18px;padding:28px;margin-top:26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .debrief::after{
+    content:'';position:absolute;width:300px;height:300px;right:-110px;bottom:-140px;border-radius:50%;
+    background:radial-gradient(circle,rgba(199,146,44,.34),transparent 70%);
+  }
+  .debrief h3{font-size:24px;margin-bottom:6px;position:relative}
+  .debrief > p{color:rgba(255,255,255,.78);font-size:15px;position:relative;max-width:560px}
+  .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:20px 0;position:relative}
+  .dstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:13px}
+  .dstat b{display:block;font-family:var(--mono);font-size:23px;color:var(--bitstream-blue)}
+  .dstat span{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+  .debrief .acts{display:flex;flex-wrap:wrap;gap:9px;position:relative}
+  .debrief .btn.ghost{color:#fff;border-color:rgba(255,255,255,.34)}
+  .debrief .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+  /* ==========================================================
+     14. TOASTS + CONFETTI
+     ========================================================== */
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .toast{
+    background:var(--binary-blue);color:#fff;border-radius:13px;padding:13px 19px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:13px;max-width:330px;
+    border-left:4px solid var(--gateway-gold);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .toast.out{animation:toastOut .45s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+  .toast .ic{font-size:24px;flex-shrink:0}
+  .toast b{display:block;font-size:14px}
+  .toast span{display:block;font-size:11.5px;color:rgba(255,255,255,.66);margin-top:1px}
+
+  .conf{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+  .conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+  /* ==========================================================
+     15. PE THEME LAYER
+     Everything above is structure. This block is the look:
+     athletic type, the line-icon set, and a court/track surface
+     under the lesson instead of flat paper.
+     ========================================================== */
+
+  /* ---- 15a. icon set ---------------------------------------- */
+  .sprite{display:none}
+  .ic{
+    width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.14em;
+    fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---- 15b. type -------------------------------------------- */
+  .lead-card h1,.st-title,.act-head h3,.qtext,.debrief h3,.detail .pane h4,
+  .intro-title,.slot h5,.mcol h5,.log-table th,.bucket b,.face.front b,
+  .hud-name b,.dstat span,.ro span,.zone,.act-kind,.st-eyebrow,.chip,.btn,
+  .begin,.skip,.intro-eyebrow,.intro-unit,.istat span,.callout .ctitle,
+  .meter-top span,.hud-prog-top,.hud-xp span,.tally,.sorter-q .count,
+  .pulse-pad .lbl,.legend,.scale-bar div{
+    font-family:var(--display);
+  }
+  .st-title{font-size:clamp(23px,3.6vw,29px);letter-spacing:-.005em}
+  .lead-card h1{font-size:clamp(30px,5vw,42px);letter-spacing:.004em;text-transform:uppercase}
+  .act-head h3{font-size:21px;letter-spacing:.01em}
+  .qtext{font-size:20px}
+  .debrief h3{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+  .detail .pane h4{font-size:22px}
+  .st-eyebrow{font-size:11.5px;letter-spacing:.22em}
+
+  /* every number on the page is a scoreboard number */
+  .hud-prog-top b,.hud-xp b,.meter-top b,.bpm,.ro b,.pulse-pad .big,.istat b,
+  .log-table td.num,.scale-key,.match-top .score,.dstat b,.tile .min,
+  .mini input,.st-num,.chip i,.opt .k,.sorter-q .count{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+  }
+  .hud-prog-top b{font-size:14px}
+  .hud-xp b{font-size:17px}
+  .meter-top b{font-size:30px}
+  .bpm{font-size:42px}
+  .ro b{font-size:21px}
+  .pulse-pad .big{font-size:58px}
+  .dstat b{font-size:27px}
+  .match-top .score{font-size:17px}
+
+  .btn,.act-kind,.chip{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  .btn{font-size:14.5px;border-radius:7px;padding:10px 18px}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .act-kind{
+    font-size:11px;letter-spacing:.2em;border-radius:4px;padding:6px 10px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));color:#fff;
+  }
+
+  /* ---- 15c. the surface: track + court lines ----------------- */
+  body{background:#e9edf4}
+  .body{
+    background:
+      repeating-linear-gradient(118deg,rgba(14,28,66,.021) 0 2px,transparent 2px 11px),
+      radial-gradient(1000px 520px at 50% -4%,rgba(85,200,232,.13),transparent 64%),
+      radial-gradient(780px 460px at 104% 102%,rgba(199,146,44,.10),transparent 62%),
+      #eef1f6;
+  }
+  .court{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .court svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+
+  /* ---- 15d. HUD as a scoreboard ----------------------------- */
+  .hud{
+    background:
+      repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 11px,transparent 11px 26px),
+      linear-gradient(180deg,#16295c 0%,var(--binary-blue) 100%);
+    border-bottom:3px solid var(--gateway-gold);padding:10px 18px;
+  }
+  .hud-logo{
+    background:linear-gradient(140deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;border-radius:8px;
+  }
+  .hud-logo .ic{width:21px;height:21px;stroke-width:1.9}
+  .hud-name b{font-size:16px;text-transform:uppercase;letter-spacing:.035em;font-weight:800}
+  .hud-name span{font-size:9.5px;letter-spacing:.2em}
+  .hud-prog-top{letter-spacing:.2em;font-size:10px}
+  .bar{height:8px;background:rgba(0,0,0,.26);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .hud-xp{border-radius:6px;padding:5px 12px}
+  .hud-xp span{letter-spacing:.2em}
+  .bslot{border-radius:6px}
+  .bslot .ic{width:15px;height:15px;color:rgba(255,255,255,.8)}
+  .bslot.got .ic{color:var(--gateway-gold)}
+
+  /* ---- 15e. rail as lane markers ---------------------------- */
+  .rail{
+    background:linear-gradient(180deg,#fff,#f4f7fb);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(199,146,44,.35);
+  }
+  .chip{
+    border-radius:6px;font-size:13.5px;padding:7px 14px 7px 7px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .chip i{border-radius:5px;font-size:12px;font-weight:800}
+  .chip.active{box-shadow:0 4px 12px rgba(14,28,66,.26)}
+
+  /* ---- 15f. jersey numbers + court lines on the cards ------- */
+  .st-num{
+    border-radius:10px 10px 15px 15px;font-size:26px;font-weight:800;
+    background:linear-gradient(165deg,#1d3570,var(--binary-blue));color:#fff;
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 6px 18px rgba(14,28,66,.3);
+  }
+  .station.done .st-num{
+    background:linear-gradient(165deg,#86cf52,var(--gamer-green));color:#fff;
+    box-shadow:0 6px 18px rgba(118,192,67,.45);
+  }
+  .act::before{height:5px;background:linear-gradient(90deg,var(--gateway-gold),var(--bitstream-blue) 60%,var(--portal-purple))}
+  .act::after{
+    content:'';position:absolute;right:-42px;top:-42px;width:150px;height:150px;border-radius:50%;
+    border:15px solid rgba(85,200,232,.08);pointer-events:none;
+  }
+  .act-head,.act-body{position:relative;z-index:1}
+  .lead-card{background:linear-gradient(135deg,#0a1734,var(--binary-blue) 46%,var(--dark-bitstream))}
+  .lead-card::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 15px,transparent 15px 36px);
+  }
+  .callout{border-radius:4px 10px 10px 4px}
+  .callout .ctitle{font-size:13px;letter-spacing:.18em}
+  .callout .ctitle .ic{width:17px;height:17px}
+
+  /* ---- 15g. icons inside the activities --------------------- */
+  .hot .ic{width:17px;height:17px;color:var(--binary-blue);stroke-width:1.9}
+  .hot.on .ic{color:var(--portal-purple)}
+  .hot.seen .ic{color:#3d7a18}
+  .detail .ph .ic{width:34px;height:34px;color:#9aa6bd;display:block;margin:0 auto 9px}
+  .detail .pane h4 .ic{width:23px;height:23px;color:var(--dark-bitstream)}
+  .face.front .ic{width:31px;height:31px;margin-bottom:9px;color:var(--portal-purple)}
+  .bucket .ic{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--dark-bitstream)}
+  .bucket.right .ic{color:#3d6f18}
+  .bucket.wrong .ic{color:#c23b3b}
+  .toast .tico{display:flex;flex-shrink:0}
+  .toast .tico .ic{width:24px;height:24px;color:var(--gateway-gold)}
+  .face.front .ic{display:block;margin:0 auto 9px}
+  .heart{font-size:0;color:#e0394f;display:grid;place-items:center}
+  .heart .ic{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(224,57,79,.3))}
+  @media(max-width:620px){.heart .ic{width:74px;height:74px}}
+
+  /* ---- 15h. anatomy layer under the hotspots ---------------- */
+  .figure{
+    background:
+      radial-gradient(circle at 50% 34%,rgba(85,200,232,.16),transparent 68%),
+      #f1f5fa;
+  }
+  .anat g{opacity:.45;transition:opacity .35s}
+  .anat g.seen{opacity:.72}
+  .anat g.lit,.anat g.seen.lit{opacity:1}
+  .anat .organ{fill:#fdfeff;stroke:#67748f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .anat g.lit .organ{stroke-width:2.7}
+  /* markers are translucent so the organ underneath stays readable */
+  .hot{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;background:rgba(255,255,255,.9)}
+  .hot.on{background:#fff}
+  .anat g.lit[data-an="cardio"] .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="resp"] .organ{fill:#d8eef9;stroke:#2f8fb5}
+  .anat g.lit[data-an="nervous"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="muscular"] .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="skeletal"] .organ{fill:#f1f3f7;stroke:#5a6880}
+
+  /* ---- 15i. assorted trims ---------------------------------- */
+  .zone{font-size:11px;letter-spacing:.07em}
+  .slot{border-radius:9px}
+  .slot h5{font-size:11.5px;letter-spacing:.17em}
+  .tile{border-radius:7px}
+  .pulse-pad .lbl{letter-spacing:.24em;font-size:12px}
+  .mitem,.opt,.bucket{border-radius:8px}
+  .log-table th{font-size:11.5px;letter-spacing:.17em}
+  .debrief{border-radius:16px}
+  .debrief::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 15px,transparent 15px 36px);
+  }
+  .debrief > *{position:relative}
+  .copy-out{font-family:var(--code)}
+
+  /* ==========================================================
+     16. REDUCED MOTION
+     ========================================================== */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important;
+    }
+    .intro-grid,.ring{display:none}
+    .intro-eyebrow,.intro-sub,.intro-unit,.istat,.begin,.resume-note,
+    .intro-title .w,.bang,.ekg-dot{opacity:1;transform:none}
+    .ekg path{stroke-dashoffset:0}
+    .app{opacity:1}
+  }
+
+  /* ==========================================================
+     18. NEW ENGINE VARIANT #2 — DATA LOGGER, PROFILE OUTPUT
+     Serves the Personal Fitness Snapshot. The pilot's logger
+     produces one number on one scale; this one takes several
+     self-tests and plots them as a BAR PROFILE the student keeps,
+     with an optional saved BASELINE drawn as a ghost bar behind
+     each current bar so a later retest reads as a difference.
+     Data-driven from the PROFILE object, so Unit 1.13's
+     FitnessGram retest reuses it by swapping PROFILE and pointing
+     CONFIG.BASELINE_KEY at this lesson's store.
+     ========================================================== */
+  .prof-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:6px}
+  .prof-field{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .prof-field label{
+    display:block;font-family:var(--display);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:700;margin-bottom:6px;
+  }
+  .prof-field .row{display:flex;align-items:center;gap:7px}
+  .prof-field input{
+    width:84px;padding:7px 9px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;text-align:center;
+  }
+  .prof-field input:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .prof-field .unit{font-size:12.5px;color:var(--ink-soft)}
+  .prof-field .hint{font-size:12px;color:var(--ink-soft);margin-top:6px;line-height:1.35}
+  .prof-field.filled{border-color:rgba(118,192,67,.5);background:#f6fbf1}
+
+  .prof-chart{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:9px;align-items:end;
+    margin-top:16px;padding:16px 14px 12px;border:1px solid var(--line);border-radius:12px;background:#fafbfd;
+  }
+  @media(max-width:560px){.prof-chart{grid-template-columns:repeat(5,1fr);gap:5px;padding:12px 8px 10px}}
+  .prof-col{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+  .prof-track{
+    position:relative;width:100%;max-width:62px;height:148px;border-radius:8px;
+    background:#e7ebf2;border:1px solid var(--line);overflow:hidden;
+  }
+  .prof-fill{
+    position:absolute;left:0;right:0;bottom:0;height:0;border-radius:0 0 7px 7px;
+    background:linear-gradient(180deg,var(--bitstream-blue),var(--dark-bitstream));
+    transition:height .7s cubic-bezier(.3,.9,.3,1);
+  }
+  .prof-fill.neutral{background:linear-gradient(180deg,#b9c3d4,#8d99ae)}
+  .prof-fill.up{background:linear-gradient(180deg,#8ed45c,var(--gamer-green))}
+  .prof-fill.down{background:linear-gradient(180deg,#f9b35c,var(--odyssey-orange))}
+  /* the saved baseline, drawn as a line across the track */
+  .prof-base{
+    position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--portal-purple);
+    transition:bottom .7s cubic-bezier(.3,.9,.3,1);
+  }
+  .prof-base::after{
+    content:'';position:absolute;left:-1px;top:-4px;width:6px;height:6px;border-radius:50%;background:var(--portal-purple);
+  }
+  .prof-val{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;
+    color:var(--binary-blue);line-height:1.1;text-align:center;
+  }
+  .prof-val em{display:block;font-style:normal;font-family:var(--font);font-size:11px;color:var(--ink-soft);margin-top:2px}
+  .prof-name{
+    font-family:var(--display);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink-soft);text-align:center;line-height:1.2;
+  }
+  .prof-delta{font-family:var(--mono);font-size:11.5px;font-weight:700;margin-top:1px}
+  .prof-delta.up{color:#3d6f18}
+  .prof-delta.down{color:#b15c00}
+  .prof-delta.flat{color:var(--ink-soft)}
+  .prof-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:11px;font-size:12px;color:var(--ink-soft);font-family:var(--display);letter-spacing:.04em}
+  .prof-legend span{display:flex;align-items:center;gap:6px}
+  .prof-legend i{width:12px;height:0;border-top:2px dashed var(--portal-purple);display:block}
+  .prof-legend i.sw{height:10px;width:10px;border:0;border-radius:3px}
+  .prof-fb{margin-top:13px;min-height:4px}
+  .prof-weak{
+    margin-top:13px;font-size:14px;background:#e8f4f8;border-left:4px solid var(--dark-bitstream);
+    border-radius:8px;padding:11px 14px;color:var(--dark-bitstream);
+  }
+  .prof-weak b{color:var(--binary-blue)}
+
+  /* ==========================================================
+     19. NEW ENGINE VARIANT — BUILDER, SMART GOAL
+     Serves the SMART Goal Builder. One field per letter, each with
+     a live verdict underneath it. A verdict is never a bare "wrong":
+     .sm-verdict.no carries the sentence that says what is missing.
+     ========================================================== */
+  .sm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:11px}
+  .sm-field{
+    background:#fafbfd;border:1px solid var(--line);border-radius:11px;padding:13px 15px;
+    border-left:5px solid #cfd6e3;transition:.22s;
+  }
+  .sm-field.ok{border-color:rgba(118,192,67,.5);border-left-color:var(--gamer-green);background:#f6fbf1}
+  .sm-field.no{border-left-color:var(--odyssey-orange)}
+  .sm-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .sm-letter{
+    width:30px;height:30px;min-width:30px;border-radius:8px;display:grid;place-items:center;
+    font-family:var(--display);font-size:17px;font-weight:800;
+    background:var(--binary-blue);color:#fff;
+  }
+  .sm-field.ok .sm-letter{background:var(--gamer-green)}
+  .sm-head label{
+    display:block;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--binary-blue);font-weight:700;
+  }
+  .sm-head .sm-gloss{display:block;font-family:var(--font);font-size:12px;letter-spacing:0;text-transform:none;color:var(--ink-soft);font-weight:500;margin-top:2px}
+  .sm-field textarea{min-height:66px;font-size:14px;padding:9px 11px;border-radius:9px}
+  .sm-verdict{font-size:13px;line-height:1.45;margin-top:8px;border-radius:8px;padding:9px 11px}
+  .sm-verdict.idle{color:var(--ink-soft);background:#f1f4f9}
+  .sm-verdict.no{color:#8a4b00;background:#fff5ea;border-left:3px solid var(--odyssey-orange)}
+  .sm-verdict.ok{color:#3d6f18;background:#f1faea;border-left:3px solid var(--gamer-green)}
+  .sm-verdict b{font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;display:block;margin-bottom:3px}
+  .sm-pips{display:flex;gap:5px;margin-bottom:13px}
+  .sm-pips i{flex:1;height:6px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .sm-pips i.on{background:var(--gamer-green)}
+  .sm-sentence{
+    margin-top:15px;background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:12px;padding:15px 18px;font-size:15px;line-height:1.5;
+  }
+  .sm-sentence b{
+    display:block;font-family:var(--display);font-size:11.5px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--bitstream-blue);margin-bottom:6px;
+  }
+  .sm-sentence .blank{color:rgba(255,255,255,.52);font-style:italic}
+
+  /* ==========================================================
+     20. BUILDER VARIANT — WEEKLY PLAN GRID
+     The pilot's day builder (section 5) scaled from four parts of
+     one day to seven days of one week. Everything but these rules
+     is the pilot's .pool / .slot / .tile / .meter CSS.
+     ========================================================== */
+  .slots.week{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+  .slots.week .slot{min-height:96px;padding:9px}
+  .slots.week .tile{font-size:12.5px;padding:7px 10px}
+  .fitt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px;margin-top:14px}
+  .fitt{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .fitt.hit{border-color:rgba(118,192,67,.5);background:#f6fbf1}
+  .fitt .k{
+    font-family:var(--display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--dark-bitstream);font-weight:700;
+  }
+  .fitt b{display:block;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:19px;color:var(--binary-blue);margin-top:3px}
+  .fitt span{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:3px;line-height:1.35}
+
+  /* the profile logger's "no baseline on this device" note (section 18) */
+  .prof-note{
+    margin-top:13px;font-size:13.5px;background:#fff8e8;border-left:4px solid var(--gateway-gold);
+    border-radius:8px;padding:11px 14px;color:#6c4e12;line-height:1.45;
+  }
+  .prof-note b{color:var(--binary-blue)}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     ICON SET — line icons, PE themed, one sprite, no dependencies.
+     Referenced as <svg class="ic"><use href="#i-name"/></svg>
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <symbol id="i-whistle" viewBox="0 0 24 24">
+    <circle cx="10" cy="13.2" r="6.8"/>
+    <circle cx="10" cy="13.2" r="2.2"/>
+    <path d="M15.6 8.5 20.2 6.2a1.4 1.4 0 0 1 2 1.3v1.2a1.4 1.4 0 0 1-1.4 1.4h-3.5"/>
+  </symbol>
+
+  <symbol id="i-stopwatch" viewBox="0 0 24 24">
+    <circle cx="12" cy="14" r="7"/>
+    <path d="M12 10.8V14l2.2 1.7"/>
+    <path d="M9.6 3.2h4.8M12 3.2V7M18.4 7.6 19.9 6.2"/>
+  </symbol>
+
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <rect x="4.8" y="4.6" width="14.4" height="16" rx="2.2"/>
+    <path d="M9.2 4.6V3.5A1.4 1.4 0 0 1 10.6 2.1h2.8a1.4 1.4 0 0 1 1.4 1.4v1.1Z"/>
+    <path d="M8.4 10.8h7.2M8.4 14.2h4.8"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 19.4h16"/>
+    <path d="M4.4 15.6 9 10.6l3.3 2.9L19.4 6"/>
+    <path d="M15.6 6h3.8v3.8"/>
+  </symbol>
+
+  <symbol id="i-brain" viewBox="0 0 24 24">
+    <path d="M12 5.4a2.9 2.9 0 0 0-5.4 1.3A2.7 2.7 0 0 0 4.9 9.4a2.7 2.7 0 0 0 1 2.1 2.8 2.8 0 0 0 .7 3.5A2.9 2.9 0 0 0 12 18.8Z"/>
+    <path d="M12 5.4a2.9 2.9 0 0 1 5.4 1.3 2.7 2.7 0 0 1 1.7 2.7 2.7 2.7 0 0 1-1 2.1 2.8 2.8 0 0 1-.7 3.5A2.9 2.9 0 0 1 12 18.8Z"/>
+    <path d="M12 5.4v13.4"/>
+  </symbol>
+
+  <symbol id="i-lungs" viewBox="0 0 24 24">
+    <path d="M12 3.4v8.2"/><path d="M9.4 7h5.2"/>
+    <path d="M12 11.3c-2.1 0-3 1.2-3.5 2.8l-1.7 5.1a1.8 1.8 0 0 0 1.5 2.3l1.7.2A2.1 2.1 0 0 0 12 19.5Z"/>
+    <path d="M12 11.3c2.1 0 3 1.2 3.5 2.8l1.7 5.1a1.8 1.8 0 0 1-1.5 2.3l-1.7.2A2.1 2.1 0 0 1 12 19.5Z"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4C7 16.8 3.8 13.9 3.8 10.7A4 4 0 0 1 12 8.1a4 4 0 0 1 8.2 2.6c0 3.2-3.2 6.1-8.2 9.7Z"/>
+    <path d="M4.6 12.4h3.2l1.5-2.9 2 4.6 1.5-2.6h4.4"/>
+  </symbol>
+
+  <symbol id="i-heart-solid" viewBox="0 0 24 24">
+    <path class="hs-body" d="M12 21C6.4 17 3 13.9 3 10.4A4.6 4.6 0 0 1 12 7.6a4.6 4.6 0 0 1 9 2.8C21 13.9 17.6 17 12 21Z" fill="currentColor" stroke="none"/>
+    <path d="M3.9 12.6h3.4l1.6-3.1 2.2 4.9 1.6-2.8h4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-dumbbell" viewBox="0 0 24 24">
+    <path d="M4.2 9.4v5.2M7 7.2v9.6M17 7.2v9.6M19.8 9.4v5.2M7 12h10"/>
+  </symbol>
+
+  <symbol id="i-bone" viewBox="0 0 24 24">
+    <path d="M9.3 14.7 14.7 9.3"/>
+    <circle cx="7" cy="15.3" r="2.2"/><circle cx="8.7" cy="17" r="2.2"/>
+    <circle cx="15.3" cy="7" r="2.2"/><circle cx="17" cy="8.7" r="2.2"/>
+  </symbol>
+
+  <symbol id="i-team" viewBox="0 0 24 24">
+    <circle cx="9" cy="8.2" r="2.7"/>
+    <path d="M3.8 19.2v-1.3A4.1 4.1 0 0 1 7.9 13.8h2.2a4.1 4.1 0 0 1 4.1 4.1v1.3"/>
+    <circle cx="17.2" cy="9.4" r="2.2"/>
+    <path d="M15.4 14.2h1.6a3.5 3.5 0 0 1 3.5 3.5v1.5"/>
+  </symbol>
+
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M3.8 5.3A1.8 1.8 0 0 1 5.6 3.5h4.9a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1 1.5-1.5h4.9a1.8 1.8 0 0 1 1.8 1.8v12a1.3 1.3 0 0 1-1.3 1.3h-5.4a1.5 1.5 0 0 0-1.5 1.4 1.5 1.5 0 0 0-1.5-1.4H5.1a1.3 1.3 0 0 1-1.3-1.3Z"/>
+    <path d="M12 5v15"/>
+  </symbol>
+
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/>
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 3.6h8v4.8a4 4 0 0 1-8 0Z"/>
+    <path d="M8 5.2H5.5a.9.9 0 0 0-.9 1.1A3.7 3.7 0 0 0 8.2 9.6"/>
+    <path d="M16 5.2h2.5a.9.9 0 0 1 .9 1.1A3.7 3.7 0 0 1 15.8 9.6"/>
+    <path d="M12 12.4v3.4"/>
+    <path d="M8.6 20.4h6.8l-.6-2.8a1.3 1.3 0 0 0-1.3-1h-3a1.3 1.3 0 0 0-1.3 1Z"/>
+  </symbol>
+
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3.2v6.2l-5 8.3a2 2 0 0 0 1.7 3.1h10.6a2 2 0 0 0 1.7-3.1l-5-8.3V3.2"/>
+    <path d="M8.8 3.2h6.4M7.4 14.8h9.2"/>
+  </symbol>
+
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+    <path d="M12 3.4a5.7 5.7 0 0 1 3.4 10.2 2.2 2.2 0 0 0-.9 1.7v.4h-5v-.4a2.2 2.2 0 0 0-.9-1.7A5.7 5.7 0 0 1 12 3.4Z"/>
+    <path d="M9.3 18.2h5.4M10.4 20.8h3.2"/>
+  </symbol>
+
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21.2s6.4-5.7 6.4-10.3A6.4 6.4 0 0 0 5.6 10.9C5.6 15.5 12 21.2 12 21.2Z"/>
+    <circle cx="12" cy="10.8" r="2.4"/>
+  </symbol>
+
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M4 20.2h4.2L19.9 8.5a2.1 2.1 0 0 0-3-3L5.2 17.2Z"/>
+    <path d="M14.9 6.6l3 3"/>
+  </symbol>
+
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path d="M6 21V3.6"/>
+    <path d="M6 4.6h11l-2 3.9 2 3.9H6"/>
+  </symbol>
+
+  <symbol id="i-speech" viewBox="0 0 24 24">
+    <path d="M21 12.8a3.4 3.4 0 0 1-3.4 3.4H10l-4.4 3.3V16A3.4 3.4 0 0 1 3 12.6V7.5A3.4 3.4 0 0 1 6.4 4.1h11.2A3.4 3.4 0 0 1 21 7.5Z"/>
+  </symbol>
+
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-balance" viewBox="0 0 24 24">
+    <path d="M12 4.2v15.4M6.6 7h10.8M8.6 19.6h6.8"/>
+    <path d="M6.6 7 4 13.2h5.2ZM17.4 7l-2.6 6.2H20Z"/>
+  </symbol>
+
+  <symbol id="i-rebound" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.7-6"/>
+    <path d="M20 4.2v4.6h-4.6"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.4 14 8.4 19 10.4 14 12.4 12 17.4 10 12.4 5 10.4 10 8.4Z"/>
+    <path d="M18.4 16.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>
+  </symbol>
+
+  <symbol id="i-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.6v-7"/>
+    <path d="M12 13.6c0-3.1-2.5-5.5-5.7-5.5 0 3.1 2.5 5.5 5.7 5.5Z"/>
+    <path d="M12 13.6c0-3.5 2.5-6 5.7-6 0 3.5-2.5 6-5.7 6Z"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.2 14.4A8.3 8.3 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 5.8v5.5c0 4.2-2.9 7.7-7 9.7-4.1-2-7-5.5-7-9.7V5.8Z"/>
+    <path d="M9.2 12.1l2 2 3.6-3.8"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.1"/>
+    <path d="M5.6 15.2H5a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2h9a1.2 1.2 0 0 1 1.2 1.2v.6"/>
+  </symbol>
+
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11.2v5.2"/>
+    <circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+</defs></svg>
+
+
+<!-- ============================================================
+     ANIMATED INTRO — mission launch sequence
+     ============================================================ -->
+<div class="intro" id="intro" role="dialog" aria-label="Lesson intro">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+
+  <button class="skip" id="skip">Skip intro</button>
+
+  <div class="intro-inner">
+    <svg class="ekg" viewBox="0 0 560 72" aria-hidden="true">
+      <path d="M0 36 H92 l13 -4 l11 10 l14 -30 l15 56 l14 -34 l12 2 H230 l13 -5 l10 11 l15 -31 l14 56 l13 -33 l12 2 H560"/>
+      <circle class="ekg-dot" cx="552" cy="36" r="4"/>
+    </svg>
+
+    <div class="intro-eyebrow">Optima Academy Online · Grade 6/7 Physical Education</div>
+
+    <h1 class="intro-title">
+      <span class="w">Mission:</span> <span class="w">Move</span><span class="bang">!</span>
+    </h1>
+
+    <p class="intro-sub">Up to now you've studied what fitness is. Now you design your own training.</p>
+    <div class="intro-unit">Unit 1.13 · Week 25 · Goal Setting and Personal Fitness Plans</div>
+
+    <div class="intro-stats">
+      <div class="istat"><b data-to="5" data-suffix=" letters">0</b><span>In SMART</span></div>
+      <div class="istat"><b data-to="5" data-suffix=" parts">0</b><span>In a fitness plan</span></div>
+      <div class="istat"><b data-to="3" data-suffix="×">0</b><span>More likely, written down</span></div>
+      <div class="istat"><b data-to="2" data-suffix=" wks">0</b><span>Between re-tests</span></div>
+    </div>
+
+    <button class="begin" id="begin">Begin mission <span class="chev">›</span></button>
+    <div class="resume-note" id="resumeNote" hidden></div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ---------- HUD ---------- -->
+  <header class="hud">
+    <div class="hud-mark">
+      <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-whistle"/></svg></div>
+      <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.13 · Week 25</span></div>
+    </div>
+
+    <div class="hud-prog">
+      <div class="hud-prog-top"><span>Mission progress</span><b id="progTxt">0 / 5</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="hud-xp" id="xpBox"><b id="xpTxt">0</b><span>XP</span></div>
+
+    <div class="hud-badges" id="badges" aria-label="Badges earned"></div>
+  </header>
+
+  <!-- ---------- STATION RAIL ---------- -->
+  <nav class="rail" id="rail" aria-label="Lesson stations">
+    <button class="chip" data-go="s1"><i><em>1</em></i>Why Goals Work</button>
+    <button class="chip" data-go="s2"><i><em>2</em></i>Build the Plan</button>
+    <button class="chip" data-go="s3"><i><em>3</em></i>Track &amp; Adjust</button>
+    <button class="chip" data-go="s4"><i><em>4</em></i>Mission Check</button>
+    <button class="chip" data-go="s5"><i><em>5</em></i>Debrief</button>
+  </nav>
+
+  <!-- ---------- LESSON BODY ---------- -->
+  <div class="body" id="scroller">
+
+  <!-- court markings under the lesson — fixed, decorative only -->
+  <div class="court" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#0E1C42" stroke-opacity=".055" stroke-width="2.6">
+        <circle cx="600" cy="400" r="235"/>
+        <circle cx="600" cy="400" r="62"/>
+        <path d="M-200 400h1600"/>
+        <path d="M600 -200v1200"/>
+      </g>
+      <g fill="none" stroke="#C7922C" stroke-opacity=".085" stroke-width="2.2">
+        <path d="M-200 110h1600M-200 690h1600"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wrap">
+
+    <div class="lead-card">
+      <h1>Goal Setting and Personal Fitness Plans: Train Like a Sport Scientist</h1>
+      <p>Up to now you've studied <em>what</em> fitness is. Now you'll learn how to design your own training. Elite athletes don't just "work out" — they set specific, measurable goals, design plans built on FITT and progressive overload, track data, and adjust based on what the data shows. By the end of this unit you'll have your own personal fitness plan, built by you, for you, using the same framework Olympic coaches use.</p>
+    </div>
+
+    <div class="vid" id="vidBox"></div>
+
+
+    <!-- ===================== STATION 1 ===================== -->
+    <section class="station" id="s1" data-station="s1">
+      <div class="st-head">
+        <div class="st-num">1</div>
+        <div>
+          <div class="st-eyebrow">Lesson 1</div>
+          <div class="st-title">Why Goal Setting Works</div>
+        </div>
+      </div>
+
+      <p>Goal setting is not magic — it's measurable psychology. When you write down a clear goal, three things change in your brain:</p>
+      <ul>
+        <li>You pay more attention to information related to the goal</li>
+        <li>You make better decisions when facing tradeoffs ("practice or watch TV?")</li>
+        <li>You can measure progress, which sustains motivation through hard stretches</li>
+      </ul>
+      <p>Studies consistently show people who write down their goals are <strong>2–3 times more likely</strong> to achieve them than those who only think about them. Writing forces specificity. Specificity makes progress measurable. Measurable progress sustains effort.</p>
+
+      <div class="st-head" style="margin-top:30px">
+        <div class="st-num">2</div>
+        <div>
+          <div class="st-eyebrow">Lesson 2</div>
+          <div class="st-title">SMART Goals</div>
+        </div>
+      </div>
+
+      <p>The most widely used goal-setting framework is <span class="term">SMART</span>. Every letter is non-optional — drop one and the goal weakens.</p>
+      <ul>
+        <li><strong>Specific</strong> — Clear and detailed. Not "get fit" but "do 20 push-ups in a row."</li>
+        <li><strong>Measurable</strong> — Countable or measurable progress. Reps, time, distance.</li>
+        <li><strong>Achievable</strong> — Challenging but possible from your current baseline.</li>
+        <li><strong>Relevant</strong> — Connected to a sport, hobby, or value that matters to YOU.</li>
+        <li><strong>Time-bound</strong> — Has a deadline. "By April 30" beats "someday."</li>
+      </ul>
+      <p>Example: "I will run a mile in under 9 minutes by April 30, by jogging 20 minutes three times a week and tracking my time every Sunday."</p>
+
+      <!-- ACTIVITY TYPE A2 — BUILDER, SMART GOAL (new engine variant) -->
+      <div class="act" id="actSmart">
+        <div class="act-head">
+          <span class="act-kind">Build</span>
+          <h3>SMART Goal Builder</h3>
+          <p>Five fields, one per letter. Each one is checked as you type against what the reading says that letter means — and when a field is not there yet, the verdict says what is missing rather than just marking it wrong. Lock all five to clear this station.</p>
+        </div>
+        <div class="act-body">
+          <div class="sm-pips" id="smPips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="meter-note" id="smCount">0 of 5 letters locked.</div>
+
+          <div class="sm-grid" id="smGrid"></div>
+
+          <div class="sm-sentence" id="smSentence" aria-live="polite">
+            <b>Your goal, so far</b>
+            <span id="smSentenceText"></span>
+          </div>
+
+          <div class="sim-row">
+            <button class="btn ghost sm" id="smExample">Show me the reading's example</button>
+            <button class="btn ghost sm" id="smClear">Clear my goal</button>
+          </div>
+
+          <div class="act-done" id="doneSmart" hidden><span class="tick">✓</span><span>All five letters locked — that is a SMART goal.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-science">
+        <div class="ctitle"><svg class="ic"><use href="#i-flask"/></svg>Sport Science</div>
+        <p>Olympic athletes work with sport psychologists who help them set <em>process goals</em> (things you control day-to-day, like "stretch 10 minutes daily") AND <em>outcome goals</em> (results, like "win a gold medal"). The applied trick: focus daily attention on process goals. Outcomes follow process. If you focus only on the outcome, you tend to skip the steps that actually produce it. This is one of the most reliable findings in the entire field of sport psychology.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 2 ===================== -->
+    <section class="station" id="s2" data-station="s2">
+      <div class="st-head">
+        <div class="st-num">3</div>
+        <div>
+          <div class="st-eyebrow">Lesson 3</div>
+          <div class="st-title">Building a Personal Fitness Plan</div>
+        </div>
+      </div>
+
+      <p>A complete personal fitness plan has five parts. Each one is a layer of the FITT principle applied to your goal:</p>
+      <ol>
+        <li><strong>Goal</strong> — written in SMART format</li>
+        <li><strong>Components to train</strong> — which of the 5 fitness components matter most for this goal?</li>
+        <li><strong>Weekly schedule</strong> — Frequency, Intensity, Time, Type (FITT) for each session</li>
+        <li><strong>Progress checks</strong> — when and how will you re-measure?</li>
+        <li><strong>Adjustments</strong> — what will you change if data shows no progress?</li>
+      </ol>
+      <p>One important rule: a plan you actually follow beats a perfect plan you abandon. Build something realistic, then progressively overload it.</p>
+
+      <!-- ACTIVITY TYPE A3 — BUILDER, WEEKLY PLAN GRID (pilot day builder, scaled to a week) -->
+      <div class="act" id="actWeek">
+        <div class="act-head">
+          <span class="act-kind">Build</span>
+          <h3>Weekly Schedule — Lay Out Your FITT</h3>
+          <p>Drag a session onto a day — or tap a session, then tap the day it goes on. The four FITT readouts under the grid are read straight off what you build. The Coach's Lab asks for a three-session week, and the reading says recovery is part of the plan, not the absence of one.</p>
+        </div>
+        <div class="act-body">
+          <div class="meter">
+            <div class="meter-top"><b id="weekNum">0 sessions</b><span id="weekDays">on 0 separate days</span></div>
+            <div class="meter-bar"><i id="weekBar"></i></div>
+            <div class="meter-note" id="weekNote">Your week is empty. Start placing sessions.</div>
+          </div>
+
+          <div class="pool" id="weekPool"></div>
+
+          <div class="slots week" id="weekSlots">
+            <div class="slot" data-slot="mon" role="button" tabindex="0" aria-label="Monday — drop zone. Choose a session first, then activate this to place it here."><h5>Monday</h5><div class="drops"></div></div>
+            <div class="slot" data-slot="tue" role="button" tabindex="0" aria-label="Tuesday — drop zone. Choose a session first, then activate this to place it here."><h5>Tuesday</h5><div class="drops"></div></div>
+            <div class="slot" data-slot="wed" role="button" tabindex="0" aria-label="Wednesday — drop zone. Choose a session first, then activate this to place it here."><h5>Wednesday</h5><div class="drops"></div></div>
+            <div class="slot" data-slot="thu" role="button" tabindex="0" aria-label="Thursday — drop zone. Choose a session first, then activate this to place it here."><h5>Thursday</h5><div class="drops"></div></div>
+            <div class="slot" data-slot="fri" role="button" tabindex="0" aria-label="Friday — drop zone. Choose a session first, then activate this to place it here."><h5>Friday</h5><div class="drops"></div></div>
+            <div class="slot" data-slot="sat" role="button" tabindex="0" aria-label="Saturday — drop zone. Choose a session first, then activate this to place it here."><h5>Saturday</h5><div class="drops"></div></div>
+            <div class="slot" data-slot="sun" role="button" tabindex="0" aria-label="Sunday — drop zone. Choose a session first, then activate this to place it here."><h5>Sunday</h5><div class="drops"></div></div>
+          </div>
+
+          <div class="legend">
+            <span><i style="background:var(--pixel-pink)"></i>Hard intensity</span>
+            <span><i style="background:var(--odyssey-orange)"></i>Moderate intensity</span>
+            <span><i style="background:var(--bitstream-blue)"></i>Easy intensity</span>
+            <span><i style="background:#aeb6c6"></i>Recovery — part of the plan</span>
+          </div>
+
+          <div class="fitt-row">
+            <div class="fitt" id="fittF"><div class="k">Frequency</div><b id="fittFval">0 days</b><span id="fittFnote">How many days a week you train.</span></div>
+            <div class="fitt" id="fittI"><div class="k">Intensity</div><b id="fittIval">—</b><span id="fittInote">Effort or load in each session.</span></div>
+            <div class="fitt" id="fittT"><div class="k">Time</div><b id="fittTval">0 min</b><span id="fittTnote">Minutes, sets or reps per week.</span></div>
+            <div class="fitt" id="fittY"><div class="k">Type</div><b id="fittYval">0 components</b><span id="fittYnote">Which of the 5 fitness components you train.</span></div>
+          </div>
+
+          <div class="sim-row"><button class="btn ghost sm" id="weekReset">Clear my week</button></div>
+          <div class="act-done" id="doneWeek" hidden><span class="tick">✓</span><span>Station cleared — your week has a Frequency, an Intensity, a Time and a Type.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Did You Know?</div>
+        <p>NFL teams plan their seasons using something called <span class="term">periodization</span> — alternating phases of building strength, building speed, building endurance, and recovering. Elite athletes don't try to be at peak fitness all year round. They peak for the games that matter, then drop back into rebuild phases. Your fitness plan should follow the same logic: hard weeks AND recovery weeks. Recovery is part of the plan, not the absence of one.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 3 ===================== -->
+    <section class="station" id="s3" data-station="s3">
+      <div class="st-head">
+        <div class="st-num">4</div>
+        <div>
+          <div class="st-eyebrow">Lesson 4</div>
+          <div class="st-title">Tracking and Adjusting</div>
+        </div>
+      </div>
+
+      <p>The fanciest goal in the world fails without tracking. Athletes use:</p>
+      <ul>
+        <li><strong>A simple log</strong> — date, activity, duration, effort level, how it felt</li>
+        <li><strong>Periodic re-tests</strong> — measure the goal metric every 2 weeks</li>
+        <li><strong>Feedback partners</strong> — coach, family member, or friend who reviews with you</li>
+      </ul>
+      <p>Don't be afraid to adjust. If progress is faster than expected, raise the goal. If progress is slower, change the <em>plan</em>, not the goal. A coach who never adjusts is a coach who never improves athletes.</p>
+
+      <div class="callout c-real">
+        <div class="ctitle"><svg class="ic"><use href="#i-pin"/></svg>Real-World Connection</div>
+        <p>The strongest athletes — and most successful adults — share one habit: regular self-review. Olympians keep training journals. Surgeons review every case. Software engineers run "code reviews." All of them ask the same questions you should ask: What worked? What didn't? What will I do differently next time? This is called <span class="term">metacognition</span> — thinking about your own thinking. Sport scientists rank it among the most powerful tools in skill acquisition.</p>
+      </div>
+
+      <div class="st-head" style="margin-top:30px">
+        <div class="st-num">5</div>
+        <div>
+          <div class="st-eyebrow">Lesson 5</div>
+          <div class="st-title">Using Technology to Assess, Design, and Evaluate Your Plan</div>
+        </div>
+      </div>
+
+      <p>A sport scientist uses tools to make training measurable — and you already carry most of them. Technology helps at all three stages of a fitness plan: <strong>assess</strong> where you're starting, <strong>design</strong> the plan, and <strong>evaluate</strong> whether it worked.</p>
+      <ul>
+        <li><strong>Wearables &amp; phone sensors</strong> — Fitness watches and phone apps count steps, estimate heart-rate zones, and track workout time — data you would otherwise have to guess.</li>
+        <li><strong>Spreadsheets &amp; log apps</strong> — A free spreadsheet or notes app turns your training log into a chart, so a trend — improving, flat, or declining — becomes visible.</li>
+        <li><strong>Video</strong> — Filming a rep lets you analyze your form frame by frame — the same tool professional coaches use.</li>
+        <li><strong>Timers &amp; metronomes</strong> — Free apps standardize your test conditions so a re-test is a fair comparison.</li>
+      </ul>
+      <p>Match the tool to the stage:</p>
+      <ul>
+        <li><strong>Assess</strong> — use a stopwatch app to time your baseline mile, or a heart-rate app to find your resting and working heart rate.</li>
+        <li><strong>Design</strong> — use a spreadsheet or planner app to lay out your weekly FITT plan so Frequency, Intensity, Time, and Type are all written down.</li>
+        <li><strong>Evaluate</strong> — graph your re-test numbers against your baseline; the chart tells you, with evidence, whether the plan worked.</li>
+      </ul>
+      <p>The rule a sport scientist follows: the tool should produce a number you can compare over time. If it doesn't give you data, it's a gadget, not a training tool.</p>
+
+      <div class="callout c-lab">
+        <div class="ctitle"><svg class="ic"><use href="#i-whistle"/></svg>Coach&#39;s Lab</div>
+        <p><strong>Build and run a 2-week mini-plan — with technology.</strong> Pick one specific, measurable goal (push-ups, plank time, mile pace, sit-and-reach inches). (1) ASSESS: use a timer or counting app to record your baseline number. (2) DESIGN: write your SMART goal and a 3-session-per-week FITT plan in a notes app or spreadsheet. (3) EVALUATE: log every session, then on day 14 re-test and chart your two numbers. Did the data prove progress? If yes, what worked? If not, which variable would you change next — F, I, T, or T — and why?</p>
+      </div>
+
+      <!-- ACTIVITY TYPE F2 — DATA LOGGER, PROFILE OUTPUT (Week 23 engine, spring re-test) -->
+      <div class="act" id="actProf">
+        <div class="act-head">
+          <span class="act-kind">Measure</span>
+          <h3>Spring Re-Test — Graph It Against Your Baseline</h3>
+          <p>This is the EVALUATE stage. Log the same five self-tests you ran in the fall and the page graphs your re-test numbers against your baseline, so the chart tells you with evidence whether the plan worked.</p>
+        </div>
+        <div class="act-body">
+          <div class="prof-inputs" id="profInputs"></div>
+
+          <div class="sim-row">
+            <button class="btn ghost sm" id="profSaveBase">Save this as my baseline</button>
+            <button class="btn ghost sm" id="profClear">Clear my re-test</button>
+          </div>
+
+          <div class="prof-chart" id="profChart"></div>
+          <div class="prof-legend">
+            <span><i class="sw" style="background:var(--bitstream-blue)"></i>This re-test</span>
+            <span><i></i>Fall baseline</span>
+            <span><i class="sw" style="background:#8d99ae"></i>Tracked over time, not scored</span>
+          </div>
+
+          <table class="log-table">
+            <thead><tr><th>Self-test</th><th>Your result</th><th>What it measures</th></tr></thead>
+            <tbody id="profBody"></tbody>
+          </table>
+
+          <div class="stats-row">
+            <div class="ro"><b id="profN">0 / 5</b><span>Tests logged</span></div>
+            <div class="ro"><b id="profBase">—</b><span>Baseline source</span></div>
+            <div class="ro"><b id="profSpread">—</b><span>Profile spread</span></div>
+          </div>
+
+          <div class="prof-note" id="profNote" hidden></div>
+          <div class="prof-weak" id="profWeak" hidden></div>
+          <div class="prof-fb" id="profFb" aria-live="polite"></div>
+          <div class="act-done" id="doneProf" hidden><span class="tick">✓</span><span>Re-test complete — all five components plotted.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Did You Know?</div>
+        <p>Professional teams employ entire <em>sports analytics</em> departments. NBA arenas use camera systems that track every player's position about 25 times per second; soccer clubs fit players with GPS vests that measure distance, sprint speed, and workload to prevent injury. The same idea scales down to your phone — the team with the better data, used well, usually makes the better decisions. You don't need expensive gear; you need to actually look at the numbers you already collect.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 4 ===================== -->
+    <section class="station" id="s4" data-station="s4">
+      <div class="st-head">
+        <div class="st-num">6</div>
+        <div>
+          <div class="st-eyebrow">Vocabulary · Mission Check</div>
+          <div class="st-title">Words to Know, Then Prove It</div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>Goal</strong> — An outcome you're working toward.</li>
+        <li><strong>SMART</strong> — Specific, Measurable, Achievable, Relevant, Time-bound — the framework for goal setting.</li>
+        <li><strong>Personal fitness plan</strong> — Your written plan for training toward a fitness goal.</li>
+        <li><strong>Process goal</strong> — A goal about daily actions you control (stretch term).</li>
+        <li><strong>Outcome goal</strong> — A goal about a result you want to achieve (stretch term).</li>
+        <li><strong>Periodization</strong> — Planned phases of training that alternate hard work and recovery (stretch term).</li>
+        <li><strong>Metacognition</strong> — Thinking about your own thinking — reviewing your progress (stretch term).</li>
+        <li><strong>Sports technology</strong> — Tools — wearables, apps, video, spreadsheets — used to assess, design, and evaluate a fitness plan with real data.</li>
+      </ul>
+
+      <!-- ACTIVITY TYPE H — KNOWLEDGE CHECK (pilot engine) -->
+      <div class="act" id="actQuiz">
+        <div class="act-head">
+          <span class="act-kind">Check</span>
+          <h3>Five Questions, Instant Feedback</h3>
+          <p>Not graded. Nothing here reaches the gradebook — it's a self-check before you build your Personal Fitness Plan.</p>
+        </div>
+        <div class="act-body">
+          <div class="quiz-prog" id="quizProg"></div>
+          <div id="quizStage"></div>
+          <div class="act-done" id="doneQuiz" hidden><span class="tick">✓</span><span>Mission Check complete.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 5 ===================== -->
+    <section class="station" id="s5" data-station="s5">
+      <div class="st-head">
+        <div class="st-num">7</div>
+        <div>
+          <div class="st-eyebrow">Debrief</div>
+          <div class="st-title">Mission Log</div>
+        </div>
+      </div>
+
+      <div class="callout c-reflect">
+        <div class="ctitle"><svg class="ic"><use href="#i-pencil"/></svg>Weekly Reflection</div>
+        <p><strong>Design prompt:</strong> Write one SMART fitness goal for the next 30 days. Make it specific, measurable, achievable, relevant, time-bound. Now design the 30-day training plan using the FITT framework. Specify Frequency (days/week), Intensity (effort or load), Time (minutes/sets/reps), and Type (which exercises). Justify why each FITT variable fits your specific goal. Finally: what is the ONE measurement you'll check on day 31 to prove it worked?</p>
+      </div>
+
+      <div class="act" id="actReflect">
+        <div class="act-head">
+          <span class="act-kind">Reflect</span>
+          <h3>Write Your Analysis</h3>
+          <p>Draft it here — it saves as you type, on this device only. When you're happy with it, copy it into the Canvas assignment.</p>
+        </div>
+        <div class="act-body">
+          <textarea id="reflect" placeholder="My SMART goal for the next 30 days is ___. Frequency: ___. Intensity: ___. Time: ___. Type: ___. Each one fits the goal because… On day 31 the one measurement I will check is ___."></textarea>
+          <div class="sim-row">
+            <button class="btn sm" id="copyLog">Copy my mission log</button>
+            <span class="saved-tag" id="savedTag">Saved</span>
+          </div>
+          <div class="act-done" id="doneReflect" hidden><span class="tick">✓</span><span>Analysis drafted.</span></div>
+        </div>
+      </div>
+
+      <div class="debrief">
+        <h3 id="debriefTitle">Mission in progress</h3>
+        <p id="debriefMsg">Clear all five stations to unlock your debrief.</p>
+        <div class="dstats">
+          <div class="dstat"><b id="dStations">0/5</b><span>Stations</span></div>
+          <div class="dstat"><b id="dXp">0</b><span>XP earned</span></div>
+          <div class="dstat"><b id="dBadges">0/5</b><span>Badges</span></div>
+          <div class="dstat"><b id="dWeak">—</b><span>Weakest component</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="replay">Replay the intro</button>
+          <button class="btn ghost" id="resetAll">Reset my mission</button>
+        </div>
+      </div>
+
+      <div class="callout c-next">
+        <div class="ctitle"><svg class="ic"><use href="#i-flag"/></svg>What&#39;s Next</div>
+        <p>Next: build your Personal Fitness Plan and create a fitness goal art project to lock it in for the rest of the year.</p>
+      </div>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+
+<script>
+/* ==================================================================
+   CONFIG — edit this before publishing
+   ================================================================== */
+const CONFIG = {
+  // GitHub release asset on optimaondemand/OAO-PE, tag course-media.
+  VIDEO_URL: 'https://github.com/optimaondemand/OAO-PE/releases/download/course-media/What_Is_Goal_Setting.mp4', // TODO publish — asset not uploaded to the release tag yet; the player falls back to the labelled placeholder until it is.
+  STORE_KEY: 'mission_move_67_s2goals_v1',
+  // Where the profile logger reads an earlier saved baseline from.
+  // Week 23's store holds the fall fitness snapshot, so the spring
+  // re-test below draws every bar against it.
+  BASELINE_KEY: 'mission_move_67_s2w23_v1'
+};
+
+/* ==================================================================
+   STATE  —  all progress is local to this browser, nothing is graded
+   ================================================================== */
+const STATIONS = ['s1','s2','s3','s4','s5'];
+
+const BADGES = [
+  {id:'smart',  icon:'target',    label:'Goal Set',         note:'Locked all five SMART letters', xp:70},
+  {id:'plan',   icon:'clipboard', label:'Plan Built',       note:'Laid out a FITT week',          xp:70},
+  {id:'retest', icon:'chart',     label:'Evidence Logged',  note:'Graphed the spring re-test',    xp:70},
+  {id:'check',  icon:'flask',     label:'Mission Check',    note:'Finished the self-check',       xp:60},
+  {id:'log',    icon:'pencil',    label:'Analysis Drafted', note:'Wrote the 30-day plan',         xp:60}
+];
+
+let S = {
+  done:{}, badges:[], xp:0,
+  smart:{},                                  // SMART goal builder
+  week:{},                                   // weekly plan grid
+  prof:{}, profBase:null, profBaseDate:'',   // profile logger
+  quizIx:0, quizRes:[], reflect:'', started:false
+};
+let STORAGE_OK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(CONFIG.STORE_KEY);
+    if(raw) S = Object.assign(S, JSON.parse(raw));
+  }catch(e){ STORAGE_OK = false; }
+}
+function save(){
+  if(!STORAGE_OK) return;
+  try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }
+  catch(e){ STORAGE_OK = false; }
+}
+load();
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Icons come from the inline sprite at the top of the body, so there is
+   no font or network dependency and they inherit colour from CSS. */
+function ico(name){
+  return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+/* ==================================================================
+   HUD / PROGRESS / BADGES / TOASTS
+   ================================================================== */
+function renderBadgeTray(){
+  const tray = $('#badges');
+  tray.innerHTML = '';
+  BADGES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className = 'bslot' + (S.badges.includes(b.id) ? ' got' : '');
+    el.id = 'bslot-' + b.id;
+    el.innerHTML = ico(b.icon);
+    el.title = b.label;
+    tray.appendChild(el);
+  });
+}
+
+function toast(icon, title, sub){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="tico">'+ico(icon)+'</div><div><b></b><span></span></div>';
+  t.querySelector('b').textContent = title;
+  t.querySelector('span').textContent = sub;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 460); }, 3600);
+}
+
+function award(id){
+  const b = BADGES.find(x=>x.id===id);
+  if(!b || S.badges.includes(id)) return;
+  S.badges.push(id);
+  S.xp += b.xp;
+  save();
+  const slot = $('#bslot-'+id);
+  if(slot) slot.classList.add('got');
+  const box = $('#xpBox');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  $('#xpTxt').textContent = S.xp;
+  toast(b.icon, b.label + ' earned', '+' + b.xp + ' XP · ' + b.note);
+  confetti(28);
+}
+
+function clearStation(id){
+  if(S.done[id]) return;
+  S.done[id] = true;
+  save();
+  const sec = $('#'+id);
+  if(sec) sec.classList.add('done');
+  const chip = $('.chip[data-go="'+id+'"]');
+  if(chip) chip.classList.add('done');
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishMission();
+}
+
+function updateProgress(){
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const total = STATIONS.length;
+  $('#progTxt').textContent = n + ' / ' + total;
+  $('#progBar').style.width = (n/total*100) + '%';
+  $('#xpTxt').textContent = S.xp;
+  $('#dStations').textContent = n + '/' + total;
+  $('#dXp').textContent = S.xp;
+  $('#dBadges').textContent = S.badges.length + '/' + BADGES.length;
+  const weak = weakestComponent();
+  $('#dWeak').textContent = weak ? weak.short : '—';
+}
+
+function finishMission(){
+  $('#debriefTitle').textContent = 'Mission complete, Sport Scientist';
+  $('#debriefMsg').textContent =
+    'Five stations cleared. You have a goal written in SMART format, a weekly schedule with all four FITT variables on it, ' +
+    'and a re-test graphed against your baseline. That is a personal fitness plan — built by you, for you.';
+  confetti(90);
+  toast('trophy','Mission complete','All five stations cleared');
+}
+
+function confetti(n){
+  if(REDUCED) return;
+  const colors = ['#55C8E8','#C7922C','#76C043','#F78F1E','#A53E97','#67308F'];
+  const box = document.createElement('div');
+  box.className = 'conf';
+  for(let i=0;i<n;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.7 + Math.random()*1.5) + 's';
+    p.style.animationDelay = (Math.random()*.35) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 3800);
+}
+
+/* ==================================================================
+   ANIMATED INTRO
+   ================================================================== */
+function countUp(el){
+  const to = +el.dataset.to;
+  const comma = el.dataset.comma === '1';
+  const suffix = el.dataset.suffix || '';
+  if(REDUCED){ el.textContent = (comma ? to.toLocaleString() : to) + suffix; return; }
+  const dur = 1100, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1,Math.max(0,(t-t0)/dur));
+    const e = 1 - Math.pow(1-k,3);
+    const v = Math.round(to*e);
+    el.textContent = (comma ? v.toLocaleString() : v) + suffix;
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function enterApp(){
+  const intro = $('#intro');
+  intro.classList.add('is-out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    const app = $('#app');
+    app.setAttribute('aria-hidden','false');
+    app.classList.add('is-live');
+    const first = $('.chip');
+    if(first) first.focus({preventScroll:true});
+  }, REDUCED ? 0 : 780);
+  S.started = true; save();
+}
+
+function startIntro(){
+  const intro = $('#intro');
+  intro.style.display = '';
+  intro.classList.remove('is-out');
+  $('#app').classList.remove('is-live');
+  $('#app').setAttribute('aria-hidden','true');
+  $$('.istat b').forEach(el=>el.textContent='0');
+  setTimeout(()=>$$('.istat b').forEach(countUp), REDUCED ? 0 : 2750);
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const note = $('#resumeNote');
+  if(n>0){ note.hidden = false; note.textContent = 'Resuming — ' + n + ' of ' + STATIONS.length + ' stations already cleared.'; }
+  else note.hidden = true;
+}
+
+$('#begin').addEventListener('click', enterApp);
+$('#skip').addEventListener('click', enterApp);
+$('#replay').addEventListener('click', ()=>{ startIntro(); $('#scroller').scrollTop = 0; });
+
+/* ==================================================================
+   VIDEO
+   The release asset is not published yet, so a failed load swaps the
+   player for the same labelled placeholder an empty URL would show.
+   ================================================================== */
+function videoPlaceholder(){
+  $('#vidBox').innerHTML =
+    '<div class="vid-ph"><div><b>'+ico('flag')+' What Is Goal Setting? video</b>' +
+    '<span>This clip is not published to the course-media release yet. ' +
+    'When <em>What_Is_Goal_Setting.mp4</em> is uploaded, the player replaces this card automatically.</span></div></div>';
+}
+
+(function video(){
+  if(!CONFIG.VIDEO_URL){ videoPlaceholder(); return; }
+  const v = document.createElement('video');
+  v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+  v.addEventListener('error', videoPlaceholder);
+  v.src = CONFIG.VIDEO_URL;
+  $('#vidBox').appendChild(v);
+})();
+
+/* ==================================================================
+   STATION RAIL + SCROLL SPY
+   ================================================================== */
+$$('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const el = $('#'+c.dataset.go);
+    if(el) el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+(function spy(){
+  const root = $('#scroller');
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const id = e.target.dataset.station;
+      $$('.chip').forEach(c=>c.classList.toggle('active', c.dataset.go===id));
+    });
+  }, {root, rootMargin:'-15% 0px -70% 0px', threshold:0});
+  $$('.station').forEach(s=>io.observe(s));
+})();
+
+/* ==================================================================
+   TYPE A2 — BUILDER, SMART GOAL   *** NEW ENGINE VARIANT ***
+   ------------------------------------------------------------------
+   Five fields, one per letter, each scored live. The scorer never
+   returns a bare "wrong": every failing verdict names what is
+   missing, in the reading's own terms — "get fit" is the reading's
+   own example of a goal that is not specific, and a goal with no
+   number in it is not measurable, so the verdict asks what number
+   will tell you. A letter locks when its own test passes; the
+   station clears when all five are locked.
+   ================================================================== */
+const VAGUE    = /\b(get|getting|be|become|becoming|being|stay|staying)\s+(fit|fitter|better|good|healthy|healthier|strong|stronger|fast|faster|in\s+shape)\b|\bget\s+in\s+shape\b|\bwork\s*out\s+more\b|\bdo\s+more\s+sport/i;
+const HASNUM   = /\d/;
+const HASUNIT  = /\b(push-?ups?|sit-?ups?|pull-?ups?|squats?|burpees?|reps?|sets?|laps?|miles?|meters?|metres?|kilometers?|kilometres?|km|yards?|feet|inches?|minutes?|mins?|seconds?|secs?|hours?|pounds?|lbs?|steps?|times?|days?|weeks?|bpm|points?|baskets?|goals?)\b/i;
+const HASBASE  = /\b(now|today|currently|current|already|baseline|so\s+far|right\s+now|at\s+the\s+moment|start(ing)?\s+(at|from)|from\s+\d|up\s+from)\b/i;
+const HASWHY   = /\b(because|so\s+that|so\s+i|in\s+order\s+to|for\s+my|to\s+make|to\s+play|to\s+join|matters|care|love|enjoy|team|tryouts?|season|sport|hobby|coach|club|want\s+to)\b/i;
+const HASMONTH = /\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\b/i;
+const HASSPAN  = /\b\d+\s*(day|days|week|weeks|month|months)\b/i;
+const HASDATE  = /\b\d{1,2}\s*[\/-]\s*\d{1,2}\b/;
+const SOMEDAY  = /\b(someday|some\s+day|eventually|soon|one\s+day|sometime|whenever)\b/i;
+
+function words(v){ return v.trim().split(/\s+/).filter(Boolean).length; }
+
+const SMART = [
+  {k:'S', id:'s', label:'Specific', gloss:'Clear and detailed. Not "get fit" but "do 20 push-ups in a row."',
+   ph:'What exactly will you do?',
+   test:function(v){
+     if(VAGUE.test(v)) return {ok:false, head:'That is the vague version.',
+       why:'The reading uses "get fit" as its example of a goal that is not specific — the specific version of the same idea is "do 20 push-ups in a row." Name the exact thing you will do.'};
+     if(words(v) < 3) return {ok:false, head:'Not detailed enough yet.',
+       why:'Specific means clear and detailed. Which exercise, which distance, which skill? Write it the way you would say it to a coach.'};
+     return {ok:true, head:'Locked — Specific.', why:'Clear and detailed: someone else could read this and know exactly what you are going to do.'};
+   }},
+  {k:'M', id:'m', label:'Measurable', gloss:'Countable or measurable progress. Reps, time, distance.',
+   ph:'What number will you count?',
+   test:function(v){
+     const n = HASNUM.test(v), u = HASUNIT.test(v);
+     if(!n && !u) return {ok:false, head:'"Get fitter" is not measurable.',
+       why:'Ask yourself what number will tell you. Measurable means countable progress — reps, time, or distance. Put one of those in.'};
+     if(!n) return {ok:false, head:'You named what to count, not how much.',
+       why:'Add the number: how many reps, how many minutes, how far? Without it there is nothing to compare next time.'};
+     if(!u) return {ok:false, head:'You have a number but not what it counts.',
+       why:'A number on its own could be anything. Say whether it is reps, time or distance — those are the three the reading names.'};
+     return {ok:true, head:'Locked — Measurable.', why:'A number and a unit: progress toward this can be counted, which is what sustains motivation through hard stretches.'};
+   }},
+  {k:'A', id:'a', label:'Achievable', gloss:'Challenging but possible from your current baseline.',
+   ph:'What can you do right now?',
+   test:function(v){
+     const n = HASNUM.test(v), b = HASBASE.test(v);
+     if(!n && !b) return {ok:false, head:'Where are you starting from?',
+       why:'Achievable means challenging but possible from your current baseline. Write the number you can do today, so the size of the jump is visible.'};
+     if(!n) return {ok:false, head:'Your starting point needs a number.',
+       why:'"I can already do some" does not show the jump. Give today’s number — that is your baseline, the thing the new goal is measured against.'};
+     if(!b) return {ok:false, head:'Say that this is your number now.',
+       why:'Achievable is a comparison: what you can do currently against what you are aiming at. Name the current one — "I can do 8 right now."'};
+     return {ok:true, head:'Locked — Achievable.', why:'You have a baseline and a target, so you can see whether the jump is challenging but possible.'};
+   }},
+  {k:'R', id:'r', label:'Relevant', gloss:'Connected to a sport, hobby, or value that matters to YOU.',
+   ph:'Why does this one matter to you?',
+   test:function(v){
+     if(words(v) < 4) return {ok:false, head:'Say a little more.',
+       why:'Relevant means connected to a sport, hobby, or value that matters to YOU. Name the sport or the hobby, not just the word "fitness".'};
+     if(!HASWHY.test(v)) return {ok:false, head:'The connection is missing.',
+       why:'This reads like a second goal rather than a reason. Say what it is for — the team, the sport, the hobby, the thing you care about — and why that matters to you.'};
+     return {ok:true, head:'Locked — Relevant.', why:'It is tied to something of yours. That is what keeps you choosing practice over TV when the tradeoff shows up.'};
+   }},
+  {k:'T', id:'t', label:'Time-bound', gloss:'Has a deadline. "By April 30" beats "someday."',
+   ph:'By when?',
+   test:function(v){
+     const dated = HASMONTH.test(v) || HASSPAN.test(v) || HASDATE.test(v);
+     if(SOMEDAY.test(v) && !dated)
+       return {ok:false, head:'"Someday" is the word the reading warns about.',
+         why:'"By April 30" beats "someday." Put a date on it, or the number of weeks you are giving yourself.'};
+     if(!dated)
+       return {ok:false, head:'No deadline in there yet.',
+         why:'Time-bound means it has a deadline. Write the date you are aiming at — a month and a day — or how many weeks or months you are giving yourself.'};
+     return {ok:true, head:'Locked — Time-bound.', why:'There is a day this goal comes due, which is also the day you re-measure.'};
+   }}
+];
+
+/* the reading's own worked example, split across the five letters */
+const SMART_EXAMPLE = {
+  s:'Run one mile without walking.',
+  m:'Finish the mile in under 9 minutes, timed every Sunday.',
+  a:'I run it in 10 minutes right now, so 9 minutes is a jump I can train for.',
+  r:'I want to make the cross-country team, because running is the sport I actually enjoy.',
+  t:'By April 30.'
+};
+
+function smartVals(){ return S.smart || {}; }
+
+function buildSmart(){
+  const host = $('#smGrid');
+  host.innerHTML = '';
+  SMART.forEach(f=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'sm-field';
+    wrap.id = 'smField-' + f.id;
+    wrap.innerHTML =
+      '<div class="sm-head">' +
+        '<div class="sm-letter" aria-hidden="true">'+f.k+'</div>' +
+        '<div><label for="smIn-'+f.id+'">'+esc(f.label)+'</label>' +
+        '<span class="sm-gloss">'+esc(f.gloss)+'</span></div>' +
+      '</div>' +
+      '<textarea id="smIn-'+f.id+'" placeholder="'+esc(f.ph)+'" ' +
+        'aria-describedby="smFb-'+f.id+'"></textarea>' +
+      '<div class="sm-verdict idle" id="smFb-'+f.id+'" aria-live="polite"></div>';
+    host.appendChild(wrap);
+    const input = $('#smIn-'+f.id, wrap);
+    input.value = smartVals()[f.id] || '';
+    let t = null;
+    input.addEventListener('input', ()=>{
+      S.smart = S.smart || {};
+      S.smart[f.id] = input.value;
+      clearTimeout(t);
+      t = setTimeout(save, 300);
+      renderSmart();
+    });
+  });
+  renderSmart();
+}
+
+function smartResult(f){
+  const v = (smartVals()[f.id] || '').trim();
+  if(!v) return null;
+  return f.test(v);
+}
+
+function renderSmart(){
+  let locked = 0;
+  SMART.forEach(f=>{
+    const res = smartResult(f);
+    const field = $('#smField-'+f.id);
+    const fb = $('#smFb-'+f.id);
+    if(!field || !fb) return;
+    if(!res){
+      field.classList.remove('ok','no');
+      fb.className = 'sm-verdict idle';
+      fb.textContent = f.gloss;
+      return;
+    }
+    field.classList.toggle('ok', res.ok);
+    field.classList.toggle('no', !res.ok);
+    fb.className = 'sm-verdict ' + (res.ok ? 'ok' : 'no');
+    fb.innerHTML = '<b>' + esc(res.head) + '</b>' + esc(res.why);
+    if(res.ok) locked++;
+  });
+
+  $$('#smPips i').forEach((p,i)=>p.classList.toggle('on', i < locked));
+  $('#smCount').textContent = locked + ' of ' + SMART.length + ' letters locked.' +
+    (locked === SMART.length ? ' Every letter is non-optional — and you have all five.' : '');
+
+  const vals = smartVals();
+  $('#smSentenceText').innerHTML = SMART.map(f=>{
+    const v = (vals[f.id] || '').trim();
+    return '<strong>' + f.label + ':</strong> ' +
+      (v ? esc(v) : '<span class="blank">not written yet</span>');
+  }).join('<br/>');
+
+  const all = locked === SMART.length;
+  $('#doneSmart').hidden = !all;
+  if(all){ award('smart'); clearStation('s1'); }
+}
+
+$('#smExample').addEventListener('click', ()=>{
+  S.smart = Object.assign({}, SMART_EXAMPLE);
+  save();
+  SMART.forEach(f=>{ const el = $('#smIn-'+f.id); if(el) el.value = S.smart[f.id]; });
+  renderSmart();
+  toast('book','Example loaded','The reading’s mile-run goal, split across the five letters');
+});
+
+$('#smClear').addEventListener('click', ()=>{
+  S.smart = {};
+  save();
+  SMART.forEach(f=>{ const el = $('#smIn-'+f.id); if(el) el.value = ''; });
+  renderSmart();
+});
+
+/* ==================================================================
+   SHARED — click-to-select + HTML5 drag  (the pilot's builder plumbing)
+   ================================================================== */
+let picked = null;
+function setPicked(el){
+  if(picked){ picked.classList.remove('picked'); picked.setAttribute('aria-pressed','false'); }
+  picked = (picked===el) ? null : el;
+  if(picked){ picked.classList.add('picked'); picked.setAttribute('aria-pressed','true'); }
+  $$('.slot').forEach(s=>s.classList.toggle('armed', !!picked));
+}
+
+/* ==================================================================
+   TYPE A3 — BUILDER, WEEKLY PLAN GRID
+   ------------------------------------------------------------------
+   The pilot's "Build Your 60-Minute Day" engine, scaled from four
+   parts of one day to seven days of one week. The four FITT
+   readouts are computed off the grid rather than typed: Frequency
+   is days trained, Intensity is the mix placed, Time is weekly
+   minutes, Type is how many of the five fitness components the week
+   touches. The station clears on the Coach's Lab target — three
+   sessions a week on separate days — plus the reading's two rules:
+   more than one component, and a recovery day on the grid.
+   ================================================================== */
+const SESSIONS = [
+  {id:'jog',     t:'Jog 20 minutes',          m:20, i:'mod',   comp:'cardio'},
+  {id:'mile',    t:'Timed mile run',          m:15, i:'vig',   comp:'cardio'},
+  {id:'walk',    t:'Easy walk',               m:20, i:'light', comp:'cardio'},
+  {id:'pushups', t:'Push-up sets',            m:10, i:'vig',   comp:'strength'},
+  {id:'circuit', t:'Body-weight circuit',     m:20, i:'vig',   comp:'strength'},
+  {id:'plank',   t:'Plank holds',             m:10, i:'mod',   comp:'endurance'},
+  {id:'situps',  t:'Sit-up sets',             m:10, i:'mod',   comp:'endurance'},
+  {id:'stretch', t:'Stretch routine',         m:10, i:'light', comp:'flexibility'},
+  {id:'reach',   t:'Sit-and-reach work',      m:10, i:'light', comp:'flexibility'},
+  {id:'rest',    t:'Recovery day — rest',     m:0,  i:'sed',   comp:null},
+  {id:'rest2',   t:'Recovery day — easy day', m:0,  i:'sed',   comp:null}
+];
+const INTENSITY = {vig:'Hard', mod:'Moderate', light:'Easy', sed:'Recovery'};
+const COMPONENT = {
+  cardio:'Cardiovascular endurance',
+  strength:'Muscular strength',
+  endurance:'Muscular endurance',
+  flexibility:'Flexibility'
+};
+const DAY_NAME = {mon:'Monday',tue:'Tuesday',wed:'Wednesday',thu:'Thursday',fri:'Friday',sat:'Saturday',sun:'Sunday'};
+
+function sessionTile(b){
+  const el = document.createElement('div');
+  el.className = 'tile';
+  el.dataset.id = b.id; el.dataset.i = b.i;
+  el.draggable = true;
+  el.tabIndex = 0;
+  el.setAttribute('role','button');
+  /* the tile is a toggle while it sits in the pool: pressed means "chosen,
+     now pick the day". Placed tiles are not toggles — they remove on click. */
+  el.setAttribute('aria-pressed','false');
+  el.setAttribute('aria-label', b.t + ', ' + (b.m ? b.m + ' minutes, ' : 'no training minutes, ') + INTENSITY[b.i] + ' intensity');
+  el.innerHTML = '<span class="dot"></span><span>'+esc(b.t)+'</span>' +
+    '<span class="min">'+(b.m ? b.m + 'm' : 'rest')+'</span>';
+  el.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', b.id); setPicked(el); });
+  el.addEventListener('dragend', ()=>{ if(picked) setPicked(picked); });
+  el.addEventListener('click', ()=>{
+    if(el.classList.contains('placed')){ placeSession(b.id, null); return; }
+    setPicked(el);
+  });
+  el.addEventListener('keydown', e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); }
+  });
+  return el;
+}
+
+function placeSession(id, day){
+  S.week = S.week || {};
+  if(day) S.week[id] = day; else delete S.week[id];
+  save(); renderWeek();
+}
+
+function renderWeek(){
+  const pool = $('#weekPool'); pool.innerHTML = '';
+  $$('#weekSlots .slot .drops').forEach(d=>d.innerHTML='');
+  S.week = S.week || {};
+  SESSIONS.forEach(b=>{
+    const where = S.week[b.id];
+    const el = sessionTile(b);
+    if(where){
+      el.classList.add('placed');
+      el.removeAttribute('aria-pressed');
+      el.setAttribute('aria-label', el.getAttribute('aria-label') + ', placed on ' + (DAY_NAME[where]||where) + ' — activate to remove');
+      const host = $('#weekSlots .slot[data-slot="'+where+'"] .drops');
+      if(host) host.appendChild(el); else { delete S.week[b.id]; pool.appendChild(el); }
+    } else pool.appendChild(el);
+  });
+  if(!pool.children.length) pool.innerHTML = '<span style="font-size:13px;color:#aeb6c6;font-style:italic">Every session is placed.</span>';
+  picked = null;
+  $$('.slot').forEach(s=>s.classList.remove('armed'));
+  scoreWeek();
+}
+
+function scoreWeek(){
+  const week = S.week || {};
+  const trainDays = {}, restDays = {}, comps = {}, levels = {};
+  let minutes = 0, sessions = 0;
+
+  Object.keys(week).forEach(id=>{
+    const b = SESSIONS.find(x=>x.id===id); if(!b) return;
+    const day = week[id];
+    if(b.comp){
+      sessions++; minutes += b.m;
+      trainDays[day] = true;
+      comps[b.comp] = true;
+      levels[b.i] = (levels[b.i]||0) + 1;
+    }else{
+      restDays[day] = true;
+    }
+  });
+
+  const dayCount  = Object.keys(trainDays).length;
+  const compCount = Object.keys(comps).length;
+  const restCount = Object.keys(restDays).length;
+
+  /* Frequency drives the meter — the Coach's Lab asks for three sessions a week. */
+  $('#weekNum').textContent = sessions + (sessions===1 ? ' session' : ' sessions');
+  $('#weekNum').classList.toggle('hit', dayCount>=3);
+  $('#weekDays').textContent = 'on ' + dayCount + (dayCount===1 ? ' separate day' : ' separate days');
+  const bar = $('#weekBar');
+  bar.style.width = Math.min(100, dayCount/3*100) + '%';
+  bar.classList.toggle('hit', dayCount>=3);
+
+  /* FITT readouts, read off the grid */
+  $('#fittFval').textContent = dayCount + (dayCount===1 ? ' day' : ' days');
+  $('#fittFnote').textContent = dayCount>=3
+    ? 'Three training days, the way the Coach’s Lab asks.'
+    : 'How many days a week you train. The Coach’s Lab asks for three.';
+  $('#fittF').classList.toggle('hit', dayCount>=3);
+
+  const levelNames = ['vig','mod','light'].filter(k=>levels[k]).map(k=>INTENSITY[k]);
+  $('#fittIval').textContent = levelNames.length ? levelNames.join(' + ') : '—';
+  $('#fittInote').textContent = restCount
+    ? 'Effort or load per session — and ' + restCount + (restCount===1 ? ' recovery day' : ' recovery days') + ' on the grid.'
+    : 'Effort or load in each session. Recovery is part of the plan, not the absence of one.';
+  $('#fittI').classList.toggle('hit', restCount>0);
+
+  $('#fittTval').textContent = minutes + ' min';
+  $('#fittTnote').textContent = minutes
+    ? minutes + ' training minutes across the week.'
+    : 'Minutes, sets or reps per session.';
+  $('#fittT').classList.toggle('hit', minutes>0);
+
+  $('#fittYval').textContent = compCount + (compCount===1 ? ' component' : ' components');
+  $('#fittYnote').textContent = compCount
+    ? Object.keys(comps).map(c=>COMPONENT[c]).join(', ') + '.'
+    : 'Which of the 5 fitness components matter most for this goal?';
+  $('#fittY').classList.toggle('hit', compCount>=2);
+
+  const hit = dayCount>=3 && compCount>=2 && restCount>0;
+  let note;
+  if(!sessions && !restCount) note = 'Your week is empty. Start placing sessions.';
+  else if(hit) note = 'That is a weekly schedule: ' + dayCount + ' training days, ' + minutes +
+    ' minutes, ' + compCount + ' components, and recovery written in rather than left out.';
+  else{
+    const miss = [];
+    if(dayCount<3) miss.push((3-dayCount) + ' more training ' + ((3-dayCount)===1?'day':'days') + ' — the Coach’s Lab plan is three sessions a week, on separate days');
+    if(compCount<2) miss.push('a second component — part 2 of the plan asks which of the five components matter most for your goal, and one exercise only trains one of them');
+    if(!restCount) miss.push('a recovery day — the reading is explicit that recovery is part of the plan, not the absence of one');
+    note = 'Still missing: ' + miss.join('; ') + '.';
+  }
+  $('#weekNote').textContent = note;
+
+  $('#doneWeek').hidden = !hit;
+  if(hit){ award('plan'); clearStation('s2'); }
+}
+
+$$('#weekSlots .slot').forEach(slot=>{
+  slot.addEventListener('dragover', e=>{ e.preventDefault(); slot.classList.add('over'); });
+  slot.addEventListener('dragleave', ()=> slot.classList.remove('over'));
+  slot.addEventListener('drop', e=>{
+    e.preventDefault(); slot.classList.remove('over');
+    const id = e.dataTransfer.getData('text/plain');
+    if(id) placeSession(id, slot.dataset.slot);
+  });
+  slot.addEventListener('click', ()=>{
+    if(picked && !picked.classList.contains('placed')) placeSession(picked.dataset.id, slot.dataset.slot);
+  });
+  slot.addEventListener('keydown', e=>{
+    if(e.key==='Enter' || e.key===' '){ e.preventDefault(); slot.click(); }
+  });
+});
+$('#weekReset').addEventListener('click', ()=>{ S.week = {}; save(); renderWeek(); });
+
+/* ==================================================================
+   TYPE F2 — DATA LOGGER, PROFILE OUTPUT   (the Week 23 engine)
+   ------------------------------------------------------------------
+   Unchanged from lesson-s2-w23-interactive.html apart from its data
+   and one addition: with CONFIG.BASELINE_KEY pointing at the Week 23
+   store, every bar is drawn against the fall snapshot. If no fall
+   snapshot exists on this device the logger still runs and says so
+   in plain words — and the student can save this re-test as the
+   baseline instead.
+
+     PROFILE.tests   one bar each: id, the test, its unit, the valid
+                     range, and the two anchors that turn a raw result
+                     into a 0–100 index (poor -> good; for a test where
+                     lower is better, poor is simply the larger number).
+                     scored:false marks a measure the reading says to
+                     track over time rather than score.
+   ================================================================== */
+const PROFILE = {
+  tests: [
+    {id:'cardio', short:'Cardio', name:'Cardiovascular endurance', test:'Mile run',
+     unit:'minutes', step:'0.1', min:4, max:25, poor:16, good:8, scored:true,
+     hint:'Time yourself running a mile — a stopwatch app standardises the conditions.', measures:'How long heart and lungs can sustain activity'},
+    {id:'strength', short:'Strength', name:'Muscular strength', test:'Max push-ups',
+     unit:'reps', step:'1', min:0, max:150, poor:0, good:40, scored:true,
+     hint:'How many push-ups in a row, with good form?', measures:'Maximum force in one effort'},
+    {id:'endurance', short:'Endurance', name:'Muscular endurance', test:'Forearm plank',
+     unit:'seconds', step:'1', min:0, max:900, poor:0, good:180, scored:true,
+     hint:'How long can you hold a forearm plank?', measures:'How long muscles keep producing force'},
+    {id:'flexibility', short:'Flexibility', name:'Flexibility', test:'Sit-and-reach',
+     unit:'inches past toes', step:'0.5', min:-14, max:16, poor:-8, good:6, scored:true,
+     hint:'How many inches past (or short of) your toes? Short of your toes is a negative number.',
+     measures:'How far a joint moves comfortably'},
+    {id:'composition', short:'Body comp', name:'Body composition', test:'Waist measurement',
+     unit:'inches', step:'0.5', min:15, max:60, scored:false,
+     hint:'Measure your waist. Watch it shift over months, not days — this one is tracked, not scored.',
+     measures:'Ratio of muscle, bone, water and fat'}
+  ]
+};
+
+function profTest(id){ return PROFILE.tests.find(t=>t.id===id) || null; }
+function profValues(){ return S.prof || {}; }
+function profCount(){ return PROFILE.tests.filter(t=>profValues()[t.id] !== undefined).length; }
+
+/* raw result -> 0–100 index. Works in both directions: when lower is
+   better, poor is the larger anchor, so the subtraction flips itself. */
+function profIndex(t, v){
+  if(!t || !t.scored || v === undefined || v === null) return null;
+  const span = t.good - t.poor;
+  if(!span) return null;
+  return Math.round(clamp((v - t.poor) / span, 0, 1) * 100);
+}
+
+/* Prefer the fall baseline in the Week 23 store; fall back to a
+   baseline saved inside this lesson; otherwise there isn't one. */
+function profBaselineSnapshot(){
+  if(CONFIG.BASELINE_KEY && CONFIG.BASELINE_KEY !== CONFIG.STORE_KEY){
+    try{
+      const raw = localStorage.getItem(CONFIG.BASELINE_KEY);
+      if(raw){
+        const other = JSON.parse(raw);
+        const b = other.profBase || other.prof;
+        if(b && Object.keys(b).length) return {data:b, src:'fall'};
+      }
+    }catch(e){ /* storage blocked in this frame — fall through */ }
+  }
+  if(S.profBase && Object.keys(S.profBase).length) return {data:S.profBase, src:'local'};
+  return null;
+}
+
+function weakestComponent(){
+  const vals = profValues();
+  let worst = null;
+  PROFILE.tests.forEach(t=>{
+    const ix = profIndex(t, vals[t.id]);
+    if(ix === null) return;
+    if(!worst || ix < worst.index) worst = {id:t.id, short:t.short, name:t.name, index:ix};
+  });
+  return worst;
+}
+
+function profFeedback(kind, head, why){
+  const host = $('#profFb');
+  host.innerHTML = '';
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (kind === 'ok' ? 'ok' : 'no');
+  fb.innerHTML = '<strong>'+esc(head)+'</strong>' + (why ? '<span class="why">'+esc(why)+'</span>' : '');
+  host.appendChild(fb);
+}
+
+function buildProfInputs(){
+  const host = $('#profInputs');
+  host.innerHTML = '';
+  PROFILE.tests.forEach(t=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'prof-field';
+    wrap.id = 'profField-' + t.id;
+    wrap.innerHTML =
+      '<label for="profIn-'+t.id+'">'+esc(t.test)+'</label>' +
+      '<div class="row">' +
+        '<input id="profIn-'+t.id+'" type="number" step="'+t.step+'" min="'+t.min+'" max="'+t.max+'" ' +
+          'inputmode="decimal" aria-describedby="profHint-'+t.id+'"/>' +
+        '<span class="unit">'+esc(t.unit)+'</span>' +
+      '</div>' +
+      '<div class="hint" id="profHint-'+t.id+'">'+esc(t.hint)+'</div>';
+    host.appendChild(wrap);
+    const input = $('#profIn-'+t.id, wrap);
+    input.addEventListener('change', ()=> profEnter(t.id, input));
+    input.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); profEnter(t.id, input); } });
+  });
+}
+
+/* the pilot's input handling: parse, range-check, refuse in plain words */
+function profEnter(id, input){
+  const t = profTest(id);
+  if(!t) return;
+  const raw = input.value.trim();
+  if(raw === ''){
+    if(S.prof) delete S.prof[id];
+    save(); renderProfile();
+    return;
+  }
+  const n = parseFloat(raw);
+  if(isNaN(n) || n < t.min || n > t.max){
+    profFeedback('no','That reading is outside the believable range.',
+      t.test + ' takes a number between ' + t.min + ' and ' + t.max + ' ' + t.unit + '. Check the measurement and enter it again.');
+    input.value = (S.prof && S.prof[id] !== undefined) ? S.prof[id] : '';
+    return;
+  }
+  S.prof = S.prof || {};
+  const fresh = S.prof[id] === undefined;
+  S.prof[id] = n;
+  save();
+  renderProfile();
+  toast('clipboard', fresh ? 'Re-test logged' : 'Re-test updated', t.test + ': ' + n + ' ' + t.unit);
+  const done = profCount();
+  if(done < PROFILE.tests.length){
+    profFeedback('ok','Logged — ' + done + ' of ' + PROFILE.tests.length + ' self-tests.',
+      'Keep going: the chart only tells you whether the plan worked once every bar has a number to compare.');
+  }
+}
+
+function renderProfile(){
+  const vals = profValues();
+  const snap = profBaselineSnapshot();
+  const base = snap ? snap.data : null;
+
+  /* ---- the five-bar profile ---- */
+  const chart = $('#profChart');
+  chart.innerHTML = '';
+  PROFILE.tests.forEach(t=>{
+    const v  = vals[t.id];
+    const ix = profIndex(t, v);
+    const col = document.createElement('div');
+    col.className = 'prof-col';
+
+    const has = v !== undefined;
+    const height = !has ? 0 : (t.scored ? Math.max(6, ix) : 52);
+
+    let fillClass = 'prof-fill';
+    let delta = '';
+    if(!t.scored) fillClass += ' neutral';
+
+    if(has && base && base[t.id] !== undefined){
+      if(t.scored){
+        const bIx = profIndex(t, base[t.id]);
+        const d = ix - bIx;
+        if(d > 0){ fillClass += ' up';  delta = '<div class="prof-delta up">+'+d+' vs baseline</div>'; }
+        else if(d < 0){ fillClass += ' down'; delta = '<div class="prof-delta down">'+d+' vs baseline</div>'; }
+        else delta = '<div class="prof-delta flat">no change</div>';
+      }else{
+        const d = Math.round((v - base[t.id]) * 10) / 10;
+        delta = '<div class="prof-delta flat">' + (d > 0 ? '+' : '') + d + ' ' + esc(t.unit) + ' vs baseline</div>';
+      }
+    }
+
+    let baseLine = '';
+    if(base && base[t.id] !== undefined){
+      const bHeight = t.scored ? Math.max(6, profIndex(t, base[t.id])) : 52;
+      baseLine = '<div class="prof-base" style="bottom:'+bHeight+'%"></div>';
+    }
+
+    col.innerHTML =
+      '<div class="prof-val">' + (has ? esc(String(v)) : '—') +
+        '<em>' + (has ? esc(t.unit) : 'not logged') + '</em></div>' +
+      '<div class="prof-track" role="img" aria-label="' +
+        esc(t.name + ': ' + (has ? (v + ' ' + t.unit + (t.scored ? ', index ' + ix + ' of 100' : ', tracked over time')) : 'not logged yet') +
+          (base && base[t.id] !== undefined ? '. Baseline ' + base[t.id] + ' ' + t.unit : '. No baseline to compare against')) + '">' +
+        '<div class="'+fillClass+'" style="height:'+height+'%"></div>' + baseLine +
+      '</div>' +
+      '<div class="prof-name">'+esc(t.short)+'</div>' +
+      delta;
+    chart.appendChild(col);
+  });
+
+  /* ---- the log table ---- */
+  const rows = $('#profBody');
+  rows.innerHTML = '';
+  PROFILE.tests.forEach(t=>{
+    const v = vals[t.id];
+    const tr = document.createElement('tr');
+    if(v === undefined){
+      tr.className = 'empty';
+      tr.innerHTML = '<td>'+esc(t.test)+'</td><td>—</td><td>Not logged yet</td>';
+    }else{
+      tr.innerHTML = '<td>'+esc(t.test)+'</td><td class="num">'+esc(String(v))+' '+esc(t.unit)+'</td><td>'+esc(t.measures)+'</td>';
+    }
+    rows.appendChild(tr);
+  });
+
+  /* ---- the field chrome + stats ---- */
+  PROFILE.tests.forEach(t=>{
+    const field = $('#profField-'+t.id);
+    const input = $('#profIn-'+t.id);
+    if(field) field.classList.toggle('filled', vals[t.id] !== undefined);
+    if(input && vals[t.id] !== undefined && input.value === '') input.value = vals[t.id];
+  });
+
+  const n = profCount();
+  $('#profN').textContent = n + ' / ' + PROFILE.tests.length;
+  $('#profBase').textContent = !snap ? 'none yet'
+    : (snap.src === 'fall' ? 'Week 23 fall' : (S.profBaseDate || 'saved here'));
+
+  const scored = PROFILE.tests.map(t=>profIndex(t, vals[t.id])).filter(x=>x !== null);
+  $('#profSpread').textContent = scored.length > 1
+    ? (Math.max.apply(null, scored) - Math.min.apply(null, scored)) + ' pts'
+    : '—';
+
+  /* ---- the no-baseline path, said plainly ---- */
+  const noteBox = $('#profNote');
+  if(!snap){
+    noteBox.hidden = false;
+    noteBox.innerHTML = '<b>No fall baseline on this device.</b> The Week 23 snapshot is saved in the browser ' +
+      'that ran that lesson, so there is nothing stored here to graph against — the bars show this re-test on its own, ' +
+      'which still works. If you have your fall numbers written down, enter them in the Week 23 lesson and come back, ' +
+      'or press <em>Save this as my baseline</em> to make today the starting point you compare against next time.';
+  }else if(snap.src === 'local'){
+    noteBox.hidden = false;
+    noteBox.innerHTML = '<b>Comparing against the baseline you saved here' +
+      (S.profBaseDate ? ' on ' + esc(S.profBaseDate) : '') + '.</b> No Week 23 fall snapshot was found on this device.';
+  }else{
+    noteBox.hidden = true;
+    noteBox.innerHTML = '';
+  }
+
+  const weakBox = $('#profWeak');
+  const weak = weakestComponent();
+  if(n === PROFILE.tests.length && weak){
+    weakBox.hidden = false;
+    weakBox.innerHTML = 'Your lowest bar is <b>' + esc(weak.name) + '</b>. ' +
+      'If progress there is slower than you expected, the reading says to change the plan, not the goal — ' +
+      'which of F, I, T or T would you change first?';
+  }else{
+    weakBox.hidden = true;
+    weakBox.innerHTML = '';
+  }
+
+  if(n === PROFILE.tests.length){
+    $('#doneProf').hidden = false;
+    award('retest'); clearStation('s3');
+  }else{
+    $('#doneProf').hidden = true;
+  }
+  updateProgress();
+}
+
+$('#profSaveBase').addEventListener('click', ()=>{
+  if(profCount() < PROFILE.tests.length){
+    profFeedback('no','Log all five first.','A baseline is the whole profile with a date on it — all five numbers, written down together.');
+    return;
+  }
+  S.profBase = Object.assign({}, profValues());
+  S.profBaseDate = new Date().toLocaleDateString();
+  save();
+  renderProfile();
+  profFeedback('ok','Baseline saved — ' + S.profBaseDate + '.',
+    'The next time you run this battery, every bar will carry this profile as a dashed line with the change beneath it.');
+  toast('chart','Baseline saved', S.profBaseDate);
+});
+
+$('#profClear').addEventListener('click', ()=>{
+  S.prof = {};
+  save();
+  PROFILE.tests.forEach(t=>{ const el = $('#profIn-'+t.id); if(el) el.value = ''; });
+  $('#profFb').innerHTML = '';
+  renderProfile();
+});
+
+/* ==================================================================
+   TYPE H — MISSION CHECK (pilot engine)
+   ================================================================== */
+const QUIZ = [
+  {q:'What do studies consistently show about people who write their goals down?',
+   o:['They are 2–3 times more likely to achieve them','They achieve them at the same rate as everyone else','They set easier goals','They stop tracking progress'],
+   a:0, why:'People who write their goals down are 2–3 times more likely to achieve them than those who only think about them. Writing forces specificity, specificity makes progress measurable, and measurable progress sustains effort.'},
+  {q:'Which of these is a goal with every SMART letter in it?',
+   o:['I want to get fitter this year','I will do 20 push-ups in a row by April 30, training three times a week','I will try hard in PE','I will be the strongest kid in my class someday'],
+   a:1, why:'It is specific (20 push-ups in a row), measurable (a countable number of reps), achievable from a current baseline, relevant to the person setting it, and time-bound (by April 30). "Get fit" and "someday" are the two the reading warns about.'},
+  {q:'Sport psychologists tell athletes to focus their daily attention on which kind of goal?',
+   o:['Outcome goals, like winning a gold medal','Process goals, like stretching 10 minutes daily','Neither — goals get in the way','Whichever one is easier that day'],
+   a:1, why:'Focus daily attention on process goals — the things you control day-to-day. Outcomes follow process. If you focus only on the outcome, you tend to skip the steps that actually produce it.'},
+  {q:'Your data shows progress is slower than you expected. What does the reading say to do?',
+   o:['Change the goal','Change the plan','Stop measuring','Wait another month and hope'],
+   a:1, why:'If progress is faster than expected, raise the goal. If progress is slower, change the plan, not the goal. A coach who never adjusts is a coach who never improves athletes.'},
+  {q:'A sport scientist is deciding whether a piece of technology is worth using. What is the rule?',
+   o:['The more expensive it is, the better','The tool should produce a number you can compare over time','It should be the same brand the professionals use','It should be fun to use'],
+   a:1, why:'The tool should produce a number you can compare over time. If it doesn’t give you data, it’s a gadget, not a training tool.'}
+];
+
+function quizIx(){ return (S.quizIx || 0); }
+
+function renderQuizProg(){
+  const host = $('#quizProg'); host.innerHTML = '';
+  QUIZ.forEach((_,i)=>{
+    const b = document.createElement('i');
+    const r = (S.quizRes||[])[i];
+    if(r==='ok') b.className='ok'; else if(r==='no') b.className='no';
+    else if(i===quizIx()) b.className='on';
+    host.appendChild(b);
+  });
+}
+
+function renderQuiz(){
+  renderQuizProg();
+  const i = quizIx();
+  const stage = $('#quizStage');
+  stage.innerHTML = '';
+  if(i >= QUIZ.length){
+    const res = S.quizRes || [];
+    const right = res.filter(x=>x==='ok').length;
+    stage.innerHTML =
+      '<div class="qtext">' + right + ' of ' + QUIZ.length + ' first-try correct</div>' +
+      '<p style="font-size:14.5px;color:var(--ink-soft);margin-bottom:14px">Nothing here was graded. If any of these felt shaky, scroll back to that station — the answer is in the lesson.</p>';
+    const again = document.createElement('button');
+    again.className = 'btn ghost sm'; again.textContent = 'Run it again';
+    again.addEventListener('click', ()=>{ S.quizIx=0; S.quizRes=[]; save(); renderQuiz(); });
+    stage.appendChild(again);
+    $('#doneQuiz').hidden = false;
+    award('check'); clearStation('s4');
+    return;
+  }
+
+  const item = QUIZ[i];
+  const q = document.createElement('div');
+  q.className = 'qtext';
+  q.innerHTML = '<span style="color:var(--dark-bitstream);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:5px">Question '+(i+1)+' of '+QUIZ.length+'</span>' + esc(item.q);
+  stage.appendChild(q);
+
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  item.o.forEach((text,ix)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="k">'+String.fromCharCode(65+ix)+'</span><span>'+esc(text)+'</span>';
+    b.addEventListener('click', ()=> answerQuiz(ix, b, opts, item, i));
+    opts.appendChild(b);
+  });
+  stage.appendChild(opts);
+}
+
+function answerQuiz(ix, btn, opts, item, i){
+  const ok = ix === item.a;
+  $$('.opt', opts).forEach(o=>o.disabled = true);
+  btn.classList.add(ok ? 'right' : 'wrong');
+  if(!ok) $$('.opt', opts)[item.a].classList.add('right');
+  S.quizRes = S.quizRes || [];
+  if(S.quizRes[i] === undefined) S.quizRes[i] = ok ? 'ok' : 'no';
+  save();
+  renderQuizProg();
+
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = '<strong>' + (ok ? 'Correct. ' : 'Not quite. ') + '</strong>' + esc(item.why);
+  $('#quizStage').appendChild(fb);
+
+  const next = document.createElement('button');
+  next.className = 'btn sm'; next.style.marginTop = '12px';
+  next.textContent = (i === QUIZ.length-1) ? 'See results' : 'Next question';
+  next.addEventListener('click', ()=>{ S.quizIx = i+1; save(); renderQuiz(); });
+  $('#quizStage').appendChild(next);
+  next.focus({preventScroll:true});
+}
+
+/* ==================================================================
+   DEBRIEF — reflection, copy-out, reset
+   ================================================================== */
+const ref = $('#reflect');
+ref.value = S.reflect || '';
+let refTimer = null;
+ref.addEventListener('input', ()=>{
+  S.reflect = ref.value; save();
+  const tag = $('#savedTag'); tag.classList.add('on');
+  clearTimeout(refTimer);
+  refTimer = setTimeout(()=>tag.classList.remove('on'), 1400);
+  const ok = ref.value.trim().length > 80;
+  $('#doneReflect').hidden = !ok;
+  if(ok){ award('log'); clearStation('s5'); }
+});
+
+$('#copyLog').addEventListener('click', ()=>{
+  const res = S.quizRes || [];
+  const right = res.filter(x=>x==='ok').length;
+  const vals = profValues();
+  const snap = profBaselineSnapshot();
+  const base = snap ? snap.data : null;
+
+  const smartLines = SMART.map(f=>{
+    const v = (smartVals()[f.id] || '').trim();
+    const r = v ? f.test(v) : null;
+    return '  ' + f.label + ': ' + (v || '(not written)') + (r ? (r.ok ? '   [locked]' : '   [' + r.head + ']') : '');
+  }).join('\n');
+
+  const week = S.week || {};
+  const dayOrder = ['mon','tue','wed','thu','fri','sat','sun'];
+  const weekLines = dayOrder.map(d=>{
+    const here = SESSIONS.filter(b=>week[b.id] === d);
+    return '  ' + DAY_NAME[d] + ': ' + (here.length
+      ? here.map(b=>b.t + (b.m ? ' (' + b.m + ' min, ' + INTENSITY[b.i] + ')' : '')).join(' + ')
+      : '—');
+  }).join('\n');
+
+  const profLines = PROFILE.tests.map(t=>{
+    const v = vals[t.id];
+    if(v === undefined) return '  ' + t.name + ': (not logged)';
+    const ix = profIndex(t, v);
+    const b = (base && base[t.id] !== undefined) ? '  (baseline ' + base[t.id] + ' ' + t.unit + ')' : '  (no baseline)';
+    return '  ' + t.name + ': ' + v + ' ' + t.unit + (ix === null ? '  (tracked over time)' : '  [index ' + ix + '/100]') + b;
+  }).join('\n');
+
+  const weak = weakestComponent();
+
+  const txt =
+    'MISSION LOG — Goal Setting and Personal Fitness Plans\n' +
+    '=====================================================\n' +
+    'Stations cleared: ' + STATIONS.filter(x=>S.done[x]).length + ' of ' + STATIONS.length + '\n' +
+    'Badges earned: ' + S.badges.length + ' of ' + BADGES.length + '    XP: ' + S.xp + '\n\n' +
+    'MY SMART GOAL\n' + smartLines + '\n' +
+    '\nMY WEEKLY SCHEDULE (FITT)\n' + weekLines + '\n' +
+    '\nSPRING RE-TEST\n' + profLines + '\n' +
+    '  Lowest bar: ' + (weak ? weak.name : '(re-test not finished)') + '\n' +
+    '  Baseline source: ' + (snap ? (snap.src === 'fall' ? 'Week 23 fall snapshot' : 'saved in this lesson ' + (S.profBaseDate || '')) : 'none on this device') + '\n' +
+    '\nMISSION CHECK\n  First-try correct: ' + right + ' of ' + QUIZ.length + '\n' +
+    '\nMY ANALYSIS\n' + (S.reflect || '(not written yet)') + '\n';
+
+  copyOut(txt);
+});
+
+/* Copy-out fallback. navigator.clipboard rejects in a cross-origin iframe
+   without clipboard-write, and prompt() is blocked in a sandboxed iframe,
+   so the fallback is an inline textarea the student can select and copy. */
+function copyOut(txt){
+  function manual(){
+    var host = document.getElementById('copyManual');
+    if(!host){
+      var btn = document.getElementById('copyLog');
+      host = document.createElement('div');
+      host.id = 'copyManual';
+      host.style.marginTop = '14px';
+      host.innerHTML =
+        '<p id="copyManualMsg" role="status" style="margin:0 0 8px;font-size:14px">' +
+        'This browser will not let the page copy for you. Select all of the text below, ' +
+        'copy it, and paste it into the Canvas assignment.</p>' +
+        '<textarea id="copyManualBox" rows="12" readonly aria-labelledby="copyManualMsg" ' +
+        'style="width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;' +
+        'padding:10px;border-radius:10px;border:1px solid rgba(14,28,66,.25)"></textarea>';
+      btn.parentNode.insertBefore(host, btn.nextSibling);
+    }
+    var box = document.getElementById('copyManualBox');
+    box.value = txt;
+    host.hidden = false;
+    try{ box.focus(); box.select(); }catch(e){}
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        var host = document.getElementById('copyManual');
+        if(host) host.hidden = true;
+        toast('copy','Mission log copied','Paste it into the Canvas assignment');
+      }, manual);
+    } else { manual(); }
+  }catch(e){ manual(); }
+}
+
+/* Two-step reset. confirm() is blocked in a sandboxed iframe, so the guard is
+   the button itself: the first tap arms it, the second clears. It disarms
+   after 6 seconds. */
+(function(){
+  var btn = $('#resetAll');
+  if(!btn) return;
+  var label = btn.textContent, armed = false, timer = null;
+  function disarm(){ armed = false; btn.textContent = label; btn.classList.remove('armed'); }
+  btn.setAttribute('aria-live','polite');
+  btn.addEventListener('click', function(){
+    if(!armed){
+      armed = true;
+      btn.textContent = 'Tap again to clear your progress, SMART goal, weekly plan and re-test numbers';
+      btn.classList.add('armed');
+      clearTimeout(timer);
+      timer = setTimeout(disarm, 6000);
+      return;
+    }
+    clearTimeout(timer);
+    try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+    location.reload();
+  });
+  btn.addEventListener('blur', function(){ if(armed){ clearTimeout(timer); disarm(); } });
+})();
+
+/* ==================================================================
+   BOOT
+   ================================================================== */
+function boot(){
+  renderBadgeTray();
+  STATIONS.forEach(id=>{
+    if(S.done[id]){
+      const sec = $('#'+id); if(sec) sec.classList.add('done');
+      const chip = $('.chip[data-go="'+id+'"]'); if(chip) chip.classList.add('done');
+    }
+  });
+  buildSmart();
+  renderWeek();
+  buildProfInputs();
+  renderProfile();
+  renderQuiz();
+  if((S.reflect||'').trim().length > 80) $('#doneReflect').hidden = false;
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])){
+    $('#debriefTitle').textContent = 'Mission complete, Sport Scientist';
+    $('#debriefMsg').textContent = 'Five stations cleared. Take your SMART goal and your FITT week into the Personal Fitness Plan assignment.';
+  }
+  if(!STORAGE_OK){
+    toast('info','Progress won’t be saved','This browser is blocking storage in an embedded frame.');
+  }
+  startIntro();
+}
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! Week 5</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  ================================================================
+  MISSION: MOVE!  —  INTERACTIVE LESSON
+  M/J Comprehensive Physical Education Grade 6/7 · 1508060
+  Semester 1 · Unit 1.3 · Week 5 · Muscular Strength and Endurance
+  ================================================================
+
+  Built on the Week 1 pilot shell (lesson-s1-w1-interactive.html).
+  CSS, shell structure and engines are copied from the pilot; the
+  only new CSS is section 17 (the FITT Dial simulator variant) and
+  the muscle-group tints in the anatomy layer.
+
+  Lesson prose is re-poured from the Canvas reading
+  build/wiki_content/week-5-muscular-strength-and-endurance.html
+  and is not rewritten.
+
+  ACTIVITIES (four, per the rollout plan):
+    · Hotspot explorer — six major muscle groups on the athlete
+      figure (the pilot's five-systems engine and figure drawing)
+    · Simulator — the FITT Dial (the pilot's simulator engine)
+    · Matching — Words to Know
+    · Knowledge check
+
+  Delivery: hosted on GitHub Pages, embedded in Canvas via <iframe>.
+  Canvas strips <script> from Pages, so the interactivity has to
+  live here, not in the Page body.
+
+  CANVAS EMBED SNIPPET (paste into the Canvas Page HTML editor):
+
+    <p><iframe
+       src="https://optimaondemand.github.io/OAO-PE/grade-6-7/lessons/lesson-s1-w5-interactive.html"
+       width="100%" height="900" frameborder="0" allowfullscreen
+       style="border:0;border-radius:14px;overflow:hidden;"
+       title="Week 5: Muscular Strength and Endurance — interactive lesson"
+       ></iframe></p>
+
+  NOTES FOR REVIEW
+  ----------------
+  · Progress saves per student in their own browser (localStorage).
+    Nothing is graded and nothing leaves the device. If a browser
+    blocks storage inside a cross-origin iframe, the lesson still
+    runs — progress just resets on reload.
+  · Every pick-and-place interaction also works by click and by
+    keyboard; feedback goes to an aria-live region.
+  · Honours prefers-reduced-motion.
+  · The FITT Dial's stress model is a teaching model, not a
+    published training-load formula. It exists to make progressive
+    overload visible: it warns at BOTH ends, undertraining and
+    overtraining, and the station only clears once the student has
+    driven the dial into both warnings and the overload band
+    between them.
+  ================================================================
+-->
+
+<style>
+  :root{
+    /* Optima brand palette — same tokens as the course homepage */
+    --binary-blue:#0E1C42;
+    --bitstream-blue:#55C8E8;
+    --gateway-gold:#C7922C;
+    --portal-purple:#67308F;
+    --pixel-pink:#A53E97;
+    --gamer-green:#76C043;
+    --odyssey-orange:#F78F1E;
+    --dark-bitstream:#0E5568;
+
+    --ink:#1a1d29;
+    --ink-soft:#46506b;
+    --line:#e2e6ee;
+    --paper:#eef1f6;
+    --card:#ffffff;
+
+    /* PE theme — athletic type stack.
+       Barlow Condensed does the jersey/scoreboard work (headings, chips,
+       buttons, every number); Barlow carries the reading text. */
+    --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --display:'Barlow Condensed','Barlow',system-ui,'Arial Narrow',Helvetica,sans-serif;
+    --mono:'Barlow Condensed','Barlow',ui-monospace,SFMono-Regular,Consolas,monospace;
+    --code:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',monospace;
+    --turf:#0f7a3d;
+    --clay:#c05621;
+    --r:12px;
+    --shadow:0 4px 20px rgba(14,28,66,.10);
+    --shadow-lg:0 18px 50px rgba(14,28,66,.22);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--bitstream-blue);outline-offset:3px;border-radius:6px}
+
+  /* ==========================================================
+     1. ANIMATED INTRO — the mission launch sequence
+     ========================================================== */
+  .intro{
+    position:fixed;inset:0;z-index:200;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(85,200,232,.22), transparent 62%),
+      radial-gradient(760px 460px at 12% 108%, rgba(199,146,44,.20), transparent 60%),
+      linear-gradient(145deg,#0a1430 0%,var(--binary-blue) 42%,var(--dark-bitstream) 100%);
+    color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;overflow:hidden;
+  }
+  .intro.is-out{animation:introOut .8s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes introOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+  /* grid floor */
+  .intro-grid{
+    position:absolute;left:-25%;right:-25%;bottom:-30%;height:68%;
+    background-image:
+      linear-gradient(rgba(85,200,232,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,200,232,.16) 1px,transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(420px) rotateX(64deg);
+    mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    animation:gridRun 2.6s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes gridRun{to{background-position:0 46px,0 0}}
+
+  /* expanding pulse rings */
+  .ring{
+    position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border:2px solid rgba(85,200,232,.55);border-radius:50%;
+    animation:ringOut 3.4s cubic-bezier(.2,.7,.3,1) infinite;pointer-events:none;
+  }
+  .ring:nth-of-type(2){animation-delay:1.13s}
+  .ring:nth-of-type(3){animation-delay:2.26s}
+  @keyframes ringOut{
+    0%{transform:scale(.3);opacity:0}
+    18%{opacity:.75}
+    100%{transform:scale(5.4);opacity:0}
+  }
+
+  .intro-inner{position:relative;z-index:3;max-width:760px;width:100%}
+
+  /* EKG trace */
+  .ekg{width:100%;max-width:560px;height:72px;display:block;margin:0 auto 10px;overflow:visible}
+  .ekg path{
+    fill:none;stroke:var(--bitstream-blue);stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(85,200,232,.85));
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:trace 2.1s cubic-bezier(.5,0,.3,1) .15s forwards;
+  }
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .ekg-dot{
+    fill:#fff;opacity:0;
+    filter:drop-shadow(0 0 7px var(--bitstream-blue));
+    animation:dotIn .5s ease 1.9s forwards, dotBeat 1s ease-in-out 2.4s infinite;
+  }
+  @keyframes dotIn{to{opacity:1}}
+  @keyframes dotBeat{0%,100%{r:4}45%{r:7}}
+
+  .intro-eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--bitstream-blue);font-weight:700;margin-bottom:14px;
+    opacity:0;animation:riseIn .7s ease 1.5s forwards;
+  }
+  .intro-title{
+    font-size:clamp(38px,8.5vw,76px);line-height:.96;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:4px;
+  }
+  .intro-title .w{display:inline-block;opacity:0;transform:translateY(32px) rotate(-5deg);
+    animation:wordIn .85s cubic-bezier(.2,.9,.25,1) forwards}
+  .intro-title .w:nth-child(1){animation-delay:1.75s}
+  .intro-title .w:nth-child(2){animation-delay:1.92s;color:var(--gateway-gold)}
+  @keyframes wordIn{to{opacity:1;transform:none}}
+  .bang{
+    display:inline-block;color:var(--odyssey-orange);opacity:0;
+    animation:bangIn .6s cubic-bezier(.2,1.6,.4,1) 2.2s forwards;
+  }
+  @keyframes bangIn{from{opacity:0;transform:scale(2.4) rotate(14deg)}to{opacity:1;transform:none}}
+
+  .intro-sub{
+    font-size:clamp(14px,2.4vw,18px);color:rgba(255,255,255,.82);margin:16px auto 4px;max-width:520px;
+    opacity:0;animation:riseIn .8s ease 2.35s forwards;
+  }
+  .intro-unit{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    background:rgba(85,200,232,.14);border:1px solid rgba(85,200,232,.42);
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bitstream-blue);
+    opacity:0;animation:riseIn .7s ease 2.5s forwards;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* counting stats */
+  .intro-stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 28px;max-width:640px;
+  }
+  .istat{
+    flex:1 1 128px;min-width:118px;padding:13px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(18px);animation:riseIn .7s ease forwards;
+  }
+  .istat:nth-child(1){animation-delay:2.7s}
+  .istat:nth-child(2){animation-delay:2.82s}
+  .istat:nth-child(3){animation-delay:2.94s}
+  .istat:nth-child(4){animation-delay:3.06s}
+  .istat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bitstream-blue);line-height:1.1}
+  .istat span{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:5px}
+
+  .begin{
+    display:inline-flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+    padding:16px 38px;border-radius:999px;box-shadow:0 10px 34px rgba(247,143,30,.42);
+    opacity:0;animation:riseIn .7s ease 3.2s forwards, breathe 2.6s ease-in-out 4s infinite;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .begin:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(247,143,30,.55)}
+  .begin:active{transform:translateY(0) scale(.99)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(247,143,30,.42)}50%{box-shadow:0 10px 44px rgba(247,143,30,.72)}}
+  .begin .chev{font-size:19px;animation:nudge 1.5s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .skip{
+    position:absolute;top:18px;right:20px;z-index:5;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);padding:9px 15px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);transition:.18s;
+  }
+  .skip:hover{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+
+  .resume-note{
+    margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.6);
+    opacity:0;animation:riseIn .6s ease 3.4s forwards;
+  }
+
+  /* ==========================================================
+     2. APP SHELL — HUD + station rail + scrolling body
+     ========================================================== */
+  .app{height:100%;display:flex;flex-direction:column;opacity:0}
+  .app.is-live{animation:appIn .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes appIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .hud{
+    background:var(--binary-blue);color:#fff;flex:0 0 auto;
+    padding:9px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(14,28,66,.3);z-index:30;
+  }
+  .hud-mark{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .hud-logo{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bitstream-blue),var(--dark-bitstream));
+    display:grid;place-items:center;font-size:17px;
+  }
+  .hud-name{line-height:1.15}
+  .hud-name b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .hud-name span{display:block;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px}
+
+  .hud-prog{flex:1 1 180px;min-width:150px}
+  .hud-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:5px}
+  .hud-prog-top b{font-family:var(--mono);font-size:12px;color:var(--bitstream-blue);letter-spacing:0}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--gamer-green));
+    transition:width .7s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .hud-xp{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:rgba(199,146,44,.18);border:1px solid rgba(199,146,44,.5);
+    padding:5px 13px;border-radius:999px;
+  }
+  .hud-xp b{font-family:var(--mono);font-size:14px;color:var(--gateway-gold)}
+  .hud-xp span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .hud-xp.pop{animation:xpPop .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes xpPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .hud-badges{display:flex;gap:5px;flex:0 0 auto}
+  .bslot{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);
+    filter:grayscale(1);opacity:.4;transition:.4s;
+  }
+  .bslot.got{
+    filter:none;opacity:1;border:1px solid var(--gateway-gold);
+    background:rgba(199,146,44,.22);animation:badgeIn .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes badgeIn{0%{transform:scale(0) rotate(-140deg)}100%{transform:none}}
+
+  /* station rail */
+  .rail{
+    flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:7px;padding:9px 18px;overflow-x:auto;scrollbar-width:thin;z-index:20;
+  }
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:#ccd3e0;border-radius:9px}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:6px 13px 6px 7px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    transition:.22s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--bitstream-blue);color:var(--binary-blue);transform:translateY(-1px)}
+  .chip i{
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;
+    background:#dfe4ec;color:#71809b;transition:.22s;flex-shrink:0;
+  }
+  .chip.active{background:var(--binary-blue);border-color:var(--binary-blue);color:#fff}
+  .chip.active i{background:var(--bitstream-blue);color:var(--binary-blue)}
+  .chip.done i{background:var(--gamer-green);color:#fff}
+  .chip.done i::after{content:'✓'}
+  .chip.done i em{display:none}
+
+  /* scrolling lesson body */
+  .body{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;position:relative}
+  .wrap{max-width:860px;margin:0 auto;padding:30px 22px 110px}
+
+  /* ==========================================================
+     3. LESSON TYPOGRAPHY + CONTENT BLOCKS (unchanged prose)
+     ========================================================== */
+  .lead-card{
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:16px;padding:30px 30px 26px;margin-bottom:26px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .lead-card::after{
+    content:'';position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(85,200,232,.35),transparent 70%);
+  }
+  .lead-card h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;position:relative}
+  .lead-card p{font-size:16px;color:rgba(255,255,255,.86);position:relative;max-width:640px}
+
+  .station{margin:38px 0;scroll-margin-top:12px}
+  .st-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .st-num{
+    width:46px;height:46px;min-width:46px;border-radius:11px;display:grid;place-items:center;
+    background:var(--bitstream-blue);color:var(--binary-blue);font-weight:800;font-size:21px;
+    box-shadow:0 5px 16px rgba(85,200,232,.42);transition:.4s;
+  }
+  .station.done .st-num{background:var(--gamer-green);color:#fff;box-shadow:0 5px 16px rgba(118,192,67,.45)}
+  .st-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dark-bitstream);font-weight:700}
+  .st-title{font-size:clamp(20px,3.3vw,25px);font-weight:700;color:var(--binary-blue);line-height:1.18}
+
+  .station p{margin:13px 0;color:#2c3148;font-size:15.5px}
+  .term{background:rgba(199,146,44,.18);padding:1px 6px;border-radius:4px;font-weight:600;cursor:help;border-bottom:1px dotted rgba(199,146,44,.8)}
+
+  .callout{border-left:5px solid;border-radius:9px;padding:15px 19px;margin:18px 0}
+  .callout .ctitle{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .callout p{margin:0;font-size:15px}
+  .c-science{border-color:var(--portal-purple);background:#f5edfb}
+  .c-science .ctitle{color:#4f2370}
+  .c-know{border-color:var(--odyssey-orange);background:#fff5ea}
+  .c-know .ctitle{color:#b15c00}
+  .c-real{border-color:var(--gamer-green);background:#f1faea}
+  .c-real .ctitle{color:#4d8a1f}
+  .c-lab{border-color:var(--dark-bitstream);background:#e8f4f8}
+  .c-lab .ctitle{color:var(--dark-bitstream)}
+  .c-reflect{border-color:var(--pixel-pink);background:#fdf0fa}
+  .c-reflect .ctitle{color:var(--pixel-pink)}
+  .c-next{border-color:var(--gateway-gold);background:#fff8e8}
+  .c-next .ctitle{color:#8a6418}
+
+  /* video */
+  .vid{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:20px 0;background:#000}
+  .vid video{width:100%;display:block}
+  .vid-ph{
+    aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));color:#fff;
+  }
+  .vid-ph b{display:block;font-size:17px;margin-bottom:6px}
+  .vid-ph span{font-size:13px;color:rgba(255,255,255,.65);max-width:380px;display:block}
+
+  /* ==========================================================
+     4. ACTIVITY FRAME — shared chrome for every activity type
+     ========================================================== */
+  .act{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:22px 0;box-shadow:var(--shadow);overflow:hidden;position:relative;
+  }
+  .act::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--portal-purple),var(--gateway-gold));
+  }
+  .act-head{padding:17px 21px 0;display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+  .act-kind{
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+    background:var(--binary-blue);color:var(--bitstream-blue);
+    padding:5px 10px;border-radius:6px;flex:0 0 auto;margin-top:2px;
+  }
+  .act-head h3{font-size:18px;color:var(--binary-blue);line-height:1.25;flex:1 1 220px}
+  .act-head p{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:2px 0 0}
+  .act-body{padding:17px 21px 21px}
+  .act-done{
+    display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 15px;border-radius:10px;
+    background:#f1faea;border:1px solid rgba(118,192,67,.42);color:#3d6f18;font-weight:700;font-size:14px;
+  }
+  .act-done[hidden]{display:none}
+  .act-done .tick{
+    width:22px;height:22px;border-radius:50%;background:var(--gamer-green);color:#fff;
+    display:grid;place-items:center;font-size:12px;animation:badgeIn .5s cubic-bezier(.2,1.6,.4,1);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:9px;
+    background:var(--binary-blue);color:#fff;font-weight:700;font-size:13.5px;transition:.18s;
+  }
+  .btn:hover{background:var(--dark-bitstream);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--binary-blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--bitstream-blue);background:#f2fbfe;transform:translateY(-1px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange))}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* ==========================================================
+     5. TYPE A — DRAG / CLICK BUILDER
+     ========================================================== */
+  .meter{margin-bottom:16px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .meter-top b{font-family:var(--mono);font-size:26px;color:var(--binary-blue);transition:color .3s}
+  .meter-top b.hit{color:var(--gamer-green)}
+  .meter-top span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .meter-bar{height:16px;border-radius:999px;background:#eceff4;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .meter-bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--odyssey-orange),var(--gateway-gold));
+    transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s;
+  }
+  .meter-bar i.hit{background:linear-gradient(90deg,var(--gamer-green),#4e9e1f)}
+  .meter-note{font-size:13px;color:var(--ink-soft);margin-top:7px;min-height:20px}
+
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;min-height:46px}
+  .tile{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--binary-blue);
+    cursor:grab;transition:.16s;user-select:none;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.13);border-color:var(--bitstream-blue)}
+  .tile.picked{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.18);transform:translateY(-2px)}
+  .tile .min{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .tile .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tile[data-i="vig"] .dot{background:var(--pixel-pink)}
+  .tile[data-i="mod"] .dot{background:var(--odyssey-orange)}
+  .tile[data-i="light"] .dot{background:var(--bitstream-blue)}
+  .tile[data-i="sed"] .dot{background:#aeb6c6}
+  .tile.placed{cursor:pointer}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+  .slot{
+    border:2px dashed #d3dae6;border-radius:12px;padding:11px;min-height:112px;
+    background:#fafbfd;transition:.2s;
+  }
+  .slot.over,.slot.armed{border-color:var(--portal-purple);background:#f7f1fc;transform:scale(1.015)}
+  .slot h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .slot .drops{display:flex;flex-direction:column;gap:6px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;font-size:12px;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* ==========================================================
+     6. TYPE B — HOTSPOT EXPLORER
+     ========================================================== */
+  .explore{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  @media(max-width:620px){.explore{grid-template-columns:1fr}}
+  .figure{
+    position:relative;aspect-ratio:220/380;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.16),transparent 66%),#f3f6fa;
+    border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  }
+  .figure svg{position:absolute;inset:0;width:100%;height:100%}
+  .hot{
+    position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--bitstream-blue);display:grid;place-items:center;
+    font-size:15px;box-shadow:0 4px 12px rgba(14,28,66,.2);transition:.2s;z-index:2;
+  }
+  .hot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:2px solid var(--bitstream-blue);opacity:.55;animation:hotPing 2.2s ease-out infinite;
+  }
+  .hot.seen::after{display:none}
+  .hot.seen{border-color:var(--gamer-green)}
+  .hot.on{transform:scale(1.22);border-color:var(--portal-purple);box-shadow:0 0 0 5px rgba(103,48,143,.2),0 6px 16px rgba(14,28,66,.26);z-index:3}
+  @keyframes hotPing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  .detail{
+    background:#fafbfd;border:1px solid var(--line);border-radius:14px;padding:19px;min-height:214px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .detail .ph{text-align:center;color:var(--ink-soft);font-size:14px}
+  .detail .ph b{display:block;font-size:30px;margin-bottom:8px}
+  .detail .pane{animation:paneIn .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .detail .pane h4{font-size:20px;color:var(--binary-blue);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .detail .pane .role{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--portal-purple);font-weight:700;margin-bottom:9px}
+  .detail .pane p{font-size:14.5px;color:#2c3148;margin:0 0 11px}
+  .detail .pane .fact{
+    font-size:13px;color:var(--dark-bitstream);background:#e8f4f8;border-radius:8px;padding:9px 12px;
+    border-left:3px solid var(--dark-bitstream);
+  }
+  .tally{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--ink-soft)}
+  .tally .pips{display:flex;gap:4px}
+  .tally .pips i{width:10px;height:10px;border-radius:50%;background:#dde3ec;transition:.3s}
+  .tally .pips i.on{background:var(--gamer-green);transform:scale(1.18)}
+
+  /* ==========================================================
+     7. TYPE C — LIVE SIMULATOR
+     ========================================================== */
+  .sim{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:center}
+  @media(max-width:620px){.sim{grid-template-columns:1fr}}
+  .heart-stage{display:grid;place-items:center;gap:9px}
+  .heart{font-size:72px;line-height:1;transform-origin:center;will-change:transform}
+  .heart.beat{animation:beat var(--bd,1s) ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+  .bpm{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--binary-blue);line-height:1}
+  .bpm small{font-size:12px;color:var(--ink-soft);letter-spacing:.12em;display:block;margin-top:3px;font-family:var(--font)}
+
+  .zones{display:flex;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin:4px 0 7px}
+  .zone{flex:1;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.04em;opacity:.34;transition:.3s;text-align:center;line-height:1.1;padding:0 3px}
+  .zone.on{opacity:1;transform:scaleY(1.1)}
+  .z1{background:#8fd4ea}.z2{background:var(--bitstream-blue)}.z3{background:var(--gamer-green)}
+  .z4{background:var(--odyssey-orange)}.z5{background:var(--pixel-pink)}
+  .zone-label{font-size:13px;color:var(--ink-soft);min-height:22px;margin-bottom:11px}
+  .zone-label b{color:var(--binary-blue)}
+
+  input[type=range]{width:100%;accent-color:var(--portal-purple);height:28px}
+  .sim-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+  .mini input{
+    width:62px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-size:14px;text-align:center;
+  }
+  .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:13px}
+  .ro{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ro b{display:block;font-family:var(--mono);font-size:18px;color:var(--binary-blue)}
+  .ro span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .scen{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+
+  /* ==========================================================
+     8. TYPE D — REVEAL / FLIP CARDS
+     ========================================================== */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .flip{perspective:900px;aspect-ratio:1/1.08;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:13px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border:1px solid var(--line);
+  }
+  .face.front{background:linear-gradient(145deg,#fff,#f4f7fb)}
+  .face.front .ic{font-size:30px;margin-bottom:9px}
+  .face.front b{font-size:14px;color:var(--binary-blue);line-height:1.25}
+  .face.front em{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--portal-purple);font-style:normal;font-weight:700;margin-top:9px}
+  .face.back{
+    transform:rotateY(180deg);background:linear-gradient(145deg,var(--portal-purple),#4a1f6b);
+    color:#fff;border-color:transparent;justify-content:center;
+  }
+  .face.back p{font-size:12.8px;line-height:1.45;color:rgba(255,255,255,.93);margin:0}
+  .face.back b{display:block;font-size:13px;color:var(--bitstream-blue);margin-bottom:6px}
+
+  /* ==========================================================
+     9. TYPE E — SORTER
+     ========================================================== */
+  .sorter-q{
+    background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:13px;
+  }
+  .sorter-q .count{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .sorter-q p{font-size:15.5px;color:#2c3148;margin:7px 0 0}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px}
+  .bucket{
+    border:2px solid var(--line);border-radius:11px;padding:13px 10px;text-align:center;transition:.18s;background:#fff;
+  }
+  .bucket:hover{border-color:var(--bitstream-blue);transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.11)}
+  .bucket .ic{font-size:22px;display:block;margin-bottom:5px}
+  .bucket b{font-size:13.5px;color:var(--binary-blue);display:block}
+  .bucket.right{border-color:var(--gamer-green);background:#f1faea;animation:badgeIn .45s}
+  .bucket.wrong{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(7px)}74%{transform:translateX(-4px)}}
+  .fb{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:14px;animation:paneIn .35s}
+  .fb.ok{background:#f1faea;border-left:4px solid var(--gamer-green);color:#3d6f18}
+  .fb.no{background:#fdeeee;border-left:4px solid #e05252;color:#9b2c2c}
+
+  /* ==========================================================
+     10. TYPE F — DATA LOGGER
+     ========================================================== */
+  .pulse-pad{
+    width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,var(--dark-bitstream),var(--binary-blue));
+    color:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:0 12px 36px rgba(14,28,66,.3);transition:transform .08s;user-select:none;
+  }
+  .pulse-pad:active{transform:scale(.965)}
+  .pulse-pad.live{animation:padGlow 1.1s ease-in-out infinite}
+  @keyframes padGlow{0%,100%{box-shadow:0 12px 36px rgba(14,28,66,.3)}50%{box-shadow:0 12px 46px rgba(85,200,232,.55)}}
+  .pulse-pad .big{font-family:var(--mono);font-size:50px;font-weight:700;line-height:1}
+  .pulse-pad .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:7px}
+  .pulse-pad .hint{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:9px;max-width:180px}
+  .tap-flash{animation:tapF .22s ease}
+  @keyframes tapF{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .log-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+  .log-table th{
+    text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);padding:7px 9px;border-bottom:2px solid var(--line);
+  }
+  .log-table td{padding:9px;border-bottom:1px solid var(--line)}
+  .log-table td.num{font-family:var(--mono);font-weight:700;color:var(--binary-blue)}
+  .log-table tr.empty td{color:#aeb6c6;font-style:italic}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
+
+  .scale{margin-top:16px}
+  .scale-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;border:1px solid var(--line);position:relative}
+  .scale-bar div{flex:1;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.05em}
+  .sc1{background:var(--gamer-green);flex:0 0 26%!important}
+  .sc2{background:var(--bitstream-blue);flex:0 0 38%!important}
+  .sc3{background:var(--odyssey-orange);flex:0 0 22%!important}
+  .sc4{background:var(--pixel-pink);flex:0 0 14%!important}
+  .needle{
+    position:absolute;top:-7px;width:3px;height:42px;background:var(--binary-blue);border-radius:2px;
+    transition:left .7s cubic-bezier(.3,.9,.3,1);transform:translateX(-50%);
+  }
+  .needle::after{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--binary-blue);
+  }
+  .scale-key{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:14px;font-family:var(--mono)}
+
+  /* ==========================================================
+     11. TYPE G — MATCHING GAME  (Words to Know)
+     ========================================================== */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.match{grid-template-columns:1fr}}
+  .mcol h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .mcol .stack{display:flex;flex-direction:column;gap:7px}
+  .mitem{
+    padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;text-align:left;transition:.16s;line-height:1.35;
+  }
+  .mitem:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mitem.term-i{font-weight:700;color:var(--binary-blue)}
+  .mitem.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mitem.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;cursor:default;opacity:.9}
+  .mitem.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .match-top .score{font-family:var(--mono);font-size:15px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     12. TYPE H — KNOWLEDGE CHECK  (Mission Check)
+     ========================================================== */
+  .quiz-prog{display:flex;gap:5px;margin-bottom:14px}
+  .quiz-prog i{flex:1;height:5px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .quiz-prog i.on{background:var(--bitstream-blue)}
+  .quiz-prog i.ok{background:var(--gamer-green)}
+  .quiz-prog i.no{background:var(--odyssey-orange)}
+  .qtext{font-size:17px;font-weight:700;color:var(--binary-blue);margin-bottom:14px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    padding:12px 15px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    text-align:left;font-size:14.5px;transition:.16s;display:flex;gap:11px;align-items:flex-start;
+  }
+  .opt:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .opt .k{
+    width:23px;height:23px;border-radius:6px;background:var(--paper);color:var(--ink-soft);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0;margin-top:1px;
+  }
+  .opt.right{border-color:var(--gamer-green);background:#f1faea}
+  .opt.right .k{background:var(--gamer-green);color:#fff}
+  .opt.wrong{border-color:#e05252;background:#fdeeee}
+  .opt.wrong .k{background:#e05252;color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* ==========================================================
+     13. DEBRIEF
+     ========================================================== */
+  textarea{
+    width:100%;min-height:118px;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14.5px;resize:vertical;line-height:1.55;
+  }
+  textarea:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .saved-tag{font-size:12px;color:var(--gamer-green);font-weight:700;opacity:0;transition:.3s}
+  .saved-tag.on{opacity:1}
+
+  .debrief{
+    background:linear-gradient(145deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:18px;padding:28px;margin-top:26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .debrief::after{
+    content:'';position:absolute;width:300px;height:300px;right:-110px;bottom:-140px;border-radius:50%;
+    background:radial-gradient(circle,rgba(199,146,44,.34),transparent 70%);
+  }
+  .debrief h3{font-size:24px;margin-bottom:6px;position:relative}
+  .debrief > p{color:rgba(255,255,255,.78);font-size:15px;position:relative;max-width:560px}
+  .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:20px 0;position:relative}
+  .dstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:13px}
+  .dstat b{display:block;font-family:var(--mono);font-size:23px;color:var(--bitstream-blue)}
+  .dstat span{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+  .debrief .acts{display:flex;flex-wrap:wrap;gap:9px;position:relative}
+  .debrief .btn.ghost{color:#fff;border-color:rgba(255,255,255,.34)}
+  .debrief .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+  /* ==========================================================
+     14. TOASTS + CONFETTI
+     ========================================================== */
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .toast{
+    background:var(--binary-blue);color:#fff;border-radius:13px;padding:13px 19px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:13px;max-width:330px;
+    border-left:4px solid var(--gateway-gold);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .toast.out{animation:toastOut .45s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+  .toast .ic{font-size:24px;flex-shrink:0}
+  .toast b{display:block;font-size:14px}
+  .toast span{display:block;font-size:11.5px;color:rgba(255,255,255,.66);margin-top:1px}
+
+  .conf{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+  .conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+  /* ==========================================================
+     15. PE THEME LAYER
+     Everything above is structure. This block is the look:
+     athletic type, the line-icon set, and a court/track surface
+     under the lesson instead of flat paper.
+     ========================================================== */
+
+  /* ---- 15a. icon set ---------------------------------------- */
+  .sprite{display:none}
+  .ic{
+    width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.14em;
+    fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---- 15b. type -------------------------------------------- */
+  .lead-card h1,.st-title,.act-head h3,.qtext,.debrief h3,.detail .pane h4,
+  .intro-title,.slot h5,.mcol h5,.log-table th,.bucket b,.face.front b,
+  .hud-name b,.dstat span,.ro span,.zone,.act-kind,.st-eyebrow,.chip,.btn,
+  .begin,.skip,.intro-eyebrow,.intro-unit,.istat span,.callout .ctitle,
+  .meter-top span,.hud-prog-top,.hud-xp span,.tally,.sorter-q .count,
+  .pulse-pad .lbl,.legend,.scale-bar div{
+    font-family:var(--display);
+  }
+  .st-title{font-size:clamp(23px,3.6vw,29px);letter-spacing:-.005em}
+  .lead-card h1{font-size:clamp(30px,5vw,42px);letter-spacing:.004em;text-transform:uppercase}
+  .act-head h3{font-size:21px;letter-spacing:.01em}
+  .qtext{font-size:20px}
+  .debrief h3{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+  .detail .pane h4{font-size:22px}
+  .st-eyebrow{font-size:11.5px;letter-spacing:.22em}
+
+  /* every number on the page is a scoreboard number */
+  .hud-prog-top b,.hud-xp b,.meter-top b,.bpm,.ro b,.pulse-pad .big,.istat b,
+  .log-table td.num,.scale-key,.match-top .score,.dstat b,.tile .min,
+  .mini input,.st-num,.chip i,.opt .k,.sorter-q .count{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+  }
+  .hud-prog-top b{font-size:14px}
+  .hud-xp b{font-size:17px}
+  .meter-top b{font-size:30px}
+  .bpm{font-size:42px}
+  .ro b{font-size:21px}
+  .pulse-pad .big{font-size:58px}
+  .dstat b{font-size:27px}
+  .match-top .score{font-size:17px}
+
+  .btn,.act-kind,.chip{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  .btn{font-size:14.5px;border-radius:7px;padding:10px 18px}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .act-kind{
+    font-size:11px;letter-spacing:.2em;border-radius:4px;padding:6px 10px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));color:#fff;
+  }
+
+  /* ---- 15c. the surface: track + court lines ----------------- */
+  body{background:#e9edf4}
+  .body{
+    background:
+      repeating-linear-gradient(118deg,rgba(14,28,66,.021) 0 2px,transparent 2px 11px),
+      radial-gradient(1000px 520px at 50% -4%,rgba(85,200,232,.13),transparent 64%),
+      radial-gradient(780px 460px at 104% 102%,rgba(199,146,44,.10),transparent 62%),
+      #eef1f6;
+  }
+  .court{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .court svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+
+  /* ---- 15d. HUD as a scoreboard ----------------------------- */
+  .hud{
+    background:
+      repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 11px,transparent 11px 26px),
+      linear-gradient(180deg,#16295c 0%,var(--binary-blue) 100%);
+    border-bottom:3px solid var(--gateway-gold);padding:10px 18px;
+  }
+  .hud-logo{
+    background:linear-gradient(140deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;border-radius:8px;
+  }
+  .hud-logo .ic{width:21px;height:21px;stroke-width:1.9}
+  .hud-name b{font-size:16px;text-transform:uppercase;letter-spacing:.035em;font-weight:800}
+  .hud-name span{font-size:9.5px;letter-spacing:.2em}
+  .hud-prog-top{letter-spacing:.2em;font-size:10px}
+  .bar{height:8px;background:rgba(0,0,0,.26);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .hud-xp{border-radius:6px;padding:5px 12px}
+  .hud-xp span{letter-spacing:.2em}
+  .bslot{border-radius:6px}
+  .bslot .ic{width:15px;height:15px;color:rgba(255,255,255,.8)}
+  .bslot.got .ic{color:var(--gateway-gold)}
+
+  /* ---- 15e. rail as lane markers ---------------------------- */
+  .rail{
+    background:linear-gradient(180deg,#fff,#f4f7fb);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(199,146,44,.35);
+  }
+  .chip{
+    border-radius:6px;font-size:13.5px;padding:7px 14px 7px 7px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .chip i{border-radius:5px;font-size:12px;font-weight:800}
+  .chip.active{box-shadow:0 4px 12px rgba(14,28,66,.26)}
+
+  /* ---- 15f. jersey numbers + court lines on the cards ------- */
+  .st-num{
+    border-radius:10px 10px 15px 15px;font-size:26px;font-weight:800;
+    background:linear-gradient(165deg,#1d3570,var(--binary-blue));color:#fff;
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 6px 18px rgba(14,28,66,.3);
+  }
+  .station.done .st-num{
+    background:linear-gradient(165deg,#86cf52,var(--gamer-green));color:#fff;
+    box-shadow:0 6px 18px rgba(118,192,67,.45);
+  }
+  .act::before{height:5px;background:linear-gradient(90deg,var(--gateway-gold),var(--bitstream-blue) 60%,var(--portal-purple))}
+  .act::after{
+    content:'';position:absolute;right:-42px;top:-42px;width:150px;height:150px;border-radius:50%;
+    border:15px solid rgba(85,200,232,.08);pointer-events:none;
+  }
+  .act-head,.act-body{position:relative;z-index:1}
+  .lead-card{background:linear-gradient(135deg,#0a1734,var(--binary-blue) 46%,var(--dark-bitstream))}
+  .lead-card::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 15px,transparent 15px 36px);
+  }
+  .callout{border-radius:4px 10px 10px 4px}
+  .callout .ctitle{font-size:13px;letter-spacing:.18em}
+  .callout .ctitle .ic{width:17px;height:17px}
+
+  /* ---- 15g. icons inside the activities --------------------- */
+  .hot .ic{width:17px;height:17px;color:var(--binary-blue);stroke-width:1.9}
+  .hot.on .ic{color:var(--portal-purple)}
+  .hot.seen .ic{color:#3d7a18}
+  .detail .ph .ic{width:34px;height:34px;color:#9aa6bd;display:block;margin:0 auto 9px}
+  .detail .pane h4 .ic{width:23px;height:23px;color:var(--dark-bitstream)}
+  .face.front .ic{width:31px;height:31px;margin-bottom:9px;color:var(--portal-purple)}
+  .bucket .ic{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--dark-bitstream)}
+  .bucket.right .ic{color:#3d6f18}
+  .bucket.wrong .ic{color:#c23b3b}
+  .toast .tico{display:flex;flex-shrink:0}
+  .toast .tico .ic{width:24px;height:24px;color:var(--gateway-gold)}
+  .face.front .ic{display:block;margin:0 auto 9px}
+  .heart{font-size:0;color:#e0394f;display:grid;place-items:center}
+  .heart .ic{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(224,57,79,.3))}
+  @media(max-width:620px){.heart .ic{width:74px;height:74px}}
+
+  /* ---- 15h. anatomy layer under the hotspots ----------------
+     Same engine as the pilot. The tints below name this lesson's
+     six muscle groups instead of the pilot's five systems. */
+  .figure{
+    background:
+      radial-gradient(circle at 50% 34%,rgba(85,200,232,.16),transparent 68%),
+      #f1f5fa;
+  }
+  .anat g{opacity:.45;transition:opacity .35s}
+  .anat g.seen{opacity:.72}
+  .anat g.lit,.anat g.seen.lit{opacity:1}
+  .anat .organ{fill:#fdfeff;stroke:#67748f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .anat g.lit .organ{stroke-width:2.7}
+  /* markers are translucent so the muscle underneath stays readable */
+  .hot{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;background:rgba(255,255,255,.9)}
+  .hot.on{background:#fff}
+  .anat g.lit[data-an="quads"]  .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="hams"]   .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="glutes"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="core"]   .organ{fill:#fff2cd;stroke:#b9861f}
+  .anat g.lit[data-an="arms"]   .organ{fill:#d8eef9;stroke:#2f8fb5}
+  .anat g.lit[data-an="lats"]   .organ{fill:#e4f6d9;stroke:#4d8a1f}
+
+  /* ---- 15i. assorted trims ---------------------------------- */
+  .zone{font-size:11px;letter-spacing:.07em}
+  .slot{border-radius:9px}
+  .slot h5{font-size:11.5px;letter-spacing:.17em}
+  .tile{border-radius:7px}
+  .pulse-pad .lbl{letter-spacing:.24em;font-size:12px}
+  .mitem,.opt,.bucket{border-radius:8px}
+  .log-table th{font-size:11.5px;letter-spacing:.17em}
+  .debrief{border-radius:16px}
+  .debrief::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 15px,transparent 15px 36px);
+  }
+  .debrief > *{position:relative}
+  .copy-out{font-family:var(--code)}
+
+  /* ==========================================================
+     16. REDUCED MOTION
+     ========================================================== */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important;
+    }
+    .intro-grid,.ring{display:none}
+    .intro-eyebrow,.intro-sub,.intro-unit,.istat,.begin,.resume-note,
+    .intro-title .w,.bang,.ekg-dot{opacity:1;transform:none}
+    .ekg path{stroke-dashoffset:0}
+    .app{opacity:1}
+  }
+
+  /* ==========================================================
+     17. NEW IN THIS LESSON — the FITT DIAL
+     A variant of the Type C simulator (section 7). It reuses
+     .sim-row, .readouts/.ro, .scale/.scale-bar/.needle and the
+     range input styling; these rules add the four-slider rack,
+     the stress number, and the five-band stress scale.
+     ========================================================== */
+  .fitt{display:grid;grid-template-columns:1fr 210px;gap:20px;align-items:start}
+  @media(max-width:620px){.fitt{grid-template-columns:1fr}}
+
+  .dial{display:flex;flex-direction:column;gap:12px}
+  .dial-row{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center}
+  @media(max-width:460px){.dial-row{grid-template-columns:1fr}}
+  .dial-row .dlab{
+    font-family:var(--display);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:700;line-height:1.2;
+  }
+  .dial-row .dlab em{
+    display:block;font-style:normal;font-family:var(--mono);font-variant-numeric:tabular-nums;
+    font-size:16px;color:var(--binary-blue);letter-spacing:0;
+  }
+  .dial-row .dlab b{color:var(--gateway-gold);font-size:15px}
+
+  .stress-stage{
+    background:linear-gradient(165deg,#16295c,var(--binary-blue));color:#fff;
+    border-radius:13px;padding:17px 15px;text-align:center;
+  }
+  .stress-stage .snum{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+    font-size:52px;font-weight:700;line-height:1;color:var(--bitstream-blue);transition:color .35s;
+  }
+  .stress-stage.under .snum{color:#8fd4ea}
+  .stress-stage.good  .snum{color:var(--gamer-green)}
+  .stress-stage.over  .snum{color:var(--odyssey-orange)}
+  .stress-stage.danger .snum{color:#ff7d7d}
+  .stress-stage .slbl{
+    font-family:var(--display);font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:rgba(255,255,255,.6);margin-top:6px;
+  }
+  .stress-stage .sband{
+    margin-top:11px;font-family:var(--display);font-size:14px;font-weight:700;
+    letter-spacing:.05em;text-transform:uppercase;line-height:1.2;
+  }
+  .stress-stage.under .sband{color:#8fd4ea}
+  .stress-stage.good  .sband{color:var(--gamer-green)}
+  .stress-stage.over  .sband{color:var(--odyssey-orange)}
+  .stress-stage.danger .sband{color:#ff7d7d}
+
+  .stress-note{
+    font-size:13.5px;color:var(--ink-soft);margin-top:11px;min-height:40px;
+    border-left:3px solid var(--line);padding-left:11px;transition:border-color .35s;
+  }
+  .stress-note.under{border-color:#8fd4ea}
+  .stress-note.good{border-color:var(--gamer-green)}
+  .stress-note.over{border-color:var(--odyssey-orange)}
+  .stress-note.danger{border-color:#e05252}
+
+  /* five bands for the stress scale, reusing .scale-bar */
+  .fs1{background:#8fd4ea;flex:0 0 12.5%!important}
+  .fs2{background:var(--bitstream-blue);flex:0 0 12.5%!important}
+  .fs3{background:var(--gamer-green);flex:0 0 28.1%!important}
+  .fs4{background:var(--odyssey-orange);flex:0 0 21.9%!important}
+  .fs5{background:var(--pixel-pink);flex:0 0 25%!important}
+  .scale-bar div{padding:0 2px;text-align:center;line-height:1.05}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     ICON SET — line icons, PE themed, one sprite, no dependencies.
+     Referenced as <svg class="ic"><use href="#i-name"/></svg>
+     Copied verbatim from the Week 1 pilot.
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <symbol id="i-whistle" viewBox="0 0 24 24">
+    <circle cx="10" cy="13.2" r="6.8"/>
+    <circle cx="10" cy="13.2" r="2.2"/>
+    <path d="M15.6 8.5 20.2 6.2a1.4 1.4 0 0 1 2 1.3v1.2a1.4 1.4 0 0 1-1.4 1.4h-3.5"/>
+  </symbol>
+
+  <symbol id="i-stopwatch" viewBox="0 0 24 24">
+    <circle cx="12" cy="14" r="7"/>
+    <path d="M12 10.8V14l2.2 1.7"/>
+    <path d="M9.6 3.2h4.8M12 3.2V7M18.4 7.6 19.9 6.2"/>
+  </symbol>
+
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <rect x="4.8" y="4.6" width="14.4" height="16" rx="2.2"/>
+    <path d="M9.2 4.6V3.5A1.4 1.4 0 0 1 10.6 2.1h2.8a1.4 1.4 0 0 1 1.4 1.4v1.1Z"/>
+    <path d="M8.4 10.8h7.2M8.4 14.2h4.8"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 19.4h16"/>
+    <path d="M4.4 15.6 9 10.6l3.3 2.9L19.4 6"/>
+    <path d="M15.6 6h3.8v3.8"/>
+  </symbol>
+
+  <symbol id="i-brain" viewBox="0 0 24 24">
+    <path d="M12 5.4a2.9 2.9 0 0 0-5.4 1.3A2.7 2.7 0 0 0 4.9 9.4a2.7 2.7 0 0 0 1 2.1 2.8 2.8 0 0 0 .7 3.5A2.9 2.9 0 0 0 12 18.8Z"/>
+    <path d="M12 5.4a2.9 2.9 0 0 1 5.4 1.3 2.7 2.7 0 0 1 1.7 2.7 2.7 2.7 0 0 1-1 2.1 2.8 2.8 0 0 1-.7 3.5A2.9 2.9 0 0 1 12 18.8Z"/>
+    <path d="M12 5.4v13.4"/>
+  </symbol>
+
+  <symbol id="i-lungs" viewBox="0 0 24 24">
+    <path d="M12 3.4v8.2"/><path d="M9.4 7h5.2"/>
+    <path d="M12 11.3c-2.1 0-3 1.2-3.5 2.8l-1.7 5.1a1.8 1.8 0 0 0 1.5 2.3l1.7.2A2.1 2.1 0 0 0 12 19.5Z"/>
+    <path d="M12 11.3c2.1 0 3 1.2 3.5 2.8l1.7 5.1a1.8 1.8 0 0 1-1.5 2.3l-1.7.2A2.1 2.1 0 0 1 12 19.5Z"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4C7 16.8 3.8 13.9 3.8 10.7A4 4 0 0 1 12 8.1a4 4 0 0 1 8.2 2.6c0 3.2-3.2 6.1-8.2 9.7Z"/>
+    <path d="M4.6 12.4h3.2l1.5-2.9 2 4.6 1.5-2.6h4.4"/>
+  </symbol>
+
+  <symbol id="i-heart-solid" viewBox="0 0 24 24">
+    <path class="hs-body" d="M12 21C6.4 17 3 13.9 3 10.4A4.6 4.6 0 0 1 12 7.6a4.6 4.6 0 0 1 9 2.8C21 13.9 17.6 17 12 21Z" fill="currentColor" stroke="none"/>
+    <path d="M3.9 12.6h3.4l1.6-3.1 2.2 4.9 1.6-2.8h4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-dumbbell" viewBox="0 0 24 24">
+    <path d="M4.2 9.4v5.2M7 7.2v9.6M17 7.2v9.6M19.8 9.4v5.2M7 12h10"/>
+  </symbol>
+
+  <symbol id="i-bone" viewBox="0 0 24 24">
+    <path d="M9.3 14.7 14.7 9.3"/>
+    <circle cx="7" cy="15.3" r="2.2"/><circle cx="8.7" cy="17" r="2.2"/>
+    <circle cx="15.3" cy="7" r="2.2"/><circle cx="17" cy="8.7" r="2.2"/>
+  </symbol>
+
+  <symbol id="i-team" viewBox="0 0 24 24">
+    <circle cx="9" cy="8.2" r="2.7"/>
+    <path d="M3.8 19.2v-1.3A4.1 4.1 0 0 1 7.9 13.8h2.2a4.1 4.1 0 0 1 4.1 4.1v1.3"/>
+    <circle cx="17.2" cy="9.4" r="2.2"/>
+    <path d="M15.4 14.2h1.6a3.5 3.5 0 0 1 3.5 3.5v1.5"/>
+  </symbol>
+
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M3.8 5.3A1.8 1.8 0 0 1 5.6 3.5h4.9a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1 1.5-1.5h4.9a1.8 1.8 0 0 1 1.8 1.8v12a1.3 1.3 0 0 1-1.3 1.3h-5.4a1.5 1.5 0 0 0-1.5 1.4 1.5 1.5 0 0 0-1.5-1.4H5.1a1.3 1.3 0 0 1-1.3-1.3Z"/>
+    <path d="M12 5v15"/>
+  </symbol>
+
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/>
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 3.6h8v4.8a4 4 0 0 1-8 0Z"/>
+    <path d="M8 5.2H5.5a.9.9 0 0 0-.9 1.1A3.7 3.7 0 0 0 8.2 9.6"/>
+    <path d="M16 5.2h2.5a.9.9 0 0 1 .9 1.1A3.7 3.7 0 0 1 15.8 9.6"/>
+    <path d="M12 12.4v3.4"/>
+    <path d="M8.6 20.4h6.8l-.6-2.8a1.3 1.3 0 0 0-1.3-1h-3a1.3 1.3 0 0 0-1.3 1Z"/>
+  </symbol>
+
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3.2v6.2l-5 8.3a2 2 0 0 0 1.7 3.1h10.6a2 2 0 0 0 1.7-3.1l-5-8.3V3.2"/>
+    <path d="M8.8 3.2h6.4M7.4 14.8h9.2"/>
+  </symbol>
+
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+    <path d="M12 3.4a5.7 5.7 0 0 1 3.4 10.2 2.2 2.2 0 0 0-.9 1.7v.4h-5v-.4a2.2 2.2 0 0 0-.9-1.7A5.7 5.7 0 0 1 12 3.4Z"/>
+    <path d="M9.3 18.2h5.4M10.4 20.8h3.2"/>
+  </symbol>
+
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21.2s6.4-5.7 6.4-10.3A6.4 6.4 0 0 0 5.6 10.9C5.6 15.5 12 21.2 12 21.2Z"/>
+    <circle cx="12" cy="10.8" r="2.4"/>
+  </symbol>
+
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M4 20.2h4.2L19.9 8.5a2.1 2.1 0 0 0-3-3L5.2 17.2Z"/>
+    <path d="M14.9 6.6l3 3"/>
+  </symbol>
+
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path d="M6 21V3.6"/>
+    <path d="M6 4.6h11l-2 3.9 2 3.9H6"/>
+  </symbol>
+
+  <symbol id="i-speech" viewBox="0 0 24 24">
+    <path d="M21 12.8a3.4 3.4 0 0 1-3.4 3.4H10l-4.4 3.3V16A3.4 3.4 0 0 1 3 12.6V7.5A3.4 3.4 0 0 1 6.4 4.1h11.2A3.4 3.4 0 0 1 21 7.5Z"/>
+  </symbol>
+
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-balance" viewBox="0 0 24 24">
+    <path d="M12 4.2v15.4M6.6 7h10.8M8.6 19.6h6.8"/>
+    <path d="M6.6 7 4 13.2h5.2ZM17.4 7l-2.6 6.2H20Z"/>
+  </symbol>
+
+  <symbol id="i-rebound" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.7-6"/>
+    <path d="M20 4.2v4.6h-4.6"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.4 14 8.4 19 10.4 14 12.4 12 17.4 10 12.4 5 10.4 10 8.4Z"/>
+    <path d="M18.4 16.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>
+  </symbol>
+
+  <symbol id="i-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.6v-7"/>
+    <path d="M12 13.6c0-3.1-2.5-5.5-5.7-5.5 0 3.1 2.5 5.5 5.7 5.5Z"/>
+    <path d="M12 13.6c0-3.5 2.5-6 5.7-6 0 3.5-2.5 6-5.7 6Z"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.2 14.4A8.3 8.3 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 5.8v5.5c0 4.2-2.9 7.7-7 9.7-4.1-2-7-5.5-7-9.7V5.8Z"/>
+    <path d="M9.2 12.1l2 2 3.6-3.8"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.1"/>
+    <path d="M5.6 15.2H5a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2h9a1.2 1.2 0 0 1 1.2 1.2v.6"/>
+  </symbol>
+
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11.2v5.2"/>
+    <circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+</defs></svg>
+
+
+<!-- ============================================================
+     ANIMATED INTRO — mission launch sequence
+     ============================================================ -->
+<div class="intro" id="intro" role="dialog" aria-label="Lesson intro">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+
+  <button class="skip" id="skip">Skip intro</button>
+
+  <div class="intro-inner">
+    <svg class="ekg" viewBox="0 0 560 72" aria-hidden="true">
+      <path d="M0 36 H92 l13 -4 l11 10 l14 -30 l15 56 l14 -34 l12 2 H230 l13 -5 l10 11 l15 -31 l14 56 l13 -33 l12 2 H560"/>
+      <circle class="ekg-dot" cx="552" cy="36" r="4"/>
+    </svg>
+
+    <div class="intro-eyebrow">Optima Academy Online · Grade 6/7 Physical Education</div>
+
+    <h1 class="intro-title">
+      <span class="w">Mission:</span> <span class="w">Move</span><span class="bang">!</span>
+    </h1>
+
+    <p class="intro-sub">Strength is how much. Endurance is how long. This week you learn to build both on purpose.</p>
+    <div class="intro-unit">Unit 1.3 · Week 5 · Muscular Strength and Endurance</div>
+
+    <div class="intro-stats">
+      <div class="istat"><b data-to="6">0</b><span>Muscle groups</span></div>
+      <div class="istat"><b data-to="4">0</b><span>FITT variables</span></div>
+      <div class="istat"><b data-to="48" data-suffix="h">0</b><span>Repair window</span></div>
+      <div class="istat"><b data-to="200" data-suffix=" lb">0</b><span>Jaw force</span></div>
+    </div>
+
+    <button class="begin" id="begin">Begin mission <span class="chev">›</span></button>
+    <div class="resume-note" id="resumeNote" hidden></div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ---------- HUD ---------- -->
+  <header class="hud">
+    <div class="hud-mark">
+      <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-whistle"/></svg></div>
+      <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.3 · Week 5</span></div>
+    </div>
+
+    <div class="hud-prog">
+      <div class="hud-prog-top"><span>Mission progress</span><b id="progTxt">0 / 5</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="hud-xp" id="xpBox"><b id="xpTxt">0</b><span>XP</span></div>
+
+    <div class="hud-badges" id="badges" aria-label="Badges earned"></div>
+  </header>
+
+  <!-- ---------- STATION RAIL ---------- -->
+  <nav class="rail" id="rail" aria-label="Lesson stations">
+    <button class="chip" data-go="s1"><i><em>1</em></i>Muscle Map</button>
+    <button class="chip" data-go="s2"><i><em>2</em></i>FITT Dial</button>
+    <button class="chip" data-go="s3"><i><em>3</em></i>Words to Know</button>
+    <button class="chip" data-go="s4"><i><em>4</em></i>Mission Check</button>
+    <button class="chip" data-go="s5"><i><em>5</em></i>Debrief</button>
+  </nav>
+
+  <!-- ---------- LESSON BODY ---------- -->
+  <div class="body" id="scroller">
+
+  <!-- court markings under the lesson — fixed, decorative only -->
+  <div class="court" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#0E1C42" stroke-opacity=".055" stroke-width="2.6">
+        <circle cx="600" cy="400" r="235"/>
+        <circle cx="600" cy="400" r="62"/>
+        <path d="M-200 400h1600"/>
+        <path d="M600 -200v1200"/>
+      </g>
+      <g fill="none" stroke="#C7922C" stroke-opacity=".085" stroke-width="2.2">
+        <path d="M-200 110h1600M-200 690h1600"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wrap">
+
+    <div class="lead-card">
+      <h1>Muscular Strength and Endurance: Building the Engine</h1>
+      <p>Strength and endurance sound related, but a sport scientist treats them as two different abilities trained two different ways. <strong>Muscular strength</strong> is the maximum force a muscle can produce in one effort. <strong>Muscular endurance</strong> is how long that muscle can keep producing force before it fatigues. Every athlete needs both, and the recipe for building each is different. This week we'll cover the recipe — and introduce the most important rule in all of strength training: the principle of progressive overload.</p>
+    </div>
+
+    <div class="vid" id="vidBox"></div>
+
+
+    <!-- ===================== STATION 1 ===================== -->
+    <section class="station" id="s1" data-station="s1">
+      <div class="st-head">
+        <div class="st-num">1</div>
+        <div>
+          <div class="st-eyebrow">Lessons 1 &amp; 2</div>
+          <div class="st-title">Strength vs. Endurance — and the Muscle Map</div>
+        </div>
+      </div>
+
+      <p>Picture your bicep as a battery. <strong>Strength</strong> is the maximum power that battery can release in one second. <strong>Endurance</strong> is how long the battery lasts before it drains. They are related, but they are not the same number.</p>
+
+      <p>A weightlifter trains pure strength: low reps, very heavy load. A long-distance runner trains pure endurance: very high reps of leg contractions, low load per step. Most sports sit somewhere between — a soccer player needs the endurance to run for 90 minutes <em>and</em> the strength to win a tackle. Knowing which one your sport demands is half the battle.</p>
+
+      <p>The body has hundreds of muscles, but PE training focuses on the major groups — the ones that move you through space. Knowing which muscle does what makes you better at designing your own workouts.</p>
+
+      <!-- ACTIVITY TYPE B — hotspot explorer (pilot engine, pilot figure) -->
+      <div class="act" id="actMuscles">
+        <div class="act-head">
+          <span class="act-kind">Explore</span>
+          <h3>Open the Hood: Six Major Muscle Groups</h3>
+          <p>Tap each pulsing point on the athlete to bring that muscle group online. Find all six to clear this station.</p>
+        </div>
+        <div class="act-body">
+          <div class="explore">
+            <div class="figure" id="figure">
+              <svg viewBox="0 0 220 380" aria-hidden="true">
+                <!-- body silhouette, copied from the Week 1 pilot. Front-facing,
+                     so the figure's LEFT is on the viewer's RIGHT. -->
+                <g fill="#c9d4e2">
+                  <circle cx="110" cy="40" r="25"/>
+                  <rect x="104" y="62" width="12" height="12"/>
+                  <rect x="76" y="70" width="68" height="104" rx="26"/>
+                  <rect x="82" y="168" width="56" height="34" rx="14"/>
+                  <rect x="56" y="80" width="19" height="86" rx="9.5" transform="rotate(8 65 123)"/>
+                  <rect x="145" y="80" width="19" height="86" rx="9.5" transform="rotate(-8 154 123)"/>
+                  <rect x="86" y="196" width="21" height="104" rx="10.5"/>
+                  <rect x="113" y="196" width="21" height="104" rx="10.5"/>
+                  <rect x="84" y="296" width="23" height="56" rx="11"/>
+                  <rect x="113" y="296" width="23" height="56" rx="11"/>
+                  <rect x="78" y="344" width="33" height="14" rx="7"/>
+                  <rect x="109" y="344" width="33" height="14" rx="7"/>
+                </g>
+
+                <!-- muscle layer: each group sits over the segment it actually
+                     moves, and lights up when selected. Same .anat engine the
+                     pilot uses for the five systems. -->
+                <g class="anat">
+
+                  <!-- latissimus dorsi — wide back muscles, read through the
+                       upper torso, sweeping from under each armpit to the waist -->
+                  <g data-an="lats">
+                    <path class="organ" d="M100 88c-10 1-16 6-18.5 14l-3 22c-.6 4.4 1.6 7 5.6 6.2 8-1.6 13.4-7.4 15-16.4Z"/>
+                    <path class="organ" d="M120 88c10 1 16 6 18.5 14l3 22c.6 4.4-1.6 7-5.6 6.2-8-1.6-13.4-7.4-15-16.4Z"/>
+                  </g>
+
+                  <!-- biceps and triceps on the figure's right arm (viewer's
+                       left). Rotated with the limb so it never floats off it. -->
+                  <g data-an="arms">
+                    <g transform="rotate(8 65 123)">
+                      <ellipse class="organ" cx="65.5" cy="110" rx="10" ry="16"/>
+                      <path class="organ" fill="none" d="M60.5 99c4 6 4 14 0 20M70.5 99c-4 6-4 14 0 20"/>
+                      <path class="organ" fill="none" d="M65.5 130v14"/>
+                    </g>
+                  </g>
+
+                  <!-- core: abdominals and obliques across the lower torso -->
+                  <g data-an="core">
+                    <path class="organ" d="M94 128h32c2.4 0 4.2 1.9 4.2 4.2v28c0 2.3-1.8 4.2-4.2 4.2H94c-2.4 0-4.2-1.9-4.2-4.2v-28c0-2.3 1.8-4.2 4.2-4.2Z"/>
+                    <path class="organ" fill="none" d="M110 130v32M91 141h38M91 152h38"/>
+                  </g>
+
+                  <!-- glutes across the hip block — the largest group -->
+                  <g data-an="glutes">
+                    <path class="organ" d="M110 170c-9.5 0-16 4-16.5 11.5-.4 6.6 4.8 11.5 12 11.5h9c7.2 0 12.4-4.9 12-11.5C126 174 119.5 170 110 170Z"/>
+                    <path class="organ" fill="none" d="M110 171v21"/>
+                  </g>
+
+                  <!-- quadriceps, front of the figure's right thigh -->
+                  <g data-an="quads">
+                    <path class="organ" d="M96.5 204c-5 0-8 3.2-8 8.2v34c0 7 3 11.4 8 11.4s8-4.4 8-11.4v-34c0-5-3-8.2-8-8.2Z"/>
+                    <path class="organ" fill="none" d="M96.5 208v50"/>
+                  </g>
+
+                  <!-- hamstrings, back of the figure's left thigh, sitting
+                       lower on the segment than the quads sit on theirs -->
+                  <g data-an="hams">
+                    <path class="organ" d="M123.5 222c-5 0-8 3.2-8 8.2v32c0 7 3 11.4 8 11.4s8-4.4 8-11.4v-32c0-5-3-8.2-8-8.2Z"/>
+                    <path class="organ" fill="none" d="M119.5 226v50M127.5 226v50"/>
+                  </g>
+
+                </g>
+              </svg>
+              <!-- hotspots injected by script -->
+            </div>
+
+            <div class="detail" id="detail">
+              <div class="ph"><svg class="ic"><use href="#i-dumbbell"/></svg>Tap a muscle group on the athlete to bring it online.</div>
+            </div>
+          </div>
+
+          <div class="tally">
+            <div class="pips" id="pips"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span id="pipTxt">0 of 6 muscle groups online</span>
+          </div>
+          <div class="act-done" id="doneMuscles" hidden><span class="tick">✓</span><span>All six major muscle groups online.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-science">
+        <div class="ctitle"><svg class="ic"><use href="#i-flask"/></svg>Sport Science</div>
+        <p>When you train a muscle, you create microscopic tears in its fibers. During recovery — mostly while you sleep — your body repairs those tears and adds extra protein, making the muscle slightly larger and stronger. This process is called <span class="term">muscle protein synthesis</span>, and it peaks within the first 24–48 hours after a workout. There's an important practical consequence: rest days are not optional. They are when the actual building happens.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 2 ===================== -->
+    <section class="station" id="s2" data-station="s2">
+      <div class="st-head">
+        <div class="st-num">2</div>
+        <div>
+          <div class="st-eyebrow">Lesson 3</div>
+          <div class="st-title">The FITT Principle and Progressive Overload</div>
+        </div>
+      </div>
+
+      <p>Sport scientists organize every training plan around a four-letter framework called <span class="term">FITT</span>:</p>
+      <ul style="margin:13px 0 13px 22px;color:#2c3148;font-size:15.5px">
+        <li style="margin:5px 0"><strong>F</strong>requency — how often you train (sessions per week)</li>
+        <li style="margin:5px 0"><strong>I</strong>ntensity — how hard each session is (weight, speed, effort)</li>
+        <li style="margin:5px 0"><strong>T</strong>ime — how long each session lasts (minutes, sets, reps)</li>
+        <li style="margin:5px 0"><strong>T</strong>ype — what kind of exercise (cardio, strength, flexibility, sport-specific)</li>
+      </ul>
+      <p>Change any of these four variables and you change the training stress. The most powerful idea in strength training is <span class="term">progressive overload</span>: to keep getting stronger, you have to gradually increase the demand. Same workout every week = your body adapts, then plateaus. Slowly add reps, sets, or resistance, and the body keeps adapting upward.</p>
+
+      <!-- ACTIVITY TYPE C — live simulator (FITT Dial variant) -->
+      <div class="act" id="actFitt">
+        <div class="act-head">
+          <span class="act-kind">Simulate</span>
+          <h3>The FITT Dial</h3>
+          <p>Four sliders, one weekly training stress number. Push the dial too low and the body gets no signal to adapt; push it too high and you outrun your own recovery. Visit <strong>all three</strong> readings — undertraining, the overload band, and overtraining — to clear this station.</p>
+        </div>
+        <div class="act-body">
+          <div class="fitt">
+            <div class="dial">
+              <div class="dial-row">
+                <label class="dlab" for="fFreq">Frequency<em id="fFreqOut">3 days / week</em></label>
+                <input type="range" id="fFreq" min="0" max="7" step="1" value="3" aria-describedby="stressNote"/>
+              </div>
+              <div class="dial-row">
+                <label class="dlab" for="fInt">Intensity<em id="fIntOut">70% effort</em></label>
+                <input type="range" id="fInt" min="0" max="100" step="5" value="70" aria-describedby="stressNote"/>
+              </div>
+              <div class="dial-row">
+                <label class="dlab" for="fTime">Time<em id="fTimeOut">30 min / session</em></label>
+                <input type="range" id="fTime" min="5" max="90" step="5" value="30" aria-describedby="stressNote"/>
+              </div>
+              <div class="dial-row">
+                <label class="dlab" for="fType">Type<em id="fTypeOut">Strength</em></label>
+                <input type="range" id="fType" min="0" max="3" step="1" value="1" aria-describedby="stressNote"/>
+              </div>
+
+              <div class="scale">
+                <div class="scale-bar">
+                  <div class="fs1">Under</div><div class="fs2">Maintain</div><div class="fs3">Overload</div><div class="fs4">High</div><div class="fs5">Too much</div>
+                  <div class="needle" id="fittNeedle" style="left:0%"></div>
+                </div>
+                <div class="scale-key"><span>0</span><span>20</span><span>40</span><span>85</span><span>120</span><span>160</span></div>
+              </div>
+
+              <div class="readouts">
+                <div class="ro"><b id="roSessions">3</b><span>Sessions / week</span></div>
+                <div class="ro"><b id="roWeekly">90 min</b><span>Weekly minutes</span></div>
+                <div class="ro"><b id="roRest">4</b><span>Rest days</span></div>
+                <div class="ro"><b id="roTrains">Mixed</b><span>What it trains</span></div>
+              </div>
+
+              <div class="sim-row">
+                <button class="btn ghost sm" id="presetLow">Barely training</button>
+                <button class="btn ghost sm" id="presetGood">Sensible overload</button>
+                <button class="btn ghost sm" id="presetHigh">Every day, all out</button>
+                <button class="btn ghost sm" id="fittReset">Reset the dial</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="stress-stage" id="stressStage">
+                <div class="snum" id="stressNum">59</div>
+                <div class="slbl">Weekly training stress</div>
+                <div class="sband" id="stressBand">Overload zone</div>
+              </div>
+              <div class="tally">
+                <div class="pips" id="fpips"><i></i><i></i><i></i></div>
+                <span id="fpipTxt">0 of 3 readings visited</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stress-note" id="stressNote" aria-live="polite">Move a slider to see the training stress change.</div>
+
+          <div class="act-done" id="doneFitt" hidden><span class="tick">✓</span><span>You've driven the dial into undertraining, overload, and overtraining.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Did You Know?</div>
+        <p>The strongest muscle in your body — relative to its size — is the <em>masseter</em>, the muscle that closes your jaw. It can produce up to 200 pounds of force on your back teeth. But the largest and most powerful muscle group overall is the <em>gluteus maximus</em>. Sport scientists studying sprinters have found that the size of an athlete's glutes is one of the best predictors of acceleration speed in the first 10 meters of a sprint.</p>
+      </div>
+
+      <h4 style="font-family:var(--display);font-size:22px;color:var(--binary-blue);margin:30px 0 0;letter-spacing:.01em">Try It: Bodyweight Strength Circuit</h4>
+      <p>You don't need weights to train strength — your own body is a complete resistance system. Try this circuit, then come back next week and try to add 1–2 reps. That's progressive overload in action.</p>
+
+      <div class="readouts" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px">
+        <div class="ro"><b style="font-size:16px">Push-Ups</b><span style="letter-spacing:.02em;text-transform:none;font-size:12.5px;color:#2c3148;margin-top:5px">10 reps. Trains chest, shoulders, triceps, and core.</span></div>
+        <div class="ro"><b style="font-size:16px">Squats</b><span style="letter-spacing:.02em;text-transform:none;font-size:12.5px;color:#2c3148;margin-top:5px">15 reps. Trains quads, glutes, and hamstrings as one chain.</span></div>
+        <div class="ro"><b style="font-size:16px">Plank Hold</b><span style="letter-spacing:.02em;text-transform:none;font-size:12.5px;color:#2c3148;margin-top:5px">30 seconds. Tests core endurance in isometric load.</span></div>
+        <div class="ro"><b style="font-size:16px">Glute Bridges</b><span style="letter-spacing:.02em;text-transform:none;font-size:12.5px;color:#2c3148;margin-top:5px">12 reps. Targets the glutes and lower back.</span></div>
+      </div>
+
+      <div class="callout c-real">
+        <div class="ctitle"><svg class="ic"><use href="#i-pin"/></svg>Real-World Connection</div>
+        <p>Strength training extends far past sports. Firefighters need it to carry equipment up stairs. Nurses need it to lift patients safely. Construction workers need it to swing tools all day. Even office workers train strength to protect their backs from a lifetime of sitting. The strength foundation you build at 12 is part of a body you'll carry for the next 80+ years.</p>
+      </div>
+
+      <div class="callout c-lab">
+        <div class="ctitle"><svg class="ic"><use href="#i-whistle"/></svg>Coach's Lab</div>
+        <p><strong>Map your one-week progress curve.</strong> Do as many push-ups as you can with good form. Record the number. Train push-ups every other day this week (10–15 reps, 3 sets). On Day 7, re-test your max. Did your number go up? By how many? If it didn't move, examine your variables: did you actually train 3 sessions, or skip one? Did you sleep enough? This is how a coach diagnoses a plateau — by looking at the data, not guessing.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 3 ===================== -->
+    <section class="station" id="s3" data-station="s3">
+      <div class="st-head">
+        <div class="st-num">3</div>
+        <div>
+          <div class="st-eyebrow">Vocabulary</div>
+          <div class="st-title">Words to Know</div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY TYPE G — matching game -->
+      <div class="act" id="actMatch">
+        <div class="act-head">
+          <span class="act-kind">Match</span>
+          <h3>Lock the Lexicon</h3>
+          <p>Tap a term, then tap its definition. Seven pairs. Wrong guesses cost nothing but your pride.</p>
+        </div>
+        <div class="act-body">
+          <div class="match-top">
+            <div class="score"><span id="matchScore">0</span> / 7 locked</div>
+            <button class="btn ghost sm" id="matchReset">Shuffle &amp; restart</button>
+          </div>
+          <div class="match">
+            <div class="mcol"><h5>Term</h5><div class="stack" id="colA"></div></div>
+            <div class="mcol"><h5>Definition</h5><div class="stack" id="colB"></div></div>
+          </div>
+          <div class="act-done" id="doneMatch" hidden><span class="tick">✓</span><span>All seven terms locked.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 4 ===================== -->
+    <section class="station" id="s4" data-station="s4">
+      <div class="st-head">
+        <div class="st-num">4</div>
+        <div>
+          <div class="st-eyebrow">Mission Check</div>
+          <div class="st-title">Prove It</div>
+        </div>
+      </div>
+
+      <!-- ACTIVITY TYPE H — knowledge check -->
+      <div class="act" id="actQuiz">
+        <div class="act-head">
+          <span class="act-kind">Check</span>
+          <h3>Five Questions, Instant Feedback</h3>
+          <p>Not graded. Nothing here reaches the gradebook — it's a self-check before the Strength Building Activities assignment.</p>
+        </div>
+        <div class="act-body">
+          <div class="quiz-prog" id="quizProg"></div>
+          <div id="quizStage"></div>
+          <div class="act-done" id="doneQuiz" hidden><span class="tick">✓</span><span>Mission Check complete.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 5 ===================== -->
+    <section class="station" id="s5" data-station="s5">
+      <div class="st-head">
+        <div class="st-num">5</div>
+        <div>
+          <div class="st-eyebrow">Debrief</div>
+          <div class="st-title">Mission Log</div>
+        </div>
+      </div>
+
+      <div class="callout c-reflect">
+        <div class="ctitle"><svg class="ic"><use href="#i-pencil"/></svg>Weekly Reflection</div>
+        <p><strong>Design prompt:</strong> Using the FITT principle, design a 2-week strength program for a sport you play. Specify Frequency (how many days), Intensity (how heavy or how hard), Time (sets and reps), and Type (which exercises). Justify each choice — why this F, this I, this T, this T for your sport? Then describe how you would apply progressive overload from Week 1 to Week 2.</p>
+      </div>
+
+      <div class="act" id="actReflect">
+        <div class="act-head">
+          <span class="act-kind">Reflect</span>
+          <h3>Write Your Program</h3>
+          <p>Draft it here — it saves as you type, on this device only. When you're happy with it, copy it into the Canvas assignment.</p>
+        </div>
+        <div class="act-body">
+          <textarea id="reflect" placeholder="My sport is ___. Frequency: ___ days a week, because… Intensity: … Time: … Type: … To apply progressive overload from Week 1 to Week 2 I would…"></textarea>
+          <div class="sim-row">
+            <button class="btn sm" id="copyLog">Copy my mission log</button>
+            <span class="saved-tag" id="savedTag">Saved</span>
+          </div>
+          <div class="act-done" id="doneReflect" hidden><span class="tick">✓</span><span>Program drafted.</span></div>
+        </div>
+      </div>
+
+      <div class="debrief">
+        <h3 id="debriefTitle">Mission in progress</h3>
+        <p id="debriefMsg">Clear all five stations to unlock your debrief.</p>
+        <div class="dstats">
+          <div class="dstat"><b id="dStations">0/5</b><span>Stations</span></div>
+          <div class="dstat"><b id="dXp">0</b><span>XP earned</span></div>
+          <div class="dstat"><b id="dBadges">0/5</b><span>Badges</span></div>
+          <div class="dstat"><b id="dStress">—</b><span>Your FITT plan</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="replay">Replay the intro</button>
+          <button class="btn ghost" id="resetAll">Reset my mission</button>
+        </div>
+      </div>
+
+      <div class="callout c-next">
+        <div class="ctitle"><svg class="ic"><use href="#i-flag"/></svg>What's Next</div>
+        <p>Next: build your own strength workout in the Strength Building Activities assignment, then test your endurance in Flight Club.</p>
+      </div>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+
+<script>
+/* ==================================================================
+   CONFIG — edit this before publishing
+   ================================================================== */
+const CONFIG = {
+  // GitHub release asset on optimaondemand/OAO-PE, tag course-media.
+  VIDEO_URL: 'https://github.com/optimaondemand/OAO-PE/releases/download/course-media/Understanding_Strength.mp4', // TODO publish — asset not uploaded yet; the placeholder renders until it is
+  STORE_KEY: 'mission_move_67_s1w5_v1'
+};
+
+/* If the asset is not published yet the <video> element renders an empty
+   black box, which looks broken. We probe the URL once and fall back to
+   the labelled placeholder if it is not reachable. */
+
+/* ==================================================================
+   STATE  —  all progress is local to this browser, nothing is graded
+   ================================================================== */
+const STATIONS = ['s1','s2','s3','s4','s5'];
+
+const BADGES = [
+  {id:'muscles', icon:'dumbbell',  label:'Muscle Mapper',  note:'Found all six muscle groups', xp:60},
+  {id:'fitt',    icon:'chart',     label:'FITT Engineer',  note:'Read the dial at both ends',  xp:70},
+  {id:'vocab',   icon:'book',      label:'Lexicon Locked', note:'Matched all seven terms',     xp:50},
+  {id:'check',   icon:'target',    label:'Mission Check',  note:'Finished the self-check',     xp:60},
+  {id:'program', icon:'pencil',    label:'Program Drafted',note:'Wrote a 2-week FITT plan',    xp:50}
+];
+
+let S = { done:{}, badges:[], xp:0, musSeen:[], fittSeen:[], fitt:null, quizIx:0, quizRes:[], reflect:'', started:false };
+let STORAGE_OK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(CONFIG.STORE_KEY);
+    if(raw) S = Object.assign(S, JSON.parse(raw));
+  }catch(e){ STORAGE_OK = false; }
+}
+function save(){
+  if(!STORAGE_OK) return;
+  try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }
+  catch(e){ STORAGE_OK = false; }
+}
+load();
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+/* Icons come from the inline sprite at the top of the body, so there is
+   no font or network dependency and they inherit colour from CSS. */
+function ico(name){
+  return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+
+/* ==================================================================
+   HUD / PROGRESS / BADGES / TOASTS
+   ================================================================== */
+function renderBadgeTray(){
+  const tray = $('#badges');
+  tray.innerHTML = '';
+  BADGES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className = 'bslot' + (S.badges.includes(b.id) ? ' got' : '');
+    el.id = 'bslot-' + b.id;
+    el.innerHTML = ico(b.icon);
+    el.title = b.label;
+    tray.appendChild(el);
+  });
+}
+
+function toast(icon, title, sub){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="tico">'+ico(icon)+'</div><div><b></b><span></span></div>';
+  t.querySelector('b').textContent = title;
+  t.querySelector('span').textContent = sub;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 460); }, 3600);
+}
+
+function award(id){
+  const b = BADGES.find(x=>x.id===id);
+  if(!b || S.badges.includes(id)) return;
+  S.badges.push(id);
+  S.xp += b.xp;
+  save();
+  const slot = $('#bslot-'+id);
+  if(slot) slot.classList.add('got');
+  const box = $('#xpBox');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  $('#xpTxt').textContent = S.xp;
+  toast(b.icon, b.label + ' earned', '+' + b.xp + ' XP · ' + b.note);
+  confetti(28);
+}
+
+function clearStation(id){
+  if(S.done[id]) return;
+  S.done[id] = true;
+  save();
+  const sec = $('#'+id);
+  if(sec) sec.classList.add('done');
+  const chip = $('.chip[data-go="'+id+'"]');
+  if(chip) chip.classList.add('done');
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishMission();
+}
+
+function updateProgress(){
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  $('#progTxt').textContent = n + ' / ' + STATIONS.length;
+  $('#progBar').style.width = (n/STATIONS.length*100) + '%';
+  $('#xpTxt').textContent = S.xp;
+  $('#dStations').textContent = n + '/' + STATIONS.length;
+  $('#dXp').textContent = S.xp;
+  $('#dBadges').textContent = S.badges.length + '/' + BADGES.length;
+  $('#dStress').textContent = S.fitt ? (S.fitt.f + '·' + S.fitt.i + '%·' + S.fitt.t + 'm') : '—';
+}
+
+function finishMission(){
+  $('#debriefTitle').textContent = 'Mission complete, Sport Scientist';
+  $('#debriefMsg').textContent =
+    'Five stations cleared. You can name the six major muscle groups, you can say why strength and endurance are ' +
+    'two different abilities, and you have seen progressive overload move on a dial instead of sitting on a page. ' +
+    'Take that into the Strength Building Activities assignment.';
+  confetti(90);
+  toast('trophy','Mission complete','All five stations cleared');
+}
+
+function confetti(n){
+  if(REDUCED) return;
+  const colors = ['#55C8E8','#C7922C','#76C043','#F78F1E','#A53E97','#67308F'];
+  const box = document.createElement('div');
+  box.className = 'conf';
+  for(let i=0;i<n;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.7 + Math.random()*1.5) + 's';
+    p.style.animationDelay = (Math.random()*.35) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 3800);
+}
+
+/* ==================================================================
+   ANIMATED INTRO
+   ================================================================== */
+function countUp(el){
+  const to = +el.dataset.to;
+  const comma = el.dataset.comma === '1';
+  const suffix = el.dataset.suffix || '';
+  if(REDUCED){ el.textContent = (comma ? to.toLocaleString() : to) + suffix; return; }
+  const dur = 1100, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1,Math.max(0,(t-t0)/dur));
+    const e = 1 - Math.pow(1-k,3);
+    const v = Math.round(to*e);
+    el.textContent = (comma ? v.toLocaleString() : v) + suffix;
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function enterApp(){
+  const intro = $('#intro');
+  intro.classList.add('is-out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    const app = $('#app');
+    app.setAttribute('aria-hidden','false');
+    app.classList.add('is-live');
+    const first = $('.chip');
+    if(first) first.focus({preventScroll:true});
+  }, REDUCED ? 0 : 780);
+  S.started = true; save();
+}
+
+function startIntro(){
+  const intro = $('#intro');
+  intro.style.display = '';
+  intro.classList.remove('is-out');
+  $('#app').classList.remove('is-live');
+  $('#app').setAttribute('aria-hidden','true');
+  $$('.istat b').forEach(el=>el.textContent='0');
+  setTimeout(()=>$$('.istat b').forEach(countUp), REDUCED ? 0 : 2750);
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const note = $('#resumeNote');
+  if(n>0){ note.hidden = false; note.textContent = 'Resuming — ' + n + ' of ' + STATIONS.length + ' stations already cleared.'; }
+  else note.hidden = true;
+}
+
+$('#begin').addEventListener('click', enterApp);
+$('#skip').addEventListener('click', enterApp);
+$('#replay').addEventListener('click', ()=>{ startIntro(); $('#scroller').scrollTop = 0; });
+
+/* ==================================================================
+   VIDEO
+   ================================================================== */
+function videoPlaceholder(){
+  $('#vidBox').innerHTML =
+    '<div class="vid-ph"><div><b>'+ico('flag')+' Understanding Strength</b>' +
+    '<span>The lesson video is not published yet. Once <em>Understanding_Strength.mp4</em> is uploaded to the ' +
+    '<code>course-media</code> release on OAO-PE, the player replaces this card automatically.</span></div></div>';
+}
+
+(function video(){
+  if(!CONFIG.VIDEO_URL){ videoPlaceholder(); return; }
+  const v = document.createElement('video');
+  v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+  /* If the asset is missing the element errors; swap in the placeholder
+     rather than leaving a dead black box. */
+  v.addEventListener('error', videoPlaceholder);
+  v.src = CONFIG.VIDEO_URL;
+  $('#vidBox').appendChild(v);
+})();
+
+/* ==================================================================
+   STATION RAIL + SCROLL SPY
+   ================================================================== */
+$$('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const el = $('#'+c.dataset.go);
+    if(el) el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+(function spy(){
+  const root = $('#scroller');
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const id = e.target.dataset.station;
+      $$('.chip').forEach(c=>c.classList.toggle('active', c.dataset.go===id));
+    });
+  }, {root, rootMargin:'-15% 0px -70% 0px', threshold:0});
+  $$('.station').forEach(s=>io.observe(s));
+})();
+
+/* ==================================================================
+   TYPE B — SIX MUSCLE GROUPS HOTSPOT EXPLORER
+   Direct reuse of the pilot's five-systems hotspot engine.
+   ================================================================== */
+const MUSCLES = [
+/* x and y are percentages of the figure box. The box is aspect-ratio 220/380
+   and the SVG viewBox is 0 0 220 380, so a percentage maps 1:1 onto the
+   drawing: x% -> x*2.2 user units, y% -> y*3.8. Each marker is parked on the
+   muscle it names in the layer above. The figure faces the viewer, so the
+   quadriceps marker (the figure's right thigh) reads LEFT of centre on
+   screen and the hamstrings marker reads right of it. */
+  {id:'lats', icon:'sprout', name:'Latissimus Dorsi', role:'The pulling muscles', x:62.3, y:27.6,
+   text:'"Lats" — wide back muscles that power pull-ups, climbing, and swim strokes.',
+   fact:'Lats are a pulling group: every pull-up, rope climb and swim stroke is a rep on them.'},
+  {id:'arms', icon:'dumbbell', name:'Biceps & Triceps', role:'The elbow pair', x:29.5, y:28.9,
+   text:'Flex and extend the elbow. Used in pulling and pushing actions.',
+   fact:'They work as a pair: the biceps bends the elbow, the triceps straightens it again.'},
+  {id:'core', icon:'shield', name:'Core', role:'The stabiliser', x:50, y:38.4,
+   text:'Abdominals, obliques, and lower back. Stabilizes the spine during every other movement.',
+   fact:'A 30-second plank hold is a test of core endurance under isometric load — force with no movement.'},
+  {id:'glutes', icon:'spark', name:'Glutes', role:'The biggest engine', x:50, y:47.7,
+   text:'The largest muscle group in the body. Powers running, jumping, and climbing.',
+   fact:'Glute size is one of the best predictors of acceleration speed over the first 10 metres of a sprint.'},
+  {id:'quads', icon:'rebound', name:'Quadriceps', role:'The knee extensors', x:43.9, y:60.5,
+   text:'Front of the thigh. Extend the knee. Power for jumping and sprinting.',
+   fact:'A squat trains quads, glutes and hamstrings together — as one chain, not three separate muscles.'},
+  {id:'hams', icon:'balance', name:'Hamstrings', role:'The brakes', x:56.1, y:65.1,
+   text:'Back of the thigh. Flex the knee and extend the hip. Critical for deceleration.',
+   fact:'Hamstrings do as much braking as the quads do driving — which is why they are a common sprint injury.'}
+];
+
+(function buildFigure(){
+  const fig = $('#figure');
+  MUSCLES.forEach(my=>{
+    const b = document.createElement('button');
+    b.className = 'hot'; b.dataset.sys = my.id;
+    b.style.left = my.x + '%'; b.style.top = my.y + '%';
+    b.innerHTML = ico(my.icon);
+    b.setAttribute('aria-label', 'Show the ' + my.name);
+    b.addEventListener('click', ()=> showMuscle(my.id));
+    fig.appendChild(b);
+  });
+})();
+
+function showMuscle(id){
+  const my = MUSCLES.find(s=>s.id===id);
+  if(!my) return;
+  $$('.hot').forEach(h=>h.classList.toggle('on', h.dataset.sys===id));
+  /* light the muscle itself, not just the marker */
+  $$('.anat g[data-an]').forEach(g=>g.classList.toggle('lit', g.dataset.an===id));
+  const host = $('#detail');
+  host.innerHTML = '';
+  const pane = document.createElement('div');
+  pane.className = 'pane';
+  pane.innerHTML =
+    '<h4>'+ico(my.icon)+my.name+'</h4>' +
+    '<div class="role">'+my.role+'</div>' +
+    '<p>'+my.text+'</p>' +
+    '<div class="fact"><strong>Sport science:</strong> '+my.fact+'</div>';
+  host.appendChild(pane);
+
+  S.musSeen = S.musSeen || [];
+  if(!S.musSeen.includes(id)){ S.musSeen.push(id); save(); }
+  paintMuscles();
+}
+
+function paintMuscles(){
+  const seen = S.musSeen || [];
+  $$('.hot').forEach(h=>h.classList.toggle('seen', seen.includes(h.dataset.sys)));
+  $$('.anat g[data-an]').forEach(g=>g.classList.toggle('seen', seen.includes(g.dataset.an)));
+  $$('#pips i').forEach((p,i)=>p.classList.toggle('on', i < seen.length));
+  $('#pipTxt').textContent = seen.length + ' of ' + MUSCLES.length + ' muscle groups online';
+  if(seen.length === MUSCLES.length){
+    $('#doneMuscles').hidden = false;
+    award('muscles'); clearStation('s1');
+  }
+}
+
+/* ==================================================================
+   TYPE C — THE FITT DIAL  (simulator engine, this lesson's variant)
+
+   WEEKLY TRAINING STRESS — a teaching model, not a published formula.
+   It exists so a student can watch progressive overload move.
+
+     stress = Frequency × (Time / 30) × (Intensity / 100)² × typeWeight × 40
+
+   Every FITT letter is in there, so moving any one slider moves the
+   number — which is exactly the sentence the reading makes: "change any
+   of these four variables and you change the training stress."
+
+   Intensity is squared because effort does not add stress in a straight
+   line — doubling the weight on the bar costs far more than twice the
+   recovery. Type weights it because an hour of flexibility work is not
+   an hour of heavy strength work.
+
+   The five bands warn at BOTH ends:
+     0–19    undertraining  — no adaptation signal at all
+     20–39   maintenance    — holds what you have, builds nothing new
+     40–85   overload       — the band progressive overload lives in
+     86–120  high           — only survivable with planned rest days
+     121+    overtraining   — demand outruns recovery
+   ================================================================== */
+const FITT_TYPES = [
+  {id:'cardio', name:'Cardio',          w:0.95, trains:'Heart and lungs, plus muscular endurance in the legs.'},
+  {id:'str',    name:'Strength',        w:1.00, trains:'Maximum force — the recipe for muscular strength.'},
+  {id:'flex',   name:'Flexibility',     w:0.55, trains:'Range of motion. Important, but it is not a strength stimulus.'},
+  {id:'sport',  name:'Sport-specific',  w:1.05, trains:'A mix — the way most sports actually demand both abilities.'}
+];
+
+const FITT_BANDS = [
+  {key:'under',  max:20,       tone:'under',  name:'Undertraining',
+   note:'Too little. Below about 20 the body never gets a reason to change — this is the "same workout every week, then a plateau" problem, except you have not even reached the workout. Raise Frequency, Intensity or Time and watch the number climb.'},
+  {key:'under',  max:40,       tone:'under',  name:'Maintenance only',
+   note:'Enough to hold what you already have, not enough to build. Maintenance is a real goal in a competition season, but it is not progressive overload: nothing is increasing, so nothing adapts upward.'},
+  {key:'good',   max:85.0001,  tone:'good',   name:'Overload zone',
+   note:'This is the band progressive overload lives in: enough demand to force an adaptation, little enough that you can recover from it and come back stronger. To keep progressing from here, nudge one variable up a little each week — not all four at once.'},
+  {key:'over',   max:120.0001, tone:'over',   name:'High — watch recovery',
+   note:'High load. Survivable only with planned rest days, because muscle protein synthesis — the repair-and-rebuild that actually makes you stronger — peaks in the 24–48 hours AFTER the session. Train through that window every day and you interrupt the building.'},
+  {key:'over',   max:Infinity, tone:'danger', name:'Overtraining risk',
+   note:'Too much. Past this point the demand outruns recovery: performance falls instead of rising, and injury risk climbs. Rest days are not optional — they are when the actual building happens. Back off Frequency or Intensity.'}
+];
+
+function fittState(){
+  return {
+    f: +$('#fFreq').value,
+    i: +$('#fInt').value,
+    t: +$('#fTime').value,
+    ty: clamp(+$('#fType').value, 0, FITT_TYPES.length-1)
+  };
+}
+
+function fittStress(st){
+  const type = FITT_TYPES[st.ty];
+  return st.f * (st.t/30) * Math.pow(st.i/100, 2) * type.w * 40;
+}
+
+function fittBand(stress){
+  for(let i=0;i<FITT_BANDS.length;i++){ if(stress < FITT_BANDS[i].max) return FITT_BANDS[i]; }
+  return FITT_BANDS[FITT_BANDS.length-1];
+}
+
+/* Strength and endurance are two different abilities trained two different
+   ways — this readout is where the dial says so out loud. */
+function fittTrains(st){
+  if(st.ty === 2) return 'Flexibility';
+  if(st.f === 0 || st.i === 0) return '—';
+  if(st.i >= 80 && st.t <= 30) return 'Max strength';
+  if(st.i <= 55 && st.t >= 45) return 'Endurance';
+  return 'Mixed';
+}
+
+function fittUpdate(){
+  const st = fittState();
+  const type = FITT_TYPES[st.ty];
+  const stress = fittStress(st);
+  const shown = Math.round(stress);
+  const band = fittBand(stress);
+
+  $('#fFreqOut').textContent = st.f === 1 ? '1 day / week' : st.f + ' days / week';
+  $('#fIntOut').textContent  = st.i + '% effort';
+  $('#fTimeOut').textContent = st.t + ' min / session';
+  $('#fTypeOut').textContent = type.name;
+
+  $('#stressNum').textContent = shown;
+  $('#stressBand').textContent = band.name;
+  const stage = $('#stressStage');
+  stage.className = 'stress-stage ' + band.tone;
+
+  const note = $('#stressNote');
+  note.className = 'stress-note ' + band.tone;
+  let text = band.note;
+  if(st.ty === 2 && stress >= 20){
+    text += ' Note the Type penalty: flexibility work is valuable, but it is not the same stimulus as strength work, so the same hours produce a smaller number here.';
+  }
+  note.textContent = text;
+
+  $('#roSessions').textContent = st.f;
+  $('#roWeekly').textContent = (st.f * st.t) + ' min';
+  $('#roRest').textContent = (7 - st.f);
+  $('#roTrains').textContent = fittTrains(st);
+
+  $('#fittNeedle').style.left = clamp(stress/160, 0, 1) * 100 + '%';
+
+  S.fitt = {f:st.f, i:st.i, t:st.t, ty:st.ty, stress:shown, band:band.name};
+  S.fittSeen = S.fittSeen || [];
+  if(!S.fittSeen.includes(band.key)){ S.fittSeen.push(band.key); }
+  save();
+  paintFitt();
+  updateProgress();
+}
+
+function paintFitt(){
+  const seen = S.fittSeen || [];
+  const order = ['under','good','over'];
+  $$('#fpips i').forEach((p,i)=>p.classList.toggle('on', seen.includes(order[i])));
+  $('#fpipTxt').textContent = seen.length + ' of 3 readings visited';
+  if(order.every(k=>seen.includes(k))){
+    $('#doneFitt').hidden = false;
+    award('fitt'); clearStation('s2');
+  }
+}
+
+function setFitt(f,i,t,ty){
+  $('#fFreq').value = f; $('#fInt').value = i; $('#fTime').value = t; $('#fType').value = ty;
+  fittUpdate();
+}
+
+['#fFreq','#fInt','#fTime','#fType'].forEach(sel=>{
+  $(sel).addEventListener('input', fittUpdate);
+});
+$('#presetLow').addEventListener('click',  ()=> setFitt(1, 30, 15, 1));
+$('#presetGood').addEventListener('click', ()=> setFitt(3, 70, 30, 1));
+$('#presetHigh').addEventListener('click', ()=> setFitt(7, 100, 75, 1));
+$('#fittReset').addEventListener('click',  ()=> setFitt(3, 70, 30, 1));
+
+/* ==================================================================
+   TYPE G — VOCABULARY MATCHING  (Words to Know, verbatim)
+   ================================================================== */
+const VOCAB = [
+  {t:'Muscular strength',       d:'Maximum force a muscle can produce in a single effort.'},
+  {t:'Muscular endurance',      d:'How long a muscle can produce force before fatiguing.'},
+  {t:'Rep / repetition',        d:'One complete cycle of an exercise.'},
+  {t:'Set',                     d:'A group of reps performed without rest.'},
+  {t:'FITT principle',          d:'Frequency, Intensity, Time, Type — the four variables of any training plan.'},
+  {t:'Progressive overload',    d:'Gradually increasing training demand over time to keep adapting.'},
+  {t:'Muscle protein synthesis',d:'The repair-and-rebuild process that makes muscles stronger after training.'}
+];
+let mSel = null, mLocked = [];
+
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function buildMatch(){
+  mSel = null; mLocked = [];
+  const A = $('#colA'), B = $('#colB');
+  A.innerHTML = ''; B.innerHTML = '';
+  shuffle(VOCAB.map((v,i)=>i)).forEach(i=>{
+    const b = document.createElement('button');
+    b.className = 'mitem term-i'; b.dataset.ix = i; b.textContent = VOCAB[i].t;
+    b.addEventListener('click', ()=> pickTerm(b));
+    A.appendChild(b);
+  });
+  shuffle(VOCAB.map((v,i)=>i)).forEach(i=>{
+    const b = document.createElement('button');
+    b.className = 'mitem'; b.dataset.ix = i; b.textContent = VOCAB[i].d;
+    b.addEventListener('click', ()=> pickDef(b));
+    B.appendChild(b);
+  });
+  $('#matchScore').textContent = '0';
+  $('#doneMatch').hidden = true;
+}
+
+function pickTerm(el){
+  if(el.classList.contains('locked')) return;
+  $$('#colA .mitem').forEach(x=>x.classList.remove('sel'));
+  if(mSel && mSel.dataset.ix === el.dataset.ix){ mSel = null; return; }
+  el.classList.add('sel'); mSel = el;
+}
+
+function pickDef(el){
+  if(el.classList.contains('locked')) return;
+  if(!mSel){ el.classList.add('bad'); setTimeout(()=>el.classList.remove('bad'),420); return; }
+  if(mSel.dataset.ix === el.dataset.ix){
+    mSel.classList.remove('sel'); mSel.classList.add('locked');
+    el.classList.add('locked');
+    mLocked.push(el.dataset.ix);
+    mSel = null;
+    $('#matchScore').textContent = mLocked.length;
+    if(mLocked.length === VOCAB.length){
+      $('#doneMatch').hidden = false;
+      award('vocab'); clearStation('s3');
+    }
+  }else{
+    el.classList.add('bad'); mSel.classList.add('bad');
+    const s = mSel;
+    setTimeout(()=>{ el.classList.remove('bad'); s.classList.remove('bad','sel'); }, 440);
+    mSel = null;
+  }
+}
+$('#matchReset').addEventListener('click', buildMatch);
+
+/* ==================================================================
+   TYPE H — MISSION CHECK
+   ================================================================== */
+const QUIZ = [
+  {q:'A weightlifter lifts a very heavy bar for three reps. A distance runner takes thousands of low-load steps. Which ability is each one training?',
+   o:['Both are training muscular strength','Both are training muscular endurance','Weightlifter: strength. Runner: endurance.','Weightlifter: endurance. Runner: strength.'],
+   a:2, why:'Strength is the maximum force in one effort — low reps, heavy load. Endurance is how long a muscle keeps producing force — high reps, low load per rep.'},
+  {q:'Which muscle group is the largest in the body, and powers running, jumping and climbing?',
+   o:['Quadriceps','Glutes','Latissimus dorsi','Core'],
+   a:1, why:'The glutes are the largest muscle group. Glute size is one of the best predictors of acceleration over the first 10 metres of a sprint.'},
+  {q:'What do the four letters in FITT stand for?',
+   o:['Form, Impact, Tempo, Technique','Frequency, Intensity, Time, Type','Fitness, Injury, Training, Testing','Force, Interval, Tension, Threshold'],
+   a:1, why:'Frequency, Intensity, Time and Type. Change any one of them and you change the training stress.'},
+  {q:'You do the exact same workout, same weight, same reps, every week for two months. What does the principle of progressive overload predict?',
+   o:['You keep getting stronger at the same rate','Your body adapts, then you plateau','You get weaker immediately','Only your flexibility improves'],
+   a:1, why:'Same workout every week means the body adapts and then plateaus. To keep adapting upward you have to gradually add reps, sets or resistance.'},
+  {q:'Why does a training plan need rest days?',
+   o:['Muscles grow during the workout, so rest is just a break','Rest days lower your resting heart rate','Repair and rebuild — muscle protein synthesis — peaks 24–48 hours after training','Rest days have no physical effect, only a mental one'],
+   a:2, why:'Training creates microscopic tears; the body repairs them and adds protein afterwards, mostly while you sleep. Rest days are when the actual building happens.'}
+];
+
+function quizIx(){ return (S.quizIx || 0); }
+
+function renderQuizProg(){
+  const host = $('#quizProg'); host.innerHTML = '';
+  QUIZ.forEach((_,i)=>{
+    const b = document.createElement('i');
+    const r = (S.quizRes||[])[i];
+    if(r==='ok') b.className='ok'; else if(r==='no') b.className='no';
+    else if(i===quizIx()) b.className='on';
+    host.appendChild(b);
+  });
+}
+
+function renderQuiz(){
+  renderQuizProg();
+  const i = quizIx();
+  const stage = $('#quizStage');
+  stage.innerHTML = '';
+  if(i >= QUIZ.length){
+    const res = S.quizRes || [];
+    const right = res.filter(x=>x==='ok').length;
+    stage.innerHTML =
+      '<div class="qtext">' + right + ' of ' + QUIZ.length + ' first-try correct</div>' +
+      '<p style="font-size:14.5px;color:var(--ink-soft);margin-bottom:14px">Nothing here was graded. If any of these felt shaky, scroll back to that station — the answer is in the lesson.</p>';
+    const again = document.createElement('button');
+    again.className = 'btn ghost sm'; again.textContent = 'Run it again';
+    again.addEventListener('click', ()=>{ S.quizIx=0; S.quizRes=[]; save(); renderQuiz(); });
+    stage.appendChild(again);
+    $('#doneQuiz').hidden = false;
+    award('check'); clearStation('s4');
+    return;
+  }
+
+  const item = QUIZ[i];
+  const q = document.createElement('div');
+  q.className = 'qtext';
+  q.innerHTML = '<span style="color:var(--dark-bitstream);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:5px">Question '+(i+1)+' of '+QUIZ.length+'</span>' + item.q;
+  stage.appendChild(q);
+
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  item.o.forEach((text,ix)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="k">'+String.fromCharCode(65+ix)+'</span><span>'+text+'</span>';
+    b.addEventListener('click', ()=> answerQuiz(ix, b, opts, item, i));
+    opts.appendChild(b);
+  });
+  stage.appendChild(opts);
+}
+
+function answerQuiz(ix, btn, opts, item, i){
+  const ok = ix === item.a;
+  $$('.opt', opts).forEach(o=>o.disabled = true);
+  btn.classList.add(ok ? 'right' : 'wrong');
+  if(!ok) $$('.opt', opts)[item.a].classList.add('right');
+  S.quizRes = S.quizRes || [];
+  if(S.quizRes[i] === undefined) S.quizRes[i] = ok ? 'ok' : 'no';
+  save();
+  renderQuizProg();
+
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = '<strong>' + (ok ? 'Correct. ' : 'Not quite. ') + '</strong>' + item.why;
+  $('#quizStage').appendChild(fb);
+
+  const next = document.createElement('button');
+  next.className = 'btn sm'; next.style.marginTop = '12px';
+  next.textContent = (i === QUIZ.length-1) ? 'See results' : 'Next question';
+  next.addEventListener('click', ()=>{ S.quizIx = i+1; save(); renderQuiz(); });
+  $('#quizStage').appendChild(next);
+  next.focus({preventScroll:true});
+}
+
+/* ==================================================================
+   DEBRIEF — reflection, copy-out, reset
+   ================================================================== */
+const ref = $('#reflect');
+ref.value = S.reflect || '';
+let refTimer = null;
+ref.addEventListener('input', ()=>{
+  S.reflect = ref.value; save();
+  const tag = $('#savedTag'); tag.classList.add('on');
+  clearTimeout(refTimer);
+  refTimer = setTimeout(()=>tag.classList.remove('on'), 1400);
+  const ok = ref.value.trim().length > 80;
+  $('#doneReflect').hidden = !ok;
+  if(ok){ award('program'); clearStation('s5'); }
+});
+
+$('#copyLog').addEventListener('click', ()=>{
+  const res = S.quizRes || [];
+  const right = res.filter(x=>x==='ok').length;
+  const f = S.fitt;
+  const txt =
+    'MISSION LOG — Week 5: Muscular Strength and Endurance\n' +
+    '=====================================================\n' +
+    'Stations cleared: ' + STATIONS.filter(x=>S.done[x]).length + ' of ' + STATIONS.length + '\n' +
+    'Badges earned: ' + S.badges.length + ' of ' + BADGES.length + '    XP: ' + S.xp + '\n\n' +
+    'MUSCLE MAP\n  Groups explored: ' + (S.musSeen||[]).length + ' of ' + MUSCLES.length + '\n' +
+    ((S.musSeen||[]).length
+      ? '  ' + (S.musSeen||[]).map(id=>{ const m = MUSCLES.find(x=>x.id===id); return m ? m.name : id; }).join(', ') + '\n'
+      : '') +
+    '\nFITT DIAL — my last setting\n' +
+    (f
+      ? '  Frequency: ' + f.f + ' days/week\n' +
+        '  Intensity: ' + f.i + '%\n' +
+        '  Time:      ' + f.t + ' min/session\n' +
+        '  Type:      ' + (FITT_TYPES[f.ty] ? FITT_TYPES[f.ty].name : '—') + '\n' +
+        '  Weekly training stress: ' + f.stress + '  (' + f.band + ')\n'
+      : '  (dial not used yet)\n') +
+    '\nMISSION CHECK\n  First-try correct: ' + right + ' of ' + QUIZ.length + '\n' +
+    '\nMY 2-WEEK FITT PROGRAM\n' + (S.reflect || '(not written yet)') + '\n';
+
+  copyOut(txt);
+});
+
+/* Copy-out fallback. navigator.clipboard rejects in a cross-origin iframe
+   without clipboard-write, and prompt() is blocked in a sandboxed iframe,
+   so the fallback is an inline textarea the student can select and copy. */
+function copyOut(txt){
+  function manual(){
+    var host = document.getElementById('copyManual');
+    if(!host){
+      var btn = document.getElementById('copyLog');
+      host = document.createElement('div');
+      host.id = 'copyManual';
+      host.style.marginTop = '14px';
+      host.innerHTML =
+        '<p id="copyManualMsg" role="status" style="margin:0 0 8px;font-size:14px">' +
+        'This browser will not let the page copy for you. Select all of the text below, ' +
+        'copy it, and paste it into the Canvas assignment.</p>' +
+        '<textarea id="copyManualBox" rows="12" readonly aria-labelledby="copyManualMsg" ' +
+        'style="width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;' +
+        'padding:10px;border-radius:10px;border:1px solid rgba(14,28,66,.25)"></textarea>';
+      btn.parentNode.insertBefore(host, btn.nextSibling);
+    }
+    var box = document.getElementById('copyManualBox');
+    box.value = txt;
+    host.hidden = false;
+    try{ box.focus(); box.select(); }catch(e){}
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        var host = document.getElementById('copyManual');
+        if(host) host.hidden = true;
+        toast('copy','Mission log copied','Paste it into the Canvas assignment');
+      }, manual);
+    } else { manual(); }
+  }catch(e){ manual(); }
+}
+/* Two-step reset. confirm() is blocked in a sandboxed iframe, so the guard is
+   the button itself: the first tap arms it, the second clears. It disarms
+   after 6 seconds. */
+(function(){
+  var btn = $('#resetAll');
+  if(!btn) return;
+  var label = btn.textContent, armed = false, timer = null;
+  function disarm(){ armed = false; btn.textContent = label; btn.classList.remove('armed'); }
+  btn.setAttribute('aria-live','polite');
+  btn.addEventListener('click', function(){
+    if(!armed){
+      armed = true;
+      btn.textContent = 'Tap again to clear your progress and FITT dial settings';
+      btn.classList.add('armed');
+      clearTimeout(timer);
+      timer = setTimeout(disarm, 6000);
+      return;
+    }
+    clearTimeout(timer);
+    try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+    location.reload();
+  });
+  btn.addEventListener('blur', function(){ if(armed){ clearTimeout(timer); disarm(); } });
+})();
+/* ==================================================================
+   BOOT
+   ================================================================== */
+function boot(){
+  renderBadgeTray();
+  STATIONS.forEach(id=>{
+    if(S.done[id]){
+      const sec = $('#'+id); if(sec) sec.classList.add('done');
+      const chip = $('.chip[data-go="'+id+'"]'); if(chip) chip.classList.add('done');
+    }
+  });
+  paintMuscles();
+  if((S.musSeen||[]).length) showMuscle(S.musSeen[S.musSeen.length-1]);
+  if(S.fitt) setFitt(S.fitt.f, S.fitt.i, S.fitt.t, S.fitt.ty); else fittUpdate();
+  buildMatch();
+  renderQuiz();
+  if((S.reflect||'').trim().length > 80) $('#doneReflect').hidden = false;
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) {
+    $('#debriefTitle').textContent = 'Mission complete, Sport Scientist';
+    $('#debriefMsg').textContent = 'Five stations cleared. Take your FITT plan into the Strength Building Activities assignment.';
+  }
+  if(!STORAGE_OK){
+    toast('info','Progress won’t be saved','This browser is blocking storage in an embedded frame.');
+  }
+  startIntro();
+}
+boot();
+</script>
+</body>
+</html>

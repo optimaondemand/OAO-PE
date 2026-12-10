@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Mission: Move! &middot; Grade 6/7 &middot; Week 1</title>
+<title>Mission: Move! Week 1</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,7 @@
   CANVAS EMBED SNIPPET (paste into the Canvas Page HTML editor):
 
     <p><iframe
-       src="https://optimaondemand.github.io/OAO-PE/grade-6-7/lessons/week-1-intro.html"
+       src="https://optimaondemand.github.io/OAO-PE/grade-6-7/lessons/lesson-s1-w1-interactive.html"
        width="100%" height="900" frameborder="0" allowfullscreen
        style="border:0;border-radius:14px;overflow:hidden;"
        title="Week 1: Intro on Physical Activity — interactive lesson"
@@ -41,22 +41,14 @@
   iframe. 900px is the sweet spot; 800 minimum.
 
   ----------------------------------------------------------------
-  PUBLISHED — nothing to find-and-replace
+  BEFORE YOU PUBLISH — one find-and-replace:
   ----------------------------------------------------------------
-  Lives at  grade-6-7/lessons/week-1-intro.html  so it cannot be
-  overwritten by the separate 6th-Grade/ build (that happened once
-  already: commit 00cfbf5 replaced this file in 6th-Grade/lessons/).
-  The folder name matches the course, 1508060 M/J Comprehensive
-  Physical Education Grade 6/7, rather than a single grade.
-
-  CONFIG.VIDEO_URL already points at the intro film, served as a
-  GitHub Release asset (tag: course-media) rather than from the
-  Pages tree — 42 MB of video in the tree made Pages deployments
-  time out at syncing_files. The same URL works in Canvas, so there
-  is no per-environment edit.
-
-  The page is fully self-contained: no relative images, scripts or
-  stylesheets, so it runs from any path.
+  VIDEO_URL (in the CONFIG block at the top of the script, near the
+  bottom of this file) -> the Canvas URL of 6th_Grade_PE_Intro.mp4.
+  In Canvas: Files -> Uploaded Media -> 6th_Grade_PE_Intro.mp4 ->
+  copy the link. Leave it as '' and the player shows a labelled
+  placeholder instead of breaking.
+  ----------------------------------------------------------------
 
   NOTES FOR REVIEW
   ----------------
@@ -942,7 +934,28 @@
     .ekg path{stroke-dashoffset:0}
     .app{opacity:1}
   }
-</style>
+
+/* ==================================================================
+   SECTION X — INLINE MANUAL ENTRY
+   Replaces the prompt()/alert() pair, which is blocked in a sandboxed
+   iframe. Used by the manual-entry button beside a live measuring pad.
+   ================================================================== */
+.manual-entry{
+  margin:14px auto 0; max-width:520px; padding:14px 16px;
+  background:rgba(85,200,232,.08); border:1px solid rgba(85,200,232,.35);
+  border-radius:14px; text-align:left;
+}
+.manual-entry label{
+  display:block; font-size:14px; line-height:1.45; margin-bottom:10px; font-weight:600;
+}
+.manual-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.manual-row input[type=number]{
+  flex:1 1 120px; min-width:110px; padding:10px 12px; font-size:16px;
+  border:1px solid rgba(14,28,66,.3); border-radius:10px; background:#fff;
+}
+.manual-fb{ margin:10px 0 0; font-size:14px; min-height:1.2em; color:#A53E97; font-weight:600; }
+.btn.armed{ outline:2px solid #F78F1E; outline-offset:2px; }
+  </style>
 </head>
 
 <body>
@@ -1539,6 +1552,16 @@
           <div class="sim-row" style="justify-content:center;margin-top:15px">
             <button class="btn ghost sm" id="padManual">Enter a number instead</button>
             <button class="btn ghost sm" id="padClear">Clear log</button>
+          </div>
+
+          <div class="manual-entry" id="padEntry" hidden>
+            <label for="padEntryIn" id="padEntryLbl">Resting heart rate in beats per minute &mdash; count for 30 seconds, then double it. Anything from 30 to 160.</label>
+            <div class="manual-row">
+              <input id="padEntryIn" type="number" inputmode="numeric" min="30" max="160" step="1" aria-describedby="padEntryFb"/>
+              <button class="btn sm" id="padEntrySave">Log this reading</button>
+              <button class="btn ghost sm" id="padEntryCancel">Cancel</button>
+            </div>
+            <p class="manual-fb" id="padEntryFb" aria-live="polite"></p>
           </div>
 
           <table class="log-table">
@@ -2381,11 +2404,38 @@ $('#pad').addEventListener('keydown', e=>{
   if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('#pad').click(); }
 });
 
+/* Manual entry is an inline field, not prompt(): prompt() throws in a
+   sandboxed iframe, which is how this page is embedded in Canvas. */
+$('#padManual').setAttribute('aria-expanded','false');
+$('#padManual').setAttribute('aria-controls','padEntry');
+function padEntryClose(focusBack){
+  $('#padEntry').hidden = true;
+  $('#padManual').setAttribute('aria-expanded','false');
+  if(focusBack) $('#padManual').focus();
+}
 $('#padManual').addEventListener('click', ()=>{
-  const v = prompt('Enter your resting heart rate in beats per minute (count for 30 seconds, then double it):');
-  if(v===null) return;
-  const n = parseInt(v,10);
-  if(isNaN(n) || n<30 || n>160){ alert('Please enter a number between 30 and 160.'); return; }
+  const open = !$('#padEntry').hidden;
+  if(open){ padEntryClose(true); return; }
+  $('#padEntryFb').textContent = '';
+  $('#padEntryIn').value = '';
+  $('#padEntry').hidden = false;
+  $('#padManual').setAttribute('aria-expanded','true');
+  $('#padEntryIn').focus();
+});
+$('#padEntryCancel').addEventListener('click', ()=> padEntryClose(true));
+$('#padEntryIn').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ e.preventDefault(); $('#padEntrySave').click(); }
+  if(e.key === 'Escape'){ e.preventDefault(); padEntryClose(true); }
+});
+$('#padEntrySave').addEventListener('click', ()=>{
+  const n = parseInt($('#padEntryIn').value, 10);
+  if(isNaN(n) || n < 30 || n > 160){
+    $('#padEntryFb').textContent = 'Enter a number of beats per minute between 30 and 160.';
+    $('#padEntryIn').focus();
+    return;
+  }
+  $('#padEntryFb').textContent = '';
+  padEntryClose(false);
   addReading(n);
 });
 $('#padClear').addEventListener('click', ()=>{ S.rhr = []; save(); renderLog(); });
@@ -2631,18 +2681,68 @@ $('#copyLog').addEventListener('click', ()=>{
     '\nMISSION CHECK\n  First-try correct: ' + right + ' of ' + QUIZ.length + '\n' +
     '\nMY ANALYSIS\n' + (S.reflect || '(not written yet)') + '\n';
 
-  navigator.clipboard.writeText(txt).then(
-    ()=> toast('copy','Mission log copied','Paste it into the Canvas assignment'),
-    ()=> { window.prompt('Copy your mission log:', txt); }
-  );
+  copyOut(txt);
 });
 
-$('#resetAll').addEventListener('click', ()=>{
-  if(!confirm('Reset this lesson? Your progress, badges and logged heart-rate readings on this device will be cleared.')) return;
-  try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
-  location.reload();
-});
-
+/* Copy-out fallback. navigator.clipboard rejects in a cross-origin iframe
+   without clipboard-write, and prompt() is blocked in a sandboxed iframe,
+   so the fallback is an inline textarea the student can select and copy. */
+function copyOut(txt){
+  function manual(){
+    var host = document.getElementById('copyManual');
+    if(!host){
+      var btn = document.getElementById('copyLog');
+      host = document.createElement('div');
+      host.id = 'copyManual';
+      host.style.marginTop = '14px';
+      host.innerHTML =
+        '<p id="copyManualMsg" role="status" style="margin:0 0 8px;font-size:14px">' +
+        'This browser will not let the page copy for you. Select all of the text below, ' +
+        'copy it, and paste it into the Canvas assignment.</p>' +
+        '<textarea id="copyManualBox" rows="12" readonly aria-labelledby="copyManualMsg" ' +
+        'style="width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;' +
+        'padding:10px;border-radius:10px;border:1px solid rgba(14,28,66,.25)"></textarea>';
+      btn.parentNode.insertBefore(host, btn.nextSibling);
+    }
+    var box = document.getElementById('copyManualBox');
+    box.value = txt;
+    host.hidden = false;
+    try{ box.focus(); box.select(); }catch(e){}
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        var host = document.getElementById('copyManual');
+        if(host) host.hidden = true;
+        toast('copy','Mission log copied','Paste it into the Canvas assignment');
+      }, manual);
+    } else { manual(); }
+  }catch(e){ manual(); }
+}
+/* Two-step reset. confirm() is blocked in a sandboxed iframe, so the guard is
+   the button itself: the first tap arms it, the second clears. It disarms
+   after 6 seconds. */
+(function(){
+  var btn = $('#resetAll');
+  if(!btn) return;
+  var label = btn.textContent, armed = false, timer = null;
+  function disarm(){ armed = false; btn.textContent = label; btn.classList.remove('armed'); }
+  btn.setAttribute('aria-live','polite');
+  btn.addEventListener('click', function(){
+    if(!armed){
+      armed = true;
+      btn.textContent = 'Tap again to clear your progress and logged heart-rate readings';
+      btn.classList.add('armed');
+      clearTimeout(timer);
+      timer = setTimeout(disarm, 6000);
+      return;
+    }
+    clearTimeout(timer);
+    try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+    location.reload();
+  });
+  btn.addEventListener('blur', function(){ if(armed){ clearTimeout(timer); disarm(); } });
+})();
 /* ==================================================================
    BOOT
    ================================================================== */

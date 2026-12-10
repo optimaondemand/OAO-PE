@@ -1,0 +1,2549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! Week 33 — Outdoor Pursuits and Training in the Elements</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  ================================================================
+  MISSION: MOVE!  —  INTERACTIVE LESSON
+  M/J Comprehensive Physical Education Grade 6/7 · 1508060
+  Semester 2 · Unit 1.14 · Week 33
+  Outdoor Pursuits and Training in the Elements
+  ================================================================
+
+  Built on the Week 1 pilot shell (lesson-s1-w1-interactive.html).
+  The CSS block below is the pilot's, byte for byte, with one
+  appended section (SECTION Y) for the heat-and-humidity grid that
+  this lesson introduces.
+
+  Unit and week labels come from the Canvas reading's own header
+  chip: "Grade 6/7 PE · Unit 1.14 · Outdoor Pursuits and Activity
+  Opportunities" / "Week 33".
+
+  ACTIVITIES (three, per the rollout plan):
+    Station 1 · SORTER    — tread-lightly / Leave No Trace calls
+    Station 2 · SIMULATOR — the heat-and-humidity lab
+    Station 3 · BUILDER   — pack a kit for a pursuit and a forecast
+    Station 4 · Debrief   — reflection + copy-out (shell, every lesson)
+
+  ON THE HEAT LAB'S ZONES
+  -----------------------
+  The reading gives NO numeric heat-index cut-offs. It gives
+  categories in words: "high humidity blocks evaporative cooling",
+  "the combination of high heat with high humidity is the dangerous
+  one", "check the heat index rather than the temperature alone".
+  So the lab's two sliders are ORDINAL and word-labelled (Cool …
+  Very hot; Dry … Very high) and the four zones are read straight
+  off those words. No temperature, no percentage, no index number is
+  invented anywhere on this page. Every number that does appear is
+  quoted from the reading.
+
+  NO VIDEO exists for Unit 1.14 — CONFIG.VIDEO_URL is '' and the
+  labelled placeholder renders.
+
+  No prompt(), alert() or confirm() anywhere: they throw in the
+  sandboxed iframe Canvas embeds this page in. Manual entry is an
+  inline field, the reset is a two-step arm-then-clear button, and
+  the copy-out falls back to a selectable textarea.
+  ================================================================
+-->
+
+<style>
+  :root{
+    /* Optima brand palette — same tokens as the course homepage */
+    --binary-blue:#0E1C42;
+    --bitstream-blue:#55C8E8;
+    --gateway-gold:#C7922C;
+    --portal-purple:#67308F;
+    --pixel-pink:#A53E97;
+    --gamer-green:#76C043;
+    --odyssey-orange:#F78F1E;
+    --dark-bitstream:#0E5568;
+
+    --ink:#1a1d29;
+    --ink-soft:#46506b;
+    --line:#e2e6ee;
+    --paper:#eef1f6;
+    --card:#ffffff;
+
+    /* PE theme — athletic type stack.
+       Barlow Condensed does the jersey/scoreboard work (headings, chips,
+       buttons, every number); Barlow carries the reading text. */
+    --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --display:'Barlow Condensed','Barlow',system-ui,'Arial Narrow',Helvetica,sans-serif;
+    --mono:'Barlow Condensed','Barlow',ui-monospace,SFMono-Regular,Consolas,monospace;
+    --code:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',monospace;
+    --turf:#0f7a3d;
+    --clay:#c05621;
+    --r:12px;
+    --shadow:0 4px 20px rgba(14,28,66,.10);
+    --shadow-lg:0 18px 50px rgba(14,28,66,.22);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--bitstream-blue);outline-offset:3px;border-radius:6px}
+
+  /* ==========================================================
+     1. ANIMATED INTRO — the mission launch sequence
+     ========================================================== */
+  .intro{
+    position:fixed;inset:0;z-index:200;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(85,200,232,.22), transparent 62%),
+      radial-gradient(760px 460px at 12% 108%, rgba(199,146,44,.20), transparent 60%),
+      linear-gradient(145deg,#0a1430 0%,var(--binary-blue) 42%,var(--dark-bitstream) 100%);
+    color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;overflow:hidden;
+  }
+  .intro.is-out{animation:introOut .8s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes introOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+  /* grid floor */
+  .intro-grid{
+    position:absolute;left:-25%;right:-25%;bottom:-30%;height:68%;
+    background-image:
+      linear-gradient(rgba(85,200,232,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,200,232,.16) 1px,transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(420px) rotateX(64deg);
+    mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    animation:gridRun 2.6s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes gridRun{to{background-position:0 46px,0 0}}
+
+  /* expanding pulse rings */
+  .ring{
+    position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border:2px solid rgba(85,200,232,.55);border-radius:50%;
+    animation:ringOut 3.4s cubic-bezier(.2,.7,.3,1) infinite;pointer-events:none;
+  }
+  .ring:nth-of-type(2){animation-delay:1.13s}
+  .ring:nth-of-type(3){animation-delay:2.26s}
+  @keyframes ringOut{
+    0%{transform:scale(.3);opacity:0}
+    18%{opacity:.75}
+    100%{transform:scale(5.4);opacity:0}
+  }
+
+  .intro-inner{position:relative;z-index:3;max-width:760px;width:100%}
+
+  /* EKG trace */
+  .ekg{width:100%;max-width:560px;height:72px;display:block;margin:0 auto 10px;overflow:visible}
+  .ekg path{
+    fill:none;stroke:var(--bitstream-blue);stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(85,200,232,.85));
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:trace 2.1s cubic-bezier(.5,0,.3,1) .15s forwards;
+  }
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .ekg-dot{
+    fill:#fff;opacity:0;
+    filter:drop-shadow(0 0 7px var(--bitstream-blue));
+    animation:dotIn .5s ease 1.9s forwards, dotBeat 1s ease-in-out 2.4s infinite;
+  }
+  @keyframes dotIn{to{opacity:1}}
+  @keyframes dotBeat{0%,100%{r:4}45%{r:7}}
+
+  .intro-eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--bitstream-blue);font-weight:700;margin-bottom:14px;
+    opacity:0;animation:riseIn .7s ease 1.5s forwards;
+  }
+  .intro-title{
+    font-size:clamp(38px,8.5vw,76px);line-height:.96;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:4px;
+  }
+  .intro-title .w{display:inline-block;opacity:0;transform:translateY(32px) rotate(-5deg);
+    animation:wordIn .85s cubic-bezier(.2,.9,.25,1) forwards}
+  .intro-title .w:nth-child(1){animation-delay:1.75s}
+  .intro-title .w:nth-child(2){animation-delay:1.92s;color:var(--gateway-gold)}
+  @keyframes wordIn{to{opacity:1;transform:none}}
+  .bang{
+    display:inline-block;color:var(--odyssey-orange);opacity:0;
+    animation:bangIn .6s cubic-bezier(.2,1.6,.4,1) 2.2s forwards;
+  }
+  @keyframes bangIn{from{opacity:0;transform:scale(2.4) rotate(14deg)}to{opacity:1;transform:none}}
+
+  .intro-sub{
+    font-size:clamp(14px,2.4vw,18px);color:rgba(255,255,255,.82);margin:16px auto 4px;max-width:520px;
+    opacity:0;animation:riseIn .8s ease 2.35s forwards;
+  }
+  .intro-unit{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    background:rgba(85,200,232,.14);border:1px solid rgba(85,200,232,.42);
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bitstream-blue);
+    opacity:0;animation:riseIn .7s ease 2.5s forwards;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* counting stats */
+  .intro-stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 28px;max-width:640px;
+  }
+  .istat{
+    flex:1 1 128px;min-width:118px;padding:13px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(18px);animation:riseIn .7s ease forwards;
+  }
+  .istat:nth-child(1){animation-delay:2.7s}
+  .istat:nth-child(2){animation-delay:2.82s}
+  .istat:nth-child(3){animation-delay:2.94s}
+  .istat:nth-child(4){animation-delay:3.06s}
+  .istat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bitstream-blue);line-height:1.1}
+  .istat span{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:5px}
+
+  .begin{
+    display:inline-flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+    padding:16px 38px;border-radius:999px;box-shadow:0 10px 34px rgba(247,143,30,.42);
+    opacity:0;animation:riseIn .7s ease 3.2s forwards, breathe 2.6s ease-in-out 4s infinite;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .begin:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(247,143,30,.55)}
+  .begin:active{transform:translateY(0) scale(.99)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(247,143,30,.42)}50%{box-shadow:0 10px 44px rgba(247,143,30,.72)}}
+  .begin .chev{font-size:19px;animation:nudge 1.5s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .skip{
+    position:absolute;top:18px;right:20px;z-index:5;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);padding:9px 15px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);transition:.18s;
+  }
+  .skip:hover{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+
+  .resume-note{
+    margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.6);
+    opacity:0;animation:riseIn .6s ease 3.4s forwards;
+  }
+
+  /* ==========================================================
+     2. APP SHELL — HUD + station rail + scrolling body
+     ========================================================== */
+  .app{height:100%;display:flex;flex-direction:column;opacity:0}
+  .app.is-live{animation:appIn .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes appIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .hud{
+    background:var(--binary-blue);color:#fff;flex:0 0 auto;
+    padding:9px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(14,28,66,.3);z-index:30;
+  }
+  .hud-mark{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .hud-logo{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bitstream-blue),var(--dark-bitstream));
+    display:grid;place-items:center;font-size:17px;
+  }
+  .hud-name{line-height:1.15}
+  .hud-name b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .hud-name span{display:block;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px}
+
+  .hud-prog{flex:1 1 180px;min-width:150px}
+  .hud-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:5px}
+  .hud-prog-top b{font-family:var(--mono);font-size:12px;color:var(--bitstream-blue);letter-spacing:0}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--gamer-green));
+    transition:width .7s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .hud-xp{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:rgba(199,146,44,.18);border:1px solid rgba(199,146,44,.5);
+    padding:5px 13px;border-radius:999px;
+  }
+  .hud-xp b{font-family:var(--mono);font-size:14px;color:var(--gateway-gold)}
+  .hud-xp span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .hud-xp.pop{animation:xpPop .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes xpPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .hud-badges{display:flex;gap:5px;flex:0 0 auto}
+  .bslot{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);
+    filter:grayscale(1);opacity:.4;transition:.4s;
+  }
+  .bslot.got{
+    filter:none;opacity:1;border:1px solid var(--gateway-gold);
+    background:rgba(199,146,44,.22);animation:badgeIn .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes badgeIn{0%{transform:scale(0) rotate(-140deg)}100%{transform:none}}
+
+  /* station rail */
+  .rail{
+    flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:7px;padding:9px 18px;overflow-x:auto;scrollbar-width:thin;z-index:20;
+  }
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:#ccd3e0;border-radius:9px}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:6px 13px 6px 7px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    transition:.22s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--bitstream-blue);color:var(--binary-blue);transform:translateY(-1px)}
+  .chip i{
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;
+    background:#dfe4ec;color:#71809b;transition:.22s;flex-shrink:0;
+  }
+  .chip.active{background:var(--binary-blue);border-color:var(--binary-blue);color:#fff}
+  .chip.active i{background:var(--bitstream-blue);color:var(--binary-blue)}
+  .chip.done i{background:var(--gamer-green);color:#fff}
+  .chip.done i::after{content:'✓'}
+  .chip.done i em{display:none}
+
+  /* scrolling lesson body */
+  .body{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;position:relative}
+  .wrap{max-width:860px;margin:0 auto;padding:30px 22px 110px}
+
+  /* ==========================================================
+     3. LESSON TYPOGRAPHY + CONTENT BLOCKS (unchanged prose)
+     ========================================================== */
+  .lead-card{
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:16px;padding:30px 30px 26px;margin-bottom:26px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .lead-card::after{
+    content:'';position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(85,200,232,.35),transparent 70%);
+  }
+  .lead-card h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;position:relative}
+  .lead-card p{font-size:16px;color:rgba(255,255,255,.86);position:relative;max-width:640px}
+
+  .station{margin:38px 0;scroll-margin-top:12px}
+  .st-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .st-num{
+    width:46px;height:46px;min-width:46px;border-radius:11px;display:grid;place-items:center;
+    background:var(--bitstream-blue);color:var(--binary-blue);font-weight:800;font-size:21px;
+    box-shadow:0 5px 16px rgba(85,200,232,.42);transition:.4s;
+  }
+  .station.done .st-num{background:var(--gamer-green);color:#fff;box-shadow:0 5px 16px rgba(118,192,67,.45)}
+  .st-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dark-bitstream);font-weight:700}
+  .st-title{font-size:clamp(20px,3.3vw,25px);font-weight:700;color:var(--binary-blue);line-height:1.18}
+
+  .station p{margin:13px 0;color:#2c3148;font-size:15.5px}
+  .term{background:rgba(199,146,44,.18);padding:1px 6px;border-radius:4px;font-weight:600;cursor:help;border-bottom:1px dotted rgba(199,146,44,.8)}
+
+  .callout{border-left:5px solid;border-radius:9px;padding:15px 19px;margin:18px 0}
+  .callout .ctitle{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .callout p{margin:0;font-size:15px}
+  .c-science{border-color:var(--portal-purple);background:#f5edfb}
+  .c-science .ctitle{color:#4f2370}
+  .c-know{border-color:var(--odyssey-orange);background:#fff5ea}
+  .c-know .ctitle{color:#b15c00}
+  .c-real{border-color:var(--gamer-green);background:#f1faea}
+  .c-real .ctitle{color:#4d8a1f}
+  .c-lab{border-color:var(--dark-bitstream);background:#e8f4f8}
+  .c-lab .ctitle{color:var(--dark-bitstream)}
+  .c-reflect{border-color:var(--pixel-pink);background:#fdf0fa}
+  .c-reflect .ctitle{color:var(--pixel-pink)}
+  .c-next{border-color:var(--gateway-gold);background:#fff8e8}
+  .c-next .ctitle{color:#8a6418}
+
+  /* video */
+  .vid{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:20px 0;background:#000}
+  .vid video{width:100%;display:block}
+  .vid-ph{
+    aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));color:#fff;
+  }
+  .vid-ph b{display:block;font-size:17px;margin-bottom:6px}
+  .vid-ph span{font-size:13px;color:rgba(255,255,255,.65);max-width:380px;display:block}
+
+  /* ==========================================================
+     4. ACTIVITY FRAME — shared chrome for every activity type
+     ========================================================== */
+  .act{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:22px 0;box-shadow:var(--shadow);overflow:hidden;position:relative;
+  }
+  .act::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--portal-purple),var(--gateway-gold));
+  }
+  .act-head{padding:17px 21px 0;display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+  .act-kind{
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+    background:var(--binary-blue);color:var(--bitstream-blue);
+    padding:5px 10px;border-radius:6px;flex:0 0 auto;margin-top:2px;
+  }
+  .act-head h3{font-size:18px;color:var(--binary-blue);line-height:1.25;flex:1 1 220px}
+  .act-head p{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:2px 0 0}
+  .act-body{padding:17px 21px 21px}
+  .act-done{
+    display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 15px;border-radius:10px;
+    background:#f1faea;border:1px solid rgba(118,192,67,.42);color:#3d6f18;font-weight:700;font-size:14px;
+  }
+  .act-done[hidden]{display:none}
+  .act-done .tick{
+    width:22px;height:22px;border-radius:50%;background:var(--gamer-green);color:#fff;
+    display:grid;place-items:center;font-size:12px;animation:badgeIn .5s cubic-bezier(.2,1.6,.4,1);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:9px;
+    background:var(--binary-blue);color:#fff;font-weight:700;font-size:13.5px;transition:.18s;
+  }
+  .btn:hover{background:var(--dark-bitstream);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--binary-blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--bitstream-blue);background:#f2fbfe;transform:translateY(-1px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange))}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* ==========================================================
+     5. TYPE A — DRAG / CLICK BUILDER  (Build Your 60-Minute Day)
+     ========================================================== */
+  .meter{margin-bottom:16px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .meter-top b{font-family:var(--mono);font-size:26px;color:var(--binary-blue);transition:color .3s}
+  .meter-top b.hit{color:var(--gamer-green)}
+  .meter-top span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .meter-bar{height:16px;border-radius:999px;background:#eceff4;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .meter-bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--odyssey-orange),var(--gateway-gold));
+    transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s;
+  }
+  .meter-bar i.hit{background:linear-gradient(90deg,var(--gamer-green),#4e9e1f)}
+  .meter-note{font-size:13px;color:var(--ink-soft);margin-top:7px;min-height:20px}
+
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;min-height:46px}
+  .tile{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--binary-blue);
+    cursor:grab;transition:.16s;user-select:none;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.13);border-color:var(--bitstream-blue)}
+  .tile.picked{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.18);transform:translateY(-2px)}
+  .tile .min{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .tile .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tile[data-i="vig"] .dot{background:var(--pixel-pink)}
+  .tile[data-i="mod"] .dot{background:var(--odyssey-orange)}
+  .tile[data-i="light"] .dot{background:var(--bitstream-blue)}
+  .tile[data-i="sed"] .dot{background:#aeb6c6}
+  .tile.placed{cursor:pointer}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+  .slot{
+    border:2px dashed #d3dae6;border-radius:12px;padding:11px;min-height:112px;
+    background:#fafbfd;transition:.2s;
+  }
+  .slot.over,.slot.armed{border-color:var(--portal-purple);background:#f7f1fc;transform:scale(1.015)}
+  .slot h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .slot .drops{display:flex;flex-direction:column;gap:6px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;font-size:12px;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* ==========================================================
+     6. TYPE B — HOTSPOT EXPLORER  (Five Systems)
+     ========================================================== */
+  .explore{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  @media(max-width:620px){.explore{grid-template-columns:1fr}}
+  .figure{
+    position:relative;aspect-ratio:220/380;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.16),transparent 66%),#f3f6fa;
+    border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  }
+  .figure svg{position:absolute;inset:0;width:100%;height:100%}
+  .hot{
+    position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--bitstream-blue);display:grid;place-items:center;
+    font-size:15px;box-shadow:0 4px 12px rgba(14,28,66,.2);transition:.2s;z-index:2;
+  }
+  .hot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:2px solid var(--bitstream-blue);opacity:.55;animation:hotPing 2.2s ease-out infinite;
+  }
+  .hot.seen::after{display:none}
+  .hot.seen{border-color:var(--gamer-green)}
+  .hot.on{transform:scale(1.22);border-color:var(--portal-purple);box-shadow:0 0 0 5px rgba(103,48,143,.2),0 6px 16px rgba(14,28,66,.26);z-index:3}
+  @keyframes hotPing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  .detail{
+    background:#fafbfd;border:1px solid var(--line);border-radius:14px;padding:19px;min-height:214px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .detail .ph{text-align:center;color:var(--ink-soft);font-size:14px}
+  .detail .ph b{display:block;font-size:30px;margin-bottom:8px}
+  .detail .pane{animation:paneIn .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .detail .pane h4{font-size:20px;color:var(--binary-blue);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .detail .pane .role{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--portal-purple);font-weight:700;margin-bottom:9px}
+  .detail .pane p{font-size:14.5px;color:#2c3148;margin:0 0 11px}
+  .detail .pane .fact{
+    font-size:13px;color:var(--dark-bitstream);background:#e8f4f8;border-radius:8px;padding:9px 12px;
+    border-left:3px solid var(--dark-bitstream);
+  }
+  .tally{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--ink-soft)}
+  .tally .pips{display:flex;gap:4px}
+  .tally .pips i{width:10px;height:10px;border-radius:50%;background:#dde3ec;transition:.3s}
+  .tally .pips i.on{background:var(--gamer-green);transform:scale(1.18)}
+
+  /* ==========================================================
+     7. TYPE C — LIVE SIMULATOR  (Heart-Rate Zone Lab)
+     ========================================================== */
+  .sim{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:center}
+  @media(max-width:620px){.sim{grid-template-columns:1fr}}
+  .heart-stage{display:grid;place-items:center;gap:9px}
+  .heart{font-size:72px;line-height:1;transform-origin:center;will-change:transform}
+  .heart.beat{animation:beat var(--bd,1s) ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+  .bpm{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--binary-blue);line-height:1}
+  .bpm small{font-size:12px;color:var(--ink-soft);letter-spacing:.12em;display:block;margin-top:3px;font-family:var(--font)}
+
+  .zones{display:flex;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin:4px 0 7px}
+  .zone{flex:1;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.04em;opacity:.34;transition:.3s;text-align:center;line-height:1.1;padding:0 3px}
+  .zone.on{opacity:1;transform:scaleY(1.1)}
+  .z1{background:#8fd4ea}.z2{background:var(--bitstream-blue)}.z3{background:var(--gamer-green)}
+  .z4{background:var(--odyssey-orange)}.z5{background:var(--pixel-pink)}
+  .zone-label{font-size:13px;color:var(--ink-soft);min-height:22px;margin-bottom:11px}
+  .zone-label b{color:var(--binary-blue)}
+
+  input[type=range]{width:100%;accent-color:var(--portal-purple);height:28px}
+  .sim-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+  .mini input{
+    width:62px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-size:14px;text-align:center;
+  }
+  .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:13px}
+  .ro{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ro b{display:block;font-family:var(--mono);font-size:18px;color:var(--binary-blue)}
+  .ro span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .scen{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+
+  /* ==========================================================
+     8. TYPE D — REVEAL / FLIP CARDS  (Brain Lab)
+     ========================================================== */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .flip{perspective:900px;aspect-ratio:1/1.08;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:13px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border:1px solid var(--line);
+  }
+  .face.front{background:linear-gradient(145deg,#fff,#f4f7fb)}
+  .face.front .ic{font-size:30px;margin-bottom:9px}
+  .face.front b{font-size:14px;color:var(--binary-blue);line-height:1.25}
+  .face.front em{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--portal-purple);font-style:normal;font-weight:700;margin-top:9px}
+  .face.back{
+    transform:rotateY(180deg);background:linear-gradient(145deg,var(--portal-purple),#4a1f6b);
+    color:#fff;border-color:transparent;justify-content:center;
+  }
+  .face.back p{font-size:12.8px;line-height:1.45;color:rgba(255,255,255,.93);margin:0}
+  .face.back b{display:block;font-size:13px;color:var(--bitstream-blue);margin-bottom:6px}
+
+  /* ==========================================================
+     9. TYPE E — SORTER  (Character Skills)
+     ========================================================== */
+  .sorter-q{
+    background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:13px;
+  }
+  .sorter-q .count{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .sorter-q p{font-size:15.5px;color:#2c3148;margin:7px 0 0}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px}
+  .bucket{
+    border:2px solid var(--line);border-radius:11px;padding:13px 10px;text-align:center;transition:.18s;background:#fff;
+  }
+  .bucket:hover{border-color:var(--bitstream-blue);transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.11)}
+  .bucket .ic{font-size:22px;display:block;margin-bottom:5px}
+  .bucket b{font-size:13.5px;color:var(--binary-blue);display:block}
+  .bucket.right{border-color:var(--gamer-green);background:#f1faea;animation:badgeIn .45s}
+  .bucket.wrong{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(7px)}74%{transform:translateX(-4px)}}
+  .fb{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:14px;animation:paneIn .35s}
+  .fb.ok{background:#f1faea;border-left:4px solid var(--gamer-green);color:#3d6f18}
+  .fb.no{background:#fdeeee;border-left:4px solid #e05252;color:#9b2c2c}
+
+  /* ==========================================================
+     10. TYPE F — DATA LOGGER  (Coach's Lab: resting heart rate)
+     ========================================================== */
+  .pulse-pad{
+    width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,var(--dark-bitstream),var(--binary-blue));
+    color:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:0 12px 36px rgba(14,28,66,.3);transition:transform .08s;user-select:none;
+  }
+  .pulse-pad:active{transform:scale(.965)}
+  .pulse-pad.live{animation:padGlow 1.1s ease-in-out infinite}
+  @keyframes padGlow{0%,100%{box-shadow:0 12px 36px rgba(14,28,66,.3)}50%{box-shadow:0 12px 46px rgba(85,200,232,.55)}}
+  .pulse-pad .big{font-family:var(--mono);font-size:50px;font-weight:700;line-height:1}
+  .pulse-pad .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:7px}
+  .pulse-pad .hint{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:9px;max-width:180px}
+  .tap-flash{animation:tapF .22s ease}
+  @keyframes tapF{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .log-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+  .log-table th{
+    text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);padding:7px 9px;border-bottom:2px solid var(--line);
+  }
+  .log-table td{padding:9px;border-bottom:1px solid var(--line)}
+  .log-table td.num{font-family:var(--mono);font-weight:700;color:var(--binary-blue)}
+  .log-table tr.empty td{color:#aeb6c6;font-style:italic}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
+
+  .scale{margin-top:16px}
+  .scale-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;border:1px solid var(--line);position:relative}
+  .scale-bar div{flex:1;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.05em}
+  .sc1{background:var(--gamer-green);flex:0 0 26%!important}
+  .sc2{background:var(--bitstream-blue);flex:0 0 38%!important}
+  .sc3{background:var(--odyssey-orange);flex:0 0 22%!important}
+  .sc4{background:var(--pixel-pink);flex:0 0 14%!important}
+  .needle{
+    position:absolute;top:-7px;width:3px;height:42px;background:var(--binary-blue);border-radius:2px;
+    transition:left .7s cubic-bezier(.3,.9,.3,1);transform:translateX(-50%);
+  }
+  .needle::after{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--binary-blue);
+  }
+  .scale-key{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:14px;font-family:var(--mono)}
+
+  /* ==========================================================
+     11. TYPE G — MATCHING GAME  (Words to Know)
+     ========================================================== */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.match{grid-template-columns:1fr}}
+  .mcol h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .mcol .stack{display:flex;flex-direction:column;gap:7px}
+  .mitem{
+    padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;text-align:left;transition:.16s;line-height:1.35;
+  }
+  .mitem:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mitem.term-i{font-weight:700;color:var(--binary-blue)}
+  .mitem.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mitem.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;cursor:default;opacity:.9}
+  .mitem.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .match-top .score{font-family:var(--mono);font-size:15px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     12. TYPE H — KNOWLEDGE CHECK  (Mission Check)
+     ========================================================== */
+  .quiz-prog{display:flex;gap:5px;margin-bottom:14px}
+  .quiz-prog i{flex:1;height:5px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .quiz-prog i.on{background:var(--bitstream-blue)}
+  .quiz-prog i.ok{background:var(--gamer-green)}
+  .quiz-prog i.no{background:var(--odyssey-orange)}
+  .qtext{font-size:17px;font-weight:700;color:var(--binary-blue);margin-bottom:14px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    padding:12px 15px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    text-align:left;font-size:14.5px;transition:.16s;display:flex;gap:11px;align-items:flex-start;
+  }
+  .opt:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .opt .k{
+    width:23px;height:23px;border-radius:6px;background:var(--paper);color:var(--ink-soft);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0;margin-top:1px;
+  }
+  .opt.right{border-color:var(--gamer-green);background:#f1faea}
+  .opt.right .k{background:var(--gamer-green);color:#fff}
+  .opt.wrong{border-color:#e05252;background:#fdeeee}
+  .opt.wrong .k{background:#e05252;color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* ==========================================================
+     13. DEBRIEF
+     ========================================================== */
+  textarea{
+    width:100%;min-height:118px;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14.5px;resize:vertical;line-height:1.55;
+  }
+  textarea:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .saved-tag{font-size:12px;color:var(--gamer-green);font-weight:700;opacity:0;transition:.3s}
+  .saved-tag.on{opacity:1}
+
+  .debrief{
+    background:linear-gradient(145deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:18px;padding:28px;margin-top:26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .debrief::after{
+    content:'';position:absolute;width:300px;height:300px;right:-110px;bottom:-140px;border-radius:50%;
+    background:radial-gradient(circle,rgba(199,146,44,.34),transparent 70%);
+  }
+  .debrief h3{font-size:24px;margin-bottom:6px;position:relative}
+  .debrief > p{color:rgba(255,255,255,.78);font-size:15px;position:relative;max-width:560px}
+  .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:20px 0;position:relative}
+  .dstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:13px}
+  .dstat b{display:block;font-family:var(--mono);font-size:23px;color:var(--bitstream-blue)}
+  .dstat span{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+  .debrief .acts{display:flex;flex-wrap:wrap;gap:9px;position:relative}
+  .debrief .btn.ghost{color:#fff;border-color:rgba(255,255,255,.34)}
+  .debrief .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+  /* ==========================================================
+     14. TOASTS + CONFETTI
+     ========================================================== */
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .toast{
+    background:var(--binary-blue);color:#fff;border-radius:13px;padding:13px 19px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:13px;max-width:330px;
+    border-left:4px solid var(--gateway-gold);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .toast.out{animation:toastOut .45s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+  .toast .ic{font-size:24px;flex-shrink:0}
+  .toast b{display:block;font-size:14px}
+  .toast span{display:block;font-size:11.5px;color:rgba(255,255,255,.66);margin-top:1px}
+
+  .conf{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+  .conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+  /* ==========================================================
+     15. PE THEME LAYER
+     Everything above is structure. This block is the look:
+     athletic type, the line-icon set, and a court/track surface
+     under the lesson instead of flat paper.
+     ========================================================== */
+
+  /* ---- 15a. icon set ---------------------------------------- */
+  .sprite{display:none}
+  .ic{
+    width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.14em;
+    fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---- 15b. type -------------------------------------------- */
+  .lead-card h1,.st-title,.act-head h3,.qtext,.debrief h3,.detail .pane h4,
+  .intro-title,.slot h5,.mcol h5,.log-table th,.bucket b,.face.front b,
+  .hud-name b,.dstat span,.ro span,.zone,.act-kind,.st-eyebrow,.chip,.btn,
+  .begin,.skip,.intro-eyebrow,.intro-unit,.istat span,.callout .ctitle,
+  .meter-top span,.hud-prog-top,.hud-xp span,.tally,.sorter-q .count,
+  .pulse-pad .lbl,.legend,.scale-bar div{
+    font-family:var(--display);
+  }
+  .st-title{font-size:clamp(23px,3.6vw,29px);letter-spacing:-.005em}
+  .lead-card h1{font-size:clamp(30px,5vw,42px);letter-spacing:.004em;text-transform:uppercase}
+  .act-head h3{font-size:21px;letter-spacing:.01em}
+  .qtext{font-size:20px}
+  .debrief h3{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+  .detail .pane h4{font-size:22px}
+  .st-eyebrow{font-size:11.5px;letter-spacing:.22em}
+
+  /* every number on the page is a scoreboard number */
+  .hud-prog-top b,.hud-xp b,.meter-top b,.bpm,.ro b,.pulse-pad .big,.istat b,
+  .log-table td.num,.scale-key,.match-top .score,.dstat b,.tile .min,
+  .mini input,.st-num,.chip i,.opt .k,.sorter-q .count{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+  }
+  .hud-prog-top b{font-size:14px}
+  .hud-xp b{font-size:17px}
+  .meter-top b{font-size:30px}
+  .bpm{font-size:42px}
+  .ro b{font-size:21px}
+  .pulse-pad .big{font-size:58px}
+  .dstat b{font-size:27px}
+  .match-top .score{font-size:17px}
+
+  .btn,.act-kind,.chip{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  .btn{font-size:14.5px;border-radius:7px;padding:10px 18px}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .act-kind{
+    font-size:11px;letter-spacing:.2em;border-radius:4px;padding:6px 10px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));color:#fff;
+  }
+
+  /* ---- 15c. the surface: track + court lines ----------------- */
+  body{background:#e9edf4}
+  .body{
+    background:
+      repeating-linear-gradient(118deg,rgba(14,28,66,.021) 0 2px,transparent 2px 11px),
+      radial-gradient(1000px 520px at 50% -4%,rgba(85,200,232,.13),transparent 64%),
+      radial-gradient(780px 460px at 104% 102%,rgba(199,146,44,.10),transparent 62%),
+      #eef1f6;
+  }
+  .court{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .court svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+
+  /* ---- 15d. HUD as a scoreboard ----------------------------- */
+  .hud{
+    background:
+      repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 11px,transparent 11px 26px),
+      linear-gradient(180deg,#16295c 0%,var(--binary-blue) 100%);
+    border-bottom:3px solid var(--gateway-gold);padding:10px 18px;
+  }
+  .hud-logo{
+    background:linear-gradient(140deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;border-radius:8px;
+  }
+  .hud-logo .ic{width:21px;height:21px;stroke-width:1.9}
+  .hud-name b{font-size:16px;text-transform:uppercase;letter-spacing:.035em;font-weight:800}
+  .hud-name span{font-size:9.5px;letter-spacing:.2em}
+  .hud-prog-top{letter-spacing:.2em;font-size:10px}
+  .bar{height:8px;background:rgba(0,0,0,.26);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .hud-xp{border-radius:6px;padding:5px 12px}
+  .hud-xp span{letter-spacing:.2em}
+  .bslot{border-radius:6px}
+  .bslot .ic{width:15px;height:15px;color:rgba(255,255,255,.8)}
+  .bslot.got .ic{color:var(--gateway-gold)}
+
+  /* ---- 15e. rail as lane markers ---------------------------- */
+  .rail{
+    background:linear-gradient(180deg,#fff,#f4f7fb);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(199,146,44,.35);
+  }
+  .chip{
+    border-radius:6px;font-size:13.5px;padding:7px 14px 7px 7px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .chip i{border-radius:5px;font-size:12px;font-weight:800}
+  .chip.active{box-shadow:0 4px 12px rgba(14,28,66,.26)}
+
+  /* ---- 15f. jersey numbers + court lines on the cards ------- */
+  .st-num{
+    border-radius:10px 10px 15px 15px;font-size:26px;font-weight:800;
+    background:linear-gradient(165deg,#1d3570,var(--binary-blue));color:#fff;
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 6px 18px rgba(14,28,66,.3);
+  }
+  .station.done .st-num{
+    background:linear-gradient(165deg,#86cf52,var(--gamer-green));color:#fff;
+    box-shadow:0 6px 18px rgba(118,192,67,.45);
+  }
+  .act::before{height:5px;background:linear-gradient(90deg,var(--gateway-gold),var(--bitstream-blue) 60%,var(--portal-purple))}
+  .act::after{
+    content:'';position:absolute;right:-42px;top:-42px;width:150px;height:150px;border-radius:50%;
+    border:15px solid rgba(85,200,232,.08);pointer-events:none;
+  }
+  .act-head,.act-body{position:relative;z-index:1}
+  .lead-card{background:linear-gradient(135deg,#0a1734,var(--binary-blue) 46%,var(--dark-bitstream))}
+  .lead-card::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 15px,transparent 15px 36px);
+  }
+  .callout{border-radius:4px 10px 10px 4px}
+  .callout .ctitle{font-size:13px;letter-spacing:.18em}
+  .callout .ctitle .ic{width:17px;height:17px}
+
+  /* ---- 15g. icons inside the activities --------------------- */
+  .hot .ic{width:17px;height:17px;color:var(--binary-blue);stroke-width:1.9}
+  .hot.on .ic{color:var(--portal-purple)}
+  .hot.seen .ic{color:#3d7a18}
+  .detail .ph .ic{width:34px;height:34px;color:#9aa6bd;display:block;margin:0 auto 9px}
+  .detail .pane h4 .ic{width:23px;height:23px;color:var(--dark-bitstream)}
+  .face.front .ic{width:31px;height:31px;margin-bottom:9px;color:var(--portal-purple)}
+  .bucket .ic{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--dark-bitstream)}
+  .bucket.right .ic{color:#3d6f18}
+  .bucket.wrong .ic{color:#c23b3b}
+  .toast .tico{display:flex;flex-shrink:0}
+  .toast .tico .ic{width:24px;height:24px;color:var(--gateway-gold)}
+  .face.front .ic{display:block;margin:0 auto 9px}
+  .heart{font-size:0;color:#e0394f;display:grid;place-items:center}
+  .heart .ic{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(224,57,79,.3))}
+  @media(max-width:620px){.heart .ic{width:74px;height:74px}}
+
+  /* ---- 15h. anatomy layer under the hotspots ---------------- */
+  .figure{
+    background:
+      radial-gradient(circle at 50% 34%,rgba(85,200,232,.16),transparent 68%),
+      #f1f5fa;
+  }
+  .anat g{opacity:.45;transition:opacity .35s}
+  .anat g.seen{opacity:.72}
+  .anat g.lit,.anat g.seen.lit{opacity:1}
+  .anat .organ{fill:#fdfeff;stroke:#67748f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .anat g.lit .organ{stroke-width:2.7}
+  /* markers are translucent so the organ underneath stays readable */
+  .hot{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;background:rgba(255,255,255,.9)}
+  .hot.on{background:#fff}
+  .anat g.lit[data-an="cardio"] .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="resp"] .organ{fill:#d8eef9;stroke:#2f8fb5}
+  .anat g.lit[data-an="nervous"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="muscular"] .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="skeletal"] .organ{fill:#f1f3f7;stroke:#5a6880}
+
+  /* ---- 15i. assorted trims ---------------------------------- */
+  .zone{font-size:11px;letter-spacing:.07em}
+  .slot{border-radius:9px}
+  .slot h5{font-size:11.5px;letter-spacing:.17em}
+  .tile{border-radius:7px}
+  .pulse-pad .lbl{letter-spacing:.24em;font-size:12px}
+  .mitem,.opt,.bucket{border-radius:8px}
+  .log-table th{font-size:11.5px;letter-spacing:.17em}
+  .debrief{border-radius:16px}
+  .debrief::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 15px,transparent 15px 36px);
+  }
+  .debrief > *{position:relative}
+  .copy-out{font-family:var(--code)}
+
+  /* ==========================================================
+     16. REDUCED MOTION
+     ========================================================== */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important;
+    }
+    .intro-grid,.ring{display:none}
+    .intro-eyebrow,.intro-sub,.intro-unit,.istat,.begin,.resume-note,
+    .intro-title .w,.bang,.ekg-dot{opacity:1;transform:none}
+    .ekg path{stroke-dashoffset:0}
+    .app{opacity:1}
+  }
+
+/* ==================================================================
+   SECTION X — INLINE MANUAL ENTRY
+   Replaces the prompt()/alert() pair, which is blocked in a sandboxed
+   iframe. Used by the manual-entry button beside a live measuring pad.
+   ================================================================== */
+.manual-entry{
+  margin:14px auto 0; max-width:520px; padding:14px 16px;
+  background:rgba(85,200,232,.08); border:1px solid rgba(85,200,232,.35);
+  border-radius:14px; text-align:left;
+}
+.manual-entry label{
+  display:block; font-size:14px; line-height:1.45; margin-bottom:10px; font-weight:600;
+}
+.manual-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.manual-row input[type=number]{
+  flex:1 1 120px; min-width:110px; padding:10px 12px; font-size:16px;
+  border:1px solid rgba(14,28,66,.3); border-radius:10px; background:#fff;
+}
+.manual-fb{ margin:10px 0 0; font-size:14px; min-height:1.2em; color:#A53E97; font-weight:600; }
+.btn.armed{ outline:2px solid #F78F1E; outline-offset:2px; }
+
+/* ==================================================================
+   SECTION Y — HEAT-AND-HUMIDITY GRID  (new engine variant: the
+   two-slider conditions simulator in Station 2) and the kit-builder
+   pack list it shares the page with.
+   ================================================================== */
+.hh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+@media(max-width:700px){.hh{grid-template-columns:1fr}}
+
+.hh-gridwrap{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px}
+.hh-gridhead{
+  font-family:var(--display);font-size:11px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--ink-soft);font-weight:700;margin-bottom:9px;
+}
+.hh-grid{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:4px}
+.hh-cell{
+  border-radius:6px;min-height:34px;border:1px solid rgba(14,28,66,.08);
+  opacity:.34;transition:opacity .3s,transform .3s,box-shadow .3s;
+}
+.hh-cell.live{opacity:1;transform:scale(1.1);box-shadow:0 0 0 3px rgba(14,28,66,.35);z-index:2}
+.hh-z0{background:#9fd8ea}
+.hh-z1{background:var(--gateway-gold)}
+.hh-z2{background:var(--odyssey-orange)}
+.hh-z3{background:var(--pixel-pink)}
+.hh-rowlbl,.hh-collbl{
+  font-family:var(--display);font-size:10px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-soft);display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;
+}
+.hh-rowlbl{justify-content:flex-end;padding-right:6px;min-width:62px}
+.hh-axis{
+  font-family:var(--display);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-soft);margin-top:8px;text-align:center;
+}
+
+.hh-slider{margin:0 0 12px}
+.hh-slider .hh-slabel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:2px}
+.hh-slider .hh-slabel label{
+  font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-soft);font-weight:700;
+}
+.hh-slider .hh-slabel b{font-family:var(--display);font-size:17px;color:var(--binary-blue)}
+
+.hh-zone{border-radius:11px;padding:14px 16px;border:1px solid var(--line);background:#fff}
+.hh-zone h4{font-family:var(--display);font-size:20px;color:var(--binary-blue);line-height:1.2;margin-bottom:6px}
+.hh-zone .hh-tag{
+  font-family:var(--display);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  font-weight:800;color:#fff;border-radius:5px;padding:4px 9px;display:inline-block;margin-bottom:8px;
+}
+.hh-zone p{font-size:14.5px;color:#2c3148;margin:0 0 9px}
+.hh-zone ul{margin:0;padding-left:19px;font-size:14px;color:#2c3148}
+.hh-zone ul li{margin:5px 0}
+.hh-note{
+  font-size:12.5px;color:var(--ink-soft);background:#eef3f8;border-left:3px solid var(--dark-bitstream);
+  border-radius:0 8px 8px 0;padding:9px 12px;margin-top:12px;
+}
+
+/* kit builder — the pack list beside the pool */
+.kit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:700px){.kit{grid-template-columns:1fr}}
+.kit-pack{
+  border:2px dashed #d3dae6;border-radius:12px;padding:12px;min-height:150px;background:#fafbfd;transition:.2s;
+}
+.kit-pack.armed,.kit-pack.over{border-color:var(--portal-purple);background:#f7f1fc}
+.kit-col h5{
+  font-family:var(--display);font-size:11.5px;letter-spacing:.17em;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:9px;
+}
+.kit-brief{
+  background:#e8f4f8;border:1px solid rgba(14,85,104,.25);border-radius:11px;padding:13px 16px;margin-bottom:14px;
+}
+.kit-brief b{font-family:var(--display);font-size:17px;color:var(--binary-blue);display:block;letter-spacing:.01em}
+.kit-brief span{font-size:14px;color:#2c3148;display:block;margin-top:3px}
+.kit-fb ul{margin:8px 0 0;padding-left:19px}
+.kit-fb li{margin:5px 0;font-size:14px}
+.tile[data-g="ess"] .dot{background:var(--dark-bitstream)}
+.tile[data-g="cond"] .dot{background:var(--odyssey-orange)}
+.tile[data-g="never"] .dot{background:#aeb6c6}
+  </style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     ICON SET — line icons, PE themed, one sprite, no dependencies.
+     Referenced as <svg class="ic"><use href="#i-name"/></svg>
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <symbol id="i-whistle" viewBox="0 0 24 24">
+    <circle cx="10" cy="13.2" r="6.8"/>
+    <circle cx="10" cy="13.2" r="2.2"/>
+    <path d="M15.6 8.5 20.2 6.2a1.4 1.4 0 0 1 2 1.3v1.2a1.4 1.4 0 0 1-1.4 1.4h-3.5"/>
+  </symbol>
+
+  <symbol id="i-stopwatch" viewBox="0 0 24 24">
+    <circle cx="12" cy="14" r="7"/>
+    <path d="M12 10.8V14l2.2 1.7"/>
+    <path d="M9.6 3.2h4.8M12 3.2V7M18.4 7.6 19.9 6.2"/>
+  </symbol>
+
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <rect x="4.8" y="4.6" width="14.4" height="16" rx="2.2"/>
+    <path d="M9.2 4.6V3.5A1.4 1.4 0 0 1 10.6 2.1h2.8a1.4 1.4 0 0 1 1.4 1.4v1.1Z"/>
+    <path d="M8.4 10.8h7.2M8.4 14.2h4.8"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 19.4h16"/>
+    <path d="M4.4 15.6 9 10.6l3.3 2.9L19.4 6"/>
+    <path d="M15.6 6h3.8v3.8"/>
+  </symbol>
+
+  <symbol id="i-brain" viewBox="0 0 24 24">
+    <path d="M12 5.4a2.9 2.9 0 0 0-5.4 1.3A2.7 2.7 0 0 0 4.9 9.4a2.7 2.7 0 0 0 1 2.1 2.8 2.8 0 0 0 .7 3.5A2.9 2.9 0 0 0 12 18.8Z"/>
+    <path d="M12 5.4a2.9 2.9 0 0 1 5.4 1.3 2.7 2.7 0 0 1 1.7 2.7 2.7 2.7 0 0 1-1 2.1 2.8 2.8 0 0 1-.7 3.5A2.9 2.9 0 0 1 12 18.8Z"/>
+    <path d="M12 5.4v13.4"/>
+  </symbol>
+
+  <symbol id="i-lungs" viewBox="0 0 24 24">
+    <path d="M12 3.4v8.2"/><path d="M9.4 7h5.2"/>
+    <path d="M12 11.3c-2.1 0-3 1.2-3.5 2.8l-1.7 5.1a1.8 1.8 0 0 0 1.5 2.3l1.7.2A2.1 2.1 0 0 0 12 19.5Z"/>
+    <path d="M12 11.3c2.1 0 3 1.2 3.5 2.8l1.7 5.1a1.8 1.8 0 0 1-1.5 2.3l-1.7.2A2.1 2.1 0 0 1 12 19.5Z"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4C7 16.8 3.8 13.9 3.8 10.7A4 4 0 0 1 12 8.1a4 4 0 0 1 8.2 2.6c0 3.2-3.2 6.1-8.2 9.7Z"/>
+    <path d="M4.6 12.4h3.2l1.5-2.9 2 4.6 1.5-2.6h4.4"/>
+  </symbol>
+
+  <symbol id="i-heart-solid" viewBox="0 0 24 24">
+    <path class="hs-body" d="M12 21C6.4 17 3 13.9 3 10.4A4.6 4.6 0 0 1 12 7.6a4.6 4.6 0 0 1 9 2.8C21 13.9 17.6 17 12 21Z" fill="currentColor" stroke="none"/>
+    <path d="M3.9 12.6h3.4l1.6-3.1 2.2 4.9 1.6-2.8h4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-dumbbell" viewBox="0 0 24 24">
+    <path d="M4.2 9.4v5.2M7 7.2v9.6M17 7.2v9.6M19.8 9.4v5.2M7 12h10"/>
+  </symbol>
+
+  <symbol id="i-bone" viewBox="0 0 24 24">
+    <path d="M9.3 14.7 14.7 9.3"/>
+    <circle cx="7" cy="15.3" r="2.2"/><circle cx="8.7" cy="17" r="2.2"/>
+    <circle cx="15.3" cy="7" r="2.2"/><circle cx="17" cy="8.7" r="2.2"/>
+  </symbol>
+
+  <symbol id="i-team" viewBox="0 0 24 24">
+    <circle cx="9" cy="8.2" r="2.7"/>
+    <path d="M3.8 19.2v-1.3A4.1 4.1 0 0 1 7.9 13.8h2.2a4.1 4.1 0 0 1 4.1 4.1v1.3"/>
+    <circle cx="17.2" cy="9.4" r="2.2"/>
+    <path d="M15.4 14.2h1.6a3.5 3.5 0 0 1 3.5 3.5v1.5"/>
+  </symbol>
+
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M3.8 5.3A1.8 1.8 0 0 1 5.6 3.5h4.9a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1 1.5-1.5h4.9a1.8 1.8 0 0 1 1.8 1.8v12a1.3 1.3 0 0 1-1.3 1.3h-5.4a1.5 1.5 0 0 0-1.5 1.4 1.5 1.5 0 0 0-1.5-1.4H5.1a1.3 1.3 0 0 1-1.3-1.3Z"/>
+    <path d="M12 5v15"/>
+  </symbol>
+
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/>
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 3.6h8v4.8a4 4 0 0 1-8 0Z"/>
+    <path d="M8 5.2H5.5a.9.9 0 0 0-.9 1.1A3.7 3.7 0 0 0 8.2 9.6"/>
+    <path d="M16 5.2h2.5a.9.9 0 0 1 .9 1.1A3.7 3.7 0 0 1 15.8 9.6"/>
+    <path d="M12 12.4v3.4"/>
+    <path d="M8.6 20.4h6.8l-.6-2.8a1.3 1.3 0 0 0-1.3-1h-3a1.3 1.3 0 0 0-1.3 1Z"/>
+  </symbol>
+
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3.2v6.2l-5 8.3a2 2 0 0 0 1.7 3.1h10.6a2 2 0 0 0 1.7-3.1l-5-8.3V3.2"/>
+    <path d="M8.8 3.2h6.4M7.4 14.8h9.2"/>
+  </symbol>
+
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+    <path d="M12 3.4a5.7 5.7 0 0 1 3.4 10.2 2.2 2.2 0 0 0-.9 1.7v.4h-5v-.4a2.2 2.2 0 0 0-.9-1.7A5.7 5.7 0 0 1 12 3.4Z"/>
+    <path d="M9.3 18.2h5.4M10.4 20.8h3.2"/>
+  </symbol>
+
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21.2s6.4-5.7 6.4-10.3A6.4 6.4 0 0 0 5.6 10.9C5.6 15.5 12 21.2 12 21.2Z"/>
+    <circle cx="12" cy="10.8" r="2.4"/>
+  </symbol>
+
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M4 20.2h4.2L19.9 8.5a2.1 2.1 0 0 0-3-3L5.2 17.2Z"/>
+    <path d="M14.9 6.6l3 3"/>
+  </symbol>
+
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path d="M6 21V3.6"/>
+    <path d="M6 4.6h11l-2 3.9 2 3.9H6"/>
+  </symbol>
+
+  <symbol id="i-speech" viewBox="0 0 24 24">
+    <path d="M21 12.8a3.4 3.4 0 0 1-3.4 3.4H10l-4.4 3.3V16A3.4 3.4 0 0 1 3 12.6V7.5A3.4 3.4 0 0 1 6.4 4.1h11.2A3.4 3.4 0 0 1 21 7.5Z"/>
+  </symbol>
+
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-balance" viewBox="0 0 24 24">
+    <path d="M12 4.2v15.4M6.6 7h10.8M8.6 19.6h6.8"/>
+    <path d="M6.6 7 4 13.2h5.2ZM17.4 7l-2.6 6.2H20Z"/>
+  </symbol>
+
+  <symbol id="i-rebound" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.7-6"/>
+    <path d="M20 4.2v4.6h-4.6"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.4 14 8.4 19 10.4 14 12.4 12 17.4 10 12.4 5 10.4 10 8.4Z"/>
+    <path d="M18.4 16.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>
+  </symbol>
+
+  <symbol id="i-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.6v-7"/>
+    <path d="M12 13.6c0-3.1-2.5-5.5-5.7-5.5 0 3.1 2.5 5.5 5.7 5.5Z"/>
+    <path d="M12 13.6c0-3.5 2.5-6 5.7-6 0 3.5-2.5 6-5.7 6Z"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.2 14.4A8.3 8.3 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 5.8v5.5c0 4.2-2.9 7.7-7 9.7-4.1-2-7-5.5-7-9.7V5.8Z"/>
+    <path d="M9.2 12.1l2 2 3.6-3.8"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.1"/>
+    <path d="M5.6 15.2H5a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2h9a1.2 1.2 0 0 1 1.2 1.2v.6"/>
+  </symbol>
+
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11.2v5.2"/>
+    <circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+</defs></svg>
+
+
+<!-- ============================================================
+     ANIMATED INTRO — mission launch sequence
+     ============================================================ -->
+<div class="intro" id="intro" role="dialog" aria-label="Lesson intro">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+
+  <button class="skip" id="skip">Skip intro</button>
+
+  <div class="intro-inner">
+    <svg class="ekg" viewBox="0 0 560 72" aria-hidden="true">
+      <path d="M0 36 H92 l13 -4 l11 10 l14 -30 l15 56 l14 -34 l12 2 H230 l13 -5 l10 11 l15 -31 l14 56 l13 -33 l12 2 H560"/>
+      <circle class="ekg-dot" cx="552" cy="36" r="4"/>
+    </svg>
+
+    <div class="intro-eyebrow">Optima Academy Online · Grade 6/7 Physical Education</div>
+
+    <h1 class="intro-title">
+      <span class="w">Mission:</span> <span class="w">Move</span><span class="bang">!</span>
+    </h1>
+
+    <p class="intro-sub">Outdoor pursuits are the ones where the environment gets a vote. Learn to read that vote before you leave.</p>
+    <div class="intro-unit">Unit 1.14 · Week 33 · Outdoor Pursuits and Training in the Elements</div>
+
+    <div class="intro-stats">
+      <div class="istat"><b data-to="7">0</b><span>Leave No Trace principles</span></div>
+      <div class="istat"><b data-to="10">0</b><span>The ten essentials</span></div>
+      <div class="istat"><b data-to="30" data-suffix="-30">0</b><span>Lightning rule</span></div>
+      <div class="istat"><b data-to="6">0</b><span>Conditions to check</span></div>
+    </div>
+
+    <button class="begin" id="begin">Begin mission <span class="chev">›</span></button>
+    <div class="resume-note" id="resumeNote" hidden></div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ---------- HUD ---------- -->
+  <header class="hud">
+    <div class="hud-mark">
+      <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-compass"/></svg></div>
+      <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.14 · Week 33 · Outdoor Pursuits</span></div>
+    </div>
+
+    <div class="hud-prog">
+      <div class="hud-prog-top"><span>Mission progress</span><b id="progTxt">0 / 4</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="hud-xp" id="xpBox"><b id="xpTxt">0</b><span>XP</span></div>
+
+    <div class="hud-badges" id="badges" aria-label="Badges earned"></div>
+  </header>
+
+  <!-- ---------- STATION RAIL ---------- -->
+  <nav class="rail" id="rail" aria-label="Lesson stations">
+    <button class="chip" data-go="s1"><i><em>1</em></i>Tread Lightly</button>
+    <button class="chip" data-go="s2"><i><em>2</em></i>Heat &amp; Humidity Lab</button>
+    <button class="chip" data-go="s3"><i><em>3</em></i>Pack the Kit</button>
+    <button class="chip" data-go="s4"><i><em>4</em></i>Mission Log</button>
+  </nav>
+
+  <!-- ---------- LESSON BODY ---------- -->
+  <div class="body" id="scroller">
+
+  <!-- court markings under the lesson — fixed, decorative only -->
+  <div class="court" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#0E1C42" stroke-opacity=".055" stroke-width="2.6">
+        <circle cx="600" cy="400" r="235"/>
+        <circle cx="600" cy="400" r="62"/>
+        <path d="M-200 400h1600"/>
+        <path d="M600 -200v1200"/>
+      </g>
+      <g fill="none" stroke="#C7922C" stroke-opacity=".085" stroke-width="2.2">
+        <path d="M-200 110h1600M-200 690h1600"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wrap">
+
+    <div class="lead-card">
+      <h1>Outdoor Pursuits and Training in the Elements</h1>
+      <p><strong>Unit 1.14 · Week 33 · Outdoor Pursuits and Training in the Elements.</strong> Outdoor pursuits are the activities people keep doing for their whole lives — long after the school team ends. They are also the ones where <span class="term">the environment gets a vote</span>. This unit covers the introductory skills, and the precautions that keep weather from turning a good session into an emergency.</p>
+    </div>
+
+    <div class="vid" id="vidBox"></div>
+
+
+    <!-- ============ LESSON 1 — prose, no activity ============ -->
+    <section class="station" id="intro1">
+      <div class="st-head">
+        <div class="st-num">1</div>
+        <div>
+          <div class="st-eyebrow">Lesson 1</div>
+          <div class="st-title">What Counts as an Outdoor Pursuit</div>
+        </div>
+      </div>
+
+      <p>An <span class="term">outdoor pursuit</span> is a physical activity done in a natural or outdoor setting, usually self-paced, usually requiring some navigation, planning, or environmental judgment. They matter for a specific reason: participation in team sports drops sharply after high school, but people hike, cycle, paddle and climb into their seventies.</p>
+
+      <div class="flips" id="pursuits"></div>
+      <p style="font-size:13px;color:var(--ink-soft)">Six pursuits, and the skills each one starts with. Nothing to score here — these are the pursuits the kit builder in Station 3 packs for.</p>
+    </section>
+
+
+    <!-- ===================== STATION 1 ===================== -->
+    <section class="station" id="s1" data-station="s1">
+      <div class="st-head">
+        <div class="st-num">2</div>
+        <div>
+          <div class="st-eyebrow">Lesson 2</div>
+          <div class="st-title">Introductory Skills: Navigate, Pace, Tread Lightly</div>
+        </div>
+      </div>
+
+      <p>Three skill sets carry across nearly every outdoor pursuit.</p>
+
+      <p><strong>Navigation.</strong> Start with the four cardinal directions — north, east, south, west, clockwise from the top. To <em>orient a map</em>, turn the map (not yourself) until north on the map points to north on the ground. A compass needle always points to magnetic north. Then learn to read <span class="term">handrails</span> (a long feature you can follow, like a stream, fence, or trail) and <span class="term">catching features</span> (something you will obviously hit if you have gone too far, like a road or a ridge). Those two ideas prevent most of the ways people get lost.</p>
+
+      <p><strong>Pacing.</strong> Count how many double-steps you take to cover 100 metres on flat ground — most middle schoolers land somewhere around 60–70. That is your <span class="term">pace count</span>, and it lets you estimate distance without any equipment. Uphill it goes up; downhill it goes down. Outdoor pursuits are almost always Zone 2 work: a pace you could hold while talking, sustained for a long time. Going out too fast is the single most common beginner error.</p>
+
+      <p><strong>Tread lightly.</strong> The <strong>Leave No Trace</strong> principles: plan ahead and prepare; travel and camp on durable surfaces; dispose of waste properly (pack out everything you pack in); leave what you find; minimize campfire impacts; respect wildlife; and be considerate of other visitors.</p>
+
+      <p><strong>Trail etiquette</strong> has right-of-way rules, and they exist for safety: hikers going <em>uphill</em> have the right of way; cyclists yield to hikers; and everyone yields to horses. Announce yourself before passing someone from behind.</p>
+
+      <!-- ACTIVITY — SORTER -->
+      <div class="act" id="actSort">
+        <div class="act-head">
+          <span class="act-kind">Sort</span>
+          <h3>Tread Lightly: Call the Principle</h3>
+          <p>Each moment below is somebody making a Leave No Trace or trail-etiquette decision. Name the principle it belongs to. Nothing is graded.</p>
+        </div>
+        <div class="act-body">
+          <div class="sorter-q" id="sortQ">
+            <div class="count" id="sortCount">Scenario 1 of 8</div>
+            <p id="sortText">—</p>
+          </div>
+          <div class="buckets" id="buckets"></div>
+          <div id="sortFb" aria-live="polite"></div>
+          <div class="act-done" id="doneSort" hidden><span class="tick">✓</span><span>All eight calls made.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Did You Know?</div>
+        <p>The <strong>ten essentials</strong> is a checklist that mountaineers developed in the 1930s and that search-and-rescue teams still recommend today: navigation, sun protection, insulation (extra layers), illumination (headlamp), first-aid supplies, fire, repair kit and tools, extra food, extra water, and emergency shelter. The reasoning is not that you expect to need all ten — it is that the cost of carrying them is small and the cost of needing one and not having it can be enormous. It is the same risk logic as the warm-up.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 2 ===================== -->
+    <section class="station" id="s2" data-station="s2">
+      <div class="st-head">
+        <div class="st-num">3</div>
+        <div>
+          <div class="st-eyebrow">Lesson 3</div>
+          <div class="st-title">Precautions in Extreme Weather and Environmental Conditions</div>
+        </div>
+      </div>
+
+      <p>Weather is a training variable. A sport scientist checks it the same way they check a heart-rate zone — before the session, not during it.</p>
+
+      <div class="flips" id="conds"></div>
+
+      <div class="callout c-science" style="border-color:#D14343;background:#fdeeee">
+        <div class="ctitle" style="color:#a32020"><svg class="ic"><use href="#i-shield"/></svg>Safety &amp; Support</div>
+        <p><strong>Florida-specific:</strong> this state leads the nation in lightning strikes, and the combination of high heat with high humidity is the dangerous one — humidity is what stops sweat from cooling you. Check the heat index rather than the temperature alone, build heat acclimatization gradually over one to two weeks, and treat any thunder at all as a full stop. Recognizing the heat illness ladder you learned in Unit 1.6 — cramps, then exhaustion, then stroke — is a required outdoor skill here, not an optional one.</p>
+      </div>
+
+      <!-- ACTIVITY — SIMULATOR -->
+      <div class="act" id="actHeat">
+        <div class="act-head">
+          <span class="act-kind">Simulate</span>
+          <h3>Heat &amp; Humidity Lab</h3>
+          <p>Move the two sliders and watch where the conditions land. The point of the lab is the <em>combination</em>: the reading says humidity is what stops sweat from cooling you, so the same temperature is a different session on a dry day and a sticky one. Reach all four zones to clear this station.</p>
+        </div>
+        <div class="act-body">
+
+          <div class="hh-note" style="margin-top:0;margin-bottom:14px">
+            <strong>What this tool is:</strong> a teaching model of how heat and humidity combine, built only from the words the reading uses — high heat, high humidity. <strong>What it is not:</strong> a heat-index calculator, a forecast, or a medical device. The reading gives no numeric cut-off for any zone, so this page shows none. For a real session, check the actual heat index and the actual forecast, and ask your teacher or coach.
+          </div>
+
+          <div class="hh">
+            <div class="hh-gridwrap">
+              <div class="hh-gridhead">Where the two combine</div>
+              <div class="hh-grid" id="heatGrid" aria-hidden="true"></div>
+              <div class="hh-axis">Temperature &rarr;</div>
+            </div>
+
+            <div>
+              <div class="hh-slider">
+                <div class="hh-slabel"><label for="tempRange">Temperature</label><b id="tempVal">Warm</b></div>
+                <input type="range" id="tempRange" min="0" max="4" step="1" value="2" aria-describedby="zoneName"/>
+              </div>
+              <div class="hh-slider">
+                <div class="hh-slabel"><label for="humRange">Humidity</label><b id="humVal">Moderate</b></div>
+                <input type="range" id="humRange" min="0" max="4" step="1" value="2" aria-describedby="zoneName"/>
+              </div>
+
+              <div class="hh-zone">
+                <span class="hh-tag" id="zoneTag">Zone</span>
+                <h4 id="zoneName">—</h4>
+                <p id="zoneWhy">—</p>
+                <div id="zoneDo"></div>
+              </div>
+
+              <div class="sim-row" id="heatPresets"></div>
+            </div>
+          </div>
+
+          <div class="hh-note">
+            Whatever the zone, two things in the reading never switch off: build up over 10–14 days — heat acclimatization, built gradually over one to two weeks — and watch for the heat illness ladder: cramps, exhaustion, stroke.
+          </div>
+
+          <div class="tally">
+            <div class="pips" id="hpips"><i></i><i></i><i></i><i></i></div>
+            <span id="hpipTxt" aria-live="polite">0 of 4 zones reached</span>
+          </div>
+          <div class="act-done" id="doneHeat" hidden><span class="tick">✓</span><span>All four zones reached — you have read the whole grid.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-real">
+        <div class="ctitle"><svg class="ic"><use href="#i-pin"/></svg>Real-World Connection</div>
+        <p>Every serious outdoor program in the country runs on the same decision tool: a <strong>go / no-go check</strong> made <em>before</em> departure. Guides, camps and school programs check the forecast, the heat index, the lightning risk, the air quality, and the group's readiness — and they cancel. The professional skill is not toughness; it is being willing to call it off. Search-and-rescue data consistently shows that most incidents trace back to a decision made before anyone left the trailhead.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 3 ===================== -->
+    <section class="station" id="s3" data-station="s3">
+      <div class="st-head">
+        <div class="st-num">4</div>
+        <div>
+          <div class="st-eyebrow">Go / No-Go</div>
+          <div class="st-title">Pack the Kit</div>
+        </div>
+      </div>
+
+      <p>The ten essentials go in every pack, on every pursuit — that is the whole point of the list. What changes with the pursuit and the forecast is what goes in <em>on top</em> of them.</p>
+
+      <!-- ACTIVITY — BUILDER -->
+      <div class="act" id="actKit">
+        <div class="act-head">
+          <span class="act-kind">Build</span>
+          <h3>Pack the Kit for This Pursuit and This Forecast</h3>
+          <p>Drag an item into the pack — or tap an item, then tap the pack. Tap an item already in the pack to take it back out. Then check it: the validator says what each missing item would have cost you, in the reading's words. Pack all three briefings to clear this station.</p>
+        </div>
+        <div class="act-body">
+          <div class="sim-row" id="kitScen" style="margin-top:0;margin-bottom:12px"></div>
+
+          <div class="kit-brief" id="kitBrief"><b>—</b><span>—</span></div>
+
+          <div class="kit">
+            <div class="kit-col">
+              <h5>On the gear bench</h5>
+              <div class="pool" id="kitPool"></div>
+            </div>
+            <div class="kit-col">
+              <h5>In my pack</h5>
+              <div class="kit-pack" id="kitPack" role="button" tabindex="0" aria-label="My pack — choose an item on the gear bench first, then activate this to put it in the pack."><div class="drops"></div></div>
+            </div>
+          </div>
+
+          <div class="legend">
+            <span><i style="background:var(--dark-bitstream)"></i>One of the ten essentials</span>
+            <span><i style="background:var(--odyssey-orange)"></i>Depends on the pursuit or the forecast</span>
+            <span><i style="background:#aeb6c6"></i>The reading warns against it</span>
+          </div>
+
+          <div class="sim-row">
+            <button class="btn sm" id="kitCheck">Check my pack</button>
+            <button class="btn ghost sm" id="kitReset">Empty the pack</button>
+          </div>
+
+          <div class="kit-fb" id="kitFb" aria-live="polite"></div>
+
+          <div class="tally">
+            <div class="pips" id="kpips"><i></i><i></i><i></i></div>
+            <span id="kpipTxt">0 of 3 briefings packed</span>
+          </div>
+          <div class="act-done" id="doneKit" hidden><span class="tick">✓</span><span>All three briefings packed.</span></div>
+        </div>
+      </div>
+
+      <!-- Words to Know — plain text, no activity: the rollout plan gives this
+           lesson three activities, and padding to four is forbidden. -->
+      <div class="act">
+        <div class="act-head">
+          <span class="act-kind">Words</span>
+          <h3>Words to Know</h3>
+          <p>Straight from the reading. Nothing to click.</p>
+        </div>
+        <div class="act-body">
+          <ul style="padding-left:20px;margin:0;list-style:disc">
+            <li style="margin:8px 0"><strong>Outdoor pursuit</strong> — A self-paced physical activity in a natural setting requiring planning or navigation.</li>
+            <li style="margin:8px 0"><strong>Orienteering</strong> — Navigating a course using a map and compass.</li>
+            <li style="margin:8px 0"><strong>Cardinal directions</strong> — North, east, south and west.</li>
+            <li style="margin:8px 0"><strong>Pace count</strong> — The number of double-steps you take to cover a set distance, used to estimate distance.</li>
+            <li style="margin:8px 0"><strong>Leave No Trace</strong> — Seven principles for minimizing your impact on an outdoor space.</li>
+            <li style="margin:8px 0"><strong>Heat index</strong> — How hot it actually feels when humidity is combined with air temperature (stretch term).</li>
+            <li style="margin:8px 0"><strong>Wind chill</strong> — How cold it actually feels when wind is combined with air temperature (stretch term).</li>
+            <li style="margin:8px 0"><strong>Hypothermia</strong> — Dangerously low body temperature — shivering, confusion, slurred speech (stretch term).</li>
+            <li style="margin:8px 0"><strong>Frostbite</strong> — Freezing of skin and tissue, most often on fingers, toes, ears and nose (stretch term).</li>
+            <li style="margin:8px 0"><strong>Air Quality Index (AQI)</strong> — A scale reporting how polluted the air is and who should limit outdoor exertion (stretch term).</li>
+            <li style="margin:8px 0"><strong>30-30 rule</strong> — Shelter if thunder comes within 30 seconds of a flash; wait 30 minutes after the last thunder.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 4 ===================== -->
+    <section class="station" id="s4" data-station="s4">
+      <div class="st-head">
+        <div class="st-num">5</div>
+        <div>
+          <div class="st-eyebrow">Debrief</div>
+          <div class="st-title">Mission Log</div>
+        </div>
+      </div>
+
+      <div class="callout c-lab">
+        <div class="ctitle"><svg class="ic"><use href="#i-whistle"/></svg>Coach&#39;s Lab</div>
+        <p><strong>Build and test a pace count.</strong> Measure 100 metres (about 110 large steps, or use a phone GPS or a track straightaway). Walk it at a steady pace, counting only every time your <em>right</em> foot lands. That number is your pace count. Repeat three times and average. Now test it: pick an unmeasured distance, predict it using your pace count, then check with a GPS app. How close were you, as a percentage? Then walk the same 100 metres uphill and count again. By how much did your pace count change, and why does that matter for estimating distance on real terrain?</p>
+      </div>
+
+      <div class="act" id="actPace">
+        <div class="act-head">
+          <span class="act-kind">Log</span>
+          <h3>Your Pace Count — Field Note</h3>
+          <p>A place to park the number so it ends up in your mission log. Not scored, not graded, and this station does not depend on it.</p>
+        </div>
+        <div class="act-body">
+          <div class="sim-row" style="margin-top:0">
+            <button class="btn ghost sm" id="paceManual">Enter my pace count</button>
+            <button class="btn ghost sm" id="paceClear">Clear my field note</button>
+            <span class="mini">Logged: <b id="paceShown" style="font-family:var(--mono);color:var(--binary-blue)">—</b></span>
+          </div>
+
+          <div class="manual-entry" id="paceEntry" hidden>
+            <label for="paceEntryIn" id="paceEntryLbl">Your pace count — double-steps over 100 metres on flat ground, averaged over three walks. The reading says most middle schoolers land somewhere around 60&ndash;70; this field accepts anything from 20 to 200.</label>
+            <div class="manual-row">
+              <input id="paceEntryIn" type="number" inputmode="numeric" min="20" max="200" step="1" aria-describedby="paceEntryFb"/>
+              <button class="btn sm" id="paceEntrySave">Log this pace count</button>
+              <button class="btn ghost sm" id="paceEntryCancel">Cancel</button>
+            </div>
+            <p class="manual-fb" id="paceEntryFb" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout c-reflect">
+        <div class="ctitle"><svg class="ic"><use href="#i-pencil"/></svg>Weekly Reflection</div>
+        <p><strong>Planning prompt:</strong> Choose one outdoor pursuit and one Florida month. Look up the typical conditions for that month — temperature, humidity, storm pattern, UV index. Write the go / no-go criteria you would set in advance: what specific reading on which measurement would make you cancel, shorten, or reschedule? Explain why deciding those thresholds beforehand is more reliable than deciding in the moment.</p>
+      </div>
+
+      <div class="act" id="actReflect">
+        <div class="act-head">
+          <span class="act-kind">Reflect</span>
+          <h3>Write Your Go / No-Go Criteria</h3>
+          <p>Draft it here — it saves as you type, on this device only. When you're happy with it, copy it into the Canvas assignment.</p>
+        </div>
+        <div class="act-body">
+          <textarea id="reflect" placeholder="Pursuit: ___. Florida month: ___. I would cancel if ___. I would shorten if ___. I would reschedule if ___. Deciding beforehand is more reliable because…"></textarea>
+          <div class="sim-row">
+            <button class="btn sm" id="copyLog">Copy my mission log</button>
+            <span class="saved-tag" id="savedTag">Saved</span>
+          </div>
+          <div class="act-done" id="doneReflect" hidden><span class="tick">✓</span><span>Criteria drafted.</span></div>
+        </div>
+      </div>
+
+      <div class="debrief">
+        <h3 id="debriefTitle">Mission in progress</h3>
+        <p id="debriefMsg">Clear all four stations to unlock your debrief.</p>
+        <div class="dstats">
+          <div class="dstat"><b id="dStations">0/4</b><span>Stations</span></div>
+          <div class="dstat"><b id="dXp">0</b><span>XP earned</span></div>
+          <div class="dstat"><b id="dBadges">0/4</b><span>Badges</span></div>
+          <div class="dstat"><b id="dZones">0/4</b><span>Heat zones read</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="replay">Replay the intro</button>
+          <button class="btn ghost" id="resetAll">Reset my mission</button>
+        </div>
+      </div>
+
+      <div class="callout c-next">
+        <div class="ctitle"><svg class="ic"><use href="#i-flag"/></svg>What&#39;s Next</div>
+        <p>Next: find out exactly where you can do these things — at school, in your community, and on your own.</p>
+      </div>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+
+<script>
+/* ==================================================================
+   CONFIG
+   ================================================================== */
+const CONFIG = {
+  /* No video exists for Unit 1.14 — the labelled placeholder renders. */
+  VIDEO_URL: '',
+  STORE_KEY: 'mission_move_67_s2outdoor_v1'
+};
+
+/* ==================================================================
+   STATE  —  all progress is local to this browser, nothing is graded
+   ================================================================== */
+const STATIONS = ['s1','s2','s3','s4'];
+
+const BADGES = [
+  {id:'tread', icon:'sprout',    label:'Tread Lightly', note:'Named all eight calls',       xp:60},
+  {id:'heat',  icon:'flask',     label:'Heat Reader',   note:'Reached all four zones',      xp:70},
+  {id:'kit',   icon:'clipboard', label:'Kit Packed',    note:'Packed all three briefings',  xp:70},
+  {id:'log',   icon:'pencil',    label:'Go / No-Go',    note:'Drafted your criteria',       xp:50}
+];
+
+let S = { done:{}, badges:[], xp:0, sortIx:0, zones:[], kitDone:[], kitPack:{}, kitScen:0, pace:null, reflect:'', started:false };
+let STORAGE_OK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(CONFIG.STORE_KEY);
+    if(raw) S = Object.assign(S, JSON.parse(raw));
+  }catch(e){ STORAGE_OK = false; }
+}
+function save(){
+  if(!STORAGE_OK) return;
+  try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }
+  catch(e){ STORAGE_OK = false; }
+}
+load();
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+/* Icons come from the inline sprite at the top of the body, so there is
+   no font or network dependency and they inherit colour from CSS. */
+function ico(name){
+  return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+
+/* ==================================================================
+   HUD / PROGRESS / BADGES / TOASTS
+   ================================================================== */
+function renderBadgeTray(){
+  const tray = $('#badges');
+  tray.innerHTML = '';
+  BADGES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className = 'bslot' + (S.badges.includes(b.id) ? ' got' : '');
+    el.id = 'bslot-' + b.id;
+    el.innerHTML = ico(b.icon);
+    el.title = b.label;
+    tray.appendChild(el);
+  });
+}
+
+function toast(icon, title, sub){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="tico">'+ico(icon)+'</div><div><b></b><span></span></div>';
+  t.querySelector('b').textContent = title;
+  t.querySelector('span').textContent = sub;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 460); }, 3600);
+}
+
+function award(id){
+  const b = BADGES.find(x=>x.id===id);
+  if(!b || S.badges.includes(id)) return;
+  S.badges.push(id);
+  S.xp += b.xp;
+  save();
+  const slot = $('#bslot-'+id);
+  if(slot) slot.classList.add('got');
+  const box = $('#xpBox');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  $('#xpTxt').textContent = S.xp;
+  toast(b.icon, b.label + ' earned', '+' + b.xp + ' XP · ' + b.note);
+  confetti(28);
+}
+
+function clearStation(id){
+  if(S.done[id]) return;
+  S.done[id] = true;
+  save();
+  const sec = $('#'+id);
+  if(sec) sec.classList.add('done');
+  const chip = $('.chip[data-go="'+id+'"]');
+  if(chip) chip.classList.add('done');
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishMission();
+}
+
+function updateProgress(){
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  $('#progTxt').textContent = n + ' / ' + STATIONS.length;
+  $('#progBar').style.width = (n/STATIONS.length*100) + '%';
+  $('#xpTxt').textContent = S.xp;
+  $('#dStations').textContent = n + '/' + STATIONS.length;
+  $('#dXp').textContent = S.xp;
+  $('#dBadges').textContent = S.badges.length + '/' + BADGES.length;
+  $('#dZones').textContent = (S.zones||[]).length + '/4';
+}
+
+function finishMission(){
+  $('#debriefTitle').textContent = 'Mission complete, Trip Leader';
+  $('#debriefMsg').textContent =
+    'Four stations cleared. You can name the Leave No Trace principle behind a decision, you can read heat and humidity as a pair ' +
+    'rather than a single number, and you can pack a kit for a pursuit and a forecast. Take the go / no-go criteria you wrote into the Canvas assignment.';
+  confetti(90);
+  toast('trophy','Mission complete','All four stations cleared');
+}
+
+function confetti(n){
+  if(REDUCED) return;
+  const colors = ['#55C8E8','#C7922C','#76C043','#F78F1E','#A53E97','#67308F'];
+  const box = document.createElement('div');
+  box.className = 'conf';
+  for(let i=0;i<n;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.7 + Math.random()*1.5) + 's';
+    p.style.animationDelay = (Math.random()*.35) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 3800);
+}
+
+/* ==================================================================
+   ANIMATED INTRO
+   ================================================================== */
+function countUp(el){
+  const to = +el.dataset.to;
+  const comma = el.dataset.comma === '1';
+  const suffix = el.dataset.suffix || '';
+  if(REDUCED){ el.textContent = (comma ? to.toLocaleString() : to) + suffix; return; }
+  const dur = 1100, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1, Math.max(0, (t-t0)/dur));
+    const e = 1 - Math.pow(1-k,3);
+    const v = Math.round(to*e);
+    el.textContent = (comma ? v.toLocaleString() : v) + suffix;
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function enterApp(){
+  const intro = $('#intro');
+  intro.classList.add('is-out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    const app = $('#app');
+    app.setAttribute('aria-hidden','false');
+    app.classList.add('is-live');
+    const first = $('.chip');
+    if(first) first.focus({preventScroll:true});
+  }, REDUCED ? 0 : 780);
+  S.started = true; save();
+}
+
+function startIntro(){
+  const intro = $('#intro');
+  intro.style.display = '';
+  intro.classList.remove('is-out');
+  $('#app').classList.remove('is-live');
+  $('#app').setAttribute('aria-hidden','true');
+  $$('.istat b').forEach(el=>el.textContent='0');
+  setTimeout(()=>$$('.istat b').forEach(countUp), REDUCED ? 0 : 2750);
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const note = $('#resumeNote');
+  if(n>0){ note.hidden = false; note.textContent = 'Resuming — ' + n + ' of ' + STATIONS.length + ' stations already cleared.'; }
+  else note.hidden = true;
+}
+
+$('#begin').addEventListener('click', enterApp);
+$('#skip').addEventListener('click', enterApp);
+$('#replay').addEventListener('click', ()=>{ startIntro(); $('#scroller').scrollTop = 0; });
+
+/* ==================================================================
+   VIDEO — no asset exists for Unit 1.14, so the placeholder renders
+   ================================================================== */
+(function video(){
+  const box = $('#vidBox');
+  if(CONFIG.VIDEO_URL){
+    const v = document.createElement('video');
+    v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+    v.src = CONFIG.VIDEO_URL;
+    box.appendChild(v);
+  }else{
+    box.innerHTML =
+      '<div class="vid-ph"><div><b>'+ico('flag')+' No video for this lesson</b>' +
+      '<span>Unit 1.14 has no course video. If one is published later, set ' +
+      '<code>CONFIG.VIDEO_URL</code> at the top of this file and the player replaces this card.</span></div></div>';
+  }
+})();
+
+/* ==================================================================
+   STATION RAIL + SCROLL SPY
+   ================================================================== */
+$$('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const el = $('#'+c.dataset.go);
+    if(el) el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+(function spy(){
+  const root = $('#scroller');
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const id = e.target.dataset.station;
+      if(!id) return;
+      $$('.chip').forEach(c=>c.classList.toggle('active', c.dataset.go===id));
+    });
+  }, {root, rootMargin:'-15% 0px -70% 0px', threshold:0});
+  $$('.station[data-station]').forEach(s=>io.observe(s));
+})();
+
+/* ==================================================================
+   STATIC CARD DECKS — the reading's two card rows, re-poured.
+   No scoring, nothing to click: they are prose in a grid.
+   ================================================================== */
+const PURSUITS = [
+  {icon:'sprout',    t:'Hiking and trail walking', d:'The most accessible outdoor pursuit there is. Skills: route selection, pacing, footwear, hydration planning, and trail etiquette.'},
+  {icon:'compass',   t:'Orienteering',             d:'Navigating a course using a map and compass. Skills: orienting the map, cardinal directions, pacing count, reading terrain features.'},
+  {icon:'rebound',   t:'Cycling',                  d:'Road, path, or trail. Skills: helmet fit, hand signals, scanning, gear selection, basic maintenance.'},
+  {icon:'balance',   t:'Paddling',                 d:'Canoe, kayak, or paddleboard. Skills: PFD fit, basic strokes, launching. Always with supervision and a life jacket.'},
+  {icon:'dumbbell',  t:'Climbing and bouldering',  d:'Indoor wall or supervised outdoor. Skills: three points of contact, footwork over arm strength, spotting and falling safely.'},
+  {icon:'pin',       t:'Geocaching and trail running', d:'GPS treasure hunting and off-road running. Skills: navigation, terrain reading, pacing on uneven ground.'}
+];
+
+const CONDITIONS = [
+  {icon:'stopwatch', t:'Heat',                 d:'Hydrate before you feel thirsty. Train early or late, not midday. Light-coloured, loose, breathable clothing. Build up over 10-14 days. Take shaded breaks. Watch for the heat illness ladder: cramps, exhaustion, stroke.'},
+  {icon:'flask',     t:'Humidity',             d:'High humidity blocks evaporative cooling, so sweat stops working. The heat index can be far higher than the air temperature. Cut intensity and duration, and add breaks, when humidity is high.'},
+  {icon:'moon',      t:'Cold',                 d:'Layer: a wicking base, an insulating middle, a wind or water resistant shell. Avoid cotton next to skin. Cover head, hands and ears. Watch for hypothermia (shivering, confusion, slurred speech) and frostbite (numb, waxy, white skin). Wind chill makes it far colder than the thermometer says.'},
+  {icon:'spark',     t:'Lightning',            d:'When thunder roars, go indoors. Use the 30-30 rule: if thunder follows the flash within 30 seconds, seek shelter immediately, and wait 30 minutes after the last thunder before returning. Lightning is Florida’s single most relevant outdoor hazard.'},
+  {icon:'target',    t:'Sun and UV',           d:'Check the UV index. Broad-spectrum sunscreen SPF 30 or higher, reapplied about every two hours and after sweating or swimming. Hat and sunglasses. UV is strongest roughly 10 a.m. to 4 p.m., and it penetrates cloud.'},
+  {icon:'lungs',     t:'Air quality and wind', d:'Check the Air Quality Index. Above 100, people with asthma should reduce exertion; above 150, everyone should shorten intense outdoor work. Wildfire smoke and high ozone both matter. Strong wind adds chill and makes paddling and cycling hazardous.'}
+];
+
+function buildCards(hostId, items){
+  const host = $('#'+hostId);
+  if(!host) return;
+  host.innerHTML = '';
+  items.forEach(c=>{
+    const el = document.createElement('div');
+    el.style.cssText = 'background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 2px 10px rgba(14,28,66,.06)';
+    el.innerHTML =
+      '<div style="color:var(--dark-bitstream);font-size:26px;line-height:1">'+ico(c.icon)+'</div>' +
+      '<div style="font-family:var(--display);font-weight:700;color:var(--binary-blue);margin:7px 0 4px;font-size:17px;letter-spacing:.01em">'+c.t+'</div>' +
+      '<div style="font-size:14px;color:#46506b;line-height:1.45">'+c.d+'</div>';
+    host.appendChild(el);
+  });
+}
+
+/* ==================================================================
+   SHARED — click-to-select + HTML5 drag, used by the kit builder
+   ================================================================== */
+let picked = null;
+function setPicked(el){
+  if(picked) picked.classList.remove('picked');
+  picked = (picked===el) ? null : el;
+  if(picked) picked.classList.add('picked');
+  const pack = $('#kitPack');
+  if(pack) pack.classList.toggle('armed', !!picked);
+}
+
+/* ==================================================================
+   ACTIVITY 1 — SORTER: tread-lightly / Leave No Trace calls
+   Buckets are four of the reading's seven Leave No Trace principles,
+   named exactly as the reading names them.
+   ================================================================== */
+const LNT_BUCKETS = [
+  {id:'durable', icon:'pin',       label:'Travel on durable surfaces'},
+  {id:'waste',   icon:'clipboard', label:'Dispose of waste properly'},
+  {id:'leave',   icon:'sprout',    label:'Leave what you find'},
+  {id:'consid',  icon:'team',      label:'Be considerate of other visitors'}
+];
+
+const LNT_ITEMS = [
+  {t:'You finish your water bottle on the trail, and there is no bin at the trailhead, so you carry the empty bottle home in your pack.',
+   a:'waste',   why:'Dispose of waste properly — pack out everything you pack in.'},
+  {t:'Your snack wrapper blows out of your hand, so you chase it down and pocket it before walking on.',
+   a:'waste',   why:'Pack out everything you pack in. A wrapper you dropped is still something you packed in.'},
+  {t:'A muddy stretch of trail is ankle-deep. You walk straight through it rather than stepping off the trail to get around it.',
+   a:'durable', why:'Travel and camp on durable surfaces — the built trail is the surface made to take the traffic.'},
+  {t:'The group ahead of you cuts straight down between two switchbacks. You stay on the marked trail.',
+   a:'durable', why:'Travel and camp on durable surfaces. The marked trail is the durable one; the slope between switchbacks is not.'},
+  {t:'You find an unusual shell on the riverbank. You photograph it and put it back exactly where it was.',
+   a:'leave',   why:'Leave what you find. The photograph comes home; the shell stays.'},
+  {t:'You pass a wildflower you have never seen before, and you leave it growing where it is.',
+   a:'leave',   why:'Leave what you find — that principle covers what grows as well as what lies on the ground.'},
+  {t:'You are hiking downhill and meet a group climbing up, so you step aside and let them pass.',
+   a:'consid',  why:'Trail etiquette right-of-way: hikers going uphill have the right of way. Those rules exist for safety.'},
+  {t:'You come up behind a slower walker on a narrow path, and you call out before you pass.',
+   a:'consid',  why:'Be considerate of other visitors — announce yourself before passing someone from behind.'}
+];
+
+(function buildBuckets(){
+  const host = $('#buckets');
+  LNT_BUCKETS.forEach(b=>{
+    const el = document.createElement('button');
+    el.className = 'bucket'; el.dataset.b = b.id;
+    el.innerHTML = ico(b.icon)+'<b>'+b.label+'</b>';
+    el.addEventListener('click', ()=> answerSort(b.id, el));
+    host.appendChild(el);
+  });
+})();
+
+function sortIx(){ return (S.sortIx || 0); }
+
+function renderSort(){
+  const i = sortIx();
+  if(i >= LNT_ITEMS.length){
+    $('#sortCount').textContent = 'Complete';
+    $('#sortText').textContent = 'Eight for eight. Leave No Trace is seven principles, and four of them did all of that work.';
+    $('#buckets').style.display = 'none';
+    $('#sortFb').innerHTML = '';
+    $('#doneSort').hidden = false;
+    award('tread'); clearStation('s1');
+    return;
+  }
+  $('#buckets').style.display = '';
+  $('#sortCount').textContent = 'Scenario ' + (i+1) + ' of ' + LNT_ITEMS.length;
+  $('#sortText').textContent = LNT_ITEMS[i].t;
+  $('#sortFb').innerHTML = '';
+  $$('.bucket').forEach(b=>{ b.classList.remove('right','wrong'); b.disabled = false; });
+}
+
+function answerSort(id, el){
+  const i = sortIx();
+  const item = LNT_ITEMS[i];
+  if(!item) return;
+  const ok = id === item.a;
+  el.classList.add(ok ? 'right' : 'wrong');
+  if(!ok){
+    const right = $('.bucket[data-b="'+item.a+'"]');
+    if(right) right.classList.add('right');
+  }
+  $$('.bucket').forEach(b=> b.disabled = true);
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = '<strong>' + (ok ? 'Correct — ' : 'Not quite — ') + '</strong>' + item.why;
+  $('#sortFb').appendChild(fb);
+  setTimeout(()=>{ S.sortIx = i + 1; save(); renderSort(); }, ok ? 1500 : 2600);
+}
+
+/* ==================================================================
+   ACTIVITY 2 — SIMULATOR: the heat-and-humidity lab
+   ------------------------------------------------------------------
+   HOW THE ZONES ARE DERIVED. The reading gives no numeric heat-index
+   boundary, so neither does this lab. Both sliders are ORDINAL, with
+   five word-labelled steps. "High" on each slider means the top two
+   steps — that is the only cut-off in the model, and it is a cut-off
+   between WORDS, not between numbers.
+
+     · high heat + high humidity -> "the combination of high heat with
+       high humidity is the dangerous one"
+     · high heat alone           -> the reading's Heat card
+     · high humidity from warm up-> the reading's Humidity card,
+       "high humidity blocks evaporative cooling"
+     · neither                   -> the standing heat precautions
+
+   Every instruction string below is a sentence from the reading.
+   ================================================================== */
+const TEMP_STEPS = ['Cool','Mild','Warm','Hot','Very hot'];
+const HUM_STEPS  = ['Dry','Low','Moderate','High','Very high'];
+
+const HEAT_ZONES = [
+  {key:'z0', tag:'Standing precautions', colour:'#0E5568',
+   name:'Ordinary conditions',
+   why:'Neither the heat nor the humidity is high, so sweat still evaporates and cooling still works. The reading’s standing heat precautions apply anyway.',
+   dos:['Hydrate before you feel thirsty.',
+        'Light-coloured, loose, breathable clothing.',
+        'Take shaded breaks.',
+        'Build up over 10-14 days.']},
+  {key:'z1', tag:'Heat is the variable', colour:'#C7922C',
+   name:'High heat, and sweat is still working',
+   why:'The heat is high and the humidity is not, so evaporative cooling is still available to you. Heat is the variable to manage.',
+   dos:['Train early or late, not midday.',
+        'Hydrate before you feel thirsty.',
+        'Light-coloured, loose, breathable clothing.',
+        'Take shaded breaks.',
+        'Watch for the heat illness ladder: cramps, exhaustion, stroke.']},
+  {key:'z2', tag:'Cooling is blocked', colour:'#F78F1E',
+   name:'High humidity — your cooling is being blocked',
+   why:'High humidity blocks evaporative cooling, so sweat stops working. The heat index can be far higher than the air temperature.',
+   dos:['Cut intensity.',
+        'Cut duration.',
+        'Add breaks.',
+        'Check the heat index rather than the temperature alone.']},
+  {key:'z3', tag:'The dangerous combination', colour:'#A53E97',
+   name:'High heat with high humidity',
+   why:'The combination of high heat with high humidity is the dangerous one — humidity is what stops sweat from cooling you.',
+   dos:['Check the heat index rather than the temperature alone.',
+        'Cut intensity and duration, and add breaks.',
+        'Train early or late, not midday.',
+        'Hydrate before you feel thirsty, and take shaded breaks.',
+        'Build heat acclimatization gradually over one to two weeks.',
+        'Watch for the heat illness ladder: cramps, exhaustion, stroke.']}
+];
+
+/* "High" = the top two steps of a slider. Nothing numeric crosses here. */
+function zoneFor(t, h){
+  const heatHigh = t >= 3;
+  const humHigh  = h >= 3;
+  if(heatHigh && humHigh) return 3;
+  if(heatHigh) return 1;
+  if(humHigh && t >= 2) return 2;
+  return 0;
+}
+
+(function buildHeatGrid(){
+  const host = $('#heatGrid');
+  if(!host) return;
+  for(let h=4; h>=0; h--){
+    const lbl = document.createElement('div');
+    lbl.className = 'hh-rowlbl';
+    lbl.textContent = HUM_STEPS[h];
+    host.appendChild(lbl);
+    for(let t=0; t<=4; t++){
+      const cell = document.createElement('div');
+      cell.className = 'hh-cell hh-z' + zoneFor(t,h);
+      cell.dataset.t = t; cell.dataset.h = h;
+      host.appendChild(cell);
+    }
+  }
+  const corner = document.createElement('div');
+  corner.className = 'hh-rowlbl';
+  host.appendChild(corner);
+  TEMP_STEPS.forEach(name=>{
+    const c = document.createElement('div');
+    c.className = 'hh-collbl';
+    c.textContent = name;
+    host.appendChild(c);
+  });
+})();
+
+/* Presets are described in the reading's own words, never in degrees. */
+const HEAT_PRESETS = [
+  {t:'Cool dry morning',          ti:0, hi:0},
+  {t:'Hot afternoon, dry air',    ti:4, hi:1},
+  {t:'Warm and sticky',           ti:2, hi:4},
+  {t:'Florida summer afternoon',  ti:4, hi:4}
+];
+
+(function buildHeatPresets(){
+  const host = $('#heatPresets');
+  HEAT_PRESETS.forEach(p=>{
+    const b = document.createElement('button');
+    b.className = 'btn ghost sm';
+    b.textContent = p.t;
+    b.addEventListener('click', ()=> rampTo(p.ti, p.hi));
+    host.appendChild(b);
+  });
+})();
+
+let rampGuard = null;
+function rampTo(targetT, targetH){
+  const st = $('#tempRange'), sh = $('#humRange');
+  const fromT = +st.value, fromH = +sh.value;
+  if(REDUCED){ st.value = targetT; sh.value = targetH; heatUpdate(); return; }
+  const t0 = performance.now(), dur = 700;
+  /* requestAnimationFrame pauses in a backgrounded tab, so this guarantees
+     the sliders still land if the student switches away mid-ramp. */
+  clearTimeout(rampGuard);
+  rampGuard = setTimeout(()=>{ st.value = targetT; sh.value = targetH; heatUpdate(); }, dur + 150);
+  (function step(now){
+    const k = Math.min(1, Math.max(0, (now-t0)/dur));
+    const e = k<.5 ? 2*k*k : 1-Math.pow(-2*k+2,2)/2;
+    st.value = Math.round(fromT + (targetT-fromT)*e);
+    sh.value = Math.round(fromH + (targetH-fromH)*e);
+    heatUpdate();
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function heatUpdate(){
+  const t = clamp(+$('#tempRange').value, 0, 4);
+  const h = clamp(+$('#humRange').value, 0, 4);
+  $('#tempVal').textContent = TEMP_STEPS[t];
+  $('#humVal').textContent  = HUM_STEPS[h];
+
+  $$('.hh-cell').forEach(c=>{
+    c.classList.toggle('live', +c.dataset.t === t && +c.dataset.h === h);
+  });
+
+  const zi = zoneFor(t,h);
+  const z  = HEAT_ZONES[zi];
+  const tag = $('#zoneTag');
+  tag.textContent = z.tag;
+  tag.style.background = z.colour;
+  $('#zoneName').textContent = z.name;
+  $('#zoneWhy').textContent  = z.why;
+  $('#zoneDo').innerHTML = '<ul>' + z.dos.map(d=>'<li>'+d+'</li>').join('') + '</ul>';
+
+  S.zones = S.zones || [];
+  if(!S.zones.includes(zi)){ S.zones.push(zi); save(); }
+  paintZones();
+}
+
+function paintZones(){
+  const z = S.zones || [];
+  $$('#hpips i').forEach((p,i)=>p.classList.toggle('on', i < z.length));
+  $('#hpipTxt').textContent = z.length + ' of 4 zones reached';
+  if(z.length === 4){
+    $('#doneHeat').hidden = false;
+    award('heat'); clearStation('s2');
+  }
+  updateProgress();
+}
+
+$('#tempRange').addEventListener('input', heatUpdate);
+$('#humRange').addEventListener('input', heatUpdate);
+
+/* ==================================================================
+   ACTIVITY 3 — BUILDER: pack a kit for a pursuit and a forecast
+   ------------------------------------------------------------------
+   The ten essentials are required in every briefing, because that is
+   the reading's argument for the list: "the cost of carrying them is
+   small and the cost of needing one and not having it can be
+   enormous." Everything else is pursuit- or forecast-specific.
+   ================================================================== */
+const KIT_ITEMS = [
+  {id:'nav',     g:'ess',   t:'Navigation — map and compass',
+   cost:'Without navigation you have no handrails and no catching features — and those two ideas prevent most of the ways people get lost.'},
+  {id:'sun',     g:'ess',   t:'Sun protection — SPF 30+, hat, sunglasses',
+   cost:'UV is strongest roughly 10 a.m. to 4 p.m., and it penetrates cloud. Broad-spectrum sunscreen SPF 30 or higher, reapplied about every two hours and after sweating or swimming.'},
+  {id:'ins',     g:'ess',   t:'Insulation — extra layers',
+   cost:'Insulation is one of the ten essentials. Layers are what you reach for when the weather turns on you mid-session.'},
+  {id:'light',   g:'ess',   t:'Illumination — headlamp',
+   cost:'Illumination is one of the ten essentials. The cost of carrying a headlamp is small; the cost of needing one and not having it can be enormous.'},
+  {id:'aid',     g:'ess',   t:'First-aid supplies',
+   cost:'First-aid supplies are one of the ten essentials, and search-and-rescue teams still recommend the list today.'},
+  {id:'fire',    g:'ess',   t:'Fire',
+   cost:'Fire is one of the ten essentials.'},
+  {id:'repair',  g:'ess',   t:'Repair kit and tools',
+   cost:'Repair kit and tools are one of the ten essentials — the item that turns a broken thing into a fixed thing instead of a rescue.'},
+  {id:'food',    g:'ess',   t:'Extra food',
+   cost:'Extra food is one of the ten essentials. It is "extra" precisely because the plan might not hold.'},
+  {id:'water',   g:'ess',   t:'Extra water',
+   cost:'Extra water is one of the ten essentials — and the heat rule is to hydrate before you feel thirsty, which you cannot do without water to spare.'},
+  {id:'shelter', g:'ess',   t:'Emergency shelter',
+   cost:'Emergency shelter is one of the ten essentials.'},
+
+  {id:'packout', g:'cond',  t:'A bag to pack out your waste',
+   cost:'Dispose of waste properly — pack out everything you pack in. That principle needs somewhere to put it.'},
+  {id:'loose',   g:'cond',  t:'Light-coloured, loose, breathable clothing',
+   cost:'In heat: light-coloured, loose, breathable clothing, shaded breaks, and hydrate before you feel thirsty.'},
+  {id:'wick',    g:'cond',  t:'A wicking base layer',
+   cost:'Layer for cold: a wicking base, an insulating middle, a wind or water resistant shell.'},
+  {id:'shell',   g:'cond',  t:'A wind- or water-resistant shell',
+   cost:'Layer for cold: a wicking base, an insulating middle, a wind or water resistant shell. Strong wind adds chill.'},
+  {id:'helmet',  g:'cond',  t:'A properly fitted helmet',
+   cost:'Cycling skills start with helmet fit.'},
+  {id:'pfd',     g:'cond',  t:'A life jacket (PFD)',
+   cost:'Paddling is always with supervision and a life jacket.'},
+
+  {id:'cotton',  g:'never', t:'A cotton T-shirt to wear next to the skin',
+   cost:'Avoid cotton next to skin.'},
+  {id:'speaker', g:'never', t:'A speaker to play music on the trail',
+   cost:'Be considerate of other visitors.'}
+];
+
+const ESSENTIALS = KIT_ITEMS.filter(i=>i.g==='ess').map(i=>i.id);
+
+const KIT_SCENARIOS = [
+  {id:0, name:'Trail hike · hot, humid Florida afternoon',
+   brief:'A trail walk after school. The forecast is hot, the humidity is high, and thunderstorms are possible late.',
+   extra:['packout','loose']},
+  {id:1, name:'Cycling · cool, windy morning',
+   brief:'A path ride before school. The air is cold and the wind is strong — wind chill makes it far colder than the thermometer says.',
+   extra:['packout','helmet','wick','shell']},
+  {id:2, name:'Paddling · strong sun, breezy water',
+   brief:'A supervised paddle on a river. The sun is strong and there is a steady breeze on the water.',
+   extra:['packout','pfd']}
+];
+
+function kitRequired(ix){
+  return ESSENTIALS.concat(KIT_SCENARIOS[ix].extra);
+}
+
+function kitTileEl(item, inPack){
+  const el = document.createElement('div');
+  el.className = 'tile' + (inPack ? ' placed' : '');
+  el.dataset.id = item.id;
+  el.dataset.g = item.g;
+  el.draggable = true;
+  el.tabIndex = 0;
+  el.setAttribute('role','button');
+  el.setAttribute('aria-label', item.t + (inPack ? ' — in the pack. Activate to take it back out.' : ' — on the gear bench. Activate to choose it, then activate the pack.'));
+  el.innerHTML = '<span class="dot"></span><span>'+item.t+'</span>';
+  el.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', item.id); setPicked(el); });
+  el.addEventListener('click', ()=>{
+    if(inPack){ setKitItem(item.id, false); return; }
+    setPicked(el);
+  });
+  el.addEventListener('keydown', e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); el.click(); }
+  });
+  return el;
+}
+
+function packOf(ix){
+  S.kitPack = S.kitPack || {};
+  S.kitPack[ix] = S.kitPack[ix] || {};
+  return S.kitPack[ix];
+}
+
+function setKitItem(id, into){
+  const ix = S.kitScen || 0;
+  const p = packOf(ix);
+  if(into) p[id] = true; else delete p[id];
+  save();
+  renderKit();
+}
+
+function renderKit(){
+  const ix = S.kitScen || 0;
+  const sc = KIT_SCENARIOS[ix];
+  const p  = packOf(ix);
+
+  $$('#kitScen button').forEach(b=>{
+    const on = +b.dataset.ix === ix;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.classList.toggle('gold', on);
+    b.classList.toggle('ghost', !on);
+  });
+
+  $('#kitBrief').innerHTML = '';
+  const bname = document.createElement('b');
+  bname.textContent = sc.name;
+  const bspan = document.createElement('span');
+  bspan.textContent = sc.brief;
+  $('#kitBrief').appendChild(bname);
+  $('#kitBrief').appendChild(bspan);
+
+  const pool = $('#kitPool');
+  const drops = $('#kitPack .drops');
+  pool.innerHTML = ''; drops.innerHTML = '';
+  KIT_ITEMS.forEach(item=>{
+    const inPack = !!p[item.id];
+    const el = kitTileEl(item, inPack);
+    (inPack ? drops : pool).appendChild(el);
+  });
+  if(!pool.children.length) pool.innerHTML = '<span style="font-size:13px;color:#aeb6c6;font-style:italic">Everything on the bench is in the pack.</span>';
+  if(!drops.children.length) drops.innerHTML = '<span style="font-size:13px;color:#aeb6c6;font-style:italic">The pack is empty.</span>';
+
+  picked = null;
+  $('#kitPack').classList.remove('armed');
+  paintKit();
+}
+
+function paintKit(){
+  const done = S.kitDone || [];
+  $$('#kpips i').forEach((p,i)=>p.classList.toggle('on', i < done.length));
+  $('#kpipTxt').textContent = done.length + ' of ' + KIT_SCENARIOS.length + ' briefings packed';
+  if(done.length === KIT_SCENARIOS.length){
+    $('#doneKit').hidden = false;
+    award('kit'); clearStation('s3');
+  }
+}
+
+function checkKit(){
+  const ix = S.kitScen || 0;
+  const sc = KIT_SCENARIOS[ix];
+  const p  = packOf(ix);
+  const req = kitRequired(ix);
+
+  const missing = req.filter(id=>!p[id]);
+  const wrong = Object.keys(p).filter(id=>req.indexOf(id) === -1);
+
+  const host = $('#kitFb');
+  host.innerHTML = '';
+  const box = document.createElement('div');
+
+  if(!missing.length && !wrong.length){
+    box.className = 'fb ok';
+    let html = '<strong>Packed. </strong>Ten essentials plus what this pursuit and this forecast ask for.';
+    html += '<ul>';
+    sc.extra.forEach(id=>{
+      const it = KIT_ITEMS.find(x=>x.id===id);
+      html += '<li><strong>'+it.t+'</strong> — '+it.cost+'</li>';
+    });
+    html += '</ul>';
+    box.innerHTML = html;
+    host.appendChild(box);
+    S.kitDone = S.kitDone || [];
+    if(!S.kitDone.includes(ix)){ S.kitDone.push(ix); save(); }
+    paintKit();
+    return;
+  }
+
+  box.className = 'fb no';
+  let html = '<strong>Not yet. </strong>';
+  if(missing.length){
+    html += 'What is missing, and what the reading says it costs you:<ul>';
+    missing.forEach(id=>{
+      const it = KIT_ITEMS.find(x=>x.id===id);
+      html += '<li><strong>'+it.t+'</strong> — '+it.cost+'</li>';
+    });
+    html += '</ul>';
+  }
+  if(wrong.length){
+    html += (missing.length ? 'And in the pack but not called for here:' : 'In the pack but not called for here:') + '<ul>';
+    wrong.forEach(id=>{
+      const it = KIT_ITEMS.find(x=>x.id===id);
+      if(it.g === 'never') html += '<li><strong>'+it.t+'</strong> — the reading warns against it: '+it.cost+'</li>';
+      else html += '<li><strong>'+it.t+'</strong> — right idea, wrong briefing. '+it.cost+'</li>';
+    });
+    html += '</ul>';
+  }
+  box.innerHTML = html;
+  host.appendChild(box);
+}
+
+(function buildKitScenarios(){
+  const host = $('#kitScen');
+  KIT_SCENARIOS.forEach((sc,i)=>{
+    const b = document.createElement('button');
+    b.className = 'btn ghost sm';
+    b.dataset.ix = i;
+    b.textContent = sc.name;
+    b.setAttribute('aria-pressed','false');
+    b.addEventListener('click', ()=>{ S.kitScen = i; save(); $('#kitFb').innerHTML=''; renderKit(); });
+    host.appendChild(b);
+  });
+})();
+
+(function wireKitPack(){
+  const pack = $('#kitPack');
+  pack.addEventListener('dragover', e=>{ e.preventDefault(); pack.classList.add('over'); });
+  pack.addEventListener('dragleave', ()=> pack.classList.remove('over'));
+  pack.addEventListener('drop', e=>{
+    e.preventDefault(); pack.classList.remove('over');
+    const id = e.dataTransfer.getData('text/plain');
+    if(id) setKitItem(id, true);
+  });
+  pack.addEventListener('click', e=>{
+    if(e.target.closest('.tile')) return;
+    if(picked && !picked.classList.contains('placed')) setKitItem(picked.dataset.id, true);
+  });
+  pack.addEventListener('keydown', e=>{
+    if(e.key==='Enter' || e.key===' '){
+      e.preventDefault();
+      if(picked && !picked.classList.contains('placed')) setKitItem(picked.dataset.id, true);
+    }
+  });
+})();
+
+$('#kitCheck').addEventListener('click', checkKit);
+$('#kitReset').addEventListener('click', ()=>{
+  const ix = S.kitScen || 0;
+  S.kitPack = S.kitPack || {};
+  S.kitPack[ix] = {};
+  save();
+  $('#kitFb').innerHTML = '';
+  renderKit();
+});
+
+/* ==================================================================
+   FIELD NOTE — pace count. Inline manual entry, never prompt():
+   prompt() throws in the sandboxed iframe Canvas embeds this page in.
+   Not scored, and no station depends on it.
+   ================================================================== */
+$('#paceManual').setAttribute('aria-expanded','false');
+$('#paceManual').setAttribute('aria-controls','paceEntry');
+
+function paceEntryClose(focusBack){
+  $('#paceEntry').hidden = true;
+  $('#paceManual').setAttribute('aria-expanded','false');
+  if(focusBack) $('#paceManual').focus();
+}
+$('#paceManual').addEventListener('click', ()=>{
+  const open = !$('#paceEntry').hidden;
+  if(open){ paceEntryClose(true); return; }
+  $('#paceEntryFb').textContent = '';
+  $('#paceEntryIn').value = (S.pace == null ? '' : S.pace);
+  $('#paceEntry').hidden = false;
+  $('#paceManual').setAttribute('aria-expanded','true');
+  $('#paceEntryIn').focus();
+});
+$('#paceEntryCancel').addEventListener('click', ()=> paceEntryClose(true));
+$('#paceEntryIn').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ e.preventDefault(); $('#paceEntrySave').click(); }
+  if(e.key === 'Escape'){ e.preventDefault(); paceEntryClose(true); }
+});
+$('#paceEntrySave').addEventListener('click', ()=>{
+  const n = parseInt($('#paceEntryIn').value, 10);
+  if(isNaN(n) || n < 20 || n > 200){
+    $('#paceEntryFb').textContent = 'Enter a pace count between 20 and 200 double-steps.';
+    $('#paceEntryIn').focus();
+    return;
+  }
+  $('#paceEntryFb').textContent = '';
+  paceEntryClose(false);
+  S.pace = n; save();
+  renderPace();
+  toast('compass','Pace count logged', n + ' double-steps over 100 metres');
+});
+$('#paceClear').addEventListener('click', ()=>{ S.pace = null; save(); renderPace(); });
+
+function renderPace(){
+  $('#paceShown').textContent = (S.pace == null) ? '—' : (S.pace + ' double-steps / 100 m');
+}
+
+/* ==================================================================
+   DEBRIEF — reflection, copy-out, reset
+   ================================================================== */
+const ref = $('#reflect');
+ref.value = S.reflect || '';
+let refTimer = null;
+ref.addEventListener('input', ()=>{
+  S.reflect = ref.value; save();
+  const tag = $('#savedTag'); tag.classList.add('on');
+  clearTimeout(refTimer);
+  refTimer = setTimeout(()=>tag.classList.remove('on'), 1400);
+  const ok = ref.value.trim().length > 80;
+  $('#doneReflect').hidden = !ok;
+  if(ok){ award('log'); clearStation('s4'); }
+});
+
+$('#copyLog').addEventListener('click', ()=>{
+  const zones = (S.zones||[]).slice().sort().map(i=>'  · ' + HEAT_ZONES[i].name).join('\n');
+  const packed = (S.kitDone||[]).slice().sort().map(i=>'  · ' + KIT_SCENARIOS[i].name).join('\n');
+  const txt =
+    'MISSION LOG — Unit 1.14 · Week 33 · Outdoor Pursuits and Training in the Elements\n' +
+    '================================================================================\n' +
+    'Stations cleared: ' + STATIONS.filter(x=>S.done[x]).length + ' of ' + STATIONS.length + '\n' +
+    'Badges earned: ' + S.badges.length + ' of ' + BADGES.length + '    XP: ' + S.xp + '\n\n' +
+    'TREAD LIGHTLY\n  Calls made: ' + Math.min(S.sortIx||0, LNT_ITEMS.length) + ' of ' + LNT_ITEMS.length + '\n\n' +
+    'HEAT & HUMIDITY LAB\n  Zones reached: ' + (S.zones||[]).length + ' of 4\n' +
+    (zones ? zones + '\n' : '') +
+    '\nPACK THE KIT\n  Briefings packed: ' + (S.kitDone||[]).length + ' of ' + KIT_SCENARIOS.length + '\n' +
+    (packed ? packed + '\n' : '') +
+    '\nPACE COUNT\n  ' + (S.pace == null ? '(not logged)' : S.pace + ' double-steps over 100 metres') + '\n' +
+    '\nMY GO / NO-GO CRITERIA\n' + (S.reflect || '(not written yet)') + '\n';
+
+  copyOut(txt);
+});
+
+/* Copy-out fallback. navigator.clipboard rejects in a cross-origin iframe
+   without clipboard-write, and prompt() is blocked in a sandboxed iframe,
+   so the fallback is an inline textarea the student can select and copy. */
+function copyOut(txt){
+  function manual(){
+    var host = document.getElementById('copyManual');
+    if(!host){
+      var btn = document.getElementById('copyLog');
+      host = document.createElement('div');
+      host.id = 'copyManual';
+      host.style.marginTop = '14px';
+      host.innerHTML =
+        '<p id="copyManualMsg" role="status" style="margin:0 0 8px;font-size:14px">' +
+        'This browser will not let the page copy for you. Select all of the text below, ' +
+        'copy it, and paste it into the Canvas assignment.</p>' +
+        '<textarea id="copyManualBox" rows="12" readonly aria-labelledby="copyManualMsg" ' +
+        'style="width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;' +
+        'padding:10px;border-radius:10px;border:1px solid rgba(14,28,66,.25)"></textarea>';
+      btn.parentNode.insertBefore(host, btn.nextSibling);
+    }
+    var box = document.getElementById('copyManualBox');
+    box.value = txt;
+    host.hidden = false;
+    try{ box.focus(); box.select(); }catch(e){}
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        var host = document.getElementById('copyManual');
+        if(host) host.hidden = true;
+        toast('copy','Mission log copied','Paste it into the Canvas assignment');
+      }, manual);
+    } else { manual(); }
+  }catch(e){ manual(); }
+}
+
+/* Two-step reset. confirm() is blocked in a sandboxed iframe, so the guard is
+   the button itself: the first tap arms it, the second clears. It disarms
+   after 6 seconds. */
+(function(){
+  var btn = $('#resetAll');
+  if(!btn) return;
+  var label = btn.textContent, armed = false, timer = null;
+  function disarm(){ armed = false; btn.textContent = label; btn.classList.remove('armed'); }
+  btn.setAttribute('aria-live','polite');
+  btn.addEventListener('click', function(){
+    if(!armed){
+      armed = true;
+      btn.textContent = 'Tap again to clear your progress, your packed kits and your pace count';
+      btn.classList.add('armed');
+      clearTimeout(timer);
+      timer = setTimeout(disarm, 6000);
+      return;
+    }
+    clearTimeout(timer);
+    try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+    location.reload();
+  });
+  btn.addEventListener('blur', function(){ if(armed){ clearTimeout(timer); disarm(); } });
+})();
+
+/* ==================================================================
+   BOOT
+   ================================================================== */
+function boot(){
+  renderBadgeTray();
+  STATIONS.forEach(id=>{
+    if(S.done[id]){
+      const sec = $('#'+id); if(sec) sec.classList.add('done');
+      const chip = $('.chip[data-go="'+id+'"]'); if(chip) chip.classList.add('done');
+    }
+  });
+  buildCards('pursuits', PURSUITS);
+  buildCards('conds', CONDITIONS);
+  renderSort();
+  heatUpdate();
+  renderKit();
+  renderPace();
+  if((S.reflect||'').trim().length > 80) $('#doneReflect').hidden = false;
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])){
+    $('#debriefTitle').textContent = 'Mission complete, Trip Leader';
+    $('#debriefMsg').textContent = 'Four stations cleared. Take the go / no-go criteria you wrote into the Canvas assignment.';
+  }
+  if(!STORAGE_OK){
+    toast('info','Progress won’t be saved','This browser is blocking storage in an embedded frame.');
+  }
+  startIntro();
+}
+boot();
+</script>
+</body>
+</html>

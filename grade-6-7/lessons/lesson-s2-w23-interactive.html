@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! Week 23</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  ================================================================
+  MISSION: MOVE!  —  INTERACTIVE LESSON
+  M/J Comprehensive Physical Education Grade 6/7 · 1508060
+  Semester 2 · Unit 1.10 · Week 23 · Fitness Components
+  ================================================================
+
+  Built on the Week 1 pilot shell (lesson-s1-w1-interactive.html).
+  CSS, shell structure and the hotspot / matching / knowledge-check
+  engines are copied from the pilot. Lesson prose is re-poured from
+  the Canvas reading (build/wiki_content/week-23-fitness-components.html)
+  — nothing rewritten, nothing invented.
+
+  TWO NEW ENGINE VARIANTS IN THIS LESSON
+  --------------------------------------
+  1. MATCHING — MANY-TO-MANY (CSS section 17, script section "TYPE G2").
+     One sport legitimately trains several components, so a term may
+     pair with more than one definition. The validator accepts a
+     COMPLETE correct set per term, and says so when a pairing is
+     right but the set is still incomplete. Driven by the MM object
+     alone — later lessons swap the data, not the code (Unit 1.12
+     skill-related components by sport, Unit 1.15 court positions by
+     responsibility).
+
+  2. DATA LOGGER — PROFILE OUTPUT (CSS section 18, script "TYPE F2").
+     Five self-tests plotted as a five-bar profile the student keeps,
+     not one number on one scale. Input handling (range checks, the
+     log table, localStorage, the toast) is the pilot's. An optional
+     saved BASELINE is drawn as a dashed line across each bar, so a
+     retest reads as a difference. Unit 1.13's FitnessGram retest
+     reuses it by swapping PROFILE and setting CONFIG.BASELINE_KEY to
+     this lesson's STORE_KEY.
+
+  Delivery: hosted on GitHub Pages, embedded in Canvas via <iframe>.
+  Canvas strips <script> from Pages, so the interactivity lives here.
+
+    <p><iframe
+       src="https://optimaondemand.github.io/OAO-PE/grade-6-7/lessons/lesson-s2-w23-interactive.html"
+       width="100%" height="900" frameborder="0" allowfullscreen
+       style="border:0;border-radius:14px;overflow:hidden;"
+       title="Week 23: Fitness Components — interactive lesson"
+       ></iframe></p>
+
+  NOTES FOR REVIEW
+  ----------------
+  · Progress saves per student in their own browser (localStorage).
+    Nothing is graded and nothing leaves the device. If a browser
+    blocks storage inside a cross-origin iframe, the lesson still
+    runs — progress just resets on reload.
+  · Every drag-and-drop also works as click-to-select, click-to-place,
+    so it works on touch and with a keyboard.
+  · Honours prefers-reduced-motion.
+  · The Fitness Components video is not published to the release tag
+    yet; the player falls back to the labelled placeholder until it is.
+  ================================================================
+-->
+
+<style>
+  :root{
+    /* Optima brand palette — same tokens as the course homepage */
+    --binary-blue:#0E1C42;
+    --bitstream-blue:#55C8E8;
+    --gateway-gold:#C7922C;
+    --portal-purple:#67308F;
+    --pixel-pink:#A53E97;
+    --gamer-green:#76C043;
+    --odyssey-orange:#F78F1E;
+    --dark-bitstream:#0E5568;
+
+    --ink:#1a1d29;
+    --ink-soft:#46506b;
+    --line:#e2e6ee;
+    --paper:#eef1f6;
+    --card:#ffffff;
+
+    /* PE theme — athletic type stack.
+       Barlow Condensed does the jersey/scoreboard work (headings, chips,
+       buttons, every number); Barlow carries the reading text. */
+    --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --display:'Barlow Condensed','Barlow',system-ui,'Arial Narrow',Helvetica,sans-serif;
+    --mono:'Barlow Condensed','Barlow',ui-monospace,SFMono-Regular,Consolas,monospace;
+    --code:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',monospace;
+    --turf:#0f7a3d;
+    --clay:#c05621;
+    --r:12px;
+    --shadow:0 4px 20px rgba(14,28,66,.10);
+    --shadow-lg:0 18px 50px rgba(14,28,66,.22);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--bitstream-blue);outline-offset:3px;border-radius:6px}
+
+  /* ==========================================================
+     1. ANIMATED INTRO — the mission launch sequence
+     ========================================================== */
+  .intro{
+    position:fixed;inset:0;z-index:200;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(85,200,232,.22), transparent 62%),
+      radial-gradient(760px 460px at 12% 108%, rgba(199,146,44,.20), transparent 60%),
+      linear-gradient(145deg,#0a1430 0%,var(--binary-blue) 42%,var(--dark-bitstream) 100%);
+    color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;overflow:hidden;
+  }
+  .intro.is-out{animation:introOut .8s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes introOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+  /* grid floor */
+  .intro-grid{
+    position:absolute;left:-25%;right:-25%;bottom:-30%;height:68%;
+    background-image:
+      linear-gradient(rgba(85,200,232,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,200,232,.16) 1px,transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(420px) rotateX(64deg);
+    mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    animation:gridRun 2.6s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes gridRun{to{background-position:0 46px,0 0}}
+
+  /* expanding pulse rings */
+  .ring{
+    position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border:2px solid rgba(85,200,232,.55);border-radius:50%;
+    animation:ringOut 3.4s cubic-bezier(.2,.7,.3,1) infinite;pointer-events:none;
+  }
+  .ring:nth-of-type(2){animation-delay:1.13s}
+  .ring:nth-of-type(3){animation-delay:2.26s}
+  @keyframes ringOut{
+    0%{transform:scale(.3);opacity:0}
+    18%{opacity:.75}
+    100%{transform:scale(5.4);opacity:0}
+  }
+
+  .intro-inner{position:relative;z-index:3;max-width:760px;width:100%}
+
+  /* EKG trace */
+  .ekg{width:100%;max-width:560px;height:72px;display:block;margin:0 auto 10px;overflow:visible}
+  .ekg path{
+    fill:none;stroke:var(--bitstream-blue);stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(85,200,232,.85));
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:trace 2.1s cubic-bezier(.5,0,.3,1) .15s forwards;
+  }
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .ekg-dot{
+    fill:#fff;opacity:0;
+    filter:drop-shadow(0 0 7px var(--bitstream-blue));
+    animation:dotIn .5s ease 1.9s forwards, dotBeat 1s ease-in-out 2.4s infinite;
+  }
+  @keyframes dotIn{to{opacity:1}}
+  @keyframes dotBeat{0%,100%{r:4}45%{r:7}}
+
+  .intro-eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--bitstream-blue);font-weight:700;margin-bottom:14px;
+    opacity:0;animation:riseIn .7s ease 1.5s forwards;
+  }
+  .intro-title{
+    font-size:clamp(38px,8.5vw,76px);line-height:.96;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:4px;
+  }
+  .intro-title .w{display:inline-block;opacity:0;transform:translateY(32px) rotate(-5deg);
+    animation:wordIn .85s cubic-bezier(.2,.9,.25,1) forwards}
+  .intro-title .w:nth-child(1){animation-delay:1.75s}
+  .intro-title .w:nth-child(2){animation-delay:1.92s;color:var(--gateway-gold)}
+  @keyframes wordIn{to{opacity:1;transform:none}}
+  .bang{
+    display:inline-block;color:var(--odyssey-orange);opacity:0;
+    animation:bangIn .6s cubic-bezier(.2,1.6,.4,1) 2.2s forwards;
+  }
+  @keyframes bangIn{from{opacity:0;transform:scale(2.4) rotate(14deg)}to{opacity:1;transform:none}}
+
+  .intro-sub{
+    font-size:clamp(14px,2.4vw,18px);color:rgba(255,255,255,.82);margin:16px auto 4px;max-width:520px;
+    opacity:0;animation:riseIn .8s ease 2.35s forwards;
+  }
+  .intro-unit{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    background:rgba(85,200,232,.14);border:1px solid rgba(85,200,232,.42);
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bitstream-blue);
+    opacity:0;animation:riseIn .7s ease 2.5s forwards;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* counting stats */
+  .intro-stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 28px;max-width:640px;
+  }
+  .istat{
+    flex:1 1 128px;min-width:118px;padding:13px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(18px);animation:riseIn .7s ease forwards;
+  }
+  .istat:nth-child(1){animation-delay:2.7s}
+  .istat:nth-child(2){animation-delay:2.82s}
+  .istat:nth-child(3){animation-delay:2.94s}
+  .istat:nth-child(4){animation-delay:3.06s}
+  .istat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bitstream-blue);line-height:1.1}
+  .istat span{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:5px}
+
+  .begin{
+    display:inline-flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+    padding:16px 38px;border-radius:999px;box-shadow:0 10px 34px rgba(247,143,30,.42);
+    opacity:0;animation:riseIn .7s ease 3.2s forwards, breathe 2.6s ease-in-out 4s infinite;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .begin:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(247,143,30,.55)}
+  .begin:active{transform:translateY(0) scale(.99)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(247,143,30,.42)}50%{box-shadow:0 10px 44px rgba(247,143,30,.72)}}
+  .begin .chev{font-size:19px;animation:nudge 1.5s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .skip{
+    position:absolute;top:18px;right:20px;z-index:5;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);padding:9px 15px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);transition:.18s;
+  }
+  .skip:hover{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+
+  .resume-note{
+    margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.6);
+    opacity:0;animation:riseIn .6s ease 3.4s forwards;
+  }
+
+  /* ==========================================================
+     2. APP SHELL — HUD + station rail + scrolling body
+     ========================================================== */
+  .app{height:100%;display:flex;flex-direction:column;opacity:0}
+  .app.is-live{animation:appIn .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes appIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .hud{
+    background:var(--binary-blue);color:#fff;flex:0 0 auto;
+    padding:9px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(14,28,66,.3);z-index:30;
+  }
+  .hud-mark{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .hud-logo{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bitstream-blue),var(--dark-bitstream));
+    display:grid;place-items:center;font-size:17px;
+  }
+  .hud-name{line-height:1.15}
+  .hud-name b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .hud-name span{display:block;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px}
+
+  .hud-prog{flex:1 1 180px;min-width:150px}
+  .hud-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:5px}
+  .hud-prog-top b{font-family:var(--mono);font-size:12px;color:var(--bitstream-blue);letter-spacing:0}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--gamer-green));
+    transition:width .7s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .hud-xp{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:rgba(199,146,44,.18);border:1px solid rgba(199,146,44,.5);
+    padding:5px 13px;border-radius:999px;
+  }
+  .hud-xp b{font-family:var(--mono);font-size:14px;color:var(--gateway-gold)}
+  .hud-xp span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .hud-xp.pop{animation:xpPop .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes xpPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .hud-badges{display:flex;gap:5px;flex:0 0 auto}
+  .bslot{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);
+    filter:grayscale(1);opacity:.4;transition:.4s;
+  }
+  .bslot.got{
+    filter:none;opacity:1;border:1px solid var(--gateway-gold);
+    background:rgba(199,146,44,.22);animation:badgeIn .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes badgeIn{0%{transform:scale(0) rotate(-140deg)}100%{transform:none}}
+
+  /* station rail */
+  .rail{
+    flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:7px;padding:9px 18px;overflow-x:auto;scrollbar-width:thin;z-index:20;
+  }
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:#ccd3e0;border-radius:9px}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:6px 13px 6px 7px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    transition:.22s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--bitstream-blue);color:var(--binary-blue);transform:translateY(-1px)}
+  .chip i{
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;
+    background:#dfe4ec;color:#71809b;transition:.22s;flex-shrink:0;
+  }
+  .chip.active{background:var(--binary-blue);border-color:var(--binary-blue);color:#fff}
+  .chip.active i{background:var(--bitstream-blue);color:var(--binary-blue)}
+  .chip.done i{background:var(--gamer-green);color:#fff}
+  .chip.done i::after{content:'✓'}
+  .chip.done i em{display:none}
+
+  /* scrolling lesson body */
+  .body{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;position:relative}
+  .wrap{max-width:860px;margin:0 auto;padding:30px 22px 110px}
+
+  /* ==========================================================
+     3. LESSON TYPOGRAPHY + CONTENT BLOCKS (unchanged prose)
+     ========================================================== */
+  .lead-card{
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:16px;padding:30px 30px 26px;margin-bottom:26px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .lead-card::after{
+    content:'';position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(85,200,232,.35),transparent 70%);
+  }
+  .lead-card h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;position:relative}
+  .lead-card p{font-size:16px;color:rgba(255,255,255,.86);position:relative;max-width:640px}
+
+  .station{margin:38px 0;scroll-margin-top:12px}
+  .st-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .st-num{
+    width:46px;height:46px;min-width:46px;border-radius:11px;display:grid;place-items:center;
+    background:var(--bitstream-blue);color:var(--binary-blue);font-weight:800;font-size:21px;
+    box-shadow:0 5px 16px rgba(85,200,232,.42);transition:.4s;
+  }
+  .station.done .st-num{background:var(--gamer-green);color:#fff;box-shadow:0 5px 16px rgba(118,192,67,.45)}
+  .st-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dark-bitstream);font-weight:700}
+  .st-title{font-size:clamp(20px,3.3vw,25px);font-weight:700;color:var(--binary-blue);line-height:1.18}
+
+  .station p{margin:13px 0;color:#2c3148;font-size:15.5px}
+  .term{background:rgba(199,146,44,.18);padding:1px 6px;border-radius:4px;font-weight:600;cursor:help;border-bottom:1px dotted rgba(199,146,44,.8)}
+
+  .callout{border-left:5px solid;border-radius:9px;padding:15px 19px;margin:18px 0}
+  .callout .ctitle{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .callout p{margin:0;font-size:15px}
+  .c-science{border-color:var(--portal-purple);background:#f5edfb}
+  .c-science .ctitle{color:#4f2370}
+  .c-know{border-color:var(--odyssey-orange);background:#fff5ea}
+  .c-know .ctitle{color:#b15c00}
+  .c-real{border-color:var(--gamer-green);background:#f1faea}
+  .c-real .ctitle{color:#4d8a1f}
+  .c-lab{border-color:var(--dark-bitstream);background:#e8f4f8}
+  .c-lab .ctitle{color:var(--dark-bitstream)}
+  .c-reflect{border-color:var(--pixel-pink);background:#fdf0fa}
+  .c-reflect .ctitle{color:var(--pixel-pink)}
+  .c-next{border-color:var(--gateway-gold);background:#fff8e8}
+  .c-next .ctitle{color:#8a6418}
+
+  /* video */
+  .vid{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:20px 0;background:#000}
+  .vid video{width:100%;display:block}
+  .vid-ph{
+    aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));color:#fff;
+  }
+  .vid-ph b{display:block;font-size:17px;margin-bottom:6px}
+  .vid-ph span{font-size:13px;color:rgba(255,255,255,.65);max-width:380px;display:block}
+
+  /* ==========================================================
+     4. ACTIVITY FRAME — shared chrome for every activity type
+     ========================================================== */
+  .act{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:22px 0;box-shadow:var(--shadow);overflow:hidden;position:relative;
+  }
+  .act::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--portal-purple),var(--gateway-gold));
+  }
+  .act-head{padding:17px 21px 0;display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+  .act-kind{
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+    background:var(--binary-blue);color:var(--bitstream-blue);
+    padding:5px 10px;border-radius:6px;flex:0 0 auto;margin-top:2px;
+  }
+  .act-head h3{font-size:18px;color:var(--binary-blue);line-height:1.25;flex:1 1 220px}
+  .act-head p{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:2px 0 0}
+  .act-body{padding:17px 21px 21px}
+  .act-done{
+    display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 15px;border-radius:10px;
+    background:#f1faea;border:1px solid rgba(118,192,67,.42);color:#3d6f18;font-weight:700;font-size:14px;
+  }
+  .act-done[hidden]{display:none}
+  .act-done .tick{
+    width:22px;height:22px;border-radius:50%;background:var(--gamer-green);color:#fff;
+    display:grid;place-items:center;font-size:12px;animation:badgeIn .5s cubic-bezier(.2,1.6,.4,1);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:9px;
+    background:var(--binary-blue);color:#fff;font-weight:700;font-size:13.5px;transition:.18s;
+  }
+  .btn:hover{background:var(--dark-bitstream);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--binary-blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--bitstream-blue);background:#f2fbfe;transform:translateY(-1px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange))}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* ==========================================================
+     5. TYPE A — DRAG / CLICK BUILDER  (Build Your 60-Minute Day)
+     ========================================================== */
+  .meter{margin-bottom:16px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .meter-top b{font-family:var(--mono);font-size:26px;color:var(--binary-blue);transition:color .3s}
+  .meter-top b.hit{color:var(--gamer-green)}
+  .meter-top span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .meter-bar{height:16px;border-radius:999px;background:#eceff4;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .meter-bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--odyssey-orange),var(--gateway-gold));
+    transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s;
+  }
+  .meter-bar i.hit{background:linear-gradient(90deg,var(--gamer-green),#4e9e1f)}
+  .meter-note{font-size:13px;color:var(--ink-soft);margin-top:7px;min-height:20px}
+
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;min-height:46px}
+  .tile{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--binary-blue);
+    cursor:grab;transition:.16s;user-select:none;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.13);border-color:var(--bitstream-blue)}
+  .tile.picked{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.18);transform:translateY(-2px)}
+  .tile .min{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .tile .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tile[data-i="vig"] .dot{background:var(--pixel-pink)}
+  .tile[data-i="mod"] .dot{background:var(--odyssey-orange)}
+  .tile[data-i="light"] .dot{background:var(--bitstream-blue)}
+  .tile[data-i="sed"] .dot{background:#aeb6c6}
+  .tile.placed{cursor:pointer}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+  .slot{
+    border:2px dashed #d3dae6;border-radius:12px;padding:11px;min-height:112px;
+    background:#fafbfd;transition:.2s;
+  }
+  .slot.over,.slot.armed{border-color:var(--portal-purple);background:#f7f1fc;transform:scale(1.015)}
+  .slot h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .slot .drops{display:flex;flex-direction:column;gap:6px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;font-size:12px;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* ==========================================================
+     6. TYPE B — HOTSPOT EXPLORER  (Five Systems)
+     ========================================================== */
+  .explore{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  @media(max-width:620px){.explore{grid-template-columns:1fr}}
+  .figure{
+    position:relative;aspect-ratio:220/380;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.16),transparent 66%),#f3f6fa;
+    border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  }
+  .figure svg{position:absolute;inset:0;width:100%;height:100%}
+  .hot{
+    position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--bitstream-blue);display:grid;place-items:center;
+    font-size:15px;box-shadow:0 4px 12px rgba(14,28,66,.2);transition:.2s;z-index:2;
+  }
+  .hot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:2px solid var(--bitstream-blue);opacity:.55;animation:hotPing 2.2s ease-out infinite;
+  }
+  .hot.seen::after{display:none}
+  .hot.seen{border-color:var(--gamer-green)}
+  .hot.on{transform:scale(1.22);border-color:var(--portal-purple);box-shadow:0 0 0 5px rgba(103,48,143,.2),0 6px 16px rgba(14,28,66,.26);z-index:3}
+  @keyframes hotPing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  .detail{
+    background:#fafbfd;border:1px solid var(--line);border-radius:14px;padding:19px;min-height:214px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .detail .ph{text-align:center;color:var(--ink-soft);font-size:14px}
+  .detail .ph b{display:block;font-size:30px;margin-bottom:8px}
+  .detail .pane{animation:paneIn .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .detail .pane h4{font-size:20px;color:var(--binary-blue);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .detail .pane .role{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--portal-purple);font-weight:700;margin-bottom:9px}
+  .detail .pane p{font-size:14.5px;color:#2c3148;margin:0 0 11px}
+  .detail .pane .fact{
+    font-size:13px;color:var(--dark-bitstream);background:#e8f4f8;border-radius:8px;padding:9px 12px;
+    border-left:3px solid var(--dark-bitstream);
+  }
+  .tally{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--ink-soft)}
+  .tally .pips{display:flex;gap:4px}
+  .tally .pips i{width:10px;height:10px;border-radius:50%;background:#dde3ec;transition:.3s}
+  .tally .pips i.on{background:var(--gamer-green);transform:scale(1.18)}
+
+  /* ==========================================================
+     7. TYPE C — LIVE SIMULATOR  (Heart-Rate Zone Lab)
+     ========================================================== */
+  .sim{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:center}
+  @media(max-width:620px){.sim{grid-template-columns:1fr}}
+  .heart-stage{display:grid;place-items:center;gap:9px}
+  .heart{font-size:72px;line-height:1;transform-origin:center;will-change:transform}
+  .heart.beat{animation:beat var(--bd,1s) ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+  .bpm{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--binary-blue);line-height:1}
+  .bpm small{font-size:12px;color:var(--ink-soft);letter-spacing:.12em;display:block;margin-top:3px;font-family:var(--font)}
+
+  .zones{display:flex;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin:4px 0 7px}
+  .zone{flex:1;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.04em;opacity:.34;transition:.3s;text-align:center;line-height:1.1;padding:0 3px}
+  .zone.on{opacity:1;transform:scaleY(1.1)}
+  .z1{background:#8fd4ea}.z2{background:var(--bitstream-blue)}.z3{background:var(--gamer-green)}
+  .z4{background:var(--odyssey-orange)}.z5{background:var(--pixel-pink)}
+  .zone-label{font-size:13px;color:var(--ink-soft);min-height:22px;margin-bottom:11px}
+  .zone-label b{color:var(--binary-blue)}
+
+  input[type=range]{width:100%;accent-color:var(--portal-purple);height:28px}
+  .sim-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+  .mini input{
+    width:62px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-size:14px;text-align:center;
+  }
+  .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:13px}
+  .ro{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ro b{display:block;font-family:var(--mono);font-size:18px;color:var(--binary-blue)}
+  .ro span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .scen{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+
+  /* ==========================================================
+     8. TYPE D — REVEAL / FLIP CARDS  (Brain Lab)
+     ========================================================== */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .flip{perspective:900px;aspect-ratio:1/1.08;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:13px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border:1px solid var(--line);
+  }
+  .face.front{background:linear-gradient(145deg,#fff,#f4f7fb)}
+  .face.front .ic{font-size:30px;margin-bottom:9px}
+  .face.front b{font-size:14px;color:var(--binary-blue);line-height:1.25}
+  .face.front em{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--portal-purple);font-style:normal;font-weight:700;margin-top:9px}
+  .face.back{
+    transform:rotateY(180deg);background:linear-gradient(145deg,var(--portal-purple),#4a1f6b);
+    color:#fff;border-color:transparent;justify-content:center;
+  }
+  .face.back p{font-size:12.8px;line-height:1.45;color:rgba(255,255,255,.93);margin:0}
+  .face.back b{display:block;font-size:13px;color:var(--bitstream-blue);margin-bottom:6px}
+
+  /* ==========================================================
+     9. TYPE E — SORTER  (Character Skills)
+     ========================================================== */
+  .sorter-q{
+    background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:13px;
+  }
+  .sorter-q .count{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .sorter-q p{font-size:15.5px;color:#2c3148;margin:7px 0 0}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px}
+  .bucket{
+    border:2px solid var(--line);border-radius:11px;padding:13px 10px;text-align:center;transition:.18s;background:#fff;
+  }
+  .bucket:hover{border-color:var(--bitstream-blue);transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.11)}
+  .bucket .ic{font-size:22px;display:block;margin-bottom:5px}
+  .bucket b{font-size:13.5px;color:var(--binary-blue);display:block}
+  .bucket.right{border-color:var(--gamer-green);background:#f1faea;animation:badgeIn .45s}
+  .bucket.wrong{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(7px)}74%{transform:translateX(-4px)}}
+  .fb{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:14px;animation:paneIn .35s}
+  .fb.ok{background:#f1faea;border-left:4px solid var(--gamer-green);color:#3d6f18}
+  .fb.no{background:#fdeeee;border-left:4px solid #e05252;color:#9b2c2c}
+
+  /* ==========================================================
+     10. TYPE F — DATA LOGGER  (Coach's Lab: resting heart rate)
+     ========================================================== */
+  .pulse-pad{
+    width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,var(--dark-bitstream),var(--binary-blue));
+    color:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:0 12px 36px rgba(14,28,66,.3);transition:transform .08s;user-select:none;
+  }
+  .pulse-pad:active{transform:scale(.965)}
+  .pulse-pad.live{animation:padGlow 1.1s ease-in-out infinite}
+  @keyframes padGlow{0%,100%{box-shadow:0 12px 36px rgba(14,28,66,.3)}50%{box-shadow:0 12px 46px rgba(85,200,232,.55)}}
+  .pulse-pad .big{font-family:var(--mono);font-size:50px;font-weight:700;line-height:1}
+  .pulse-pad .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:7px}
+  .pulse-pad .hint{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:9px;max-width:180px}
+  .tap-flash{animation:tapF .22s ease}
+  @keyframes tapF{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .log-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+  .log-table th{
+    text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);padding:7px 9px;border-bottom:2px solid var(--line);
+  }
+  .log-table td{padding:9px;border-bottom:1px solid var(--line)}
+  .log-table td.num{font-family:var(--mono);font-weight:700;color:var(--binary-blue)}
+  .log-table tr.empty td{color:#aeb6c6;font-style:italic}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
+
+  .scale{margin-top:16px}
+  .scale-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;border:1px solid var(--line);position:relative}
+  .scale-bar div{flex:1;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.05em}
+  .sc1{background:var(--gamer-green);flex:0 0 26%!important}
+  .sc2{background:var(--bitstream-blue);flex:0 0 38%!important}
+  .sc3{background:var(--odyssey-orange);flex:0 0 22%!important}
+  .sc4{background:var(--pixel-pink);flex:0 0 14%!important}
+  .needle{
+    position:absolute;top:-7px;width:3px;height:42px;background:var(--binary-blue);border-radius:2px;
+    transition:left .7s cubic-bezier(.3,.9,.3,1);transform:translateX(-50%);
+  }
+  .needle::after{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--binary-blue);
+  }
+  .scale-key{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:14px;font-family:var(--mono)}
+
+  /* ==========================================================
+     11. TYPE G — MATCHING GAME  (Words to Know)
+     ========================================================== */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.match{grid-template-columns:1fr}}
+  .mcol h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .mcol .stack{display:flex;flex-direction:column;gap:7px}
+  .mitem{
+    padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;text-align:left;transition:.16s;line-height:1.35;
+  }
+  .mitem:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mitem.term-i{font-weight:700;color:var(--binary-blue)}
+  .mitem.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mitem.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;cursor:default;opacity:.9}
+  .mitem.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .match-top .score{font-family:var(--mono);font-size:15px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     12. TYPE H — KNOWLEDGE CHECK  (Mission Check)
+     ========================================================== */
+  .quiz-prog{display:flex;gap:5px;margin-bottom:14px}
+  .quiz-prog i{flex:1;height:5px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .quiz-prog i.on{background:var(--bitstream-blue)}
+  .quiz-prog i.ok{background:var(--gamer-green)}
+  .quiz-prog i.no{background:var(--odyssey-orange)}
+  .qtext{font-size:17px;font-weight:700;color:var(--binary-blue);margin-bottom:14px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    padding:12px 15px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    text-align:left;font-size:14.5px;transition:.16s;display:flex;gap:11px;align-items:flex-start;
+  }
+  .opt:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .opt .k{
+    width:23px;height:23px;border-radius:6px;background:var(--paper);color:var(--ink-soft);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0;margin-top:1px;
+  }
+  .opt.right{border-color:var(--gamer-green);background:#f1faea}
+  .opt.right .k{background:var(--gamer-green);color:#fff}
+  .opt.wrong{border-color:#e05252;background:#fdeeee}
+  .opt.wrong .k{background:#e05252;color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* ==========================================================
+     13. DEBRIEF
+     ========================================================== */
+  textarea{
+    width:100%;min-height:118px;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14.5px;resize:vertical;line-height:1.55;
+  }
+  textarea:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .saved-tag{font-size:12px;color:var(--gamer-green);font-weight:700;opacity:0;transition:.3s}
+  .saved-tag.on{opacity:1}
+
+  .debrief{
+    background:linear-gradient(145deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:18px;padding:28px;margin-top:26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .debrief::after{
+    content:'';position:absolute;width:300px;height:300px;right:-110px;bottom:-140px;border-radius:50%;
+    background:radial-gradient(circle,rgba(199,146,44,.34),transparent 70%);
+  }
+  .debrief h3{font-size:24px;margin-bottom:6px;position:relative}
+  .debrief > p{color:rgba(255,255,255,.78);font-size:15px;position:relative;max-width:560px}
+  .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:20px 0;position:relative}
+  .dstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:13px}
+  .dstat b{display:block;font-family:var(--mono);font-size:23px;color:var(--bitstream-blue)}
+  .dstat span{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+  .debrief .acts{display:flex;flex-wrap:wrap;gap:9px;position:relative}
+  .debrief .btn.ghost{color:#fff;border-color:rgba(255,255,255,.34)}
+  .debrief .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+  /* ==========================================================
+     14. TOASTS + CONFETTI
+     ========================================================== */
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .toast{
+    background:var(--binary-blue);color:#fff;border-radius:13px;padding:13px 19px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:13px;max-width:330px;
+    border-left:4px solid var(--gateway-gold);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .toast.out{animation:toastOut .45s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+  .toast .ic{font-size:24px;flex-shrink:0}
+  .toast b{display:block;font-size:14px}
+  .toast span{display:block;font-size:11.5px;color:rgba(255,255,255,.66);margin-top:1px}
+
+  .conf{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+  .conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+  /* ==========================================================
+     15. PE THEME LAYER
+     Everything above is structure. This block is the look:
+     athletic type, the line-icon set, and a court/track surface
+     under the lesson instead of flat paper.
+     ========================================================== */
+
+  /* ---- 15a. icon set ---------------------------------------- */
+  .sprite{display:none}
+  .ic{
+    width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.14em;
+    fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---- 15b. type -------------------------------------------- */
+  .lead-card h1,.st-title,.act-head h3,.qtext,.debrief h3,.detail .pane h4,
+  .intro-title,.slot h5,.mcol h5,.log-table th,.bucket b,.face.front b,
+  .hud-name b,.dstat span,.ro span,.zone,.act-kind,.st-eyebrow,.chip,.btn,
+  .begin,.skip,.intro-eyebrow,.intro-unit,.istat span,.callout .ctitle,
+  .meter-top span,.hud-prog-top,.hud-xp span,.tally,.sorter-q .count,
+  .pulse-pad .lbl,.legend,.scale-bar div{
+    font-family:var(--display);
+  }
+  .st-title{font-size:clamp(23px,3.6vw,29px);letter-spacing:-.005em}
+  .lead-card h1{font-size:clamp(30px,5vw,42px);letter-spacing:.004em;text-transform:uppercase}
+  .act-head h3{font-size:21px;letter-spacing:.01em}
+  .qtext{font-size:20px}
+  .debrief h3{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+  .detail .pane h4{font-size:22px}
+  .st-eyebrow{font-size:11.5px;letter-spacing:.22em}
+
+  /* every number on the page is a scoreboard number */
+  .hud-prog-top b,.hud-xp b,.meter-top b,.bpm,.ro b,.pulse-pad .big,.istat b,
+  .log-table td.num,.scale-key,.match-top .score,.dstat b,.tile .min,
+  .mini input,.st-num,.chip i,.opt .k,.sorter-q .count{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+  }
+  .hud-prog-top b{font-size:14px}
+  .hud-xp b{font-size:17px}
+  .meter-top b{font-size:30px}
+  .bpm{font-size:42px}
+  .ro b{font-size:21px}
+  .pulse-pad .big{font-size:58px}
+  .dstat b{font-size:27px}
+  .match-top .score{font-size:17px}
+
+  .btn,.act-kind,.chip{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  .btn{font-size:14.5px;border-radius:7px;padding:10px 18px}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .act-kind{
+    font-size:11px;letter-spacing:.2em;border-radius:4px;padding:6px 10px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));color:#fff;
+  }
+
+  /* ---- 15c. the surface: track + court lines ----------------- */
+  body{background:#e9edf4}
+  .body{
+    background:
+      repeating-linear-gradient(118deg,rgba(14,28,66,.021) 0 2px,transparent 2px 11px),
+      radial-gradient(1000px 520px at 50% -4%,rgba(85,200,232,.13),transparent 64%),
+      radial-gradient(780px 460px at 104% 102%,rgba(199,146,44,.10),transparent 62%),
+      #eef1f6;
+  }
+  .court{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .court svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+
+  /* ---- 15d. HUD as a scoreboard ----------------------------- */
+  .hud{
+    background:
+      repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 11px,transparent 11px 26px),
+      linear-gradient(180deg,#16295c 0%,var(--binary-blue) 100%);
+    border-bottom:3px solid var(--gateway-gold);padding:10px 18px;
+  }
+  .hud-logo{
+    background:linear-gradient(140deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;border-radius:8px;
+  }
+  .hud-logo .ic{width:21px;height:21px;stroke-width:1.9}
+  .hud-name b{font-size:16px;text-transform:uppercase;letter-spacing:.035em;font-weight:800}
+  .hud-name span{font-size:9.5px;letter-spacing:.2em}
+  .hud-prog-top{letter-spacing:.2em;font-size:10px}
+  .bar{height:8px;background:rgba(0,0,0,.26);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .hud-xp{border-radius:6px;padding:5px 12px}
+  .hud-xp span{letter-spacing:.2em}
+  .bslot{border-radius:6px}
+  .bslot .ic{width:15px;height:15px;color:rgba(255,255,255,.8)}
+  .bslot.got .ic{color:var(--gateway-gold)}
+
+  /* ---- 15e. rail as lane markers ---------------------------- */
+  .rail{
+    background:linear-gradient(180deg,#fff,#f4f7fb);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(199,146,44,.35);
+  }
+  .chip{
+    border-radius:6px;font-size:13.5px;padding:7px 14px 7px 7px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .chip i{border-radius:5px;font-size:12px;font-weight:800}
+  .chip.active{box-shadow:0 4px 12px rgba(14,28,66,.26)}
+
+  /* ---- 15f. jersey numbers + court lines on the cards ------- */
+  .st-num{
+    border-radius:10px 10px 15px 15px;font-size:26px;font-weight:800;
+    background:linear-gradient(165deg,#1d3570,var(--binary-blue));color:#fff;
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 6px 18px rgba(14,28,66,.3);
+  }
+  .station.done .st-num{
+    background:linear-gradient(165deg,#86cf52,var(--gamer-green));color:#fff;
+    box-shadow:0 6px 18px rgba(118,192,67,.45);
+  }
+  .act::before{height:5px;background:linear-gradient(90deg,var(--gateway-gold),var(--bitstream-blue) 60%,var(--portal-purple))}
+  .act::after{
+    content:'';position:absolute;right:-42px;top:-42px;width:150px;height:150px;border-radius:50%;
+    border:15px solid rgba(85,200,232,.08);pointer-events:none;
+  }
+  .act-head,.act-body{position:relative;z-index:1}
+  .lead-card{background:linear-gradient(135deg,#0a1734,var(--binary-blue) 46%,var(--dark-bitstream))}
+  .lead-card::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 15px,transparent 15px 36px);
+  }
+  .callout{border-radius:4px 10px 10px 4px}
+  .callout .ctitle{font-size:13px;letter-spacing:.18em}
+  .callout .ctitle .ic{width:17px;height:17px}
+
+  /* ---- 15g. icons inside the activities --------------------- */
+  .hot .ic{width:17px;height:17px;color:var(--binary-blue);stroke-width:1.9}
+  .hot.on .ic{color:var(--portal-purple)}
+  .hot.seen .ic{color:#3d7a18}
+  .detail .ph .ic{width:34px;height:34px;color:#9aa6bd;display:block;margin:0 auto 9px}
+  .detail .pane h4 .ic{width:23px;height:23px;color:var(--dark-bitstream)}
+  .face.front .ic{width:31px;height:31px;margin-bottom:9px;color:var(--portal-purple)}
+  .bucket .ic{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--dark-bitstream)}
+  .bucket.right .ic{color:#3d6f18}
+  .bucket.wrong .ic{color:#c23b3b}
+  .toast .tico{display:flex;flex-shrink:0}
+  .toast .tico .ic{width:24px;height:24px;color:var(--gateway-gold)}
+  .face.front .ic{display:block;margin:0 auto 9px}
+  .heart{font-size:0;color:#e0394f;display:grid;place-items:center}
+  .heart .ic{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(224,57,79,.3))}
+  @media(max-width:620px){.heart .ic{width:74px;height:74px}}
+
+  /* ---- 15h. anatomy layer under the hotspots ---------------- */
+  .figure{
+    background:
+      radial-gradient(circle at 50% 34%,rgba(85,200,232,.16),transparent 68%),
+      #f1f5fa;
+  }
+  .anat g{opacity:.45;transition:opacity .35s}
+  .anat g.seen{opacity:.72}
+  .anat g.lit,.anat g.seen.lit{opacity:1}
+  .anat .organ{fill:#fdfeff;stroke:#67748f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .anat g.lit .organ{stroke-width:2.7}
+  /* markers are translucent so the organ underneath stays readable */
+  .hot{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;background:rgba(255,255,255,.9)}
+  .hot.on{background:#fff}
+  .anat g.lit[data-an="cardio"] .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="resp"] .organ{fill:#d8eef9;stroke:#2f8fb5}
+  .anat g.lit[data-an="nervous"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="muscular"] .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="skeletal"] .organ{fill:#f1f3f7;stroke:#5a6880}
+
+  /* ---- 15i. assorted trims ---------------------------------- */
+  .zone{font-size:11px;letter-spacing:.07em}
+  .slot{border-radius:9px}
+  .slot h5{font-size:11.5px;letter-spacing:.17em}
+  .tile{border-radius:7px}
+  .pulse-pad .lbl{letter-spacing:.24em;font-size:12px}
+  .mitem,.opt,.bucket{border-radius:8px}
+  .log-table th{font-size:11.5px;letter-spacing:.17em}
+  .debrief{border-radius:16px}
+  .debrief::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 15px,transparent 15px 36px);
+  }
+  .debrief > *{position:relative}
+  .copy-out{font-family:var(--code)}
+
+  /* ==========================================================
+     16. REDUCED MOTION
+     ========================================================== */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important;
+    }
+    .intro-grid,.ring{display:none}
+    .intro-eyebrow,.intro-sub,.intro-unit,.istat,.begin,.resume-note,
+    .intro-title .w,.bang,.ekg-dot{opacity:1;transform:none}
+    .ekg path{stroke-dashoffset:0}
+    .app{opacity:1}
+  }
+
+  /* ==========================================================
+     17. NEW ENGINE VARIANT #1 — MATCHING, MANY-TO-MANY
+     Serves activity "Which Sports Train Which Components".
+     The pilot's matcher is one-to-one: one term, one definition,
+     lock and move on. Here a term legitimately pairs with SEVERAL
+     definitions, so a row stays open until its whole set is found
+     and the board is only correct when every set is complete and
+     carries no extras.
+     Data-driven from the MM object alone, so later lessons reuse
+     it by swapping data: Unit 1.12 (skill-related components by
+     sport) and Unit 1.15 (court positions by responsibility).
+     Nothing above this comment was changed.
+     ========================================================== */
+  .mm{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  @media(max-width:620px){.mm{grid-template-columns:1fr}}
+  .mm-col h5{font-size:11.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px;font-family:var(--display)}
+  .mm-stack{display:flex;flex-direction:column;gap:7px}
+
+  .mm-term{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:10px 13px;border-radius:8px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;transition:.16s;line-height:1.3;
+  }
+  .mm-term:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mm-term b{font-size:14.5px;color:var(--binary-blue);font-weight:700;flex:1 1 auto;min-width:0}
+  .mm-term.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mm-term.locked{border-color:var(--gamer-green);background:#f1faea}
+  .mm-term.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .mm-count{
+    flex:0 0 auto;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px;
+    font-weight:700;color:var(--ink-soft);background:var(--paper);border-radius:5px;padding:3px 8px;
+  }
+  .mm-term.locked .mm-count{background:rgba(118,192,67,.22);color:#3d6f18}
+
+  .mm-comp{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:10px 13px;border-radius:8px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;transition:.16s;line-height:1.3;
+  }
+  .mm-comp:hover{border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mm-comp.on{border-color:var(--portal-purple);background:#f7f1fc}
+  .mm-comp.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18}
+  .mm-comp.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .mm-box{
+    width:20px;height:20px;min-width:20px;border-radius:5px;border:2px solid #c3cbdb;
+    display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;
+  }
+  .mm-comp.on .mm-box{background:var(--portal-purple);border-color:var(--portal-purple)}
+  .mm-comp.on .mm-box::after{content:'✓'}
+  .mm-comp.locked .mm-box{background:var(--gamer-green);border-color:var(--gamer-green)}
+  .mm-comp.locked .mm-box::after{content:'✓'}
+  .mm-hint{font-size:12.5px;color:var(--ink-soft);margin:0 0 11px}
+  .mm-fb{margin-top:13px;min-height:4px}
+  .mm-fb .why{display:block;margin-top:6px;font-size:13.5px;line-height:1.45}
+  .mm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .mm-top .score{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:17px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     18. NEW ENGINE VARIANT #2 — DATA LOGGER, PROFILE OUTPUT
+     Serves the Personal Fitness Snapshot. The pilot's logger
+     produces one number on one scale; this one takes several
+     self-tests and plots them as a BAR PROFILE the student keeps,
+     with an optional saved BASELINE drawn as a ghost bar behind
+     each current bar so a later retest reads as a difference.
+     Data-driven from the PROFILE object, so Unit 1.13's
+     FitnessGram retest reuses it by swapping PROFILE and pointing
+     CONFIG.BASELINE_KEY at this lesson's store.
+     ========================================================== */
+  .prof-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:6px}
+  .prof-field{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+  .prof-field label{
+    display:block;font-family:var(--display);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:700;margin-bottom:6px;
+  }
+  .prof-field .row{display:flex;align-items:center;gap:7px}
+  .prof-field input{
+    width:84px;padding:7px 9px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;text-align:center;
+  }
+  .prof-field input:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .prof-field .unit{font-size:12.5px;color:var(--ink-soft)}
+  .prof-field .hint{font-size:12px;color:var(--ink-soft);margin-top:6px;line-height:1.35}
+  .prof-field.filled{border-color:rgba(118,192,67,.5);background:#f6fbf1}
+
+  .prof-chart{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:9px;align-items:end;
+    margin-top:16px;padding:16px 14px 12px;border:1px solid var(--line);border-radius:12px;background:#fafbfd;
+  }
+  @media(max-width:560px){.prof-chart{grid-template-columns:repeat(5,1fr);gap:5px;padding:12px 8px 10px}}
+  .prof-col{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+  .prof-track{
+    position:relative;width:100%;max-width:62px;height:148px;border-radius:8px;
+    background:#e7ebf2;border:1px solid var(--line);overflow:hidden;
+  }
+  .prof-fill{
+    position:absolute;left:0;right:0;bottom:0;height:0;border-radius:0 0 7px 7px;
+    background:linear-gradient(180deg,var(--bitstream-blue),var(--dark-bitstream));
+    transition:height .7s cubic-bezier(.3,.9,.3,1);
+  }
+  .prof-fill.neutral{background:linear-gradient(180deg,#b9c3d4,#8d99ae)}
+  .prof-fill.up{background:linear-gradient(180deg,#8ed45c,var(--gamer-green))}
+  .prof-fill.down{background:linear-gradient(180deg,#f9b35c,var(--odyssey-orange))}
+  /* the saved baseline, drawn as a line across the track */
+  .prof-base{
+    position:absolute;left:0;right:0;height:0;border-top:2px dashed var(--portal-purple);
+    transition:bottom .7s cubic-bezier(.3,.9,.3,1);
+  }
+  .prof-base::after{
+    content:'';position:absolute;left:-1px;top:-4px;width:6px;height:6px;border-radius:50%;background:var(--portal-purple);
+  }
+  .prof-val{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;
+    color:var(--binary-blue);line-height:1.1;text-align:center;
+  }
+  .prof-val em{display:block;font-style:normal;font-family:var(--font);font-size:11px;color:var(--ink-soft);margin-top:2px}
+  .prof-name{
+    font-family:var(--display);font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink-soft);text-align:center;line-height:1.2;
+  }
+  .prof-delta{font-family:var(--mono);font-size:11.5px;font-weight:700;margin-top:1px}
+  .prof-delta.up{color:#3d6f18}
+  .prof-delta.down{color:#b15c00}
+  .prof-delta.flat{color:var(--ink-soft)}
+  .prof-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:11px;font-size:12px;color:var(--ink-soft);font-family:var(--display);letter-spacing:.04em}
+  .prof-legend span{display:flex;align-items:center;gap:6px}
+  .prof-legend i{width:12px;height:0;border-top:2px dashed var(--portal-purple);display:block}
+  .prof-legend i.sw{height:10px;width:10px;border:0;border-radius:3px}
+  .prof-fb{margin-top:13px;min-height:4px}
+  .prof-weak{
+    margin-top:13px;font-size:14px;background:#e8f4f8;border-left:4px solid var(--dark-bitstream);
+    border-radius:8px;padding:11px 14px;color:var(--dark-bitstream);
+  }
+  .prof-weak b{color:var(--binary-blue)}
+
+  /* anatomy lighting for this lesson's five fitness components */
+  .anat g.lit[data-an="cardio"] .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="strength"] .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="endurance"] .organ{fill:#e6f6d8;stroke:#4d8a1f}
+  .anat g.lit[data-an="flexibility"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="composition"] .organ{fill:#d8eef9;stroke:#2f8fb5}
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     ICON SET — line icons, PE themed, one sprite, no dependencies.
+     Referenced as <svg class="ic"><use href="#i-name"/></svg>
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <symbol id="i-whistle" viewBox="0 0 24 24">
+    <circle cx="10" cy="13.2" r="6.8"/>
+    <circle cx="10" cy="13.2" r="2.2"/>
+    <path d="M15.6 8.5 20.2 6.2a1.4 1.4 0 0 1 2 1.3v1.2a1.4 1.4 0 0 1-1.4 1.4h-3.5"/>
+  </symbol>
+
+  <symbol id="i-stopwatch" viewBox="0 0 24 24">
+    <circle cx="12" cy="14" r="7"/>
+    <path d="M12 10.8V14l2.2 1.7"/>
+    <path d="M9.6 3.2h4.8M12 3.2V7M18.4 7.6 19.9 6.2"/>
+  </symbol>
+
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <rect x="4.8" y="4.6" width="14.4" height="16" rx="2.2"/>
+    <path d="M9.2 4.6V3.5A1.4 1.4 0 0 1 10.6 2.1h2.8a1.4 1.4 0 0 1 1.4 1.4v1.1Z"/>
+    <path d="M8.4 10.8h7.2M8.4 14.2h4.8"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 19.4h16"/>
+    <path d="M4.4 15.6 9 10.6l3.3 2.9L19.4 6"/>
+    <path d="M15.6 6h3.8v3.8"/>
+  </symbol>
+
+  <symbol id="i-brain" viewBox="0 0 24 24">
+    <path d="M12 5.4a2.9 2.9 0 0 0-5.4 1.3A2.7 2.7 0 0 0 4.9 9.4a2.7 2.7 0 0 0 1 2.1 2.8 2.8 0 0 0 .7 3.5A2.9 2.9 0 0 0 12 18.8Z"/>
+    <path d="M12 5.4a2.9 2.9 0 0 1 5.4 1.3 2.7 2.7 0 0 1 1.7 2.7 2.7 2.7 0 0 1-1 2.1 2.8 2.8 0 0 1-.7 3.5A2.9 2.9 0 0 1 12 18.8Z"/>
+    <path d="M12 5.4v13.4"/>
+  </symbol>
+
+  <symbol id="i-lungs" viewBox="0 0 24 24">
+    <path d="M12 3.4v8.2"/><path d="M9.4 7h5.2"/>
+    <path d="M12 11.3c-2.1 0-3 1.2-3.5 2.8l-1.7 5.1a1.8 1.8 0 0 0 1.5 2.3l1.7.2A2.1 2.1 0 0 0 12 19.5Z"/>
+    <path d="M12 11.3c2.1 0 3 1.2 3.5 2.8l1.7 5.1a1.8 1.8 0 0 1-1.5 2.3l-1.7.2A2.1 2.1 0 0 1 12 19.5Z"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4C7 16.8 3.8 13.9 3.8 10.7A4 4 0 0 1 12 8.1a4 4 0 0 1 8.2 2.6c0 3.2-3.2 6.1-8.2 9.7Z"/>
+    <path d="M4.6 12.4h3.2l1.5-2.9 2 4.6 1.5-2.6h4.4"/>
+  </symbol>
+
+  <symbol id="i-heart-solid" viewBox="0 0 24 24">
+    <path class="hs-body" d="M12 21C6.4 17 3 13.9 3 10.4A4.6 4.6 0 0 1 12 7.6a4.6 4.6 0 0 1 9 2.8C21 13.9 17.6 17 12 21Z" fill="currentColor" stroke="none"/>
+    <path d="M3.9 12.6h3.4l1.6-3.1 2.2 4.9 1.6-2.8h4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-dumbbell" viewBox="0 0 24 24">
+    <path d="M4.2 9.4v5.2M7 7.2v9.6M17 7.2v9.6M19.8 9.4v5.2M7 12h10"/>
+  </symbol>
+
+  <symbol id="i-bone" viewBox="0 0 24 24">
+    <path d="M9.3 14.7 14.7 9.3"/>
+    <circle cx="7" cy="15.3" r="2.2"/><circle cx="8.7" cy="17" r="2.2"/>
+    <circle cx="15.3" cy="7" r="2.2"/><circle cx="17" cy="8.7" r="2.2"/>
+  </symbol>
+
+  <symbol id="i-team" viewBox="0 0 24 24">
+    <circle cx="9" cy="8.2" r="2.7"/>
+    <path d="M3.8 19.2v-1.3A4.1 4.1 0 0 1 7.9 13.8h2.2a4.1 4.1 0 0 1 4.1 4.1v1.3"/>
+    <circle cx="17.2" cy="9.4" r="2.2"/>
+    <path d="M15.4 14.2h1.6a3.5 3.5 0 0 1 3.5 3.5v1.5"/>
+  </symbol>
+
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M3.8 5.3A1.8 1.8 0 0 1 5.6 3.5h4.9a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1 1.5-1.5h4.9a1.8 1.8 0 0 1 1.8 1.8v12a1.3 1.3 0 0 1-1.3 1.3h-5.4a1.5 1.5 0 0 0-1.5 1.4 1.5 1.5 0 0 0-1.5-1.4H5.1a1.3 1.3 0 0 1-1.3-1.3Z"/>
+    <path d="M12 5v15"/>
+  </symbol>
+
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/>
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 3.6h8v4.8a4 4 0 0 1-8 0Z"/>
+    <path d="M8 5.2H5.5a.9.9 0 0 0-.9 1.1A3.7 3.7 0 0 0 8.2 9.6"/>
+    <path d="M16 5.2h2.5a.9.9 0 0 1 .9 1.1A3.7 3.7 0 0 1 15.8 9.6"/>
+    <path d="M12 12.4v3.4"/>
+    <path d="M8.6 20.4h6.8l-.6-2.8a1.3 1.3 0 0 0-1.3-1h-3a1.3 1.3 0 0 0-1.3 1Z"/>
+  </symbol>
+
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3.2v6.2l-5 8.3a2 2 0 0 0 1.7 3.1h10.6a2 2 0 0 0 1.7-3.1l-5-8.3V3.2"/>
+    <path d="M8.8 3.2h6.4M7.4 14.8h9.2"/>
+  </symbol>
+
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+    <path d="M12 3.4a5.7 5.7 0 0 1 3.4 10.2 2.2 2.2 0 0 0-.9 1.7v.4h-5v-.4a2.2 2.2 0 0 0-.9-1.7A5.7 5.7 0 0 1 12 3.4Z"/>
+    <path d="M9.3 18.2h5.4M10.4 20.8h3.2"/>
+  </symbol>
+
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21.2s6.4-5.7 6.4-10.3A6.4 6.4 0 0 0 5.6 10.9C5.6 15.5 12 21.2 12 21.2Z"/>
+    <circle cx="12" cy="10.8" r="2.4"/>
+  </symbol>
+
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M4 20.2h4.2L19.9 8.5a2.1 2.1 0 0 0-3-3L5.2 17.2Z"/>
+    <path d="M14.9 6.6l3 3"/>
+  </symbol>
+
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path d="M6 21V3.6"/>
+    <path d="M6 4.6h11l-2 3.9 2 3.9H6"/>
+  </symbol>
+
+  <symbol id="i-speech" viewBox="0 0 24 24">
+    <path d="M21 12.8a3.4 3.4 0 0 1-3.4 3.4H10l-4.4 3.3V16A3.4 3.4 0 0 1 3 12.6V7.5A3.4 3.4 0 0 1 6.4 4.1h11.2A3.4 3.4 0 0 1 21 7.5Z"/>
+  </symbol>
+
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-balance" viewBox="0 0 24 24">
+    <path d="M12 4.2v15.4M6.6 7h10.8M8.6 19.6h6.8"/>
+    <path d="M6.6 7 4 13.2h5.2ZM17.4 7l-2.6 6.2H20Z"/>
+  </symbol>
+
+  <symbol id="i-rebound" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.7-6"/>
+    <path d="M20 4.2v4.6h-4.6"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.4 14 8.4 19 10.4 14 12.4 12 17.4 10 12.4 5 10.4 10 8.4Z"/>
+    <path d="M18.4 16.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>
+  </symbol>
+
+  <symbol id="i-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.6v-7"/>
+    <path d="M12 13.6c0-3.1-2.5-5.5-5.7-5.5 0 3.1 2.5 5.5 5.7 5.5Z"/>
+    <path d="M12 13.6c0-3.5 2.5-6 5.7-6 0 3.5-2.5 6-5.7 6Z"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.2 14.4A8.3 8.3 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 5.8v5.5c0 4.2-2.9 7.7-7 9.7-4.1-2-7-5.5-7-9.7V5.8Z"/>
+    <path d="M9.2 12.1l2 2 3.6-3.8"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.1"/>
+    <path d="M5.6 15.2H5a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2h9a1.2 1.2 0 0 1 1.2 1.2v.6"/>
+  </symbol>
+
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11.2v5.2"/>
+    <circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+</defs></svg>
+
+
+<!-- ============================================================
+     ANIMATED INTRO — mission launch sequence
+     ============================================================ -->
+<div class="intro" id="intro" role="dialog" aria-label="Lesson intro">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+
+  <button class="skip" id="skip">Skip intro</button>
+
+  <div class="intro-inner">
+    <svg class="ekg" viewBox="0 0 560 72" aria-hidden="true">
+      <path d="M0 36 H92 l13 -4 l11 10 l14 -30 l15 56 l14 -34 l12 2 H230 l13 -5 l10 11 l15 -31 l14 56 l13 -33 l12 2 H560"/>
+      <circle class="ekg-dot" cx="552" cy="36" r="4"/>
+    </svg>
+
+    <div class="intro-eyebrow">Optima Academy Online · Grade 6/7 Physical Education</div>
+
+    <h1 class="intro-title">
+      <span class="w">Mission:</span> <span class="w">Move</span><span class="bang">!</span>
+    </h1>
+
+    <p class="intro-sub">A gymnast and a long-distance runner are both fit. Today you learn to read the difference.</p>
+    <div class="intro-unit">Unit 1.10 · Week 23 · Fitness Components</div>
+
+    <div class="intro-stats">
+      <div class="istat"><b data-to="5">0</b><span>Health components</span></div>
+      <div class="istat"><b data-to="6">0</b><span>Skill components</span></div>
+      <div class="istat"><b data-to="10">0</b><span>Decathlon events</span></div>
+      <div class="istat"><b data-to="6" data-suffix=" wk">0</b><span>Retest window</span></div>
+    </div>
+
+    <button class="begin" id="begin">Begin mission <span class="chev">›</span></button>
+    <div class="resume-note" id="resumeNote" hidden></div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ---------- HUD ---------- -->
+  <header class="hud">
+    <div class="hud-mark">
+      <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-whistle"/></svg></div>
+      <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.10 · Week 23</span></div>
+    </div>
+
+    <div class="hud-prog">
+      <div class="hud-prog-top"><span>Mission progress</span><b id="progTxt">0 / 5</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="hud-xp" id="xpBox"><b id="xpTxt">0</b><span>XP</span></div>
+
+    <div class="hud-badges" id="badges" aria-label="Badges earned"></div>
+  </header>
+
+  <!-- ---------- STATION RAIL ---------- -->
+  <nav class="rail" id="rail" aria-label="Lesson stations">
+    <button class="chip" data-go="s1"><i><em>1</em></i>Five Components</button>
+    <button class="chip" data-go="s2"><i><em>2</em></i>Sports &amp; Components</button>
+    <button class="chip" data-go="s3"><i><em>3</em></i>Fitness Snapshot</button>
+    <button class="chip" data-go="s4"><i><em>4</em></i>Mission Check</button>
+    <button class="chip" data-go="s5"><i><em>5</em></i>Debrief</button>
+  </nav>
+
+  <!-- ---------- LESSON BODY ---------- -->
+  <div class="body" id="scroller">
+
+  <!-- court markings under the lesson — fixed, decorative only -->
+  <div class="court" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#0E1C42" stroke-opacity=".055" stroke-width="2.6">
+        <circle cx="600" cy="400" r="235"/>
+        <circle cx="600" cy="400" r="62"/>
+        <path d="M-200 400h1600"/>
+        <path d="M600 -200v1200"/>
+      </g>
+      <g fill="none" stroke="#C7922C" stroke-opacity=".085" stroke-width="2.2">
+        <path d="M-200 110h1600M-200 690h1600"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wrap">
+
+    <div class="lead-card">
+      <h1>The Five Fitness Components: The Athlete's Toolkit</h1>
+      <p>"Being in shape" means different things in different sports. A gymnast and a long-distance runner are both fit — but their fitness profiles look very different. Sport scientists have broken total fitness into <strong>five health-related components</strong>, plus several skill-related ones. Knowing which components your sport demands tells you how to train. Without this map, training is just guessing.</p>
+    </div>
+
+    <div class="vid" id="vidBox"></div>
+
+
+    <!-- ===================== STATION 1 ===================== -->
+    <section class="station" id="s1" data-station="s1">
+      <div class="st-head">
+        <div class="st-num">1</div>
+        <div>
+          <div class="st-eyebrow">Lesson 1</div>
+          <div class="st-title">The Five Health-Related Components</div>
+        </div>
+      </div>
+
+      <p>Sport scientists have broken total fitness into five health-related components. Each one is a different question about the body, and each one has its own test.</p>
+
+      <!-- ACTIVITY TYPE B — HOTSPOT EXPLORER (pilot engine, pilot athlete figure) -->
+      <div class="act" id="actHot">
+        <div class="act-head">
+          <span class="act-kind">Explore</span>
+          <h3>The Athlete's Toolkit: Five Components</h3>
+          <p>Tap each pulsing point on the athlete to bring that component online. Find all five to clear this station.</p>
+        </div>
+        <div class="act-body">
+          <div class="explore">
+            <div class="figure" id="figure">
+              <svg viewBox="0 0 220 380" aria-hidden="true">
+                <!-- body silhouette, copied from the Week 1 pilot. Front-facing,
+                     so the figure's LEFT is on the viewer's RIGHT — which is why
+                     the heart sits right of centre on screen. -->
+                <g fill="#c9d4e2">
+                  <circle cx="110" cy="40" r="25"/>
+                  <rect x="104" y="62" width="12" height="12"/>
+                  <rect x="76" y="70" width="68" height="104" rx="26"/>
+                  <rect x="82" y="168" width="56" height="34" rx="14"/>
+                  <rect x="56" y="80" width="19" height="86" rx="9.5" transform="rotate(8 65 123)"/>
+                  <rect x="145" y="80" width="19" height="86" rx="9.5" transform="rotate(-8 154 123)"/>
+                  <rect x="86" y="196" width="21" height="104" rx="10.5"/>
+                  <rect x="113" y="196" width="21" height="104" rx="10.5"/>
+                  <rect x="84" y="296" width="23" height="56" rx="11"/>
+                  <rect x="113" y="296" width="23" height="56" rx="11"/>
+                  <rect x="78" y="344" width="33" height="14" rx="7"/>
+                  <rect x="109" y="344" width="33" height="14" rx="7"/>
+                </g>
+
+                <!-- component layer: each drawing sits on the part of the body
+                     the component is tested on, and lights up when selected -->
+                <g class="anat">
+
+                  <!-- heart behind the sternum, apex down and out to the body's
+                       left — the viewer's right. Copied from the pilot. -->
+                  <g data-an="cardio">
+                    <path class="organ" d="M110.5 101c-6.8-1.5-11.6 3.4-10.8 10.8 1 9.2 6.8 18.2 16 24.2 1 .6 2 .4 2.8-.4 6.6-6.6 11.4-14.4 12.4-22.4 1-7.8-3.6-13.6-10.6-13.4-3.2.1-6 1.6-7.8 4-.6-1.4-1.4-2.4-2-2.8Z"/>
+                    <path class="organ" fill="none" d="M120.5 109c3.4 3.2 3.4 8.6 0 11.8"/>
+                    <path class="organ" fill="none" d="M116 101.5c0-4 1.5-6.5 4.5-7.5"/>
+                  </g>
+
+                  <!-- biceps on the figure's right arm (the viewer's left):
+                       maximum force in one effort -->
+                  <g data-an="strength">
+                    <g transform="rotate(8 65 123)">
+                      <ellipse class="organ" cx="65.5" cy="112" rx="10.5" ry="18"/>
+                      <path class="organ" fill="none" d="M60.5 101c4 6.5 4 15.5 0 22M70.5 101c-4 6.5-4 15.5 0 22"/>
+                    </g>
+                  </g>
+
+                  <!-- quadriceps of the figure's left thigh: the muscles that
+                       have to keep producing force in a plank or a sit-up -->
+                  <g data-an="endurance">
+                    <ellipse class="organ" cx="123.5" cy="236" rx="9" ry="27"/>
+                    <path class="organ" fill="none" d="M118 214c3.5 14 3.5 30 0 44M129 214c-3.5 14-3.5 30 0 44"/>
+                  </g>
+
+                  <!-- shoulder joint of the figure's left arm with its arc of
+                       travel: how far a joint moves comfortably -->
+                  <g data-an="flexibility">
+                    <circle class="organ" cx="150" cy="86" r="8.5"/>
+                    <path class="organ" fill="none" stroke-dasharray="5 5" d="M133 76a21 21 0 0 1 32 24"/>
+                    <path class="organ" fill="none" d="M163 94l4 7-8 1Z"/>
+                  </g>
+
+                  <!-- the trunk itself: the ratio of muscle, bone, water and fat -->
+                  <g data-an="composition">
+                    <path class="organ" d="M84 160h52c3.3 0 6 2.7 6 6v22c0 3.3-2.7 6-6 6H84c-3.3 0-6-2.7-6-6v-22c0-3.3 2.7-6 6-6Z"/>
+                    <path class="organ" fill="none" d="M78 172h64M78 183h64"/>
+                  </g>
+
+                </g>
+              </svg>
+              <!-- hotspots injected by script -->
+            </div>
+
+            <div class="detail" id="detail">
+              <div class="ph"><svg class="ic"><use href="#i-heart"/></svg>Tap a component on the athlete to bring it online.</div>
+            </div>
+          </div>
+
+          <div class="tally">
+            <div class="pips" id="pips"><i></i><i></i><i></i><i></i><i></i></div>
+            <span id="pipTxt">0 of 5 components online</span>
+          </div>
+          <div class="act-done" id="doneHot" hidden><span class="tick">✓</span><span>All five components online.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-science">
+        <div class="ctitle"><svg class="ic"><use href="#i-flask"/></svg>Sport Science</div>
+        <p>The five health components are not independent — they affect each other. You cannot run a long distance (cardiovascular endurance) without leg muscles that resist fatigue (muscular endurance). Sport scientists also track <em>skill-related components</em>: speed, power, balance, coordination, agility, and reaction time. These are the bridge between general fitness and actual sport performance. Sprint speed and vertical jump are both expressions of <span class="term">power</span> — strength applied quickly.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 2 ===================== -->
+    <section class="station" id="s2" data-station="s2">
+      <div class="st-head">
+        <div class="st-num">2</div>
+        <div>
+          <div class="st-eyebrow">Lesson 2</div>
+          <div class="st-title">Which Sports Train Which Components</div>
+        </div>
+      </div>
+
+      <p>Knowing which components your sport demands tells you how to train. Most sports demand several at once — so each sport below pairs with more than one component.</p>
+
+      <!-- ACTIVITY TYPE G2 — MATCHING, MANY-TO-MANY (new engine variant #1) -->
+      <div class="act" id="actMatch">
+        <div class="act-head">
+          <span class="act-kind">Match</span>
+          <h3>One Sport, Several Components</h3>
+          <p>Choose a sport, then choose every component it trains — one sport can take several. A sport locks only when its whole set is correct, and the board is only complete when every sport is.</p>
+        </div>
+        <div class="act-body">
+          <div class="mm-top">
+            <div class="score"><span id="mmScore">0</span> / 6 sports complete</div>
+            <button class="btn ghost sm" id="mmReset">Clear the board</button>
+          </div>
+          <p class="mm-hint" id="mmHint">Pick a sport on the left to start.</p>
+          <div class="mm">
+            <div class="mm-col"><h5>Sport</h5><div class="mm-stack" id="mmSports"></div></div>
+            <div class="mm-col"><h5>Top components</h5><div class="mm-stack" id="mmComps"></div></div>
+          </div>
+          <div class="sim-row">
+            <button class="btn sm" id="mmCheck">Check my board</button>
+          </div>
+          <div class="mm-fb" id="mmFb" aria-live="polite"></div>
+          <div class="act-done" id="doneMatch" hidden><span class="tick">✓</span><span>Every sport matched to its full set of components.</span></div>
+        </div>
+      </div>
+
+      <div style="margin-top:4px">
+        <div class="st-eyebrow" style="margin-bottom:6px">Lesson 4 · Training Components Together</div>
+        <p style="margin-top:0">The best workouts hit multiple components at once. Examples: an <strong>obstacle course</strong> — strength (climbing), endurance (running), flexibility (crawling under). <strong>Circuit training</strong> — alternates strength moves with cardio bursts. A <strong>sport scrimmage</strong> — natural blend of cardio, strength, and skill. A <strong>yoga flow</strong> — flexibility + muscular endurance + balance.</p>
+      </div>
+
+      <div class="callout c-real">
+        <div class="ctitle"><svg class="ic"><use href="#i-pin"/></svg>Real-World Connection</div>
+        <p>Physical therapists assess all five fitness components when athletes recover from injury. A torn ACL might regain strength quickly but lose flexibility — so the PT plans rehab to bring everything back into balance. The goal is never one big number; it's a balanced toolkit. The same logic applies to your training: don't just hit your favorite component. The weakest one is usually what limits the rest.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 3 ===================== -->
+    <section class="station" id="s3" data-station="s3">
+      <div class="st-head">
+        <div class="st-num">3</div>
+        <div>
+          <div class="st-eyebrow">Lesson 3</div>
+          <div class="st-title">Your Personal Fitness Snapshot</div>
+        </div>
+      </div>
+
+      <p>You can test all five health-related components with simple at-home protocols. The goal is not to beat anyone else — it's to see <em>your</em> baseline so you can watch it move over a season.</p>
+
+      <p><strong>Cardiovascular endurance</strong> — time yourself running a mile. <strong>Muscular strength</strong> — how many push-ups in a row, with good form? <strong>Muscular endurance</strong> — how long can you hold a forearm plank? <strong>Flexibility</strong> — sit-and-reach: how many inches past (or short of) your toes? <strong>Body composition</strong> — measure waist and bicep circumference; watch them shift over months, not days.</p>
+
+      <div class="callout c-lab">
+        <div class="ctitle"><svg class="ic"><use href="#i-whistle"/></svg>Coach&#39;s Lab</div>
+        <p><strong>Run the five-component fitness battery on yourself.</strong> One Saturday morning, test all five: mile run, max push-ups, max plank hold, sit-and-reach, waist measurement. Write all five numbers down with the date. In 6 weeks, run the same battery. Did all five improve, or only some? Which one barely moved? That's your weakest component — and that is exactly where the next training cycle should focus.</p>
+      </div>
+
+      <!-- ACTIVITY TYPE F2 — DATA LOGGER, PROFILE OUTPUT (new engine variant #2) -->
+      <div class="act" id="actProf">
+        <div class="act-head">
+          <span class="act-kind">Measure</span>
+          <h3>Personal Fitness Snapshot — Five-Bar Profile</h3>
+          <p>Log all five self-tests and the page plots them as a profile you keep on this device. Save it as your baseline, and the retest in six weeks draws against it.</p>
+        </div>
+        <div class="act-body">
+          <div class="prof-inputs" id="profInputs"></div>
+
+          <div class="sim-row">
+            <button class="btn ghost sm" id="profSaveBase">Save this as my baseline</button>
+            <button class="btn ghost sm" id="profClear">Clear my snapshot</button>
+          </div>
+
+          <div class="prof-chart" id="profChart"></div>
+          <div class="prof-legend">
+            <span><i class="sw" style="background:var(--bitstream-blue)"></i>This snapshot</span>
+            <span><i></i>Saved baseline</span>
+            <span><i class="sw" style="background:#8d99ae"></i>Tracked over time, not scored</span>
+          </div>
+
+          <table class="log-table">
+            <thead><tr><th>Self-test</th><th>Your result</th><th>What it measures</th></tr></thead>
+            <tbody id="profBody"></tbody>
+          </table>
+
+          <div class="stats-row">
+            <div class="ro"><b id="profN">0 / 5</b><span>Tests logged</span></div>
+            <div class="ro"><b id="profBase">—</b><span>Baseline saved</span></div>
+            <div class="ro"><b id="profSpread">—</b><span>Profile spread</span></div>
+          </div>
+
+          <div class="prof-weak" id="profWeak" hidden></div>
+          <div class="prof-fb" id="profFb" aria-live="polite"></div>
+          <div class="act-done" id="doneProf" hidden><span class="tick">✓</span><span>Snapshot complete — all five components plotted.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Did You Know?</div>
+        <p>Decathletes — track-and-field athletes who compete in 10 different events over 2 days — are sometimes called "the most all-around fit humans on the planet." They have to excel at events that demand opposite components, like shot put (pure power) and the 1500-meter run (pure endurance). They train all five health components plus all six skill-related ones year-round. Decathlon world champions are walking proof that total fitness is trainable.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 4 ===================== -->
+    <section class="station" id="s4" data-station="s4">
+      <div class="st-head">
+        <div class="st-num">4</div>
+        <div>
+          <div class="st-eyebrow">Mission Check</div>
+          <div class="st-title">Prove It</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:6px">
+        <div class="st-eyebrow" style="margin-bottom:6px">Vocabulary · Words to Know</div>
+        <p style="margin-top:0"><strong>Fitness component</strong> — One of the five categories that make up total health-related fitness. <strong>Cardiovascular endurance</strong> — How long heart and lungs can sustain activity. <strong>Muscular strength</strong> — Maximum force a muscle can produce in one effort. <strong>Muscular endurance</strong> — How long muscles can keep producing force. <strong>Body composition</strong> — Ratio of muscle, fat, water, and bone in the body. <strong>Power</strong> — Strength applied quickly — a skill-related component (stretch term). <strong>Agility</strong> — The ability to change direction quickly without losing speed or balance (stretch term).</p>
+      </div>
+
+      <!-- ACTIVITY TYPE H — KNOWLEDGE CHECK (pilot engine) -->
+      <div class="act" id="actQuiz">
+        <div class="act-head">
+          <span class="act-kind">Check</span>
+          <h3>Five Questions, Instant Feedback</h3>
+          <p>Not graded. Nothing here reaches the gradebook — it's a self-check before the Fitness Component Writing assignment.</p>
+        </div>
+        <div class="act-body">
+          <div class="quiz-prog" id="quizProg"></div>
+          <div id="quizStage"></div>
+          <div class="act-done" id="doneQuiz" hidden><span class="tick">✓</span><span>Mission Check complete.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 5 ===================== -->
+    <section class="station" id="s5" data-station="s5">
+      <div class="st-head">
+        <div class="st-num">5</div>
+        <div>
+          <div class="st-eyebrow">Debrief</div>
+          <div class="st-title">Mission Log</div>
+        </div>
+      </div>
+
+      <div class="callout c-reflect">
+        <div class="ctitle"><svg class="ic"><use href="#i-pencil"/></svg>Weekly Reflection</div>
+        <p><strong>Design prompt:</strong> Sara trains soccer 3×/week and does push-ups daily. She's been doing this for 2 months with no progress. Using the principle of progressive overload and the FITT framework, what should she change? Then: what is ONE measurement she should track to prove the change worked?</p>
+      </div>
+
+      <div class="act" id="actReflect">
+        <div class="act-head">
+          <span class="act-kind">Reflect</span>
+          <h3>Write Your Analysis</h3>
+          <p>Draft it here — it saves as you type, on this device only. When you're happy with it, copy it into the Canvas assignment.</p>
+        </div>
+        <div class="act-body">
+          <textarea id="reflect" placeholder="Sara should change ___ because progressive overload says ___. The FITT piece I would change is ___. The one measurement she should track is ___, because…"></textarea>
+          <div class="sim-row">
+            <button class="btn sm" id="copyLog">Copy my mission log</button>
+            <span class="saved-tag" id="savedTag">Saved</span>
+          </div>
+          <div class="act-done" id="doneReflect" hidden><span class="tick">✓</span><span>Analysis drafted.</span></div>
+        </div>
+      </div>
+
+      <div class="debrief">
+        <h3 id="debriefTitle">Mission in progress</h3>
+        <p id="debriefMsg">Clear all five stations to unlock your debrief.</p>
+        <div class="dstats">
+          <div class="dstat"><b id="dStations">0/5</b><span>Stations</span></div>
+          <div class="dstat"><b id="dXp">0</b><span>XP earned</span></div>
+          <div class="dstat"><b id="dBadges">0/5</b><span>Badges</span></div>
+          <div class="dstat"><b id="dWeak">—</b><span>Weakest component</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="replay">Replay the intro</button>
+          <button class="btn ghost" id="resetAll">Reset my mission</button>
+        </div>
+      </div>
+
+      <div class="callout c-next">
+        <div class="ctitle"><svg class="ic"><use href="#i-flag"/></svg>What&#39;s Next</div>
+        <p>Next: complete the Fitness Component Writing assignment and Station challenge, then test your core in the Plank &amp; Balance Flight Club.</p>
+      </div>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+
+
+<script>
+/* ==================================================================
+   CONFIG — edit this before publishing
+   ================================================================== */
+const CONFIG = {
+  // GitHub release asset on optimaondemand/OAO-PE, tag course-media.
+  VIDEO_URL: 'https://github.com/optimaondemand/OAO-PE/releases/download/course-media/Fitness_Components.mp4', // TODO publish — asset not uploaded to the release tag yet; the player falls back to the labelled placeholder until it is.
+  STORE_KEY: 'mission_move_67_s2w23_v1',
+  // Where the profile logger reads an earlier saved baseline from.
+  // '' means "this lesson's own store". Unit 1.13's FitnessGram retest
+  // sets this to 'mission_move_67_s2w23_v1' to diff against this snapshot.
+  BASELINE_KEY: ''
+};
+
+/* ==================================================================
+   STATE  —  all progress is local to this browser, nothing is graded
+   ================================================================== */
+const STATIONS = ['s1','s2','s3','s4','s5'];
+
+const BADGES = [
+  {id:'toolkit', icon:'heart',     label:'Toolkit Open',   note:'Found all five components', xp:50},
+  {id:'sports',  icon:'team',      label:'Sport Profiler', note:'Matched every sport',       xp:70},
+  {id:'snap',    icon:'chart',     label:'Snapshot Taken', note:'Plotted all five self-tests', xp:70},
+  {id:'check',   icon:'target',    label:'Mission Check',  note:'Finished the self-check',   xp:60},
+  {id:'plan',    icon:'pencil',    label:'Analysis Drafted', note:'Wrote the FITT analysis', xp:60}
+];
+
+let S = {
+  done:{}, badges:[], xp:0,
+  hotSeen:[],                 // hotspot station
+  mm:{}, mmDone:[],           // many-to-many matcher
+  prof:{}, profBase:null, profBaseDate:'',   // profile logger
+  quizIx:0, quizRes:[], reflect:'', started:false
+};
+let STORAGE_OK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(CONFIG.STORE_KEY);
+    if(raw) S = Object.assign(S, JSON.parse(raw));
+  }catch(e){ STORAGE_OK = false; }
+}
+function save(){
+  if(!STORAGE_OK) return;
+  try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }
+  catch(e){ STORAGE_OK = false; }
+}
+load();
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Icons come from the inline sprite at the top of the body, so there is
+   no font or network dependency and they inherit colour from CSS. */
+function ico(name){
+  return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+/* ==================================================================
+   HUD / PROGRESS / BADGES / TOASTS
+   ================================================================== */
+function renderBadgeTray(){
+  const tray = $('#badges');
+  tray.innerHTML = '';
+  BADGES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className = 'bslot' + (S.badges.includes(b.id) ? ' got' : '');
+    el.id = 'bslot-' + b.id;
+    el.innerHTML = ico(b.icon);
+    el.title = b.label;
+    tray.appendChild(el);
+  });
+}
+
+function toast(icon, title, sub){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="tico">'+ico(icon)+'</div><div><b></b><span></span></div>';
+  t.querySelector('b').textContent = title;
+  t.querySelector('span').textContent = sub;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 460); }, 3600);
+}
+
+function award(id){
+  const b = BADGES.find(x=>x.id===id);
+  if(!b || S.badges.includes(id)) return;
+  S.badges.push(id);
+  S.xp += b.xp;
+  save();
+  const slot = $('#bslot-'+id);
+  if(slot) slot.classList.add('got');
+  const box = $('#xpBox');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  $('#xpTxt').textContent = S.xp;
+  toast(b.icon, b.label + ' earned', '+' + b.xp + ' XP · ' + b.note);
+  confetti(28);
+}
+
+function clearStation(id){
+  if(S.done[id]) return;
+  S.done[id] = true;
+  save();
+  const sec = $('#'+id);
+  if(sec) sec.classList.add('done');
+  const chip = $('.chip[data-go="'+id+'"]');
+  if(chip) chip.classList.add('done');
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishMission();
+}
+
+function updateProgress(){
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const total = STATIONS.length;
+  $('#progTxt').textContent = n + ' / ' + total;
+  $('#progBar').style.width = (n/total*100) + '%';
+  $('#xpTxt').textContent = S.xp;
+  $('#dStations').textContent = n + '/' + total;
+  $('#dXp').textContent = S.xp;
+  $('#dBadges').textContent = S.badges.length + '/' + BADGES.length;
+  const weak = weakestComponent();
+  $('#dWeak').textContent = weak ? weak.short : '—';
+}
+
+function finishMission(){
+  $('#debriefTitle').textContent = 'Mission complete, Sport Scientist';
+  $('#debriefMsg').textContent =
+    'Five stations cleared. You can name all five health-related components, say which ones a sport actually demands, ' +
+    'and you have your own five-bar fitness profile with a date on it. Save it as your baseline and run the same battery in six weeks.';
+  confetti(90);
+  toast('trophy','Mission complete','All five stations cleared');
+}
+
+function confetti(n){
+  if(REDUCED) return;
+  const colors = ['#55C8E8','#C7922C','#76C043','#F78F1E','#A53E97','#67308F'];
+  const box = document.createElement('div');
+  box.className = 'conf';
+  for(let i=0;i<n;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.7 + Math.random()*1.5) + 's';
+    p.style.animationDelay = (Math.random()*.35) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 3800);
+}
+
+/* ==================================================================
+   ANIMATED INTRO
+   The easing clamps at both ends (the Week 3 fix): a frame that
+   arrives before t0 can no longer drive k negative.
+   ================================================================== */
+function countUp(el){
+  const to = +el.dataset.to;
+  const comma = el.dataset.comma === '1';
+  const suffix = el.dataset.suffix || '';
+  if(REDUCED){ el.textContent = (comma ? to.toLocaleString() : to) + suffix; return; }
+  const dur = 1100, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1,Math.max(0,(t-t0)/dur));
+    const e = 1 - Math.pow(1-k,3);
+    const v = Math.round(to*e);
+    el.textContent = (comma ? v.toLocaleString() : v) + suffix;
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function enterApp(){
+  const intro = $('#intro');
+  intro.classList.add('is-out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    const app = $('#app');
+    app.setAttribute('aria-hidden','false');
+    app.classList.add('is-live');
+    const first = $('.chip');
+    if(first) first.focus({preventScroll:true});
+  }, REDUCED ? 0 : 780);
+  S.started = true; save();
+}
+
+function startIntro(){
+  const intro = $('#intro');
+  intro.style.display = '';
+  intro.classList.remove('is-out');
+  $('#app').classList.remove('is-live');
+  $('#app').setAttribute('aria-hidden','true');
+  $$('.istat b').forEach(el=>el.textContent='0');
+  setTimeout(()=>$$('.istat b').forEach(countUp), REDUCED ? 0 : 2750);
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const note = $('#resumeNote');
+  if(n>0){ note.hidden = false; note.textContent = 'Resuming — ' + n + ' of ' + STATIONS.length + ' stations already cleared.'; }
+  else note.hidden = true;
+}
+
+$('#begin').addEventListener('click', enterApp);
+$('#skip').addEventListener('click', enterApp);
+$('#replay').addEventListener('click', ()=>{ startIntro(); $('#scroller').scrollTop = 0; });
+
+/* ==================================================================
+   VIDEO
+   The release asset is not published yet, so a failed load swaps the
+   player for the same labelled placeholder an empty URL would show.
+   ================================================================== */
+function videoPlaceholder(){
+  $('#vidBox').innerHTML =
+    '<div class="vid-ph"><div><b>'+ico('flag')+' Fitness Components video</b>' +
+    '<span>This clip is not published to the course-media release yet. ' +
+    'When <em>Fitness_Components.mp4</em> is uploaded, the player replaces this card automatically.</span></div></div>';
+}
+
+(function video(){
+  if(!CONFIG.VIDEO_URL){ videoPlaceholder(); return; }
+  const v = document.createElement('video');
+  v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+  v.addEventListener('error', videoPlaceholder);
+  v.src = CONFIG.VIDEO_URL;
+  $('#vidBox').appendChild(v);
+})();
+
+/* ==================================================================
+   STATION RAIL + SCROLL SPY
+   ================================================================== */
+$$('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const el = $('#'+c.dataset.go);
+    if(el) el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+(function spy(){
+  const root = $('#scroller');
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const id = e.target.dataset.station;
+      $$('.chip').forEach(c=>c.classList.toggle('active', c.dataset.go===id));
+    });
+  }, {root, rootMargin:'-15% 0px -70% 0px', threshold:0});
+  $$('.station').forEach(s=>io.observe(s));
+})();
+
+/* ==================================================================
+   TYPE B — HOTSPOT EXPLORER (pilot engine)
+   The five health-related components on the pilot's athlete figure.
+   x and y are percentages of the figure box. The box is aspect-ratio
+   220/380 and the SVG viewBox is 0 0 220 380, so a percentage maps
+   1:1 onto the drawing. Each marker is parked on the drawing it names.
+   ================================================================== */
+const COMPONENTS = [
+  {id:'cardio', icon:'heart', name:'Cardiovascular Endurance', role:'Heart and lungs', x:57, y:30.5,
+   text:'How long the heart and lungs can fuel sustained activity. Tested with a mile run.',
+   fact:'You cannot run a long distance without leg muscles that resist fatigue — the components are not independent.'},
+  {id:'strength', icon:'dumbbell', name:'Muscular Strength', role:'Force in one effort', x:28, y:31,
+   text:'Maximum force produced in one effort. Tested with a max push-up or squat.',
+   fact:'Sprint speed and vertical jump are both expressions of power — strength applied quickly.'},
+  {id:'endurance', icon:'stopwatch', name:'Muscular Endurance', role:'Force, repeated', x:56, y:62,
+   text:'How long muscles can keep producing force. Tested with timed plank or repeated sit-ups.',
+   fact:'Cross-country running demands cardiovascular endurance and muscular endurance together.'},
+  {id:'flexibility', icon:'balance', name:'Flexibility', role:'Range of a joint', x:68, y:22.6,
+   text:'How far a joint can move comfortably. Tested with a sit-and-reach.',
+   fact:'Gymnastics tops its list with flexibility, muscular strength, balance and power.'},
+  {id:'composition', icon:'chart', name:'Body Composition', role:'What the body is made of', x:50, y:48,
+   text:'Ratio of muscle, bone, water, and fat in the body. Tracked over time, not in single snapshots.',
+   fact:'Measure waist and bicep circumference and watch them shift over months, not days.'}
+];
+
+(function buildFigure(){
+  const fig = $('#figure');
+  COMPONENTS.forEach(c=>{
+    const b = document.createElement('button');
+    b.className = 'hot'; b.dataset.sys = c.id;
+    b.style.left = c.x + '%'; b.style.top = c.y + '%';
+    b.innerHTML = ico(c.icon);
+    b.setAttribute('aria-label', 'Show ' + c.name);
+    b.addEventListener('click', ()=> showComponent(c.id));
+    fig.appendChild(b);
+  });
+})();
+
+function showComponent(id){
+  const c = COMPONENTS.find(x=>x.id===id);
+  if(!c) return;
+  $$('.hot').forEach(h=>h.classList.toggle('on', h.dataset.sys===id));
+  $$('.anat g[data-an]').forEach(g=>g.classList.toggle('lit', g.dataset.an===id));
+  const host = $('#detail');
+  host.innerHTML = '';
+  const pane = document.createElement('div');
+  pane.className = 'pane';
+  pane.innerHTML =
+    '<h4>'+ico(c.icon)+esc(c.name)+'</h4>' +
+    '<div class="role">'+esc(c.role)+'</div>' +
+    '<p>'+esc(c.text)+'</p>' +
+    '<div class="fact"><strong>Sport science:</strong> '+esc(c.fact)+'</div>';
+  host.appendChild(pane);
+
+  S.hotSeen = S.hotSeen || [];
+  if(!S.hotSeen.includes(id)){ S.hotSeen.push(id); save(); }
+  paintComponents();
+}
+
+function paintComponents(){
+  const seen = S.hotSeen || [];
+  $$('.hot').forEach(h=>h.classList.toggle('seen', seen.includes(h.dataset.sys)));
+  $$('.anat g[data-an]').forEach(g=>g.classList.toggle('seen', seen.includes(g.dataset.an)));
+  $$('#pips i').forEach((p,i)=>p.classList.toggle('on', i < seen.length));
+  $('#pipTxt').textContent = seen.length + ' of ' + COMPONENTS.length + ' components online';
+  if(seen.length === COMPONENTS.length){
+    $('#doneHot').hidden = false;
+    award('toolkit'); clearStation('s1');
+  }
+}
+
+/* ==================================================================
+   TYPE G2 — MATCHING, MANY-TO-MANY        *** NEW ENGINE VARIANT #1 ***
+   ------------------------------------------------------------------
+   The pilot's matcher is one-to-one: pick a term, pick its single
+   definition, lock, move on. That will not do here, because one sport
+   legitimately trains several components.
+
+     MM.terms   the left column. Each carries pairs[] — the COMPLETE
+                correct set of definition ids — and a why line.
+     MM.defs    the right column. A definition may belong to any number
+                of terms, or to only one.
+
+   Rules the validator enforces:
+     · A pairing is judged the moment it is made. A correct pairing on
+       an unfinished set is reported as RIGHT BUT INCOMPLETE, with the
+       count still outstanding — never as "correct, done".
+     · A term locks only when its set is complete AND carries no extras.
+     · "Check my board" judges the whole board: every term complete.
+   Swap MM alone to reuse this in Unit 1.12 (skill-related components by
+   sport) and Unit 1.15 (court positions by responsibility).
+   ================================================================== */
+const MM = {
+  termNoun: 'sport',
+  defNoun: 'component',
+  terms: [
+    {id:'soccer', label:'Soccer', pairs:['cardio','musend','speed','agility'],
+     why:'Soccer is 90 minutes of repeated sprinting and changing direction: cardiovascular endurance, muscular endurance, speed and agility.'},
+    {id:'gym', label:'Gymnastics', pairs:['flex','musstr','balance','power'],
+     why:'Gymnastics asks for extreme range of motion held under control, and for force produced quickly: flexibility, muscular strength, balance and power.'},
+    {id:'football', label:'Football (offensive line)', pairs:['musstr','power'],
+     why:'An offensive lineman works in short, maximal efforts — muscular strength and power. It is the shortest list on the board, and that is the point: not every sport trains everything.'},
+    {id:'xc', label:'Cross-country running', pairs:['cardio','musend'],
+     why:'Cross-country is the clearest endurance case: cardiovascular endurance, plus the muscular endurance that lets leg muscles resist fatigue.'},
+    {id:'basketball', label:'Basketball', pairs:['cardio','musstr','musend','flex','composition','power'],
+     why:'Basketball demands all five health-related components, with extra demand on cardiovascular endurance and power.'},
+    {id:'yoga', label:'Yoga', pairs:['flex','musend','balance'],
+     why:'Yoga holds positions at range: flexibility, muscular endurance and balance. A yoga flow is the classic example of one activity hitting several components at once.'}
+  ],
+  defs: [
+    {id:'cardio',      label:'Cardiovascular endurance'},
+    {id:'musstr',      label:'Muscular strength'},
+    {id:'musend',      label:'Muscular endurance'},
+    {id:'flex',        label:'Flexibility'},
+    {id:'composition', label:'Body composition'},
+    {id:'balance',     label:'Balance'},
+    {id:'power',       label:'Power'},
+    {id:'speed',       label:'Speed'},
+    {id:'agility',     label:'Agility'}
+  ]
+};
+
+let mmSel = null;   // currently selected term id
+
+function mmTerm(id){ return MM.terms.find(t=>t.id===id) || null; }
+function mmDef(id){ const d = MM.defs.find(x=>x.id===id); return d ? d.label : id; }
+function mmPicked(termId){ return (S.mm && S.mm[termId]) ? S.mm[termId].slice() : []; }
+function mmIsDone(termId){ return (S.mmDone||[]).includes(termId); }
+
+/* The set validator. Judges ONE term's whole set, not a single answer. */
+function mmValidateTerm(termId){
+  const t = mmTerm(termId);
+  if(!t) return {state:'unknown'};
+  const picked = mmPicked(termId);
+  const missing = t.pairs.filter(p=>!picked.includes(p));
+  const extra   = picked.filter(p=>!t.pairs.includes(p));
+  if(extra.length) return {state:'wrong', missing, extra, total:t.pairs.length, have:picked.length};
+  if(missing.length) return {state:'incomplete', missing, extra, total:t.pairs.length, have:picked.length};
+  return {state:'complete', missing, extra, total:t.pairs.length, have:picked.length};
+}
+
+function mmBoardComplete(){
+  return MM.terms.every(t=>mmValidateTerm(t.id).state === 'complete');
+}
+
+function mmFeedback(kind, head, why){
+  const host = $('#mmFb');
+  host.innerHTML = '';
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (kind === 'ok' ? 'ok' : 'no');
+  fb.innerHTML = '<strong>'+esc(head)+'</strong>' + (why ? '<span class="why">'+esc(why)+'</span>' : '');
+  host.appendChild(fb);
+}
+
+function mmSelectTerm(id){
+  if(mmIsDone(id)){
+    const t = mmTerm(id);
+    mmSel = null;
+    mmFeedback('ok', t.label + ' is already complete.', t.why);
+    renderMM();
+    return;
+  }
+  mmSel = (mmSel === id) ? null : id;
+  renderMM();
+  const t = mmTerm(id);
+  if(mmSel && t){
+    $('#mmHint').textContent = t.label + ' — choose every component it trains, then pick the next sport.';
+  }else{
+    $('#mmHint').textContent = 'Pick a sport on the left to start.';
+  }
+}
+
+function mmToggleDef(defId, el){
+  if(!mmSel){
+    el.classList.add('bad');
+    setTimeout(()=>el.classList.remove('bad'), 420);
+    mmFeedback('no','Choose a sport first.','Components belong to a sport, and most sports take more than one — so the board needs to know which sport you are filling in.');
+    return;
+  }
+  const t = mmTerm(mmSel);
+  if(!t || mmIsDone(t.id)) return;
+  const picked = mmPicked(t.id);
+  const at = picked.indexOf(defId);
+
+  if(at > -1){                                  // taking a pairing back off
+    picked.splice(at,1);
+    S.mm[t.id] = picked; save();
+    renderMM();
+    mmFeedback('no', 'Removed “'+mmDef(defId)+'” from '+t.label+'.',
+      t.label + ' now has ' + picked.length + ' of ' + t.pairs.length + ' components.');
+    return;
+  }
+
+  if(!t.pairs.includes(defId)){
+    /* a wrong pairing never lands on the board */
+    el.classList.add('bad');
+    setTimeout(()=>el.classList.remove('bad'), 440);
+    mmFeedback('no', 'Not quite — ' + t.label + ' does not list “' + mmDef(defId) + '”.', t.why);
+    return;
+  }
+
+  S.mm = S.mm || {};
+  S.mm[t.id] = picked.concat([defId]);
+  save();
+
+  const res = mmValidateTerm(t.id);
+  renderMM();
+
+  if(res.state === 'complete'){
+    if(!(S.mmDone||[]).includes(t.id)){ S.mmDone = (S.mmDone||[]).concat([t.id]); save(); }
+    mmSel = null;
+    renderMM();
+    mmFeedback('ok', t.label + ' is complete — all ' + res.total + ' components.', t.why);
+    toast('team','Sport complete', t.label + ' · ' + res.total + ' components');
+    $('#mmHint').textContent = 'Pick the next sport on the left.';
+    mmAfterChange();
+    return;
+  }
+
+  /* RIGHT BUT INCOMPLETE — the case the one-to-one engine cannot express */
+  mmFeedback('ok',
+    'Right pairing — but ' + t.label + ' is not finished.',
+    t.label + ' trains ' + res.total + ' components and you have ' + res.have + '. ' +
+    'Keep going: ' + res.missing.length + ' still to find.');
+  mmAfterChange();
+}
+
+function mmAfterChange(){
+  const n = (S.mmDone||[]).length;
+  $('#mmScore').textContent = n;
+  if(mmBoardComplete() && n === MM.terms.length){
+    $('#doneMatch').hidden = false;
+    award('sports'); clearStation('s2');
+  }
+}
+
+function mmCheckBoard(){
+  const open = MM.terms.filter(t=>mmValidateTerm(t.id).state !== 'complete');
+  if(!open.length){
+    $$('.mm-term').forEach(el=>el.classList.add('locked'));
+    $('#doneMatch').hidden = false;
+    mmFeedback('ok','Board complete — every sport carries its full set.',
+      'The best workouts hit multiple components at once, and so do most sports. That is why a single sport fills several rows on this board.');
+    award('sports'); clearStation('s2');
+    return;
+  }
+  const bits = open.map(t=>{
+    const r = mmValidateTerm(t.id);
+    if(r.state === 'wrong') return t.label + ' (has a component it does not train)';
+    return t.label + ' (' + r.have + ' of ' + r.total + ')';
+  });
+  mmFeedback('no', open.length + ' ' + (open.length===1?'sport is':'sports are') + ' still incomplete.',
+    'Right so far, but not finished: ' + bits.join('; ') + '. A sport only counts when its whole set is on the board.');
+}
+
+function renderMM(){
+  const sports = $('#mmSports');
+  const comps  = $('#mmComps');
+  sports.innerHTML = ''; comps.innerHTML = '';
+
+  MM.terms.forEach(t=>{
+    const res = mmValidateTerm(t.id);
+    const done = res.state === 'complete';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mm-term' + (done ? ' locked' : '') + (mmSel === t.id ? ' sel' : '');
+    b.dataset.t = t.id;
+    b.innerHTML = '<b>'+esc(t.label)+'</b><span class="mm-count">'+res.have+'/'+res.total+'</span>';
+    b.setAttribute('aria-pressed', mmSel === t.id ? 'true' : 'false');
+    b.setAttribute('aria-label', t.label + ' — ' + res.have + ' of ' + res.total + ' components chosen' +
+      (done ? ', complete' : '. Choose this sport, then choose its components.'));
+    b.addEventListener('click', ()=> mmSelectTerm(t.id));
+    sports.appendChild(b);
+  });
+
+  const picked = mmSel ? mmPicked(mmSel) : [];
+  MM.defs.forEach(d=>{
+    const on = picked.includes(d.id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mm-comp' + (on ? ' on' : '');
+    b.dataset.d = d.id;
+    b.innerHTML = '<span class="mm-box" aria-hidden="true"></span><span>'+esc(d.label)+'</span>';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', d.label + (mmSel ? (on ? ' — chosen for ' + mmTerm(mmSel).label + ', activate to remove' : ' — activate to add to ' + mmTerm(mmSel).label) : ' — choose a sport first'));
+    b.addEventListener('click', ()=> mmToggleDef(d.id, b));
+    comps.appendChild(b);
+  });
+
+  $('#mmScore').textContent = MM.terms.filter(t=>mmValidateTerm(t.id).state === 'complete').length;
+}
+
+$('#mmCheck').addEventListener('click', mmCheckBoard);
+$('#mmReset').addEventListener('click', ()=>{
+  S.mm = {}; S.mmDone = []; mmSel = null; save();
+  $('#mmFb').innerHTML = '';
+  $('#doneMatch').hidden = true;
+  $('#mmHint').textContent = 'Pick a sport on the left to start.';
+  renderMM();
+});
+
+/* ==================================================================
+   TYPE F2 — DATA LOGGER, PROFILE OUTPUT   *** NEW ENGINE VARIANT #2 ***
+   ------------------------------------------------------------------
+   The pilot's logger lands one number on one scale. This one takes
+   several self-tests and draws a BAR PROFILE — the shape of the
+   student's fitness, not a single verdict.
+
+     PROFILE.tests   one bar each: id, the test, its unit, the valid
+                     range, and the two anchors that turn a raw result
+                     into a 0–100 index (poor -> good; for a test where
+                     lower is better, poor is simply the larger number).
+                     scored:false marks a measure the reading says to
+                     track over time rather than score — it draws as a
+                     neutral bar and is excluded from "weakest".
+     Baseline        a saved snapshot, drawn as a dashed line across
+                     each bar with the change beneath it.
+
+   Input handling is the pilot's: a typed number, a believable-range
+   check with a plain-language refusal, a toast on each logged value,
+   a log table, localStorage. Unit 1.13's FitnessGram retest reuses
+   this by swapping PROFILE and setting CONFIG.BASELINE_KEY to this
+   lesson's STORE_KEY, which makes every bar a before/after.
+   ================================================================== */
+const PROFILE = {
+  tests: [
+    {id:'cardio', short:'Cardio', name:'Cardiovascular endurance', test:'Mile run',
+     unit:'minutes', step:'0.1', min:4, max:25, poor:16, good:8, scored:true,
+     hint:'Time yourself running a mile.', measures:'How long heart and lungs can sustain activity'},
+    {id:'strength', short:'Strength', name:'Muscular strength', test:'Max push-ups',
+     unit:'reps', step:'1', min:0, max:150, poor:0, good:40, scored:true,
+     hint:'How many push-ups in a row, with good form?', measures:'Maximum force in one effort'},
+    {id:'endurance', short:'Endurance', name:'Muscular endurance', test:'Forearm plank',
+     unit:'seconds', step:'1', min:0, max:900, poor:0, good:180, scored:true,
+     hint:'How long can you hold a forearm plank?', measures:'How long muscles keep producing force'},
+    {id:'flexibility', short:'Flexibility', name:'Flexibility', test:'Sit-and-reach',
+     unit:'inches past toes', step:'0.5', min:-14, max:16, poor:-8, good:6, scored:true,
+     hint:'How many inches past (or short of) your toes? Short of your toes is a negative number.',
+     measures:'How far a joint moves comfortably'},
+    {id:'composition', short:'Body comp', name:'Body composition', test:'Waist measurement',
+     unit:'inches', step:'0.5', min:15, max:60, scored:false,
+     hint:'Measure your waist. Watch it shift over months, not days — this one is tracked, not scored.',
+     measures:'Ratio of muscle, bone, water and fat'}
+  ]
+};
+
+function profTest(id){ return PROFILE.tests.find(t=>t.id===id) || null; }
+function profValues(){ return S.prof || {}; }
+function profCount(){ return PROFILE.tests.filter(t=>profValues()[t.id] !== undefined).length; }
+
+/* raw result -> 0–100 index. Works in both directions: when lower is
+   better, poor is the larger anchor, so the subtraction flips itself. */
+function profIndex(t, v){
+  if(!t || !t.scored || v === undefined || v === null) return null;
+  const span = t.good - t.poor;
+  if(!span) return null;
+  return Math.round(clamp((v - t.poor) / span, 0, 1) * 100);
+}
+
+function profBaselineSnapshot(){
+  if(!CONFIG.BASELINE_KEY || CONFIG.BASELINE_KEY === CONFIG.STORE_KEY) return S.profBase || null;
+  try{
+    const raw = localStorage.getItem(CONFIG.BASELINE_KEY);
+    if(!raw) return null;
+    const other = JSON.parse(raw);
+    return other.profBase || other.prof || null;
+  }catch(e){ return null; }
+}
+
+function weakestComponent(){
+  const vals = profValues();
+  let worst = null;
+  PROFILE.tests.forEach(t=>{
+    const ix = profIndex(t, vals[t.id]);
+    if(ix === null) return;
+    if(!worst || ix < worst.index) worst = {id:t.id, short:t.short, name:t.name, index:ix};
+  });
+  return worst;
+}
+
+function profFeedback(kind, head, why){
+  const host = $('#profFb');
+  host.innerHTML = '';
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (kind === 'ok' ? 'ok' : 'no');
+  fb.innerHTML = '<strong>'+esc(head)+'</strong>' + (why ? '<span class="why">'+esc(why)+'</span>' : '');
+  host.appendChild(fb);
+}
+
+function buildProfInputs(){
+  const host = $('#profInputs');
+  host.innerHTML = '';
+  PROFILE.tests.forEach(t=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'prof-field';
+    wrap.id = 'profField-' + t.id;
+    wrap.innerHTML =
+      '<label for="profIn-'+t.id+'">'+esc(t.test)+'</label>' +
+      '<div class="row">' +
+        '<input id="profIn-'+t.id+'" type="number" step="'+t.step+'" min="'+t.min+'" max="'+t.max+'" ' +
+          'inputmode="decimal" aria-describedby="profHint-'+t.id+'"/>' +
+        '<span class="unit">'+esc(t.unit)+'</span>' +
+      '</div>' +
+      '<div class="hint" id="profHint-'+t.id+'">'+esc(t.hint)+'</div>';
+    host.appendChild(wrap);
+    const input = $('#profIn-'+t.id, wrap);
+    input.addEventListener('change', ()=> profEnter(t.id, input));
+    input.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); profEnter(t.id, input); } });
+  });
+}
+
+/* the pilot's input handling: parse, range-check, refuse in plain words */
+function profEnter(id, input){
+  const t = profTest(id);
+  if(!t) return;
+  const raw = input.value.trim();
+  if(raw === ''){
+    if(S.prof) delete S.prof[id];
+    save(); renderProfile();
+    return;
+  }
+  const n = parseFloat(raw);
+  if(isNaN(n) || n < t.min || n > t.max){
+    profFeedback('no','That reading is outside the believable range.',
+      t.test + ' takes a number between ' + t.min + ' and ' + t.max + ' ' + t.unit + '. Check the measurement and enter it again.');
+    input.value = (S.prof && S.prof[id] !== undefined) ? S.prof[id] : '';
+    return;
+  }
+  S.prof = S.prof || {};
+  const fresh = S.prof[id] === undefined;
+  S.prof[id] = n;
+  save();
+  renderProfile();
+  toast('clipboard', fresh ? 'Self-test logged' : 'Self-test updated', t.test + ': ' + n + ' ' + t.unit);
+  const done = profCount();
+  if(done < PROFILE.tests.length){
+    profFeedback('ok','Logged — ' + done + ' of ' + PROFILE.tests.length + ' self-tests.',
+      'The profile only tells you something once all five bars are up: the goal is never one big number, it is a balanced toolkit.');
+  }
+}
+
+function renderProfile(){
+  const vals = profValues();
+  const base = profBaselineSnapshot();
+
+  /* ---- the five-bar profile ---- */
+  const chart = $('#profChart');
+  chart.innerHTML = '';
+  PROFILE.tests.forEach(t=>{
+    const v  = vals[t.id];
+    const ix = profIndex(t, v);
+    const col = document.createElement('div');
+    col.className = 'prof-col';
+
+    const has = v !== undefined;
+    const height = !has ? 0 : (t.scored ? Math.max(6, ix) : 52);
+
+    let fillClass = 'prof-fill';
+    let delta = '';
+    if(!t.scored) fillClass += ' neutral';
+
+    if(has && base && base[t.id] !== undefined){
+      if(t.scored){
+        const bIx = profIndex(t, base[t.id]);
+        const d = ix - bIx;
+        if(d > 0){ fillClass += ' up';  delta = '<div class="prof-delta up">+'+d+' vs baseline</div>'; }
+        else if(d < 0){ fillClass += ' down'; delta = '<div class="prof-delta down">'+d+' vs baseline</div>'; }
+        else delta = '<div class="prof-delta flat">no change</div>';
+      }else{
+        const d = Math.round((v - base[t.id]) * 10) / 10;
+        delta = '<div class="prof-delta flat">' + (d > 0 ? '+' : '') + d + ' ' + esc(t.unit) + ' vs baseline</div>';
+      }
+    }
+
+    let baseLine = '';
+    if(base && base[t.id] !== undefined){
+      const bHeight = t.scored ? Math.max(6, profIndex(t, base[t.id])) : 52;
+      baseLine = '<div class="prof-base" style="bottom:'+bHeight+'%"></div>';
+    }
+
+    col.innerHTML =
+      '<div class="prof-val">' + (has ? esc(String(v)) : '—') +
+        '<em>' + (has ? esc(t.unit) : 'not logged') + '</em></div>' +
+      '<div class="prof-track" role="img" aria-label="' +
+        esc(t.name + ': ' + (has ? (v + ' ' + t.unit + (t.scored ? ', index ' + ix + ' of 100' : ', tracked over time')) : 'not logged yet')) + '">' +
+        '<div class="'+fillClass+'" style="height:'+height+'%"></div>' + baseLine +
+      '</div>' +
+      '<div class="prof-name">'+esc(t.short)+'</div>' +
+      delta;
+    chart.appendChild(col);
+  });
+
+  /* ---- the log table ---- */
+  const rows = $('#profBody');
+  rows.innerHTML = '';
+  PROFILE.tests.forEach(t=>{
+    const v = vals[t.id];
+    const tr = document.createElement('tr');
+    if(v === undefined){
+      tr.className = 'empty';
+      tr.innerHTML = '<td>'+esc(t.test)+'</td><td>—</td><td>Not logged yet</td>';
+    }else{
+      tr.innerHTML = '<td>'+esc(t.test)+'</td><td class="num">'+esc(String(v))+' '+esc(t.unit)+'</td><td>'+esc(t.measures)+'</td>';
+    }
+    rows.appendChild(tr);
+  });
+
+  /* ---- the field chrome + stats ---- */
+  PROFILE.tests.forEach(t=>{
+    const field = $('#profField-'+t.id);
+    const input = $('#profIn-'+t.id);
+    if(field) field.classList.toggle('filled', vals[t.id] !== undefined);
+    if(input && vals[t.id] !== undefined && input.value === '') input.value = vals[t.id];
+  });
+
+  const n = profCount();
+  $('#profN').textContent = n + ' / ' + PROFILE.tests.length;
+  $('#profBase').textContent = (S.profBase ? (S.profBaseDate || 'saved') : (base ? 'earlier lesson' : '—'));
+
+  const scored = PROFILE.tests.map(t=>profIndex(t, vals[t.id])).filter(x=>x !== null);
+  $('#profSpread').textContent = scored.length > 1
+    ? (Math.max.apply(null, scored) - Math.min.apply(null, scored)) + ' pts'
+    : '—';
+
+  const weakBox = $('#profWeak');
+  const weak = weakestComponent();
+  if(n === PROFILE.tests.length && weak){
+    weakBox.hidden = false;
+    weakBox.innerHTML = 'Your lowest bar is <b>' + esc(weak.name) + '</b>. ' +
+      'That is your weakest component — and that is exactly where the next training cycle should focus. ' +
+      'Run the same battery in 6 weeks and compare.';
+  }else{
+    weakBox.hidden = true;
+    weakBox.innerHTML = '';
+  }
+
+  if(n === PROFILE.tests.length){
+    $('#doneProf').hidden = false;
+    award('snap'); clearStation('s3');
+  }else{
+    $('#doneProf').hidden = true;
+  }
+  updateProgress();
+}
+
+$('#profSaveBase').addEventListener('click', ()=>{
+  if(profCount() < PROFILE.tests.length){
+    profFeedback('no','Log all five first.','A baseline is the whole profile with a date on it — write all five numbers down together, the way the Coach’s Lab asks.');
+    return;
+  }
+  S.profBase = Object.assign({}, profValues());
+  S.profBaseDate = new Date().toLocaleDateString();
+  save();
+  renderProfile();
+  profFeedback('ok','Baseline saved — ' + S.profBaseDate + '.',
+    'Every bar now carries a dashed baseline line. In 6 weeks, run the same battery and the profile shows you which components moved and which barely did.');
+  toast('chart','Baseline saved', S.profBaseDate);
+});
+
+$('#profClear').addEventListener('click', ()=>{
+  S.prof = {};
+  save();
+  PROFILE.tests.forEach(t=>{ const el = $('#profIn-'+t.id); if(el) el.value = ''; });
+  $('#profFb').innerHTML = '';
+  renderProfile();
+});
+
+/* ==================================================================
+   TYPE H — MISSION CHECK (pilot engine)
+   ================================================================== */
+const QUIZ = [
+  {q:'How many health-related fitness components have sport scientists broken total fitness into?',
+   o:['Three','Five','Six','Ten'],
+   a:1, why:'Five health-related components — cardiovascular endurance, muscular strength, muscular endurance, flexibility and body composition — plus several skill-related ones.'},
+  {q:'Which component does a timed forearm plank test?',
+   o:['Muscular strength','Flexibility','Muscular endurance','Body composition'],
+   a:2, why:'Muscular endurance is how long muscles can keep producing force. It is tested with a timed plank or repeated sit-ups; maximum force in one effort is muscular strength.'},
+  {q:'Power — a skill-related component — is best described as…',
+   o:['strength applied quickly','how far a joint can move','the ratio of muscle to fat','how long the lungs can sustain activity'],
+   a:0, why:'Sprint speed and vertical jump are both expressions of power — strength applied quickly.'},
+  {q:'Which pair of components does cross-country running sit on?',
+   o:['Flexibility and balance','Muscular strength and power','Cardiovascular endurance and muscular endurance','Agility and speed'],
+   a:2, why:'Cross-country running lists cardiovascular endurance and muscular endurance. You cannot run a long distance without leg muscles that resist fatigue.'},
+  {q:'You run the five-test battery, then repeat it 6 weeks later. One component barely moved. What does the reading say to do?',
+   o:['Drop that component — it is not trainable','Focus the next training cycle there, because the weakest one limits the rest','Retest it every day until it moves','Replace it with a skill-related component'],
+   a:1, why:'The one that barely moved is your weakest component, and that is exactly where the next training cycle should focus. The weakest one is usually what limits the rest.'}
+];
+
+function quizIx(){ return (S.quizIx || 0); }
+
+function renderQuizProg(){
+  const host = $('#quizProg'); host.innerHTML = '';
+  QUIZ.forEach((_,i)=>{
+    const b = document.createElement('i');
+    const r = (S.quizRes||[])[i];
+    if(r==='ok') b.className='ok'; else if(r==='no') b.className='no';
+    else if(i===quizIx()) b.className='on';
+    host.appendChild(b);
+  });
+}
+
+function renderQuiz(){
+  renderQuizProg();
+  const i = quizIx();
+  const stage = $('#quizStage');
+  stage.innerHTML = '';
+  if(i >= QUIZ.length){
+    const res = S.quizRes || [];
+    const right = res.filter(x=>x==='ok').length;
+    stage.innerHTML =
+      '<div class="qtext">' + right + ' of ' + QUIZ.length + ' first-try correct</div>' +
+      '<p style="font-size:14.5px;color:var(--ink-soft);margin-bottom:14px">Nothing here was graded. If any of these felt shaky, scroll back to that station — the answer is in the lesson.</p>';
+    const again = document.createElement('button');
+    again.className = 'btn ghost sm'; again.textContent = 'Run it again';
+    again.addEventListener('click', ()=>{ S.quizIx=0; S.quizRes=[]; save(); renderQuiz(); });
+    stage.appendChild(again);
+    $('#doneQuiz').hidden = false;
+    award('check'); clearStation('s4');
+    return;
+  }
+
+  const item = QUIZ[i];
+  const q = document.createElement('div');
+  q.className = 'qtext';
+  q.innerHTML = '<span style="color:var(--dark-bitstream);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:5px">Question '+(i+1)+' of '+QUIZ.length+'</span>' + esc(item.q);
+  stage.appendChild(q);
+
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  item.o.forEach((text,ix)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="k">'+String.fromCharCode(65+ix)+'</span><span>'+esc(text)+'</span>';
+    b.addEventListener('click', ()=> answerQuiz(ix, b, opts, item, i));
+    opts.appendChild(b);
+  });
+  stage.appendChild(opts);
+}
+
+function answerQuiz(ix, btn, opts, item, i){
+  const ok = ix === item.a;
+  $$('.opt', opts).forEach(o=>o.disabled = true);
+  btn.classList.add(ok ? 'right' : 'wrong');
+  if(!ok) $$('.opt', opts)[item.a].classList.add('right');
+  S.quizRes = S.quizRes || [];
+  if(S.quizRes[i] === undefined) S.quizRes[i] = ok ? 'ok' : 'no';
+  save();
+  renderQuizProg();
+
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = '<strong>' + (ok ? 'Correct. ' : 'Not quite. ') + '</strong>' + esc(item.why);
+  $('#quizStage').appendChild(fb);
+
+  const next = document.createElement('button');
+  next.className = 'btn sm'; next.style.marginTop = '12px';
+  next.textContent = (i === QUIZ.length-1) ? 'See results' : 'Next question';
+  next.addEventListener('click', ()=>{ S.quizIx = i+1; save(); renderQuiz(); });
+  $('#quizStage').appendChild(next);
+  next.focus({preventScroll:true});
+}
+
+/* ==================================================================
+   DEBRIEF — reflection, copy-out, reset
+   ================================================================== */
+const ref = $('#reflect');
+ref.value = S.reflect || '';
+let refTimer = null;
+ref.addEventListener('input', ()=>{
+  S.reflect = ref.value; save();
+  const tag = $('#savedTag'); tag.classList.add('on');
+  clearTimeout(refTimer);
+  refTimer = setTimeout(()=>tag.classList.remove('on'), 1400);
+  const ok = ref.value.trim().length > 80;
+  $('#doneReflect').hidden = !ok;
+  if(ok){ award('plan'); clearStation('s5'); }
+});
+
+$('#copyLog').addEventListener('click', ()=>{
+  const res = S.quizRes || [];
+  const right = res.filter(x=>x==='ok').length;
+  const vals = profValues();
+
+  const profLines = PROFILE.tests.map(t=>{
+    const v = vals[t.id];
+    if(v === undefined) return '  ' + t.name + ': (not logged)';
+    const ix = profIndex(t, v);
+    return '  ' + t.name + ': ' + v + ' ' + t.unit + (ix === null ? '  (tracked over time)' : '  [index ' + ix + '/100]');
+  }).join('\n');
+
+  const weak = weakestComponent();
+  const sportsLines = MM.terms.map(t=>{
+    const r = mmValidateTerm(t.id);
+    return '  ' + t.label + ': ' + r.have + ' of ' + r.total + (r.state === 'complete' ? ' — complete' : '');
+  }).join('\n');
+
+  const txt =
+    'MISSION LOG — Week 23: Fitness Components\n' +
+    '=========================================\n' +
+    'Stations cleared: ' + STATIONS.filter(x=>S.done[x]).length + ' of ' + STATIONS.length + '\n' +
+    'Badges earned: ' + S.badges.length + ' of ' + BADGES.length + '    XP: ' + S.xp + '\n\n' +
+    'MY FITNESS SNAPSHOT\n' + profLines + '\n' +
+    '  Weakest component: ' + (weak ? weak.name : '(profile not finished)') + '\n' +
+    '  Baseline saved: ' + (S.profBase ? (S.profBaseDate || 'yes') : 'not yet') + '\n' +
+    '\nSPORTS AND COMPONENTS\n' + sportsLines + '\n' +
+    '\nMISSION CHECK\n  First-try correct: ' + right + ' of ' + QUIZ.length + '\n' +
+    '\nMY ANALYSIS\n' + (S.reflect || '(not written yet)') + '\n';
+
+  copyOut(txt);
+});
+
+/* Copy-out fallback. navigator.clipboard rejects in a cross-origin iframe
+   without clipboard-write, and prompt() is blocked in a sandboxed iframe,
+   so the fallback is an inline textarea the student can select and copy. */
+function copyOut(txt){
+  function manual(){
+    var host = document.getElementById('copyManual');
+    if(!host){
+      var btn = document.getElementById('copyLog');
+      host = document.createElement('div');
+      host.id = 'copyManual';
+      host.style.marginTop = '14px';
+      host.innerHTML =
+        '<p id="copyManualMsg" role="status" style="margin:0 0 8px;font-size:14px">' +
+        'This browser will not let the page copy for you. Select all of the text below, ' +
+        'copy it, and paste it into the Canvas assignment.</p>' +
+        '<textarea id="copyManualBox" rows="12" readonly aria-labelledby="copyManualMsg" ' +
+        'style="width:100%;box-sizing:border-box;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;' +
+        'padding:10px;border-radius:10px;border:1px solid rgba(14,28,66,.25)"></textarea>';
+      btn.parentNode.insertBefore(host, btn.nextSibling);
+    }
+    var box = document.getElementById('copyManualBox');
+    box.value = txt;
+    host.hidden = false;
+    try{ box.focus(); box.select(); }catch(e){}
+  }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        var host = document.getElementById('copyManual');
+        if(host) host.hidden = true;
+        toast('copy','Mission log copied','Paste it into the Canvas assignment');
+      }, manual);
+    } else { manual(); }
+  }catch(e){ manual(); }
+}
+/* Two-step reset. confirm() is blocked in a sandboxed iframe, so the guard is
+   the button itself: the first tap arms it, the second clears. It disarms
+   after 6 seconds. */
+(function(){
+  var btn = $('#resetAll');
+  if(!btn) return;
+  var label = btn.textContent, armed = false, timer = null;
+  function disarm(){ armed = false; btn.textContent = label; btn.classList.remove('armed'); }
+  btn.setAttribute('aria-live','polite');
+  btn.addEventListener('click', function(){
+    if(!armed){
+      armed = true;
+      btn.textContent = 'Tap again to clear your progress and saved fitness snapshot';
+      btn.classList.add('armed');
+      clearTimeout(timer);
+      timer = setTimeout(disarm, 6000);
+      return;
+    }
+    clearTimeout(timer);
+    try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+    location.reload();
+  });
+  btn.addEventListener('blur', function(){ if(armed){ clearTimeout(timer); disarm(); } });
+})();
+/* ==================================================================
+   BOOT
+   ================================================================== */
+function boot(){
+  renderBadgeTray();
+  STATIONS.forEach(id=>{
+    if(S.done[id]){
+      const sec = $('#'+id); if(sec) sec.classList.add('done');
+      const chip = $('.chip[data-go="'+id+'"]'); if(chip) chip.classList.add('done');
+    }
+  });
+  paintComponents();
+  if((S.hotSeen||[]).length) showComponent(S.hotSeen[S.hotSeen.length-1]);
+  renderMM();
+  if(mmBoardComplete()) $('#doneMatch').hidden = false;
+  buildProfInputs();
+  renderProfile();
+  renderQuiz();
+  if((S.reflect||'').trim().length > 80) $('#doneReflect').hidden = false;
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])){
+    $('#debriefTitle').textContent = 'Mission complete, Sport Scientist';
+    $('#debriefMsg').textContent = 'Five stations cleared. Take your five-bar snapshot into the Fitness Component Writing assignment and run the same battery again in six weeks.';
+  }
+  if(!STORAGE_OK){
+    toast('info','Progress won’t be saved','This browser is blocking storage in an embedded frame.');
+  }
+  startIntro();
+}
+boot();
+</script>
+</body>
+</html>
