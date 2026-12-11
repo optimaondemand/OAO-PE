@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 27: Rhythmic Movement and Dance</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h2 data-start="218" data-end="276">📖 Reading: <em data-start="234" data-end="274">What Is Rhythmic Movement and Dancing?</em></h2>
+<p data-start="278" data-end="809">Rhythmic movement is when your body moves in a pattern that matches a steady beat or musical rhythm. While many people immediately think of dancing, rhythm is present in almost every physical activity. For example, when you jog, your footsteps create a steady beat. When you dribble a basketball, each bounce falls into a rhythm. Even rowing, jumping rope, or swimming requires rhythmic timing to stay consistent and efficient. Rhythm gives structure to movement, helping you stay in time with music, teammates, or your own body.</p>
+<p data-start="811" data-end="1398"><strong data-start="811" data-end="822">Dancing</strong> is one of the most powerful forms of rhythmic movement because it connects physical activity with creativity and expression. Dancing is more than just moving to music—it’s a way to express who you are, connect with others, and improve overall health. Different dance styles, such as hip-hop, ballet, jazz, tap, salsa, ballroom, and line dancing, each use rhythm in unique ways. Ballet might focus on grace and flow, while hip-hop emphasizes beats and sharp movements. No matter the style, all dance forms require you to feel the rhythm and coordinate your body to match it.</p>
+<p data-start="1400" data-end="1423">💡 <strong data-start="1403" data-end="1421">Why It Matters</strong></p>
+<ul data-start="1424" data-end="2559">
+<li data-start="1424" data-end="1788">
+<p data-start="1426" data-end="1788"><strong data-start="1426" data-end="1447">Physical Benefits</strong>: Dancing builds cardiovascular endurance (keeping your heart healthy), strengthens muscles (especially legs and core), and improves balance, flexibility, and coordination. Practicing different rhythms also sharpens footwork, agility, and reaction time—skills useful not only in dance but also in sports like soccer, tennis, or basketball.</p>
+</li>
+<li data-start="1789" data-end="2081">
+<p data-start="1791" data-end="2081"><strong data-start="1791" data-end="1813">Cognitive Benefits</strong>: Learning choreography exercises your brain. Remembering sequences of steps trains your memory, while keeping time with the beat strengthens focus and concentration. This kind of “brain-body connection” can even improve performance in academics and problem-solving.</p>
+</li>
+<li data-start="2082" data-end="2331">
+<p data-start="2084" data-end="2331"><strong data-start="2084" data-end="2103">Social Benefits</strong>: Group dances or rhythmic activities encourage teamwork, communication, and cooperation. You need to listen, observe, and respect others to stay in sync. Dancing with others also builds confidence and strengthens friendships.</p>
+</li>
+<li data-start="2332" data-end="2559">
+<p data-start="2334" data-end="2559"><strong data-start="2334" data-end="2356">Emotional Benefits</strong>: Moving to music is a natural stress reliever. It helps release tension, boost mood, and create a sense of joy. Many people find that dancing allows them to express feelings they can’t put into words.</p>
+</li>
+</ul>
+<p data-start="2561" data-end="3215"><strong data-start="2561" data-end="2585">Cultural Connections</strong><br data-start="2585" data-end="2588">Rhythmic movement and dance have been part of human life for thousands of years. Across cultures, dance is used for celebration, storytelling, ceremonies, and community bonding. African dances often include strong drum beats and energetic steps, while Latin dances like salsa and merengue emphasize fast rhythms and partner coordination. Folk dances from around the world, such as Irish step dancing or Native American ceremonial dances, pass down traditions and values through movement. Today, popular culture—through TikTok dances, music videos, and concerts—continues to show how rhythm and movement unite people globally.</p>
+<p data-start="3217" data-end="3619"><strong data-start="3217" data-end="3243">Beyond the Dance Floor</strong><br data-start="3243" data-end="3246">Rhythm is not just for dancers. Athletes use rhythm to time movements, musicians rely on rhythm to play in sync, and even public speakers use rhythm in the pacing of their words. In daily life, you use rhythm when you walk, exercise, or even complete chores. Developing a good sense of rhythm improves body awareness, coordination, and timing in almost everything you do.</p>
+<p data-start="3621" data-end="3855">In short, rhythmic movement and dancing are not only fun but also essential for physical, mental, and social growth. They combine fitness with creativity, discipline with freedom, and individual expression with community connection.</p>
+<hr>
+<h3 data-start="2670" data-end="2697"><img src="https://optimadomi.instructure.com/courses/2253/files/977342/preview" alt="image.png" data-api-endpoint="https://optimadomi.instructure.com/api/v1/courses/2253/files/977342" data-api-returntype="File" loading="lazy">Vocabulary to Know</h3>
+<ul data-start="2698" data-end="3064">
+<li data-start="2698" data-end="2763">
+<p data-start="2700" data-end="2763"><strong data-start="2700" data-end="2710">Rhythm</strong> – A repeated pattern of sound or movement in time.</p>
+</li>
+<li data-start="2764" data-end="2819">
+<p data-start="2766" data-end="2819"><strong data-start="2766" data-end="2775">Tempo</strong> – The speed or pace of music or movement.</p>
+</li>
+<li data-start="2820" data-end="2888">
+<p data-start="2822" data-end="2888"><strong data-start="2822" data-end="2838">Choreography</strong> – The sequence of steps and movements in dance.</p>
+</li>
+<li data-start="2889" data-end="2984">
+<p data-start="2891" data-end="2984"><strong data-start="2891" data-end="2907">Coordination</strong> – The ability to use different parts of the body smoothly and efficiently.</p>
+</li>
+<li data-start="2985" data-end="3064">
+<p data-start="2987" data-end="3064"><strong data-start="2987" data-end="3001">Expression</strong> – Communicating feelings or ideas through movement or dance.</p>
+</li>
+</ul>
+<hr>
+
+</body>
+</html>

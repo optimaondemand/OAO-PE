@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 11: Nutrition</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h3 data-start="622" data-end="666"><img src="media/image-2.png" alt="image.png" loading="lazy"><strong data-start="644" data-end="666">We Are What We Eat</strong></h3>
+<p data-start="668" data-end="909">Have you ever thought about where your energy comes from when you run, jump, or play? That energy comes from the food you eat! Nutrition means giving your body the right kinds of foods and drinks to grow, stay strong, and feel your best.</p>
+<p data-start="911" data-end="1042">Your body is like a car—it needs fuel to go. Food is your fuel! When you choose healthy foods, your body can do amazing things.</p>
+<hr data-start="1044" data-end="1047">
+<h3 data-start="1049" data-end="1090">🍎 What Happens When You Eat Healthy?</h3>
+<p data-start="1092" data-end="1266">When you eat balanced meals that include fruits, vegetables, whole grains, protein, and dairy, your body gets what it needs to be strong and healthy. Here’s what happens:</p>
+<ul data-start="1268" data-end="1520">
+<li data-start="1268" data-end="1318">
+<p data-start="1270" data-end="1318">🧠 Your brain stays sharp and ready to learn</p>
+</li>
+<li data-start="1319" data-end="1365">
+<p data-start="1321" data-end="1365">💪 Your muscles grow and become stronger</p>
+</li>
+<li data-start="1366" data-end="1416">
+<p data-start="1368" data-end="1416">❤️ Your heart stays healthy and beats strong</p>
+</li>
+<li data-start="1417" data-end="1477">
+<p data-start="1419" data-end="1477">⚡ You have more energy to learn, play, and stay active</p>
+</li>
+<li data-start="1478" data-end="1520">
+<p data-start="1480" data-end="1520">😴 You sleep better and feel more rested</p>
+</li>
+</ul>
+<p data-start="1522" data-end="1593">Healthy food helps every part of your body—from your head to your toes!</p>
+<hr data-start="1595" data-end="1598">
+<h3 data-start="1600" data-end="1645">😊 How Does Good Nutrition Make You Feel?</h3>
+<p data-start="1647" data-end="1736">Eating the right foods doesn’t just help your body—it helps your mood and your focus too!</p>
+<ul data-start="1738" data-end="1942">
+<li data-start="1738" data-end="1779">
+<p data-start="1740" data-end="1779">You feel happier and more energetic</p>
+</li>
+<li data-start="1780" data-end="1819">
+<p data-start="1782" data-end="1819">You’re ready to play and have fun</p>
+</li>
+<li data-start="1820" data-end="1856">
+<p data-start="1822" data-end="1856">You can focus better in school</p>
+</li>
+<li data-start="1857" data-end="1909">
+<p data-start="1859" data-end="1909">You feel stronger when playing games or sports</p>
+</li>
+<li data-start="1910" data-end="1942">
+<p data-start="1912" data-end="1942">You’re less likely to get sick</p>
+</li>
+</ul>
+<p data-start="1944" data-end="1977">When you eat well, you feel well!</p>
+<hr data-start="1979" data-end="1982">
+<h3 data-start="1984" data-end="2024">🥕 Why Is Nutrition Fun and Helpful?</h3>
+<p data-start="2026" data-end="2076">Learning about healthy eating is exciting because:</p>
+<ul data-start="2078" data-end="2328">
+<li data-start="2078" data-end="2120">
+<p data-start="2080" data-end="2120">You get to try new foods and flavors</p>
+</li>
+<li data-start="2121" data-end="2165">
+<p data-start="2123" data-end="2165">You learn how to build a healthy plate</p>
+</li>
+<li data-start="2166" data-end="2207">
+<p data-start="2168" data-end="2207">You can help your family make meals</p>
+</li>
+<li data-start="2208" data-end="2262">
+<p data-start="2210" data-end="2262">You feel proud and strong after eating good fuel</p>
+</li>
+<li data-start="2263" data-end="2328">
+<p data-start="2265" data-end="2328">You make smart choices that keep your body healthy for life</p>
+</li>
+</ul>
+<p data-start="2330" data-end="2481">Remember: No one has to be perfect! Even small healthy choices—like drinking water or eating a banana instead of a candy bar—can make a big difference.</p>
+<p data-start="2330" data-end="2481"></p>
+<hr>
+<p class="show-content user_content clearfix enhanced" data-resource-type="wiki_page.body" data-resource-id="196551" data-lti-page-content="true"><strong><img src="https://optimadomi.instructure.com/courses/2249/files/736209/preview" alt="image.png" data-api-endpoint="https://optimadomi.instructure.com/api/v1/courses/2249/files/736209" data-api-returntype="File" loading="lazy"><span>&nbsp;</span>Vocabulary Words to Know</strong></p>
+<ul>
+<li aria-level="1"><strong>Nutrition</strong><span>: Choosing foods that help your body grow and stay healthy.</span></li>
+<li aria-level="1"><strong>Energy</strong><span>: The power your body needs to move, think, and play.</span></li>
+<li aria-level="1"><span><strong>Balanced Meal:</strong>&nbsp;A meal with foods from different groups like fruits, vegetables, grains, proteins and dairy.</span></li>
+<li aria-level="1"><span><strong>Protein</strong>: A food group that builds and repairs muscles (like meat, beans, eggs).</span></li>
+<li aria-level="1"><span><strong>Fuel</strong>: Energy your body gets from food.</span></li>
+<li aria-level="1"><span><strong>Hydration</strong>: Drinking enough water to help your body work properly.</span></li>
+</ul>
+</body>
+</html>

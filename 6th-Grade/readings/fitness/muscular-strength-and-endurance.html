@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Muscular Strength and Endurance</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<div data-ra-skip style="background: #0E1C42; color: #fff; border-radius: 12px; padding: 12px 24px; margin: 0 0 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; "><div style="display: flex; align-items: center; gap: 14px; flex: 0 0 auto;"><img src="../../../oao-logo.png" alt="OAO" style="height:44px;width:auto;display:block;flex-shrink:0;" loading="lazy"><div style="line-height: 1.1;"><div style="font-size: 18px;  color: #fff; ">Optima</div><div style="font-size: 8px;  color: rgba(255,255,255,0.7);   margin-top: 2px;">Academy Online</div></div></div><div style="width: 1px; height: 32px; background: rgba(255,255,255,0.2); flex-shrink: 0;"></div><div style="flex: 1 1 200px; line-height: 1.2; min-width: 180px;"><div style="font-size: 14px;  color: #55C8E8;">Mission: Move!</div><div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px;">6th Grade PE · Unit 1.3 · Muscular Strength and Endurance</div></div><div style="background: #C7922C; color: #fff; padding: 6px 14px; border-radius: 8px;  font-size: 13px;  white-space: nowrap; flex: 0 0 auto;">Week 5</div></div><div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto;">
+<h1 style="color:#0E1C42;margin:0 0 6px;">Muscular Strength and Endurance: Building the Engine</h1>
+<p style="font-size: 17px; color: #2c3148; margin: 18px 0 24px; line-height: 1.55;">Strength and endurance sound related, but a sport scientist treats them as two different abilities trained two different ways. <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">Muscular strength</span> is the maximum force a muscle can produce in one effort. <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">Muscular endurance</span> is how long that muscle can keep producing force before it fatigues. Every athlete needs both, and the recipe for building each is different. This week we'll cover the recipe — and introduce the most important rule in all of strength training: the principle of progressive overload.</p>
+<div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">1</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 1</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Strength vs. Endurance</div></div></div>
+<p>Picture your bicep as a battery. <strong>Strength</strong> is the maximum power that battery can release in one second. <strong>Endurance</strong> is how long the battery lasts before it drains. They are related, but they are not the same number.</p>
+<p>A weightlifter trains pure strength: low reps, very heavy load. A long-distance runner trains pure endurance: very high reps of leg contractions, low load per step. Most sports sit somewhere between — a soccer player needs the endurance to run for 90 minutes <em>and</em> the strength to win a tackle. Knowing which one your sport demands is half the battle.</p>
+</div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">2</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 2</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Major Muscle Groups</div></div></div>
+<p>The body has hundreds of muscles, but PE training focuses on the major groups — the ones that move you through space. Knowing which muscle does what makes you better at designing your own workouts.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0;">
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🦵</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Quadriceps</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Front of the thigh. Extend the knee. Power for jumping and sprinting.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🦵</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Hamstrings</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Back of the thigh. Flex the knee and extend the hip. Critical for deceleration.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🍑</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Glutes</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">The largest muscle group in the body. Powers running, jumping, and climbing.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🎯</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Core</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Abdominals, obliques, and lower back. Stabilizes the spine during every other movement.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">💪</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Biceps &amp; Triceps</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Flex and extend the elbow. Used in pulling and pushing actions.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🪶</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Latissimus Dorsi</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">"Lats" — wide back muscles that power pull-ups, climbing, and swim strokes.</div></div>
+</div>
+<div style="border-left: 5px solid #67308F; background: #f5edfb; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4f2370;"><span style="font-size: 16px; margin-right: 6px;">🧪</span>Sport Science</div><p>When you train a muscle, you create microscopic tears in its fibers. During recovery — mostly while you sleep — your body repairs those tears and adds extra protein, making the muscle slightly larger and stronger. This process is called <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">muscle protein synthesis</span>, and it peaks within the first 24–48 hours after a workout. There's an important practical consequence: rest days are not optional. They are when the actual building happens.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">3</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 3</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">The FITT Principle and Progressive Overload</div></div></div>
+<p>Sport scientists organize every training plan around a four-letter framework called <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">FITT</span>:</p>
+<ul>
+  <li><strong>F</strong>requency — how often you train (sessions per week)</li>
+  <li><strong>I</strong>ntensity — how hard each session is (weight, speed, effort)</li>
+  <li><strong>T</strong>ime — how long each session lasts (minutes, sets, reps)</li>
+  <li><strong>T</strong>ype — what kind of exercise (cardio, strength, flexibility, sport-specific)</li>
+</ul>
+<p>Change any of these four variables and you change the training stress. The most powerful idea in strength training is <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">progressive overload</span>: to keep getting stronger, you have to gradually increase the demand. Same workout every week = your body adapts, then plateaus. Slowly add reps, sets, or resistance, and the body keeps adapting upward.</p>
+<div style="border-left: 5px solid #F78F1E; background: #fff5ea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #b15c00;"><span style="font-size: 16px; margin-right: 6px;">💡</span>Did You Know?</div><p>The strongest muscle in your body — relative to its size — is the <em>masseter</em>, the muscle that closes your jaw. It can produce up to 200 pounds of force on your back teeth. But the largest and most powerful muscle group overall is the <em>gluteus maximus</em>. Sport scientists studying sprinters have found that the size of an athlete's glutes is one of the best predictors of acceleration speed in the first 10 meters of a sprint.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">4</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Try It</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Bodyweight Strength Circuit</div></div></div>
+<p>You don't need weights to train strength — your own body is a complete resistance system. Try this circuit, then come back next week and try to add 1–2 reps. That's progressive overload in action.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0;">
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🦾</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Push-Ups</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">10 reps. Trains chest, shoulders, triceps, and core.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🏋️</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Squats</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">15 reps. Trains quads, glutes, and hamstrings as one chain.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">📏</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Plank Hold</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">30 seconds. Tests core endurance in isometric load.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🌉</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Glute Bridges</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">12 reps. Targets the glutes and lower back.</div></div>
+</div>
+<div style="border-left: 5px solid #76C043; background: #f1faea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4d8a1f;"><span style="font-size: 16px; margin-right: 6px;">🌎</span>Real-World Connection</div><p>Strength training extends far past sports. Firefighters need it to carry equipment up stairs. Nurses need it to lift patients safely. Construction workers need it to swing tools all day. Even office workers train strength to protect their backs from a lifetime of sitting. The strength foundation you build at 12 is part of a body you'll carry for the next 80+ years.</p></div></div><div style="border-left: 5px solid #0E5568; background: #e8f4f8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #0E5568;"><span style="font-size: 16px; margin-right: 6px;">🔬</span>Coach's Lab</div><p><strong>Map your one-week progress curve.</strong> Do as many push-ups as you can with good form. Record the number. Train push-ups every other day this week (10–15 reps, 3 sets). On Day 7, re-test your max. Did your number go up? By how many? If it didn't move, examine your variables: did you actually train 3 sessions, or skip one? Did you sleep enough? This is how a coach diagnoses a plateau — by looking at the data, not guessing.</p></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">5</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Vocabulary</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Words to Know</div></div></div>
+<div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 22px; margin: 18px 0;"><div style=" color: #0E1C42; font-size: 17px; margin-bottom: 6px;">🎯 Words to Know</div><ul style="padding-left: 20px; margin: 8px 0 0; list-style: disc;"><li style="margin: 8px 0;"><strong>Muscular strength</strong> — Maximum force a muscle can produce in a single effort.</li><li style="margin: 8px 0;"><strong>Muscular endurance</strong> — How long a muscle can produce force before fatiguing.</li><li style="margin: 8px 0;"><strong>Rep / repetition</strong> — One complete cycle of an exercise.</li><li style="margin: 8px 0;"><strong>Set</strong> — A group of reps performed without rest.</li><li style="margin: 8px 0;"><strong>FITT principle</strong> — Frequency, Intensity, Time, Type — the four variables of any training plan (stretch term).</li><li style="margin: 8px 0;"><strong>Progressive overload</strong> — Gradually increasing training demand over time to keep adapting (stretch term).</li><li style="margin: 8px 0;"><strong>Muscle protein synthesis</strong> — The repair-and-rebuild process that makes muscles stronger after training (stretch term).</li></ul></div>
+</div><div style="border-left: 5px solid #A53E97; background: #fdf0fa; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #A53E97;"><span style="font-size: 16px; margin-right: 6px;">📝</span>Weekly Reflection</div><p><strong>Design prompt:</strong> Using the FITT principle, design a 2-week strength program for a sport you play. Specify Frequency (how many days), Intensity (how heavy or how hard), Time (sets and reps), and Type (which exercises). Justify each choice — why this F, this I, this T, this T for your sport? Then describe how you would apply progressive overload from Week 1 to Week 2.</p></div><div style="border-left: 5px solid #C7922C; background: #fff8e8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #8a6418;"><span style="font-size: 16px; margin-right: 6px;">→</span>What's Next</div><p>Next: build your own strength workout in the Strength Building Activities assignment, then test your endurance in Flight Club.</p></div></div>
+</body>
+</html>

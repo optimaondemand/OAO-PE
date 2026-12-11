@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Personal Space and Movement Safety Reading</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h2 data-start="221" data-end="258">📘 Reading 1: Personal Space in PE</h2>
+<h3 data-start="260" data-end="290">🤝 What Is Personal Space?</h3>
+<p data-start="291" data-end="488"><strong data-start="291" data-end="309">Personal space</strong> is the space around your body that helps you move safely and comfortably. Everyone has their own personal space, and it’s important to <strong data-start="445" data-end="459">respect it</strong> during PE class and games.</p>
+<p data-start="490" data-end="643">A simple way to check your personal space is to <strong data-start="538" data-end="583">stretch your arms out like airplane wings</strong>. If your arms don’t touch anyone, you’re in a safe space!</p>
+<hr data-start="645" data-end="648">
+<h3 data-start="650" data-end="689">🤸 Why Is Personal Space Important?</h3>
+<p data-start="690" data-end="724">Keeping personal space helps us:</p>
+<ul data-start="725" data-end="873">
+<li data-start="725" data-end="774">
+<p data-start="727" data-end="774">Stay safe while running, jumping, and playing</p>
+</li>
+<li data-start="775" data-end="804">
+<p data-start="777" data-end="804">Avoid bumping into others</p>
+</li>
+<li data-start="805" data-end="839">
+<p data-start="807" data-end="839">Feel comfortable and respected</p>
+</li>
+<li data-start="840" data-end="873">
+<p data-start="842" data-end="873">Move freely without accidents</p>
+</li>
+</ul>
+<p data-start="875" data-end="950">When we respect personal space, PE is <strong data-start="913" data-end="947">more fun and safe for everyone</strong>.</p>
+<hr data-start="952" data-end="955">
+<h3 data-start="957" data-end="988">🏃 Personal Space in Action</h3>
+<p data-start="989" data-end="1029">You are using personal space when you:</p>
+<ul data-start="1030" data-end="1165">
+<li data-start="1030" data-end="1060">
+<p data-start="1032" data-end="1060">Run without pushing others</p>
+</li>
+<li data-start="1061" data-end="1100">
+<p data-start="1063" data-end="1100">Line up without touching classmates</p>
+</li>
+<li data-start="1101" data-end="1135">
+<p data-start="1103" data-end="1135">Stretch without hitting anyone</p>
+</li>
+<li data-start="1136" data-end="1165">
+<p data-start="1138" data-end="1165">Play tag without grabbing</p>
+</li>
+</ul>
+<p data-start="1167" data-end="1247">If someone gets too close, it’s okay to <strong data-start="1207" data-end="1220">step back</strong> or <strong data-start="1224" data-end="1244">tell the teacher</strong>.</p>
+<hr data-start="1249" data-end="1252">
+<h3 data-start="1254" data-end="1269">⭐ Remember!</h3>
+<p data-start="1270" data-end="1350">Always <strong data-start="1277" data-end="1292">look around</strong> before you move and <strong data-start="1313" data-end="1337">keep a safe distance</strong> from others.</p>
+<hr data-start="1352" data-end="1355">
+<h2 data-start="1357" data-end="1395">📘 Reading 2: Movement Safety in PE</h2>
+<h3 data-start="1397" data-end="1428">⚠️ What Is Movement Safety?</h3>
+<p data-start="1429" data-end="1566"><strong data-start="1429" data-end="1448">Movement safety</strong> means moving your body in a <strong data-start="1477" data-end="1489">safe way</strong> during PE class. It helps <strong data-start="1516" data-end="1536">prevent injuries</strong> and keeps everyone healthy.</p>
+<p data-start="1568" data-end="1595">Movement safety includes:</p>
+<ul data-start="1596" data-end="1719">
+<li data-start="1596" data-end="1624">
+<p data-start="1598" data-end="1624">Listening to the teacher</p>
+</li>
+<li data-start="1625" data-end="1648">
+<p data-start="1627" data-end="1648">Following the rules</p>
+</li>
+<li data-start="1649" data-end="1682">
+<p data-start="1651" data-end="1682">Using equipment the right way</p>
+</li>
+<li data-start="1683" data-end="1719">
+<p data-start="1685" data-end="1719">Being aware of others around you</p>
+</li>
+</ul>
+<hr data-start="1721" data-end="1724">
+<h3 data-start="1726" data-end="1756">✅ Safe vs. Unsafe Movement</h3>
+<p data-start="1758" data-end="1778"><strong data-start="1758" data-end="1776">Safe Movement:</strong></p>
+<ul data-start="1779" data-end="1909">
+<li data-start="1779" data-end="1808">
+<p data-start="1781" data-end="1808">Walking when told to walk</p>
+</li>
+<li data-start="1809" data-end="1844">
+<p data-start="1811" data-end="1844">Stopping when the whistle blows</p>
+</li>
+<li data-start="1845" data-end="1876">
+<p data-start="1847" data-end="1876">Holding equipment correctly</p>
+</li>
+<li data-start="1877" data-end="1909">
+<p data-start="1879" data-end="1909">Watching where you are going</p>
+</li>
+</ul>
+<p data-start="1911" data-end="1933"><strong data-start="1911" data-end="1931">Unsafe Movement:</strong></p>
+<ul data-start="1934" data-end="2042">
+<li data-start="1934" data-end="1963">
+<p data-start="1936" data-end="1963">Running when told to stop</p>
+</li>
+<li data-start="1964" data-end="1986">
+<p data-start="1966" data-end="1986">Throwing equipment</p>
+</li>
+<li data-start="1987" data-end="2017">
+<p data-start="1989" data-end="2017">Pushing or tripping others</p>
+</li>
+<li data-start="2018" data-end="2042">
+<p data-start="2020" data-end="2042">Not paying attention</p>
+</li>
+</ul>
+<hr data-start="2044" data-end="2047">
+<h3 data-start="2049" data-end="2089">🧠 Why Is Movement Safety Important?</h3>
+<p data-start="2090" data-end="2115">Moving safely helps us:</p>
+<ul data-start="2116" data-end="2221">
+<li data-start="2116" data-end="2134">
+<p data-start="2118" data-end="2134">Avoid injuries</p>
+</li>
+<li data-start="2135" data-end="2161">
+<p data-start="2137" data-end="2161">Protect our classmates</p>
+</li>
+<li data-start="2162" data-end="2187">
+<p data-start="2164" data-end="2187">Learn and play better</p>
+</li>
+<li data-start="2188" data-end="2221">
+<p data-start="2190" data-end="2221">Have fun without getting hurt</p>
+</li>
+</ul>
+<p data-start="2223" data-end="2278">When everyone moves safely, <strong data-start="2251" data-end="2277">PE class runs smoothly</strong>.</p>
+<hr data-start="2280" data-end="2283">
+<h3 data-start="2285" data-end="2316">🛑 Safety Rules to Remember</h3>
+<ul data-start="2317" data-end="2450">
+<li data-start="2317" data-end="2343">
+<p data-start="2319" data-end="2343">Stop, look, and listen</p>
+</li>
+<li data-start="2344" data-end="2379">
+<p data-start="2346" data-end="2379">Keep hands and feet to yourself</p>
+</li>
+<li data-start="2380" data-end="2415">
+<p data-start="2382" data-end="2415">Use kind words and calm actions</p>
+</li>
+<li data-start="2416" data-end="2450">
+<p data-start="2418" data-end="2450">Ask for help if you are unsure</p>
+</li>
+</ul>
+<hr data-start="2452" data-end="2455">
+<h3 data-start="2457" data-end="2476">⭐ Final Thought</h3>
+<p data-start="2477" data-end="2655"><strong data-start="2477" data-end="2495">Personal space</strong> and <strong data-start="2500" data-end="2519">movement safety</strong> help everyone enjoy PE. When you <strong data-start="2553" data-end="2568">move safely</strong> and <strong data-start="2573" data-end="2598">respect others’ space</strong>, you show responsibility and care for your classmates.</p>
+<p data-start="2477" data-end="2655"></p>
+</body>
+</html>

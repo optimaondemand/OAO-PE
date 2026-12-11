@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Teamwork and Cooperation Reading</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h2 data-start="232" data-end="277">📘 Reading: Teamwork and Cooperation in PE</h2>
+<h3 data-start="279" data-end="303">🤝 What Is Teamwork?</h3>
+<p data-start="304" data-end="541">Students, teamwork means working together to reach a shared goal. In Physical Education (PE), you use teamwork when you move, play, and learn with others. When everyone works together, activities are more fun, safer, and more successful.</p>
+<p data-start="543" data-end="576">In PE class, teamwork looks like:</p>
+<ul data-start="578" data-end="775">
+<li data-start="578" data-end="610">
+<p data-start="580" data-end="610">Passing a ball to a teammate</p>
+</li>
+<li data-start="611" data-end="640">
+<p data-start="613" data-end="640">Taking turns during games</p>
+</li>
+<li data-start="641" data-end="691">
+<p data-start="643" data-end="691">Helping a classmate who falls or needs support</p>
+</li>
+<li data-start="692" data-end="775">
+<p data-start="694" data-end="775">Giving encouragement by saying things like, <em data-start="738" data-end="751">“Nice job!”</em> or <em data-start="755" data-end="775">“You’ve got this!”</em></p>
+</li>
+</ul>
+<p data-start="777" data-end="852">When you practice teamwork, games run smoothly and everyone feels included.</p>
+<hr data-start="854" data-end="857">
+<h3 data-start="859" data-end="886">🤝 What Is Cooperation?</h3>
+<p data-start="887" data-end="1052">Cooperation is how you <strong data-start="910" data-end="918">show</strong> teamwork through your actions and choices. When you cooperate, you help your group succeed and make PE a positive place for everyone.</p>
+<p data-start="1054" data-end="1072">Cooperation means:</p>
+<ul data-start="1074" data-end="1323">
+<li data-start="1074" data-end="1112">
+<p data-start="1076" data-end="1112">Listening when others are speaking</p>
+</li>
+<li data-start="1113" data-end="1155">
+<p data-start="1115" data-end="1155">Following rules and teacher directions</p>
+</li>
+<li data-start="1156" data-end="1190">
+<p data-start="1158" data-end="1190">Taking turns and being patient</p>
+</li>
+<li data-start="1191" data-end="1248">
+<p data-start="1193" data-end="1248">Sharing equipment such as balls, cones, or jump ropes</p>
+</li>
+<li data-start="1249" data-end="1284">
+<p data-start="1251" data-end="1284">Using kind and respectful words</p>
+</li>
+<li data-start="1285" data-end="1323">
+<p data-start="1287" data-end="1323">Solving problems calmly and fairly</p>
+</li>
+</ul>
+<p data-start="1325" data-end="1481"><strong data-start="1325" data-end="1337">Example:</strong> If two students want the same ball, they can take turns, share, or choose another activity. Cooperation helps everyone feel safe and respected.</p>
+<hr data-start="1483" data-end="1486">
+<h3 data-start="1488" data-end="1512">⚽ Teamwork in Sports</h3>
+<p data-start="1513" data-end="1621">In sports like soccer or basketball, one player cannot do everything alone. A strong team works together by:</p>
+<ul data-start="1623" data-end="1785">
+<li data-start="1623" data-end="1656">
+<p data-start="1625" data-end="1656">Passing the ball to teammates</p>
+</li>
+<li data-start="1657" data-end="1699">
+<p data-start="1659" data-end="1699">Protecting the goal or playing defense</p>
+</li>
+<li data-start="1700" data-end="1745">
+<p data-start="1702" data-end="1745">Communicating by calling out or signaling</p>
+</li>
+<li data-start="1746" data-end="1785">
+<p data-start="1748" data-end="1785">Cheering and encouraging each other</p>
+</li>
+</ul>
+<p data-start="1787" data-end="1880">Teams that work together usually play better and enjoy the game more—even if they do not win.</p>
+<hr data-start="1882" data-end="1885">
+<h3 data-start="1887" data-end="1920">💡 Why Is Teamwork Important?</h3>
+<h4 data-start="1922" data-end="1942">🏅 In PE Class:</h4>
+<ul data-start="1943" data-end="2072">
+<li data-start="1943" data-end="1984">
+<p data-start="1945" data-end="1984">Everyone gets a chance to participate</p>
+</li>
+<li data-start="1985" data-end="2012">
+<p data-start="1987" data-end="2012">Games are fair and safe</p>
+</li>
+<li data-start="2013" data-end="2038">
+<p data-start="2015" data-end="2038">Skills improve faster</p>
+</li>
+<li data-start="2039" data-end="2072">
+<p data-start="2041" data-end="2072">Activities are more enjoyable</p>
+</li>
+</ul>
+<h4 data-start="2074" data-end="2095">😊 With Friends:</h4>
+<ul data-start="2096" data-end="2209">
+<li data-start="2096" data-end="2128">
+<p data-start="2098" data-end="2128">You build strong friendships</p>
+</li>
+<li data-start="2129" data-end="2169">
+<p data-start="2131" data-end="2169">You learn to respect different ideas</p>
+</li>
+<li data-start="2170" data-end="2209">
+<p data-start="2172" data-end="2209">You feel proud when you help others</p>
+</li>
+</ul>
+<hr data-start="2211" data-end="2214">
+<h3 data-start="2216" data-end="2249">🧠 Brain and 💪 Body Benefits</h3>
+<h4 data-start="2251" data-end="2274">🧠 Brain Benefits:</h4>
+<ul data-start="2275" data-end="2411">
+<li data-start="2275" data-end="2307">
+<p data-start="2277" data-end="2307">Improves listening and focus</p>
+</li>
+<li data-start="2308" data-end="2336">
+<p data-start="2310" data-end="2336">Helps you solve problems</p>
+</li>
+<li data-start="2337" data-end="2379">
+<p data-start="2339" data-end="2379">Teaches self-control and communication</p>
+</li>
+<li data-start="2380" data-end="2411">
+<p data-start="2382" data-end="2411">Builds confidence and pride</p>
+</li>
+</ul>
+<h4 data-start="2413" data-end="2435">💪 Body Benefits:</h4>
+<ul data-start="2436" data-end="2562">
+<li data-start="2436" data-end="2474">
+<p data-start="2438" data-end="2474">Improves movement and coordination</p>
+</li>
+<li data-start="2475" data-end="2508">
+<p data-start="2477" data-end="2508">Builds strength and endurance</p>
+</li>
+<li data-start="2509" data-end="2562">
+<p data-start="2511" data-end="2562">Helps prevent injuries by keeping activities safe</p>
+</li>
+</ul>
+<hr data-start="2564" data-end="2567">
+<h3 data-start="2569" data-end="2601">🏀 Teamwork in PE Activities</h3>
+<div class="TyagGW_tableContainer">
+<div class="group TyagGW_tableWrapper flex flex-col-reverse w-fit">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse;" border="1" data-start="2603" data-end="2943">
+<thead data-start="2603" data-end="2638">
+<tr data-start="2603" data-end="2638">
+<th data-start="2603" data-end="2614" data-col-size="sm">Activity</th>
+<th data-start="2614" data-end="2638" data-col-size="sm">How You Use Teamwork</th>
+</tr>
+</thead>
+<tbody data-start="2672" data-end="2943">
+<tr data-start="2672" data-end="2720">
+<td data-start="2672" data-end="2686" data-col-size="sm">Relay Races</td>
+<td data-col-size="sm" data-start="2686" data-end="2720">Passing equipment and cheering</td>
+</tr>
+<tr data-start="2721" data-end="2770">
+<td data-start="2721" data-end="2739" data-col-size="sm">Parachute Games</td>
+<td data-col-size="sm" data-start="2739" data-end="2770">Lifting and moving together</td>
+</tr>
+<tr data-start="2771" data-end="2830">
+<td data-start="2771" data-end="2794" data-col-size="sm">Soccer or Basketball</td>
+<td data-col-size="sm" data-start="2794" data-end="2830">Passing, talking, and supporting</td>
+</tr>
+<tr data-start="2831" data-end="2884">
+<td data-start="2831" data-end="2847" data-col-size="sm">Group Fitness</td>
+<td data-col-size="sm" data-start="2847" data-end="2884">Encouraging and motivating others</td>
+</tr>
+<tr data-start="2885" data-end="2943">
+<td data-start="2885" data-end="2904" data-col-size="sm">Obstacle Courses</td>
+<td data-col-size="sm" data-start="2904" data-end="2943">Helping teammates and waiting turns</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p data-start="2945" data-end="3029">When a team works well, students are listening, sharing, and supporting one another.</p>
+<hr data-start="3031" data-end="3034">
+<h3 data-start="3036" data-end="3051">⭐ Remember!</h3>
+<p data-start="3052" data-end="3110">Teamwork is not just for PE—you use it every day when you:</p>
+<ul data-start="3112" data-end="3185">
+<li data-start="3112" data-end="3136">
+<p data-start="3114" data-end="3136">Work with classmates</p>
+</li>
+<li data-start="3137" data-end="3153">
+<p data-start="3139" data-end="3153">Help at home</p>
+</li>
+<li data-start="3154" data-end="3185">
+<p data-start="3156" data-end="3185">Play with friends or family</p>
+</li>
+</ul>
+<p data-start="3187" data-end="3243">When you cooperate and work together, <strong data-start="3225" data-end="3242">everyone wins</strong>!</p>
+<hr data-start="3245" data-end="3248">
+<h3 data-start="3250" data-end="3267">📘 Vocabulary</h3>
+<div class="TyagGW_tableContainer">
+<div class="group TyagGW_tableWrapper flex flex-col-reverse w-fit">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse;" border="1" data-start="3269" data-end="3589">
+<thead data-start="3269" data-end="3287">
+<tr data-start="3269" data-end="3287">
+<th data-start="3269" data-end="3276" data-col-size="sm">Word</th>
+<th data-start="3276" data-end="3287" data-col-size="sm">Meaning</th>
+</tr>
+</thead>
+<tbody data-start="3306" data-end="3589">
+<tr data-start="3306" data-end="3357">
+<td data-start="3306" data-end="3321" data-col-size="sm"><strong data-start="3308" data-end="3320">Teamwork</strong></td>
+<td data-col-size="sm" data-start="3321" data-end="3357">Working together to reach a goal</td>
+</tr>
+<tr data-start="3358" data-end="3411">
+<td data-start="3358" data-end="3376" data-col-size="sm"><strong data-start="3360" data-end="3375">Cooperation</strong></td>
+<td data-col-size="sm" data-start="3376" data-end="3411">Helping, sharing, and listening</td>
+</tr>
+<tr data-start="3412" data-end="3468">
+<td data-start="3412" data-end="3432" data-col-size="sm"><strong data-start="3414" data-end="3431">Sportsmanship</strong></td>
+<td data-col-size="sm" data-start="3432" data-end="3468">Being kind, fair, and respectful</td>
+</tr>
+<tr data-start="3469" data-end="3525">
+<td data-start="3469" data-end="3483" data-col-size="sm"><strong data-start="3471" data-end="3482">Respect</strong></td>
+<td data-col-size="sm" data-start="3483" data-end="3525">Caring about others and their feelings</td>
+</tr>
+<tr data-start="3526" data-end="3589">
+<td data-start="3526" data-end="3546" data-col-size="sm"><strong data-start="3528" data-end="3545">Encouragement</strong></td>
+<td data-col-size="sm" data-start="3546" data-end="3589">Saying positive words to support others</td>
+</tr>
+</tbody>
+</table>
+<hr>
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Goal Setting and Personal Fitness Plans Readings</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h2 data-start="191" data-end="229">📘 Reading 1: What Is Goal Setting?</h2>
+<p data-start="231" data-end="371">A <strong data-start="233" data-end="241">goal</strong> is something you want to <strong data-start="267" data-end="284">get better at</strong>. In PE class, <strong data-start="299" data-end="315">goal setting</strong> helps you <strong data-start="326" data-end="358">focus, practice, and improve</strong> your skills.</p>
+<p data-start="373" data-end="403">A good fitness goal should be:</p>
+<ul data-start="404" data-end="486">
+<li data-start="404" data-end="428">
+<p data-start="406" data-end="428"><strong data-start="406" data-end="428">Easy to understand</strong></p>
+</li>
+<li data-start="429" data-end="453">
+<p data-start="431" data-end="453"><strong data-start="431" data-end="453">Safe for your body</strong></p>
+</li>
+<li data-start="454" data-end="486">
+<p data-start="456" data-end="486"><strong data-start="456" data-end="486">Something you can practice</strong></p>
+</li>
+</ul>
+<h3 data-start="488" data-end="520">🏃 Examples of Fitness Goals</h3>
+<ul data-start="521" data-end="688">
+<li data-start="521" data-end="567">
+<p data-start="523" data-end="567">I want to <strong data-start="533" data-end="547">run longer</strong> without stopping.</p>
+</li>
+<li data-start="568" data-end="601">
+<p data-start="570" data-end="601">I want to <strong data-start="580" data-end="598">stretch better</strong>.</p>
+</li>
+<li data-start="602" data-end="642">
+<p data-start="604" data-end="642">I want to <strong data-start="614" data-end="639">do more jumping jacks</strong>.</p>
+</li>
+<li data-start="643" data-end="688">
+<p data-start="645" data-end="688">I want to <strong data-start="655" data-end="685">balance on one foot longer</strong>.</p>
+</li>
+</ul>
+<p data-start="690" data-end="769">Setting a goal helps you <strong data-start="715" data-end="732">try your best</strong> and feel <strong data-start="742" data-end="768">proud of your progress</strong>.</p>
+<hr data-start="771" data-end="774">
+<h3 data-start="776" data-end="812">⭐ Why Is Goal Setting Important?</h3>
+<p data-start="813" data-end="836">Goal setting helps you:</p>
+<ul data-start="837" data-end="969">
+<li data-start="837" data-end="864">
+<p data-start="839" data-end="864">Know <strong data-start="844" data-end="864">what to practice</strong></p>
+</li>
+<li data-start="865" data-end="885">
+<p data-start="867" data-end="885">Stay <strong data-start="872" data-end="885">motivated</strong></p>
+</li>
+<li data-start="886" data-end="921">
+<p data-start="888" data-end="921">See how you <strong data-start="900" data-end="921">improve over time</strong></p>
+</li>
+<li data-start="922" data-end="969">
+<p data-start="924" data-end="969">Feel <strong data-start="929" data-end="942">confident</strong> when you reach your goal</p>
+</li>
+</ul>
+<p data-start="971" data-end="1016">Even <strong data-start="976" data-end="991">small goals</strong> can help you get better!</p>
+<hr data-start="1018" data-end="1021">
+<h3 data-start="1023" data-end="1058">🧠 Tips for Setting a Good Goal</h3>
+<p data-start="1059" data-end="1074">A good goal is:</p>
+<ul data-start="1075" data-end="1217">
+<li data-start="1075" data-end="1132">
+<p data-start="1077" data-end="1132"><strong data-start="1077" data-end="1086">Clear</strong> – You know exactly what you want to improve</p>
+</li>
+<li data-start="1133" data-end="1174">
+<p data-start="1135" data-end="1174"><strong data-start="1135" data-end="1143">Safe</strong> – It does not hurt your body</p>
+</li>
+<li data-start="1175" data-end="1217">
+<p data-start="1177" data-end="1217"><strong data-start="1177" data-end="1187">Doable</strong> – You can practice it often</p>
+</li>
+</ul>
+<p data-start="1219" data-end="1297"><strong data-start="1219" data-end="1236">Example Goal:</strong><br data-start="1236" data-end="1239">“I want to jump rope for <strong data-start="1264" data-end="1278">30 seconds</strong> without stopping.”</p>
+<hr data-start="1299" data-end="1302">
+<h2 data-start="1304" data-end="1353">📘 Reading 2: What Is a Personal Fitness Plan?</h2>
+<p data-start="1355" data-end="1475">A <strong data-start="1357" data-end="1382">personal fitness plan</strong> is a plan that helps you <strong data-start="1408" data-end="1427">reach your goal</strong>. It tells you <strong data-start="1442" data-end="1474">what to do and when to do it</strong>.</p>
+<p data-start="1477" data-end="1504">Your fitness plan includes:</p>
+<ul data-start="1505" data-end="1614">
+<li data-start="1505" data-end="1520">
+<p data-start="1507" data-end="1520">Your <strong data-start="1512" data-end="1520">goal</strong></p>
+</li>
+<li data-start="1521" data-end="1557">
+<p data-start="1523" data-end="1557">The <strong data-start="1527" data-end="1539">activity</strong> you will practice</p>
+</li>
+<li data-start="1558" data-end="1591">
+<p data-start="1560" data-end="1591"><strong data-start="1560" data-end="1573">How often</strong> you will practice</p>
+</li>
+<li data-start="1592" data-end="1614">
+<p data-start="1594" data-end="1614"><strong data-start="1594" data-end="1614">Who can help you</strong></p>
+</li>
+</ul>
+<p data-start="1616" data-end="1676">A fitness plan helps you <strong data-start="1641" data-end="1659">stay organized</strong> and keep trying.</p>
+<hr data-start="1678" data-end="1681">
+<h3 data-start="1683" data-end="1718">🏃 What Goes in a Fitness Plan?</h3>
+<p data-start="1720" data-end="1739">Here is an example:</p>
+<ul data-start="1741" data-end="1889">
+<li data-start="1741" data-end="1778">
+<p data-start="1743" data-end="1778"><strong data-start="1743" data-end="1755">My Goal:</strong> I want to run longer</p>
+</li>
+<li data-start="1779" data-end="1807">
+<p data-start="1781" data-end="1807"><strong data-start="1781" data-end="1797">My Activity:</strong> Jogging</p>
+</li>
+<li data-start="1808" data-end="1843">
+<p data-start="1810" data-end="1843"><strong data-start="1810" data-end="1824">How Often:</strong> 3 days each week</p>
+</li>
+<li data-start="1844" data-end="1889">
+<p data-start="1846" data-end="1889"><strong data-start="1846" data-end="1866">Who Can Help Me:</strong> My teacher or family</p>
+</li>
+</ul>
+<p data-start="1891" data-end="1981">You can make your fitness plan <strong data-start="1922" data-end="1937">by yourself</strong> or with help from a <strong data-start="1958" data-end="1980">guardian or friend</strong>.</p>
+<hr data-start="1983" data-end="1986">
+<h3 data-start="1988" data-end="2036">💪 Why Is a Personal Fitness Plan Important?</h3>
+<p data-start="2037" data-end="2062">A fitness plan helps you:</p>
+<ul data-start="2063" data-end="2164">
+<li data-start="2063" data-end="2080">
+<p data-start="2065" data-end="2080">Stay <strong data-start="2070" data-end="2080">active</strong></p>
+</li>
+<li data-start="2081" data-end="2102">
+<p data-start="2083" data-end="2102">Practice <strong data-start="2092" data-end="2102">safely</strong></p>
+</li>
+<li data-start="2103" data-end="2129">
+<p data-start="2105" data-end="2129">Build <strong data-start="2111" data-end="2129">healthy habits</strong></p>
+</li>
+<li data-start="2130" data-end="2164">
+<p data-start="2132" data-end="2164">Reach your goal <strong data-start="2148" data-end="2164">step by step</strong></p>
+</li>
+</ul>
+<hr data-start="2166" data-end="2169">
+<h3 data-start="2171" data-end="2186">⭐ Remember!</h3>
+<p data-start="2187" data-end="2348"><strong data-start="2187" data-end="2229">Goals and fitness plans work together.</strong><br data-start="2229" data-end="2232">When you set a goal and follow your plan, you are <strong data-start="2282" data-end="2310">taking care of your body</strong> and building a <strong data-start="2326" data-end="2347">healthy lifestyle</strong>.</p>
+<hr>
+<p data-start="2187" data-end="2348"></p>
+</body>
+</html>

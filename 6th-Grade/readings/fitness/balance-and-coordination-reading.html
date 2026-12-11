@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Balance &amp; Coordination Reading</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h2 data-start="283" data-end="344">📘 Reading: Balance and Coordination in Physical Education</h2>
+<p data-start="346" data-end="589">Balance and coordination are important movement skills that help your body move <strong data-start="426" data-end="464">safely, smoothly, and with control</strong>. You use these skills every day—when playing sports, walking through school, riding a bike, or taking part in PE activities.</p>
+<p data-start="591" data-end="752">In Physical Education class, students practice balance and coordination to <strong data-start="666" data-end="693">improve movement skills</strong>, <strong data-start="695" data-end="716">play games safely</strong>, and <strong data-start="722" data-end="751">reduce the risk of injury</strong>.</p>
+<hr data-start="754" data-end="757">
+<h2 data-start="759" data-end="781">⚖️ What Is Balance?</h2>
+<p data-start="783" data-end="971"><strong data-start="783" data-end="794">Balance</strong> is the ability to keep your body steady and under control while standing still or moving. Good balance helps you stay upright and react quickly when your body changes position.</p>
+<p data-start="973" data-end="998">You use balance when you:</p>
+<ul data-start="1000" data-end="1184">
+<li data-start="1000" data-end="1021">
+<p data-start="1002" data-end="1021">Stand on one foot</p>
+</li>
+<li data-start="1022" data-end="1058">
+<p data-start="1024" data-end="1058">Walk on a line or narrow surface</p>
+</li>
+<li data-start="1059" data-end="1101">
+<p data-start="1061" data-end="1101">Stop or change direction while running</p>
+</li>
+<li data-start="1102" data-end="1126">
+<p data-start="1104" data-end="1126">Jump and land safely</p>
+</li>
+<li data-start="1127" data-end="1184">
+<p data-start="1129" data-end="1184">Hold poses in stretching, yoga, or fitness activities</p>
+</li>
+</ul>
+<p data-start="1186" data-end="1275">Having good balance helps improve posture, body control, and overall movement efficiency.</p>
+<p data-start="1277" data-end="1394"><strong data-start="1277" data-end="1290">Try This:</strong> Stand on one foot for 30 seconds, then switch feet. For a challenge, close your eyes or move your arms.</p>
+<hr data-start="1396" data-end="1399">
+<h2 data-start="1401" data-end="1428">🤹 What Is Coordination?</h2>
+<p data-start="1430" data-end="1582"><strong data-start="1430" data-end="1446">Coordination</strong> is how well different parts of your body—such as your eyes, hands, and feet—work together to perform movements smoothly and accurately.</p>
+<p data-start="1584" data-end="1614">You use coordination when you:</p>
+<ul data-start="1616" data-end="1805">
+<li data-start="1616" data-end="1642">
+<p data-start="1618" data-end="1642">Throw and catch a ball</p>
+</li>
+<li data-start="1643" data-end="1689">
+<p data-start="1645" data-end="1689">Dribble a basketball or kick a soccer ball</p>
+</li>
+<li data-start="1690" data-end="1723">
+<p data-start="1692" data-end="1723">Jump rope or hop during games</p>
+</li>
+<li data-start="1724" data-end="1769">
+<p data-start="1726" data-end="1769">Follow a dance routine or fitness pattern</p>
+</li>
+<li data-start="1770" data-end="1805">
+<p data-start="1772" data-end="1805">Move through an obstacle course</p>
+</li>
+</ul>
+<p data-start="1807" data-end="1907">Good coordination helps you move with better timing, control, and accuracy during physical activity.</p>
+<p data-start="1909" data-end="2009"><strong data-start="1909" data-end="1922">Try This:</strong> Tap your right hand to your left knee, then switch sides. Continue in a steady rhythm.</p>
+<hr data-start="2011" data-end="2014">
+<h2 data-start="2016" data-end="2065">🧠 Why Are Balance and Coordination Important?</h2>
+<p data-start="2067" data-end="2101">Balance and coordination help you:</p>
+<ul data-start="2103" data-end="2255">
+<li data-start="2103" data-end="2143">
+<p data-start="2105" data-end="2143">Move safely during physical activity</p>
+</li>
+<li data-start="2144" data-end="2177">
+<p data-start="2146" data-end="2177">Learn new skills more quickly</p>
+</li>
+<li data-start="2178" data-end="2216">
+<p data-start="2180" data-end="2216">Perform better in sports and games</p>
+</li>
+<li data-start="2217" data-end="2255">
+<p data-start="2219" data-end="2255">Build confidence in your abilities</p>
+</li>
+</ul>
+<p data-start="2257" data-end="2392">As these skills improve, students can try more challenging activities with greater control and less fear of falling or making mistakes.</p>
+<hr data-start="2394" data-end="2397">
+<h2 data-start="2399" data-end="2431">🧠 Brain and 💪 Body Benefits</h2>
+<h3 data-start="2433" data-end="2454">🧠 Brain Benefits</h3>
+<ul data-start="2455" data-end="2668">
+<li data-start="2455" data-end="2508">
+<p data-start="2457" data-end="2508">Helps the brain communicate clearly with the body</p>
+</li>
+<li data-start="2509" data-end="2563">
+<p data-start="2511" data-end="2563">Improves focus, reaction time, and decision-making</p>
+</li>
+<li data-start="2564" data-end="2611">
+<p data-start="2566" data-end="2611">Builds confidence through skill development</p>
+</li>
+<li data-start="2612" data-end="2668">
+<p data-start="2614" data-end="2668">Supports problem-solving during games and activities</p>
+</li>
+</ul>
+<h3 data-start="2670" data-end="2690">💪 Body Benefits</h3>
+<ul data-start="2691" data-end="2873">
+<li data-start="2691" data-end="2742">
+<p data-start="2693" data-end="2742">Strengthens muscles in the legs, arms, and core</p>
+</li>
+<li data-start="2743" data-end="2782">
+<p data-start="2745" data-end="2782">Improves posture and body stability</p>
+</li>
+<li data-start="2783" data-end="2838">
+<p data-start="2785" data-end="2838">Helps movements become smoother and more controlled</p>
+</li>
+<li data-start="2839" data-end="2873">
+<p data-start="2841" data-end="2873">Reduces the chance of injuries</p>
+</li>
+</ul>
+<hr data-start="2875" data-end="2878">
+<h2 data-start="2880" data-end="2927">🏃 Balance and Coordination Activities in PE</h2>
+<div class="TyagGW_tableContainer">
+<div class="group TyagGW_tableWrapper flex flex-col-reverse w-fit">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse;" border="1" data-start="2929" data-end="3391">
+<thead data-start="2929" data-end="2969">
+<tr data-start="2929" data-end="2969">
+<th data-start="2929" data-end="2940" data-col-size="sm">Activity</th>
+<th data-start="2940" data-end="2954" data-col-size="sm">Skills Used</th>
+<th data-start="2954" data-end="2969" data-col-size="md">Helpful Tip</th>
+</tr>
+</thead>
+<tbody data-start="3008" data-end="3391">
+<tr data-start="3008" data-end="3076">
+<td data-start="3008" data-end="3024" data-col-size="sm">Balance Beams</td>
+<td data-col-size="sm" data-start="3024" data-end="3034">Balance</td>
+<td data-col-size="md" data-start="3034" data-end="3076">Keep your eyes forward and move slowly</td>
+</tr>
+<tr data-start="3077" data-end="3150">
+<td data-start="3077" data-end="3089" data-col-size="sm">Hopscotch</td>
+<td data-col-size="sm" data-start="3089" data-end="3114">Balance &amp; Coordination</td>
+<td data-col-size="md" data-start="3114" data-end="3150">Count your steps to stay focused</td>
+</tr>
+<tr data-start="3151" data-end="3229">
+<td data-start="3151" data-end="3169" data-col-size="sm">Throw and Catch</td>
+<td data-col-size="sm" data-start="3169" data-end="3184">Coordination</td>
+<td data-col-size="md" data-start="3184" data-end="3229">Start with a soft ball and short distance</td>
+</tr>
+<tr data-start="3230" data-end="3307">
+<td data-start="3230" data-end="3249" data-col-size="sm">Obstacle Courses</td>
+<td data-col-size="sm" data-start="3249" data-end="3274">Balance &amp; Coordination</td>
+<td data-col-size="md" data-start="3274" data-end="3307">Plan your steps before moving</td>
+</tr>
+<tr data-start="3308" data-end="3391">
+<td data-start="3308" data-end="3324" data-col-size="sm">Dance or Yoga</td>
+<td data-col-size="sm" data-start="3324" data-end="3349">Balance &amp; Coordination</td>
+<td data-col-size="md" data-start="3349" data-end="3391">Move with control and steady breathing</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p data-start="3393" data-end="3558"><strong data-start="3393" data-end="3412">Extra Practice:</strong> At home, students can practice balance by standing on one foot, tossing a ball with a family member, or following a short fitness or dance video.</p>
+<hr data-start="3560" data-end="3563">
+<h2 data-start="3565" data-end="3579">⭐ Remember!</h2>
+<p data-start="3581" data-end="3819">Balance and coordination work <strong data-start="3611" data-end="3623">together</strong>. When your balance improves, it becomes easier to control your movements. Practicing these skills regularly helps your body move efficiently, stay safe, and succeed in PE and everyday activities.</p>
+<p data-start="3581" data-end="3819"></p>
+</body>
+</html>

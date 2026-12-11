@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 13: Locomotor Skills</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h3 data-start="486" data-end="505"><img src="media/image.png" alt="image.png" loading="lazy">What Are Locomotor Skills?</h3>
+<p data-start="507" data-end="762">Locomotor skills are basic movement patterns that allow your body to move from one place to another. Whether you’re running laps in PE, dancing, playing soccer, or navigating a VR course, locomotor skills are at the core of your physical development.</p>
+<p data-start="764" data-end="907">In 6th grade, mastering these movements is key to improving your overall fitness, coordination, and readiness for sports and games.</p>
+<hr data-start="909" data-end="912">
+<h3 data-start="914" data-end="945">🦵 Core Locomotor Movements</h3>
+<p data-start="947" data-end="1025">Below are the 8 essential locomotor skills you should continue developing:</p>
+<div class="_tableContainer_80l1q_1">
+<div class="_tableWrapper_80l1q_14 group flex w-fit flex-col-reverse">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse; width: 39.4628%;" border="1" data-start="1027" data-end="1724">
+<thead data-start="1027" data-end="1061">
+<tr data-start="1027" data-end="1061">
+<th style="width: 19.5707%;" data-start="1027" data-end="1042" data-col-size="sm"><strong data-start="1029" data-end="1041">Movement</strong></th>
+<th style="width: 80.4293%;" data-start="1042" data-end="1061" data-col-size="md"><strong data-start="1044" data-end="1059">Description</strong></th>
+</tr>
+</thead>
+<tbody data-start="1098" data-end="1724">
+<tr data-start="1098" data-end="1169">
+<td style="width: 19.5707%;" data-start="1098" data-end="1112" data-col-size="sm"><strong data-start="1100" data-end="1111">Walking</strong></td>
+<td style="width: 80.4293%;" data-col-size="md" data-start="1112" data-end="1169">Controlled, rhythmic movement on foot—used every day.</td>
+</tr>
+<tr data-start="1170" data-end="1239">
+<td style="width: 19.5707%;" data-start="1170" data-end="1184" data-col-size="sm"><strong data-start="1172" data-end="1183">Running</strong></td>
+<td style="width: 80.4293%;" data-col-size="md" data-start="1184" data-end="1239">Builds speed, endurance, and cardiovascular health.</td>
+</tr>
+<tr data-start="1240" data-end="1318">
+<td style="width: 19.5707%;" data-start="1240" data-end="1254" data-col-size="sm"><strong data-start="1242" data-end="1253">Jumping</strong></td>
+<td style="width: 80.4293%;" data-col-size="md" data-start="1254" data-end="1318">Uses both feet to push off the ground and land with control.</td>
+</tr>
+<tr data-start="1319" data-end="1404">
+<td style="width: 19.5707%;" data-start="1319" data-end="1333" data-col-size="sm"><strong data-start="1321" data-end="1332">Hopping</strong></td>
+<td style="width: 80.4293%;" data-col-size="md" data-start="1333" data-end="1404">Balancing and jumping on one foot—builds strength and coordination.</td>
+</tr>
+<tr data-start="1405" data-end="1471">
+<td style="width: 19.5707%;" data-start="1405" data-end="1420" data-col-size="sm"><strong data-start="1407" data-end="1419">Skipping</strong></td>
+<td style="width: 80.4293%;" data-col-size="md" data-start="1420" data-end="1471">Step-hop pattern—helps develop rhythm and flow.</td>
+</tr>
+<tr data-start="1472" data-end="1559">
+<td style="width: 19.5707%;" data-start="1472" data-end="1486" data-col-size="sm"><strong data-start="1474" data-end="1485">Leaping</strong></td>
+<td style="width: 80.4293%;" data-col-size="md" data-start="1486" data-end="1559">Jumping from one foot to the other, usually over a distance or space.</td>
+</tr>
+<tr data-start="1560" data-end="1640">
+<td style="width: 19.5707%;" data-start="1560" data-end="1576" data-col-size="sm"><strong data-start="1562" data-end="1575">Galloping</strong></td>
+<td style="width: 80.4293%;" data-col-size="md" data-start="1576" data-end="1640">A continuous step forward with the same foot always leading.</td>
+</tr>
+<tr data-start="1641" data-end="1724">
+<td style="width: 19.5707%;" data-start="1641" data-end="1655" data-col-size="sm"><strong data-start="1643" data-end="1654">Sliding</strong></td>
+<td style="width: 80.4293%;" data-start="1655" data-end="1724" data-col-size="md">A lateral movement useful for agility and sports like basketball.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<hr data-start="1726" data-end="1729">
+<h3 data-start="1731" data-end="1773">💡 Why Are Locomotor Skills Important?</h3>
+<p data-start="1775" data-end="1821">Practicing locomotor skills helps you improve:</p>
+<ul data-start="1823" data-end="2114">
+<li data-start="1823" data-end="1873">
+<p data-start="1825" data-end="1873">Speed and agility for games and sports</p>
+</li>
+<li data-start="1874" data-end="1933">
+<p data-start="1876" data-end="1933">Muscle and bone strength, supporting healthy growth</p>
+</li>
+<li data-start="1934" data-end="1993">
+<p data-start="1936" data-end="1993">Balance and body control, which reduce injuries</p>
+</li>
+<li data-start="1994" data-end="2060">
+<p data-start="1996" data-end="2060">Spatial awareness—knowing how to move safely around others</p>
+</li>
+<li data-start="2061" data-end="2114">
+<p data-start="2063" data-end="2114">Cognitive function—movement boosts brain power!</p>
+</li>
+</ul>
+<p data-start="2116" data-end="2244">Locomotor skills also support teamwork and problem-solving, especially when used in group games and physical challenges.</p>
+<hr data-start="2246" data-end="2249">
+<h3 data-start="2251" data-end="2287">🧠 Mental and Emotional Benefits</h3>
+<p data-start="2289" data-end="2377">Movement affects more than just your body. When you practice locomotor skills regularly:</p>
+<ul data-start="2379" data-end="2591">
+<li data-start="2379" data-end="2433">
+<p data-start="2381" data-end="2433">You feel more confident in physical challenges</p>
+</li>
+<li data-start="2434" data-end="2483">
+<p data-start="2436" data-end="2483">You experience less stress and more focus</p>
+</li>
+<li data-start="2484" data-end="2536">
+<p data-start="2486" data-end="2536">Your brain becomes more alert and ready to learn</p>
+</li>
+<li data-start="2537" data-end="2591">
+<p data-start="2539" data-end="2591">You feel a sense of achievement as you improve</p>
+</li>
+</ul>
+<hr data-start="2593" data-end="2596">
+<h3 data-start="2598" data-end="2637">🎯 How to Practice Locomotor Skills</h3>
+<p data-start="2639" data-end="2705">Here are engaging ways to improve your skills in and out of class:</p>
+<h4 data-start="2707" data-end="2729">🔁 Skill Circuits</h4>
+<p data-start="2730" data-end="2857">Set up movement stations: one for skipping, one for jumping, one for sliding, etc. Practice each with correct form and control.</p>
+<h4 data-start="2859" data-end="2878">🏁 Relay Races</h4>
+<p data-start="2879" data-end="2964">Use locomotor skills in friendly competitions—like hopping relays or galloping races.</p>
+<h4 data-start="2966" data-end="2988">🎵 Dance Routines</h4>
+<p data-start="2989" data-end="3073">Create short dances that include leaping, jumping, or skipping in rhythm with music.</p>
+<h4 data-start="3075" data-end="3099">🧱 Obstacle Courses</h4>
+<p data-start="3100" data-end="3221">Build a course that includes multiple locomotor skills (e.g., leap over cones, slide around corners, skip to the finish).</p>
+<p data-start="3273" data-end="3417"></p>
+<hr data-start="3419" data-end="3422">
+<h3 data-start="3424" data-end="3447"><img src="media/image-2.png" alt="image.png" loading="lazy">Vocabulary Words</h3>
+<div class="_tableContainer_80l1q_1">
+<div class="_tableWrapper_80l1q_14 group flex w-fit flex-col-reverse">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse; width: 43.1818%;" border="1" data-start="3449" data-end="3928">
+<thead data-start="3449" data-end="3478">
+<tr data-start="3449" data-end="3478">
+<th style="width: 26.5097%;" data-start="3449" data-end="3460" data-col-size="sm"><strong data-start="3451" data-end="3459">Term</strong></th>
+<th style="width: 73.4903%;" data-start="3460" data-end="3478" data-col-size="md"><strong data-start="3462" data-end="3476">Definition</strong></th>
+</tr>
+</thead>
+<tbody data-start="3509" data-end="3928">
+<tr data-start="3509" data-end="3602">
+<td style="width: 26.5097%;" data-start="3509" data-end="3532" data-col-size="sm"><strong data-start="3511" data-end="3531">Locomotor Skills</strong></td>
+<td style="width: 73.4903%;" data-col-size="md" data-start="3532" data-end="3602">Movements that allow your body to travel from one place to another</td>
+</tr>
+<tr data-start="3603" data-end="3694">
+<td style="width: 26.5097%;" data-start="3603" data-end="3622" data-col-size="sm"><strong data-start="3605" data-end="3621">Coordination</strong></td>
+<td style="width: 73.4903%;" data-start="3622" data-end="3694" data-col-size="md">The ability to move your body parts together smoothly and accurately</td>
+</tr>
+<tr data-start="3695" data-end="3774">
+<td style="width: 26.5097%;" data-start="3695" data-end="3709" data-col-size="sm"><strong data-start="3697" data-end="3708">Agility</strong></td>
+<td style="width: 73.4903%;" data-start="3709" data-end="3774" data-col-size="md">The ability to move quickly and change direction with control</td>
+</tr>
+<tr data-start="3775" data-end="3835">
+<td style="width: 26.5097%;" data-start="3775" data-end="3789" data-col-size="sm"><strong data-start="3777" data-end="3788">Balance</strong></td>
+<td style="width: 73.4903%;" data-col-size="md" data-start="3789" data-end="3835">Staying upright and steady during movement</td>
+</tr>
+<tr data-start="3836" data-end="3928">
+<td style="width: 26.5097%;" data-start="3836" data-end="3860" data-col-size="sm"><strong data-start="3838" data-end="3859">Spatial Awareness</strong></td>
+<td style="width: 73.4903%;" data-start="3860" data-end="3928" data-col-size="md">Understanding where your body is in space and how to move safely</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</body>
+</html>

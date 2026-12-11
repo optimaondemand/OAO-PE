@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 11: Nutrition</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<div style="background: #0E1C42; color: #fff; border-radius: 12px; padding: 12px 24px; margin: 0 0 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; "><div style="display: flex; align-items: center; gap: 14px; flex: 0 0 auto;"><img src="https://optimadomi.instructure.com/courses/3296/files/1408697/preview" alt="OAO" style="height:44px;width:auto;display:block;flex-shrink:0;" loading="lazy"><div style="line-height: 1.1;"><div style="font-size: 18px;  color: #fff; ">Optima</div><div style="font-size: 8px;  color: rgba(255,255,255,0.7);   margin-top: 2px;">Academy Online</div></div></div><div style="width: 1px; height: 32px; background: rgba(255,255,255,0.2); flex-shrink: 0;"></div><div style="flex: 1 1 200px; line-height: 1.2; min-width: 180px;"><div style="font-size: 14px;  color: #55C8E8;">Mission: Move!</div><div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px;">7th–8th Grade PE · Unit 1.6 · Nutrition</div></div><div style="background: #C7922C; color: #fff; padding: 6px 14px; border-radius: 8px;  font-size: 13px;  white-space: nowrap; flex: 0 0 auto;">Week 11</div></div><div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto;">
+<h1 style="color:#0E1C42;margin:0 0 6px;">Nutrition: Engineering Fuel and Recovery</h1>
+<p style="font-size: 17px; color: #2c3148; margin: 18px 0 24px; line-height: 1.55;">An exercise physiologist treats food the same way they treat training — as a controlled input that creates measurable output. The carbs you eat become muscle glycogen. The protein becomes new fiber. The hydration becomes the blood volume that delivers oxygen. None of it is magic, and none of it is optional. This week we'll cover macronutrients, micronutrients, hydration, and two concepts that show up in every serious sports-nutrition conversation: the <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">protein synthesis window</span> and <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">glycogen depletion/replenishment</span>.</p>
+<div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">1</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 1</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">The Three Macronutrients</div></div></div>
+<p>Nearly every food contains some mix of three <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">macronutrients</span> — large-volume nutrients the body needs in significant amounts. Each one has a specific job:</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0;">
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🍞</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Carbohydrates</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Body's preferred fuel. Stored as glycogen in muscles and liver. Grains, fruits, vegetables, dairy.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🍗</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Proteins</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Building blocks for muscle, bone, skin, blood. Meat, eggs, beans, dairy, nuts.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🥑</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Fats</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Long-lasting energy + brain and hormone support. Oils, nuts, avocado, fish.</div></div>
+</div>
+<p>You need all three. Cutting any one out leaves a system short on something it needs. Researchers who study eating disorders in young athletes flag chronic restriction of fat or carbs as one of the most damaging patterns in youth sport — it shows up as recurrent injuries, fatigue, mood disruption, and slower recovery.</p>
+</div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">2</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 2</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Micronutrients, Hydration, and Electrolytes</div></div></div>
+<p>Beyond macros, your body needs small doses of <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">micronutrients</span> — vitamins and minerals — to keep the system running. The most performance-relevant for adolescent athletes:</p>
+<ul>
+  <li><strong>Iron</strong> — helps blood carry oxygen. Low iron measurably reduces endurance. (Red meat, beans, spinach.)</li>
+  <li><strong>Calcium + Vitamin D</strong> — bone-building partners. Especially critical during adolescent growth years.</li>
+  <li><strong>B Vitamins</strong> — convert food to usable energy. (Whole grains, leafy greens, eggs.)</li>
+  <li><strong>Sodium, Potassium, Magnesium</strong> — <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">electrolytes</span> that conduct the electrical signals running every muscle contraction.</li>
+</ul>
+<p>The body is about 60% water by mass. Even mild dehydration (a 2% loss of body water) measurably reduces strength, endurance, and concentration. During hard sweat you lose both water and electrolytes — which is why long endurance events use sports drinks rather than plain water, while shorter sessions usually need only water.</p>
+<div style="border-left: 5px solid #67308F; background: #f5edfb; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4f2370;"><span style="font-size: 16px; margin-right: 6px;">🧪</span>Sport Science</div><p>When you eat carbs, your body breaks them into glucose. Glucose either gets used immediately as fuel or gets stored in muscle and liver as <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">glycogen</span>. During hard exercise, muscles tap that glycogen reserve — usually enough for about 90–120 minutes of moderate-to-hard work before depletion. The famous marathon "bonk" or "hitting the wall" is glycogen depletion in action. Distance athletes "carb-load" before key events to top up glycogen tanks, and they refuel mid-race because they can't store enough to finish.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">3</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 3</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Eat the Rainbow + the Microbiome</div></div></div>
+<p>Different colored fruits and vegetables contain different vitamins, minerals, and plant compounds called <em>phytonutrients</em>. The more colors on your plate over time, the broader your nutrient profile and the stronger most measurable health markers tend to be.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0;">
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🍎</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Red</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Tomatoes, strawberries, peppers. Lycopene, heart health.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🥕</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Orange/Yellow</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Carrots, sweet potatoes. Beta-carotene, immune and eye support.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🥦</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Green</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Broccoli, spinach, kale. Folate, iron, calcium, magnesium.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🫐</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Blue/Purple</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Blueberries, eggplant. Anthocyanins, anti-inflammatory.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🧄</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">White</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Garlic, onions, cauliflower. Sulfur compounds, immune support.</div></div>
+</div>
+<div style="border-left: 5px solid #F78F1E; background: #fff5ea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #b15c00;"><span style="font-size: 16px; margin-right: 6px;">💡</span>Did You Know?</div><p>Your gut contains <strong>trillions of bacteria</strong> — the <em>microbiome</em> — that help digest food and even communicate with your brain through what researchers call the <em>gut-brain axis</em>. The single strongest evidence-backed way to build a healthy, diverse microbiome is to eat a wide variety of plants. One large study found that people who ate <strong>30+ different plant foods per week</strong> had significantly more diverse gut bacteria than people who ate fewer than 10. Lesson: variety matters as much as quantity.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">4</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 4</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">The Performance Plate and Protein Timing</div></div></div>
+<p>The simplest applied tool is the <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">MyPlate</span> model: ½ fruits and vegetables, ¼ grains (preferably whole), ¼ protein, with a side of dairy or calcium alternative. For athletes there's a useful nuance called the <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">protein synthesis window</span>. The 1–2 hours after training is when your body is most primed to rebuild muscle from food. Consuming <strong>15–25 grams of protein</strong> in that window measurably amplifies the muscle-repair response. That's a glass of milk, a yogurt cup, a slice of turkey on bread, or a small chicken breast.</p>
+<p>The <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">glycogen replenishment window</span> runs in parallel: the first 30–60 minutes post-exercise is the best time to refill muscle glycogen with carbohydrates. For most middle-school athletes a normal post-practice meal handles both jobs at once.</p>
+</div><div style="border-left: 5px solid #0E1C42; background: #eef1f7; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #0E1C42;"><span style="font-size: 16px; margin-right: 6px;">📊</span>Case Study</div><p><strong>The 2021 Tokyo Olympics nutrition data:</strong> The U.S. Olympic Committee employs full-time sports dietitians who track macronutrient intake for elite athletes. Their data showed that swimmers competing in multiple events were averaging <strong>5,000–8,000 calories per day</strong> — sometimes more than gymnasts and divers combined. Why? Energy demand. A 2-hour pool session can burn 2,000+ calories. Lesson: there's no universal "right amount to eat." It depends on the actual energy expenditure of your activity — which is exactly the kind of variable an exercise physiologist measures.</p></div><div style="border-left: 5px solid #76C043; background: #f1faea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4d8a1f;"><span style="font-size: 16px; margin-right: 6px;">🌎</span>Real-World Connection</div><p>Professional teams employ sports dietitians who plan meals down to the gram. An NBA player might consume 4,000 calories a day during the season, carefully timed around practices. An Olympic gymnast might eat 2,000 calories with extra protein and calcium for bone health. The principle stays the same regardless of sport: match input to the system you're training. Career paths in this field — registered dietitian (RD), certified sports nutritionist (CSSD), food scientist — are growing fast.</p></div><div style="border-left: 5px solid #0E5568; background: #e8f4f8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #0E5568;"><span style="font-size: 16px; margin-right: 6px;">🔬</span>Coach's Lab</div><p><strong>2-week protocol: track and optimize your post-workout fuel.</strong> <strong>Week 1 (observation):</strong> After every workout, write down what you ate within 60 minutes (or note "nothing"). Track your perceived energy and soreness the next day on a 1–10 scale. <strong>Week 2 (intervention):</strong> After every workout, eat 15–25 grams of protein within the synthesis window (Greek yogurt + fruit, peanut butter on toast, a turkey wrap, a glass of milk). Continue the perceived-energy tracking. Compare Week 1 vs Week 2. Did your next-day soreness change? Did your energy change? If the difference is large, you've measured a real effect on your own body. If it's small, the variable you changed wasn't your limiter.</p></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">5</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Vocabulary</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Words to Know</div></div></div>
+<div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 22px; margin: 18px 0;"><div style=" color: #0E1C42; font-size: 17px; margin-bottom: 6px;">🎯 Words to Know</div><ul style="padding-left: 20px; margin: 8px 0 0; list-style: disc;"><li style="margin: 8px 0;"><strong>Macronutrients</strong> — The three large-volume nutrients: carbs, protein, fat.</li><li style="margin: 8px 0;"><strong>Micronutrients</strong> — Vitamins and minerals — small amounts, essential function.</li><li style="margin: 8px 0;"><strong>Carbohydrates</strong> — Body's preferred fuel; stored as glycogen.</li><li style="margin: 8px 0;"><strong>Protein</strong> — Used to build and repair tissue.</li><li style="margin: 8px 0;"><strong>Glycogen</strong> — Stored carbohydrate in muscles and liver (stretch term).</li><li style="margin: 8px 0;"><strong>Electrolytes</strong> — Minerals (sodium, potassium, magnesium) that conduct electrical signals in nerves and muscles (stretch term).</li><li style="margin: 8px 0;"><strong>Protein synthesis window</strong> — The 1–2 hours after training when the body is most primed to rebuild muscle (stretch term).</li><li style="margin: 8px 0;"><strong>Glycogen replenishment window</strong> — The 30–60 minutes post-exercise when muscle glycogen refills fastest (stretch term).</li></ul></div>
+</div><div style="border-left: 5px solid #A53E97; background: #fdf0fa; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #A53E97;"><span style="font-size: 16px; margin-right: 6px;">📝</span>Weekly Reflection</div><p><strong>Critique prompt:</strong> An influencer claims that "you need to eat protein every 3 hours or you'll lose muscle." Using what you read about the protein synthesis window and overall daily protein needs, name two reasons this claim is partially supported AND two reasons it's overstated. What's actually true about protein timing for a middle-school athlete?</p></div><div style="border-left: 5px solid #C7922C; background: #fff8e8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #8a6418;"><span style="font-size: 16px; margin-right: 6px;">→</span>What's Next</div><p>Next: design a performance-focused meal plan in Week 12, then test your fuel choices in Flight Club.</p></div></div>
+</body>
+</html>

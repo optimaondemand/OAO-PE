@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 3: Warm-Ups and Cool Down</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<div style="background: #0E1C42; color: #fff; border-radius: 12px; padding: 12px 24px; margin: 0 0 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; "><div style="display: flex; align-items: center; gap: 14px; flex: 0 0 auto;"><img src="https://optimadomi.instructure.com/courses/3296/files/1408697/preview" alt="OAO" style="height:44px;width:auto;display:block;flex-shrink:0;" loading="lazy"><div style="line-height: 1.1;"><div style="font-size: 18px;  color: #fff; ">Optima</div><div style="font-size: 8px;  color: rgba(255,255,255,0.7);   margin-top: 2px;">Academy Online</div></div></div><div style="width: 1px; height: 32px; background: rgba(255,255,255,0.2); flex-shrink: 0;"></div><div style="flex: 1 1 200px; line-height: 1.2; min-width: 180px;"><div style="font-size: 14px;  color: #55C8E8;">Mission: Move!</div><div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px;">7th–8th Grade PE · Unit 1.2 · Warm-Ups and Cool Downs</div></div><div style="background: #C7922C; color: #fff; padding: 6px 14px; border-radius: 8px;  font-size: 13px;  white-space: nowrap; flex: 0 0 auto;">Week 3</div></div><div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto;">
+<h1 style="color:#0E1C42;margin:0 0 6px;">Warm-Ups and Cool-Downs: Engineering the Transition</h1>
+<p style="font-size: 17px; color: #2c3148; margin: 18px 0 24px; line-height: 1.55;">Most athletes treat warm-ups as a ritual — something to do before the real work. An exercise physiologist treats the warm-up as the first intervention of the session: a measurable shift in core temperature, blood flow, neural readiness, and hormonal state. The cool-down is the same intervention running in reverse, pulling the body back toward homeostasis so that recovery can start. Skip either one and there's a measurable performance cost. Get them right and the data shows in your numbers.</p>
+<div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">1</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 1</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">The Physiology of the Warm-Up</div></div></div>
+<p>A <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">warm-up</span> is a 5–15 minute sequence of progressive low-intensity movement that shifts the body from rest to performance state. During it, core body temperature rises 1–2°C, heart rate climbs gradually, joints release <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">synovial fluid</span> (a lubricant), and nerve-to-muscle signaling becomes faster and more precise. Each one of these changes is measurable. Each one improves performance.</p>
+<p>The standard structure has three phases. (1) <strong>General warm-up</strong>: 3–5 minutes of light cardio to raise heart rate and temperature. (2) <strong>Dynamic mobility</strong>: 4–6 minutes of controlled, sport-specific movement through full range. (3) <strong>Neural priming</strong>: 2–3 minutes of short bursts at near-game intensity to "wake up" the nervous system. A high jumper might end with three near-max jumps; a basketball player with a few hard sprints. Then you go.</p>
+<div style="border-left: 5px solid #67308F; background: #f5edfb; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4f2370;"><span style="font-size: 16px; margin-right: 6px;">🧪</span>Sport Science</div><p><span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">Dynamic stretching</span> (moving through range) and <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">static stretching</span> (holding a position) produce opposite results when used before a power activity. A 2014 meta-analysis of more than 100 studies found that static stretches held over 60 seconds <em>reduce</em> subsequent jump height and sprint speed by 2–5%. Short static holds (under 30 seconds) have a much smaller effect. The professional consensus: dynamic before performance; static after, or in separate flexibility sessions.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">2</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 2</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Cool-Downs and the Parasympathetic Switch</div></div></div>
+<p>A <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">cool-down</span> is a 5–10 minute period of slowing movement and slow breathing that drops the body out of high-arousal sympathetic mode into <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">parasympathetic</span> (rest-and-recover) mode. The cardiovascular system benefits from the gradual taper — without it, blood can pool in your legs (your muscle pumps stop helping it return) and cause dizziness. The nervous system benefits even more: deep breathing during cool-down has been shown to lower heart rate variability stress markers within minutes.</p>
+<p>A complete cool-down has three components: 2–3 minutes of light movement (walking or easy jog), 5–8 static stretches of 20–30 seconds each focused on the muscles you trained, and a final 1–2 minutes of slow nasal breathing (in 4 seconds, out 6). That last piece is what flips the parasympathetic switch.</p>
+<div style="border-left: 5px solid #F78F1E; background: #fff5ea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #b15c00;"><span style="font-size: 16px; margin-right: 6px;">💡</span>Did You Know?</div><p>For most of the 20th century, coaches blamed muscle soreness on lactic acid pooling in the muscles. We now know that's <strong>false</strong>. Lactate is a fuel your body recycles within hours. The next-day soreness called <strong>DOMS</strong> (delayed-onset muscle soreness) actually comes from microscopic damage in muscle fibers that triggers an inflammatory repair response. It peaks 24–72 hours after training. A cool-down doesn't prevent DOMS — but evidence does support that it speeds recovery from the cardiovascular and neural stress of the session.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">3</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Try It</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Dynamic Warm-Up Sequence (6 minutes)</div></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0;">
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🔄</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Arm Circles</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">30s — opens shoulders, primes rotator cuff stability.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🦵</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">High Knees</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">45s — raises core temperature, activates hip flexors.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">↔️</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Leg Swings</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">10 per leg forward + side — opens hip joint capsule, primes hamstrings and adductors.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🚶</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Walking Lunges</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">10 steps — activates quads, glutes, and core stabilizers in one chain.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🌀</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">World's Greatest Stretch</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">5 per side — lunge + rotation. Hits hip flexors, T-spine, and shoulders.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">⚡</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">A-Skips</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">20 yards — primes nervous system for sprinting mechanics.</div></div>
+</div>
+</div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">4</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Try It</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Cool-Down Sequence (8 minutes)</div></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0;">
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🚶</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Easy Walk</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">2 minutes — slows heart rate gradually.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🤲</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Standing Toe Touch</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">30s — hamstrings and lower back release.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🦩</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Quad Stretch</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">20s per side — quadriceps lengthening.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🦋</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Butterfly Stretch</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">45s — opens hip adductors.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">💪</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Shoulder + Tricep</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">20s per side — upper body recovery.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🌬️</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Box Breathing</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">8 cycles of 4-in / 4-hold / 6-out — engages parasympathetic recovery.</div></div>
+</div>
+<div style="border-left: 5px solid #0E1C42; background: #eef1f7; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #0E1C42;"><span style="font-size: 16px; margin-right: 6px;">📊</span>Case Study</div><p><strong>FIFA 11+ injury-prevention program (2010 trial, 1,892 female soccer players):</strong> Researchers tested a structured 20-minute warm-up of running drills, strength, plyometrics, and balance. Teams that performed it twice weekly had <strong>30–50% fewer injuries</strong> than control teams that did their normal warm-ups. The protocol is now used by youth soccer programs worldwide. Lesson: a well-designed warm-up isn't just performance prep — it's the cheapest injury-prevention tool in the gym.</p></div></div><div style="border-left: 5px solid #76C043; background: #f1faea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4d8a1f;"><span style="font-size: 16px; margin-right: 6px;">🌎</span>Real-World Connection</div><p>Every professional sports team employs athletic trainers whose entire job is designing warm-up and recovery protocols. An NBA pre-game warm-up can last 30 minutes and includes player-specific drills. Elite endurance athletes use heart-rate monitors to verify they've hit target zones before the gun goes off. NFL teams measure body temperature to confirm players have crossed the threshold where injury risk drops. The professionals take this seriously because the data shows it works.</p></div><div style="border-left: 5px solid #0E5568; background: #e8f4f8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #0E5568;"><span style="font-size: 16px; margin-right: 6px;">🔬</span>Coach's Lab</div><p><strong>4-week protocol: prove the warm-up effect on yourself.</strong> Pick one measurable test — vertical jump, broad jump, or max push-ups in 30 seconds. <strong>Week 1:</strong> test cold (no warm-up) and record. <strong>Weeks 2–4:</strong> perform a full 6-minute dynamic warm-up before every workout, three sessions per week. <strong>Week 4:</strong> re-test cold AND after a full warm-up. You should see two changes: your warmed-up number should be 5–10% higher than your cold number, AND your cold number itself may improve from the training effect of three weeks of regular work. Track both. If the warm-up effect is large but the cold number didn't move, the gap tells you something about your nervous system's ability to recruit on demand.</p></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">5</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Vocabulary</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Words to Know</div></div></div>
+<div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 22px; margin: 18px 0;"><div style=" color: #0E1C42; font-size: 17px; margin-bottom: 6px;">🎯 Words to Know</div><ul style="padding-left: 20px; margin: 8px 0 0; list-style: disc;"><li style="margin: 8px 0;"><strong>Warm-up</strong> — A planned progressive sequence of low-intensity movement done before training.</li><li style="margin: 8px 0;"><strong>Cool-down</strong> — A planned slow-down period after training to return the body to baseline.</li><li style="margin: 8px 0;"><strong>Dynamic stretching</strong> — Controlled stretches done while moving — best before activity.</li><li style="margin: 8px 0;"><strong>Static stretching</strong> — Holding a stretched position — best after activity or in flexibility sessions.</li><li style="margin: 8px 0;"><strong>Range of motion (ROM)</strong> — How far a joint can move comfortably under control.</li><li style="margin: 8px 0;"><strong>Parasympathetic</strong> — The nervous system mode responsible for rest, digestion, and recovery (stretch term).</li><li style="margin: 8px 0;"><strong>Synovial fluid</strong> — Joint lubricant; warm-ups stimulate its release (stretch term).</li><li style="margin: 8px 0;"><strong>DOMS</strong> — Delayed-onset muscle soreness — peaks 24–72 hours post-training (stretch term).</li></ul></div>
+</div><div style="border-left: 5px solid #A53E97; background: #fdf0fa; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #A53E97;"><span style="font-size: 16px; margin-right: 6px;">📝</span>Weekly Reflection</div><p><strong>Multi-variable design prompt:</strong> Design a sport-specific 8-minute warm-up for a sport you actually play. List every move, in order, with timing. For each move, identify which one of the four physiological goals it serves: (1) raise core temperature, (2) mobilize a joint, (3) activate a muscle group, or (4) prime the nervous system. Then justify why the order matters — what happens if you do neural priming first instead of last?</p></div><div style="border-left: 5px solid #C7922C; background: #fff8e8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #8a6418;"><span style="font-size: 16px; margin-right: 6px;">→</span>What's Next</div><p>Next: build your own warm-up and cool-down routine in this week's VR assignment, then test it in Flight Club.</p></div></div>
+</body>
+</html>

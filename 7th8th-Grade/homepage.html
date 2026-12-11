@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! — 7th/8th Grade PE</title>
+
+<!--
+  ============================================================
+  HOMEPAGE FOR MISSION: MOVE! — 7th/8th GRADE PE
+  ============================================================
+  Hosted on GitHub Pages, embedded in Canvas via <iframe>.
+  All links target _top so they break out of the iframe into
+  the parent Canvas window. Office Hours and Tech Help open
+  Microsoft Teams in a new tab via target="_blank".
+  Middle-school adaptation of the 6th-grade structure:
+  Flight Club branding, real training-science widgets,
+  lower-saturation hero gradient. Voice pitched to the
+  7th/8th sport scientist + competitor: sport strategy,
+  biomechanics, individual/dual & alternative sports,
+  and smart-choices decision making.
+  Canvas course id for nav cards: 3296.
+  ============================================================
+-->
+
+<style>
+  :root {
+    --binary-blue: #0E1C42;
+    --bitstream-blue: #55C8E8;
+    --gateway-gold: #C7922C;
+    --portal-purple: #67308F;
+    --pixel-pink: #A53E97;
+    --gamer-green: #76C043;
+    --odyssey-orange: #F78F1E;
+    --dark-bitstream: #0E5568;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #1a1d29;
+    line-height: 1.6;
+    background: #f8f9fa;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* ============ OAO TOP STRIP ============ */
+  .oao-strip {
+    background: var(--binary-blue);
+    color: #fff;
+    padding: 12px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.18);
+  }
+  .oao-brand { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
+  .oao-brand img { height: 44px; width: auto; display: block; }
+  .oao-wordmark { line-height: 1.1; }
+  .oao-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .oao-sub {
+    font-size: 8px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .oao-divider {
+    width: 1px;
+    height: 32px;
+    background: rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .oao-course-info { flex: 1 1 200px; line-height: 1.2; min-width: 180px; }
+  .oao-course-name { font-size: 14px; font-weight: 600; color: var(--bitstream-blue); }
+  .oao-course-sub { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .oao-pill {
+    background: var(--gateway-gold);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative;
+    background: linear-gradient(135deg, #0E1C42 0%, #0E5568 60%, #1A2D5C 100%);
+    color: #fff;
+    padding: 64px 28px 78px;
+    text-align: center;
+    overflow: hidden;
+  }
+  /* Decorative radial glows */
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .hero::before {
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, var(--bitstream-blue) 0%, transparent 70%);
+    top: -60px; right: -40px;
+  }
+  .hero::after {
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, var(--gateway-gold) 0%, transparent 70%);
+    bottom: -100px; left: -60px;
+  }
+  /* Confetti dot particles */
+  .confetti {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .confetti.c1 { width: 10px; height: 10px; background: var(--bitstream-blue); top: 18%; left: 12%; }
+  .confetti.c2 { width: 7px;  height: 7px;  background: var(--gateway-gold);   top: 30%; left: 78%; }
+  .confetti.c3 { width: 12px; height: 12px; background: var(--gamer-green);    top: 62%; left: 8%;  }
+  .confetti.c4 { width: 8px;  height: 8px;  background: var(--odyssey-orange); top: 72%; left: 88%; }
+  .confetti.c5 { width: 6px;  height: 6px;  background: var(--pixel-pink);     top: 22%; left: 46%; }
+  .confetti.c6 { width: 9px;  height: 9px;  background: var(--bitstream-blue); top: 80%; left: 36%; }
+  .confetti.c7 { width: 11px; height: 11px; background: var(--gateway-gold);   top: 45%; left: 92%; }
+  .confetti.c8 { width: 7px;  height: 7px;  background: var(--gamer-green);    top: 88%; left: 60%; }
+  .confetti.c9 { width: 8px;  height: 8px;  background: var(--pixel-pink);     top: 12%; left: 65%; }
+  .confetti.c10{ width: 6px;  height: 6px;  background: var(--odyssey-orange); top: 55%; left: 22%; }
+
+  .hero-content { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; }
+  .hero-eyebrow {
+    display: inline-block;
+    background: rgba(85,200,232,0.18);
+    color: var(--bitstream-blue);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    border: 1px solid rgba(85,200,232,0.3);
+  }
+  .hero h1 {
+    font-size: 52px;
+    font-weight: 900;
+    margin: 0 0 16px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 .accent { color: var(--bitstream-blue); }
+  .hero p.tag {
+    font-size: 19px;
+    color: #c7d1e8;
+    max-width: 720px;
+    margin: 0 auto 24px;
+    line-height: 1.5;
+  }
+  .hero .scroll-hint {
+    margin-top: 36px;
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .hero .scroll-hint span {
+    display: inline-block;
+    animation: bounce 1.6s ease-in-out infinite;
+    margin-left: 6px;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* ============ CONTAINER ============ */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ============ SECTION HEADERS ============ */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 40px 0 18px;
+  }
+  .section-tile {
+    width: 44px; height: 44px;
+    min-width: 44px;
+    border-radius: 10px;
+    background: var(--bitstream-blue);
+    color: var(--binary-blue);
+    text-align: center;
+    line-height: 44px;
+    font-weight: 800;
+    font-size: 22px;
+  }
+  .section-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dark-bitstream);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .section-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--binary-blue);
+    line-height: 1.2;
+  }
+
+  /* ============ MOOD / READINESS CHECK-IN ============ */
+  .mood-box {
+    background: #fff;
+    border: 2px dashed var(--bitstream-blue);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin: 18px 0 32px;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.08);
+  }
+  .mood-question {
+    font-weight: 800;
+    color: var(--binary-blue);
+    font-size: 19px;
+    margin-bottom: 4px;
+  }
+  .mood-sub {
+    color: #46506b;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .mood-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .mood-btn {
+    flex: 1 1 130px;
+    background: #f8f9fa;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .mood-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--bitstream-blue);
+    background: #f0fbff;
+  }
+  .mood-btn.selected {
+    background: var(--bitstream-blue);
+    border-color: var(--bitstream-blue);
+    color: #fff;
+  }
+  .mood-emoji { font-size: 36px; display: block; margin-bottom: 4px; line-height: 1; }
+  .mood-label { font-weight: 700; font-size: 13px; letter-spacing: 0.02em; }
+  .mood-response {
+    display: none;
+    margin-top: 16px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: #f0fbff;
+    border-left: 5px solid var(--bitstream-blue);
+  }
+  .mood-response-title {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--binary-blue);
+    margin-bottom: 4px;
+  }
+  .mood-response-body { color: #2c3148; font-size: 15px; }
+
+  /* ============ NAV CARDS ============ */
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin: 18px 0 32px;
+  }
+  .nav-card {
+    position: relative;
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    overflow: hidden;
+    cursor: pointer;
+    display: block;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.08);
+  }
+  /* Bold colored top accent bar */
+  .nav-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: var(--card-accent);
+    z-index: 3;
+  }
+  .nav-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--card-bg-from), var(--card-bg-to));
+    opacity: 0.08;
+    transition: opacity 0.25s;
+    z-index: 0;
+  }
+  .nav-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(14,28,66,0.20);
+    border-color: var(--card-accent);
+  }
+  .nav-card:hover::before { opacity: 0.18; }
+  .nav-card-inner { position: relative; z-index: 2; }
+  .nav-card-icon {
+    width: 72px;
+    height: 72px;
+    margin: 8px auto 14px;
+    border-radius: 18px;
+    background: var(--card-accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  }
+  .nav-card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--card-accent);
+    margin-bottom: 4px;
+  }
+  .nav-card-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--binary-blue);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .nav-card-desc {
+    font-size: 14px;
+    color: #46506b;
+    line-height: 1.5;
+  }
+  .nav-card-arrow {
+    margin-top: 14px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--card-accent);
+    letter-spacing: 0.5px;
+  }
+  /* Per-card accents */
+  .nav-card.modules    { --card-accent: var(--bitstream-blue); --card-bg-from: var(--bitstream-blue); --card-bg-to: var(--dark-bitstream); }
+  .nav-card.syllabus   { --card-accent: var(--portal-purple);  --card-bg-from: var(--portal-purple);  --card-bg-to: var(--pixel-pink); }
+  .nav-card.office     { --card-accent: var(--gamer-green);    --card-bg-from: var(--gamer-green);    --card-bg-to: #4d8a1f; }
+  .nav-card.tech       { --card-accent: var(--odyssey-orange); --card-bg-from: var(--odyssey-orange); --card-bg-to: #b15c00; }
+
+  /* ============ THIS WEEK'S CHALLENGE BAND ============ */
+  .challenge-band {
+    position: relative;
+    background: linear-gradient(135deg, #0E5568 0%, #1A2D5C 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px 30px;
+    margin: 12px 0 32px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.18);
+  }
+  .challenge-band::before {
+    content: '🏋️';
+    position: absolute;
+    font-size: 200px;
+    opacity: 0.07;
+    top: -24px; right: -30px;
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+  .challenge-inner { position: relative; z-index: 2; }
+  .challenge-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--bitstream-blue);
+    margin-bottom: 8px;
+  }
+  .challenge-title {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+  .challenge-rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 6px;
+  }
+  .challenge-cell {
+    flex: 1 1 180px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .challenge-cell-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(199,231,243,0.9);
+    margin-bottom: 6px;
+  }
+  .challenge-cell-value { font-size: 15px; color: #eaf3fb; line-height: 1.45; }
+  .challenge-log {
+    margin-top: 14px;
+    font-size: 14px;
+    color: #c7d1e8;
+    line-height: 1.5;
+  }
+  .challenge-log strong { color: var(--gateway-gold); }
+
+  /* ============ TRAINING TIP STRIP ============ */
+  .tip-card {
+    background: linear-gradient(135deg, #fff5ea 0%, #fdf0fa 100%);
+    border: 1px solid #f5d4eb;
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin: 12px 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.08);
+  }
+  .tip-emoji {
+    font-size: 56px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .tip-body { flex: 1 1 280px; }
+  .tip-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--pixel-pink);
+    margin-bottom: 4px;
+  }
+  .tip-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--binary-blue);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .tip-desc { color: #2c3148; font-size: 15px; line-height: 1.5; }
+  .tip-refresh {
+    background: var(--pixel-pink);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    font-family: inherit;
+    transition: transform 0.3s;
+  }
+  .tip-refresh:hover { transform: rotate(180deg); }
+
+  /* ============ FLIGHT CLUB CTA ============ */
+  .flight-cta {
+    background: linear-gradient(135deg, #0E1C42 0%, #0E5568 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 32px 28px;
+    margin: 12px 0;
+    text-align: center;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.18);
+  }
+  .flight-cta::before {
+    content: '🦉';
+    position: absolute;
+    font-size: 240px;
+    opacity: 0.06;
+    top: -30px; right: -40px;
+    transform: rotate(-15deg);
+  }
+  .flight-cta-content { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; }
+  .flight-cta-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--bitstream-blue);
+    margin-bottom: 10px;
+  }
+  .flight-cta-title {
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    line-height: 1.2;
+  }
+  .flight-cta-body {
+    color: #c7d1e8;
+    font-size: 15px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .flight-cta-btn {
+    display: inline-block;
+    background: var(--gateway-gold);
+    color: var(--binary-blue);
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 14px rgba(199,146,44,0.4);
+  }
+  .flight-cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(199,146,44,0.55);
+  }
+
+  /* ============ FOOTER ============ */
+  .footer {
+    text-align: center;
+    padding: 28px 24px 20px;
+    color: #6b7280;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 32px;
+  }
+  .footer-mission {
+    color: var(--binary-blue);
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 640px) {
+    .hero { padding: 48px 20px 60px; }
+    .hero h1 { font-size: 38px; }
+    .hero p.tag { font-size: 16px; }
+    .container { padding: 32px 16px 60px; }
+    .section-title { font-size: 22px; }
+    .nav-card { padding: 22px 18px; }
+    .nav-grid { grid-template-columns: 1fr; }
+    .challenge-band { padding: 24px 20px; }
+    .challenge-title { font-size: 21px; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <!-- Confetti dot particles (CSS-only) -->
+  <span class="confetti c1"></span>
+  <span class="confetti c2"></span>
+  <span class="confetti c3"></span>
+  <span class="confetti c4"></span>
+  <span class="confetti c5"></span>
+  <span class="confetti c6"></span>
+  <span class="confetti c7"></span>
+  <span class="confetti c8"></span>
+  <span class="confetti c9"></span>
+  <span class="confetti c10"></span>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Welcome · 7th–8th Grade Flight Club</div>
+    <h1>Train like a<br><span class="accent">sport scientist.</span></h1>
+    <p class="tag">This is where you learn to read the game, move with smart mechanics, and make every training decision on purpose — the way real athletes and coaches do.</p>
+    <div class="scroll-hint">Scroll Down<span>↓</span></div>
+  </div>
+</div>
+
+<div class="container" data-readaloud-root>
+
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+
+
+  <!-- ============ READINESS CHECK-IN ============ -->
+  <div class="section-head">
+    <div class="section-tile" style="background: var(--pixel-pink); color: #fff;">📊</div>
+    <div>
+      <div class="section-eyebrow" style="color: var(--pixel-pink);">Quick Check-In</div>
+      <div class="section-title">How Recovered Are You Today?</div>
+    </div>
+  </div>
+
+  <div class="mood-box">
+    <div class="mood-question">Read your body — then make a smart training call.</div>
+    <div class="mood-sub">How recovered you feel should shape today's effort. Pick what fits and get a training decision.</div>
+    <div class="mood-buttons" id="moodButtons">
+      <button class="mood-btn" data-mood="energized">
+        <span class="mood-emoji">🚀</span>
+        <span class="mood-label">ENERGIZED / FRESH</span>
+      </button>
+      <button class="mood-btn" data-mood="good">
+        <span class="mood-emoji">🙂</span>
+        <span class="mood-label">GOOD / NORMAL</span>
+      </button>
+      <button class="mood-btn" data-mood="tired">
+        <span class="mood-emoji">😐</span>
+        <span class="mood-label">A LITTLE TIRED</span>
+      </button>
+      <button class="mood-btn" data-mood="sore">
+        <span class="mood-emoji">😮‍💨</span>
+        <span class="mood-label">SORE / RUN DOWN</span>
+      </button>
+      <button class="mood-btn" data-mood="exhausted">
+        <span class="mood-emoji">😴</span>
+        <span class="mood-label">EXHAUSTED / UNWELL</span>
+      </button>
+    </div>
+    <div class="mood-response" id="moodResponse">
+      <div class="mood-response-title" id="moodTitle"></div>
+      <div class="mood-response-body" id="moodBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ THIS WEEK'S CHALLENGE ============ -->
+  <div class="challenge-band" id="challengeBand">
+    <div class="challenge-inner">
+      <div class="challenge-eyebrow">This Week's Challenge</div>
+      <div class="challenge-title" id="challengeTitle">Loading this week's challenge…</div>
+      <div class="challenge-rows">
+        <div class="challenge-cell">
+          <div class="challenge-cell-label">Focus</div>
+          <div class="challenge-cell-value" id="challengeFocus"></div>
+        </div>
+        <div class="challenge-cell">
+          <div class="challenge-cell-label">Target</div>
+          <div class="challenge-cell-value" id="challengeTarget"></div>
+        </div>
+      </div>
+      <div class="challenge-log" id="challengeLog"></div>
+    </div>
+  </div>
+
+  <!-- ============ TRAINING TIP OF THE DAY ============ -->
+  <div class="section-head">
+    <div class="section-tile" style="background: var(--gateway-gold); color: #fff;">💡</div>
+    <div>
+      <div class="section-eyebrow" style="color: var(--gateway-gold);">Science Drop</div>
+      <div class="section-title">Training Tip of the Day</div>
+    </div>
+  </div>
+
+  <div class="tip-card" id="tipCard">
+    <div class="tip-emoji" id="tipEmoji">⭐</div>
+    <div class="tip-body">
+      <div class="tip-eyebrow">Training Tip of the Day</div>
+      <div class="tip-title" id="tipTitle">Loading your tip…</div>
+      <div class="tip-desc" id="tipDesc"></div>
+    </div>
+    <button class="tip-refresh" onclick="refreshTip()" title="Get a new tip">🔄 New Tip</button>
+  </div>
+
+  <!-- ============ FLIGHT CLUB CTA ============ -->
+  <div class="flight-cta">
+    <div class="flight-cta-content">
+      <div class="flight-cta-eyebrow">Your Flight Club</div>
+      <div class="flight-cta-title">Turn every module into data.</div>
+      <div class="flight-cta-body">Flight Club is the active research arm of Mission: Move! Every module ends with a Flight Club challenge — a short movement, skill, or strategy task tied to the topic, where the lesson content becomes your experimental data. Complete the challenge to earn Flight Club credit, then finish with a Flight Crew Check-In: two data-focused reflection questions. The richer your data, the more extra credit you earn.</div>
+      <a href="https://optimadomi.instructure.com/courses/3296/modules" target="_top" class="flight-cta-btn">Start Flight Club →</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ FOOTER ============ -->
+<div class="footer">
+  <div class="footer-mission">MISSION: MOVE! · 7TH/8TH GRADE PE</div>
+  © Optima Academy Online · Train smart. Track real progress.
+</div>
+
+<!-- ============ INTERACTIVE SCRIPTS ============ -->
+<script>
+(function () {
+  // ========== READINESS CHECK-IN ==========
+  // Each response defines a training term inline the first time and gives a
+  // concrete training decision based on recovery state.
+  var MOODS = {
+    energized: {
+      title: 'Energized / fresh — make today count.',
+      body: 'You are well recovered, so push for a quality session. This is a good day to add a small progressive-overload bump — progressive overload means slightly increasing the work (a few more reps, a little more time, or harder form) so your body keeps adapting. Keep the increase small and controlled.'
+    },
+    good: {
+      title: 'Good / normal — train as planned.',
+      body: 'Run your planned session at your usual RPE. RPE stands for rate of perceived exertion, a 1–10 scale of how hard an effort feels, where 1 is resting and 10 is all-out. Aim for the RPE your plan calls for and log the session when you finish.'
+    },
+    tired: {
+      title: 'A little tired — train lighter and cleaner.',
+      body: 'Still train, but drop the intensity. Aim for RPE 4–5 (comfortably working, able to talk in short phrases) and spend the session on technique and mechanics. Quality reps at a lower effort still build skill and keep your routine consistent.'
+    },
+    sore: {
+      title: 'Sore / run down — choose active recovery.',
+      body: 'Pick active recovery: easy, low-intensity movement such as a walk, light cycling, or mobility work that raises blood flow without adding stress. Active recovery helps tissue repair faster than sitting still. Self-management is a skill — choosing this is a smart call, not a soft one.'
+    },
+    exhausted: {
+      title: 'Exhausted / unwell — deload or rest.',
+      body: 'Today, recovery is the workout. Take a rest day or a deload — a planned drop in training volume or intensity that lets your body catch up and adapt. Sleep and hydration do the real work now, so prioritize both and train again when you feel restored.'
+    }
+  };
+
+  document.querySelectorAll('.mood-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.mood-btn').forEach(function (b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      var mood = btn.getAttribute('data-mood');
+      var data = MOODS[mood];
+      if (!data) return;
+      var resp = document.getElementById('moodResponse');
+      document.getElementById('moodTitle').textContent = data.title;
+      document.getElementById('moodBody').textContent = data.body;
+      resp.style.display = 'block';
+      try { localStorage.setItem('mm78_lastReadiness', mood); } catch (e) {}
+    });
+  });
+
+  // ========== THIS WEEK'S CHALLENGE ==========
+  // Auto-rotates by ISO week number — the band advances on its own every Monday,
+  // no manual swap needed. It shows weeklyChallenges[(ISO week - 1) % list length].
+  // To customize, add or edit items in this list; every challenge is a Flight Club
+  // challenge tied to a concept taught in the course. Pitched to 7/8: includes
+  // game strategy, biomechanics, transition tactics, individual/dual & alternative
+  // sports, and refusal-skills / smart-choices reflection.
+  var weeklyChallenges = [
+    { title: 'Give-and-Go Game Strategy',
+      focus: 'Offensive tactics — the give-and-go, where you pass then immediately cut to open space for a return pass.',
+      target: 'Against a wall, partner, or rebounder, practice pass-then-move 20 times: pass, sprint to a new spot, receive. Do this on 4 days this week.',
+      log: 'Log your reps and note which cut (toward goal vs. away) created the most open space. Naming the better option is the data.' },
+    { title: 'Film Your Landing Mechanics',
+      focus: 'Biomechanics — safe landing position absorbs force through bent hips, knees, and ankles tracking over the toes.',
+      target: 'Film yourself doing 5 jump-and-land reps from the side. Check: do you land soft and quiet, knees bent, knees over toes (not caving in)?',
+      log: 'Log what your video showed and one cue you will fix. A clear before/after note earns extra credit.' },
+    { title: 'Transition Tactics Drill',
+      focus: 'Transition play — the moment possession changes, when fast, organized movement beats a scrambling defense.',
+      target: 'Set up a 10-yard space. Practice 8 sprints from "defense" body position to "attack" sprint on a signal, recovering between reps.',
+      log: 'Log your reaction and how many reps stayed sharp before fatigue slowed you. That break point is your conditioning edge.' },
+    { title: 'Try an Individual / Dual Sport',
+      focus: 'Individual and dual sports — activities like tennis, badminton, table tennis, or disc golf that build lifelong fitness.',
+      target: 'Try one individual or dual sport for 20 minutes on 3 days (rally a ball against a wall, throw a disc at a target, etc.).',
+      log: 'Log which sport you chose and one skill that improved with practice. The change across three days is your result.' },
+    { title: 'Smart-Choices Refusal Reflection',
+      focus: 'Refusal skills and self-management — planning what to say and do before pressure hits.',
+      target: 'Write a realistic scenario where a peer pressures you toward an unhealthy or unsafe choice. Script 3 different refusal responses you could actually use.',
+      log: 'Log your scenario and your three responses. Note which one feels most natural — rehearsing it makes it usable in real life.' },
+    { title: 'Alternative-Sport Try-It',
+      focus: 'Alternative and lifetime sports — activities like yoga, climbing-style movement, or rowing intervals that keep you active for life.',
+      target: 'Pick one alternative activity you have never tried and do a 15-minute beginner session on 3 days this week.',
+      log: 'Log the activity and rate how it challenged your fitness in a new way. New challenges expose new weaknesses — that is useful data.' },
+    { title: 'Plank Progression Builder',
+      focus: 'Core endurance and bracing — holding a steady, straight body line under tension.',
+      target: 'Hold a forearm plank for your current best time, then add 5 seconds each day for 5 days. Keep RPE at or below 7.',
+      log: 'Record each daily hold as your Flight Club data. Logging all five days counts as one completed Flight Club challenge toward your credit.' },
+    { title: 'Resting Heart Rate Lab',
+      focus: 'Cardiovascular baseline — measuring how hard your heart works at rest.',
+      target: 'Take your resting pulse for 60 seconds first thing on 3 separate mornings. Record all three and find your range.',
+      log: 'Log your three readings and the range as Flight Club data. A data-rich entry earns extra credit.' },
+    { title: 'Target-Zone Cardio',
+      focus: 'Training the oxidative (aerobic) system inside your target heart-rate zone.',
+      target: 'Estimate your max HR (220 − age), aim for 60–80% of it, and hold a steady activity there for three 5-minute bouts this week. Use the talk test to check intensity.',
+      log: 'Record the activity, your working pulse, and whether you passed the talk test. Five logged bouts count as one Flight Club challenge.' },
+    { title: 'Push-Up Progression',
+      focus: 'Muscular strength and endurance through progressive overload.',
+      target: 'Do your max clean push-ups (knee or incline versions are fine), then add 1–2 reps each day for 5 days. Form before numbers.',
+      log: 'Log your daily rep count as Flight Club data so the five-day trend is visible.' },
+    { title: 'Dynamic Warm-Up Builder',
+      focus: 'Preparing the body — dynamic, sport-specific movement over static holds before activity.',
+      target: 'Design a 5-move dynamic warm-up (leg swings, arm circles, lunges, etc.) and run it before activity on 5 days. Save static stretches for after.',
+      log: 'Log which warm-up you ran each day, and note any day you felt looser or faster — that is your evidence.' },
+    { title: 'Flexibility Re-Test',
+      focus: 'Range of motion — active flexibility built through consistent reps.',
+      target: 'Measure a sit-and-reach baseline. Stretch the same muscle group 10 minutes a day, 4 days this week, then re-test and compare.',
+      log: 'Record your start and end measurements as Flight Club data. The difference is your result.' },
+    { title: 'Jump Rope Intervals',
+      focus: 'Anaerobic vs. aerobic energy systems through interval work.',
+      target: '30 seconds of jump rope, then 30 seconds rest, repeated 8 times. Note the round where your form or breathing first breaks down.',
+      log: 'Log your clean reps per round and the round where fatigue hit — that break point is your energy-system edge.' },
+    { title: 'Defensive Marking Challenge',
+      focus: 'Defensive tactics — marking an attacker by staying goal-side and reacting to their hips, not their feet.',
+      target: 'With a partner or shadow drill, practice mirroring an attacker for 30 seconds, 6 rounds. Stay low, stay between them and the goal.',
+      log: 'Log how many rounds you kept good position before getting beaten. Note what move beat you — that is your scouting report on yourself.' }
+  ];
+
+  // ISO 8601 week number (1–53) for a given date.
+  function isoWeekNumber(d) {
+    var date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var dayNum = (date.getUTCDay() + 6) % 7;            // Mon=0 ... Sun=6
+    date.setUTCDate(date.getUTCDate() - dayNum + 3);    // shift to this week's Thursday
+    var firstThursday = new Date(Date.UTC(date.getUTCFullYear(), 0, 4));
+    var firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
+    firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
+    return 1 + Math.round((date - firstThursday) / 604800000);
+  }
+
+  function currentChallenge() {
+    try {
+      var wk = isoWeekNumber(new Date());
+      return weeklyChallenges[(wk - 1) % weeklyChallenges.length];
+    } catch (e) {
+      return weeklyChallenges[0];   // graceful fallback if the date math ever fails
+    }
+  }
+
+  function renderChallenge() {
+    var c = currentChallenge();
+    document.getElementById('challengeTitle').textContent = c.title;
+    document.getElementById('challengeFocus').textContent = c.focus;
+    document.getElementById('challengeTarget').textContent = c.target;
+    var logEl = document.getElementById('challengeLog');
+    logEl.innerHTML = '<strong>Log it:</strong> ' + c.log;
+  }
+  renderChallenge();
+
+  // ========== TRAINING TIP OF THE DAY ==========
+  // 20 tips at middle-school reading level, pitched to 7/8. Technical terms
+  // defined inline. Mix of training science plus sport strategy, biomechanics,
+  // individual/dual & alternative sports, and smart-choices content.
+  var TIPS = [
+    { emoji: '📈', title: 'Grow with progressive overload.', desc: 'Progressive overload means gradually increasing the work in a session so your body keeps adapting. Add a few reps, a little more time, or a slightly harder variation each week, and your muscles respond by getting stronger.' },
+    { emoji: '🧠', title: 'Read the game before you react.', desc: 'Tactical awareness is reading the play as it develops so you move before the ball arrives, not after. Scanning the field or court and anticipating the next pass lets a thinking athlete beat a faster one.' },
+    { emoji: '🤝', title: 'Master the give-and-go.', desc: 'A give-and-go is when you pass the ball then immediately cut into open space for a return pass. It is one of the simplest, hardest-to-stop offensive tactics because it uses the defender’s own momentum against them.' },
+    { emoji: '🦿', title: 'Land like an engineer.', desc: 'Biomechanics is the study of how forces move through your body. Landing with bent hips and knees, with your knees tracking over your toes, spreads impact safely and protects your joints — film yourself to check it.' },
+    { emoji: '⚡', title: 'Win the transition.', desc: 'A transition is the moment possession changes from one team to the other. The team that organizes and moves fastest in those few seconds — attacking before the defense sets — usually creates the best scoring chances.' },
+    { emoji: '🎾', title: 'Build a lifetime sport.', desc: 'Individual and dual sports like tennis, badminton, and pickleball can be played for your whole life. Building skill in one now gives you a way to stay fit and active long after team sports end.' },
+    { emoji: '🛡️', title: 'Defend with your hips.', desc: 'Good defenders stay goal-side and watch an attacker’s hips, not their feet, because feet can fake but hips show the real direction. Staying low and balanced lets you change direction with them.' },
+    { emoji: '🚫', title: 'Plan your refusal in advance.', desc: 'Refusal skills are the things you say and do to turn down an unhealthy or unsafe choice. Rehearsing a clear response ahead of time — naming it, giving a reason, and offering an alternative — makes it far easier to use under real pressure.' },
+    { emoji: '🔟', title: 'Rate your effort with RPE.', desc: 'RPE, or rate of perceived exertion, is a 1–10 scale of how hard an effort feels, where 1 is resting and 10 is all-out. Using RPE helps you match each session to how recovered you are instead of guessing.' },
+    { emoji: '🗣️', title: 'Use the talk test to pace.', desc: 'The talk test is a quick way to judge effort: if you can speak in short phrases but not sing, you are at a moderate pace. It keeps you training hard enough to improve without slipping into exhaustion.' },
+    { emoji: '💧', title: 'Do the hydration math.', desc: 'A simple daily baseline is your body weight in pounds times 0.5, which gives roughly the ounces of water to drink each day. A 130-pound athlete would aim for about 65 ounces, plus extra around hard training.' },
+    { emoji: '🫀', title: 'Cardio raises your VO2 max.', desc: 'VO2 max is your body’s peak rate of using oxygen during hard exercise, and it is one of the best signs of endurance fitness. Regular running, swimming, or cycling trains your heart and lungs to deliver more oxygen so you can work harder for longer.' },
+    { emoji: '🌙', title: 'Deload weeks let you rebound.', desc: 'A deload is a planned week where you cut training volume or intensity on purpose. Backing off briefly lets your body finish adapting to recent hard work, so you often return stronger than before.' },
+    { emoji: '🧩', title: 'Plan with the FITT framework.', desc: 'FITT stands for frequency, intensity, time, and type — the four dials of any training plan. Adjusting one at a time (how often, how hard, how long, and what kind) keeps your training organized and progressing.' },
+    { emoji: '🎯', title: 'Specificity shapes results.', desc: 'Specificity means your body adapts to the exact kind of training you do. If you want to be quicker on defense, you have to train change-of-direction; if you want a stronger serve, you have to train that motion.' },
+    { emoji: '🧘', title: 'Try an alternative sport.', desc: 'Alternative and lifetime activities like yoga, climbing, and rowing challenge your body in new ways and reduce the boredom and overuse that come from doing only one thing. Variety builds more complete fitness.' },
+    { emoji: '😴', title: 'Sleep is built in stages.', desc: 'Sleep architecture is the pattern of stages your brain cycles through each night, including deep sleep and REM. Deep sleep is when much of your muscle repair happens, so steady, full nights of sleep make your training pay off.' },
+    { emoji: '🦵', title: 'DOMS is normal, not damage.', desc: 'DOMS stands for delayed-onset muscle soreness, the stiffness that shows up a day or two after new or harder training. It usually fades in a few days, and gentle movement plus sleep helps it pass faster.' },
+    { emoji: '🦴', title: 'Impact strengthens your bones.', desc: 'Bone density is how thick and strong your bones are, and it responds to impact. Running, jumping, and landing tell your bones to add strength, and your teen years are a prime window to build it.' },
+    { emoji: '🌬️', title: 'Slow breathing aids recovery.', desc: 'A long, slow exhale activates the rest-and-recover branch of your nervous system, which lowers your heart rate. A few four-count breaths after training or before a big point helps your body settle and refocus.' }
+  ];
+
+  function refreshTip() {
+    var t = TIPS[Math.floor(Math.random() * TIPS.length)];
+    document.getElementById('tipEmoji').textContent = t.emoji;
+    document.getElementById('tipTitle').textContent = t.title;
+    document.getElementById('tipDesc').textContent = t.desc;
+  }
+  window.refreshTip = refreshTip;
+  refreshTip(); // initial load
+})();
+</script>
+
+</body>
+</html>

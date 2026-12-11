@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sportsmanship and Respect</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<div data-ra-skip style="background: #0E1C42; color: #fff; border-radius: 12px; padding: 12px 24px; margin: 0 0 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; "><div style="display: flex; align-items: center; gap: 14px; flex: 0 0 auto;"><img src="../../../oao-logo.png" alt="OAO" style="height:44px;width:auto;display:block;flex-shrink:0;" loading="lazy"><div style="line-height: 1.1;"><div style="font-size: 18px;  color: #fff; ">Optima</div><div style="font-size: 8px;  color: rgba(255,255,255,0.7);   margin-top: 2px;">Academy Online</div></div></div><div style="width: 1px; height: 32px; background: rgba(255,255,255,0.2); flex-shrink: 0;"></div><div style="flex: 1 1 200px; line-height: 1.2; min-width: 180px;"><div style="font-size: 14px;  color: #55C8E8;">Mission: Move!</div><div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px;">6th Grade PE · Unit 1.11 · Sportsmanship and Respect</div></div><div style="background: #C7922C; color: #fff; padding: 6px 14px; border-radius: 8px;  font-size: 13px;  white-space: nowrap; flex: 0 0 auto;">Week 21</div></div><div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto;">
+<h1 style="color:#0E1C42;margin:0 0 6px;">Sportsmanship and Respect: The Mental Game</h1>
+<p style="font-size: 17px; color: #2c3148; margin: 18px 0 24px; line-height: 1.55;">Winning matters. But how you compete matters more — and not just for sentimental reasons. Sport scientists who study elite athletes have found that <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">sportsmanship</span> and emotional control directly predict long-term performance. Athletes who can stay composed after a loss improve faster than those who can't. The mental game is a measurable, trainable skill.</p>
+<div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">1</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 1</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">What Sportsmanship Looks Like</div></div></div>
+<p>Good sportsmanship is a set of observable behaviors. You can list them, watch for them, and rate them:</p>
+<ul>
+  <li><strong>Respect opponents</strong> — they're the reason competition exists</li>
+  <li><strong>Respect officials</strong> — referees miss calls; arguing rarely changes them</li>
+  <li><strong>Play by the rules</strong> — even when no one is watching</li>
+  <li><strong>Win humbly</strong> — celebrate the result, not your opponent's defeat</li>
+  <li><strong>Lose with dignity</strong> — congratulate the winner, extract the lesson</li>
+</ul>
+<p>This is not just etiquette. Sportsmanship is what keeps competition fun and meaningful, season after season. Without it, sport eventually breaks down.</p>
+</div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">2</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 2</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">The Brain Science of Losing Well</div></div></div>
+<p>Being a good sport is hard because competition triggers strong emotions. After a loss, your brain releases stress chemicals like <em>cortisol</em>. After a win, you get a rush of <em>dopamine</em>. Both can drive you to act in ways you'd regret — taunting an opponent, blaming a teammate, slamming equipment.</p>
+<p>Top athletes train themselves to notice these urges and choose differently. That skill is called <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">emotional regulation</span>, and it shows up in brain scans: experienced athletes have measurably more activity in their prefrontal cortex (the planning region) during emotional moments than untrained people do. Translation: they think before they act, even when they don't feel like it.</p>
+<div style="border-left: 5px solid #67308F; background: #f5edfb; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4f2370;"><span style="font-size: 16px; margin-right: 6px;">🧪</span>Sport Science</div><p>When you lose a close game, the same brain regions activate as when you experience <em>physical pain</em>. Specifically, the <em>anterior cingulate cortex</em> — the part that signals social rejection and bodily pain — fires together. That's why a tough loss can feel almost like getting hurt. Sport psychologists who study Olympic athletes find that the ability to recover quickly from this state — to "lose the right way" — is one of the strongest predictors of long-term success in any sport.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">3</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 3</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Respect Beyond Sports</div></div></div>
+<p>The respect you build in PE is the same respect you owe people everywhere — classmates, family, future coworkers. Specific behaviors:</p>
+<ul>
+  <li><strong>Listen actively</strong> — make eye contact, don't cut people off</li>
+  <li><strong>Use names</strong> — it shows you see the person, not just a player</li>
+  <li><strong>Acknowledge differences</strong> — different skills, backgrounds, and viewpoints make teams stronger</li>
+  <li><strong>Stand up for teammates</strong> — especially the ones who can't always speak for themselves</li>
+</ul>
+<div style="border-left: 5px solid #F78F1E; background: #fff5ea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #b15c00;"><span style="font-size: 16px; margin-right: 6px;">💡</span>Did You Know?</div><p>The Olympics give a specific award called the <em>Pierre de Coubertin Medal</em>, named after the founder of the modern Olympic Games. It's awarded to athletes who display outstanding sportsmanship — sometimes even when they LOSE the competition. Past winners have stopped during races to help injured opponents. The Olympic committee considers the medal as prestigious as gold, because they understand that sportsmanship is what makes the Games worth running.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">4</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 4</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Peer Pressure: Positive and Negative</div></div></div>
+<p>Competition and teams put you around other people's choices constantly, and that creates <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">peer pressure</span> — the influence your peers have on what you do. Peer pressure isn't automatically bad. A sport scientist treats it like any variable: it can push you in a positive or a negative direction, and naming which is which lets you use it on purpose.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0;">
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">⬆️</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Positive peer pressure</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Teammates who show up to every practice, encourage a hard rep, or insist on warming up safely. Their standard pulls yours up.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">⬇️</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Negative peer pressure</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Pressure to skip the warm-up, taunt an opponent, play hurt, or break a rule "because everyone does." Their choice drags your standard down.</div></div>
+</div>
+<p>Two skills turn peer pressure to your advantage: (1) <strong>choose your training partners</strong> — you tend to rise or fall to the level of the people you train with; and (2) <strong>become the positive pressure</strong> — be the teammate whose standard everyone else wants to match.</p>
+<div style="border-left: 5px solid #76C043; background: #f1faea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4d8a1f;"><span style="font-size: 16px; margin-right: 6px;">🌎</span>Real-World Connection</div><p>Research on youth athletes finds that a teammate's habits are one of the strongest predictors of an athlete's own choices — about training, sleep, and even sportsmanship. Coaches use this on purpose by pairing newer athletes with disciplined veterans. The influence is real and measurable; the skill is deciding which direction you let it pull you.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">5</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Try It</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Sportsmanship Self-Check</div></div></div>
+<p>After your next game or PE activity, run this five-item self-audit:</p>
+<ol>
+  <li>Did I congratulate at least one opponent or teammate?</li>
+  <li>Did I follow the rules even when no one was watching?</li>
+  <li>How did I act after a mistake — mine or someone else's?</li>
+  <li>Would my teammates say I lifted them up or brought them down?</li>
+  <li>If I lost, what specifically did I learn that I can use next time?</li>
+</ol>
+<div style="border-left: 5px solid #76C043; background: #f1faea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4d8a1f;"><span style="font-size: 16px; margin-right: 6px;">🌎</span>Real-World Connection</div><p>Professional leagues — including the NFL, NBA, and MLB — fine players for unsportsmanlike conduct. A single bad gesture or taunt can cost tens of thousands of dollars. The leagues do this because they have data showing sportsmanship affects fan engagement and youth participation rates. When pros behave badly, fewer kids sign up for the sport. The professional level takes sportsmanship as seriously as scoring.</p></div></div><div style="border-left: 5px solid #0E5568; background: #e8f4f8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #0E5568;"><span style="font-size: 16px; margin-right: 6px;">🔬</span>Coach's Lab</div><p><strong>Track your own emotional regulation for one week.</strong> After every PE activity, game, or even a competitive board game at home, write down two things: (1) what you felt at the worst moment (anger, frustration, embarrassment), and (2) what you actually did in that moment. After 5 entries, look for patterns. Where did your behavior match the emotion (you slammed something)? Where did you regulate (you took a breath and stayed quiet)? Data, not opinion — that's where change begins.</p></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">6</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Vocabulary</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Words to Know</div></div></div>
+<div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 22px; margin: 18px 0;"><div style=" color: #0E1C42; font-size: 17px; margin-bottom: 6px;">🎯 Words to Know</div><ul style="padding-left: 20px; margin: 8px 0 0; list-style: disc;"><li style="margin: 8px 0;"><strong>Sportsmanship</strong> — Behaving with fairness, respect, and composure in competition.</li><li style="margin: 8px 0;"><strong>Respect</strong> — Treating others with consideration even during competition or disagreement.</li><li style="margin: 8px 0;"><strong>Integrity</strong> — Doing the right thing even when no one is watching.</li><li style="margin: 8px 0;"><strong>Humility</strong> — Winning without putting others down.</li><li style="margin: 8px 0;"><strong>Emotional regulation</strong> — Managing how you respond to strong feelings (stretch term).</li><li style="margin: 8px 0;"><strong>Prefrontal cortex</strong> — Brain region responsible for planning and impulse control (stretch term).</li><li style="margin: 8px 0;"><strong>Fair play</strong> — Following both the written and unwritten rules of a game.</li><li style="margin: 8px 0;"><strong>Peer pressure</strong> — The influence peers have on your choices — positive (raises your standard) or negative (lowers it).</li></ul></div>
+</div><div style="border-left: 5px solid #A53E97; background: #fdf0fa; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #A53E97;"><span style="font-size: 16px; margin-right: 6px;">📝</span>Weekly Reflection</div><p><strong>Data prompt:</strong> Recall a competition where you felt the strongest emotion (frustration, anger, joy, disappointment). Rate the emotion 1–10 in intensity. Then write what you actually did. Now write what you wish you had done. The gap between those two answers is the size of your emotional-regulation training opportunity. What is one specific habit that would close the gap?</p></div><div style="border-left: 5px solid #C7922C; background: #fff8e8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #8a6418;"><span style="font-size: 16px; margin-right: 6px;">→</span>What's Next</div><p>Next: complete your sportsmanship writing assignments, then take the Flight Club Card Challenge.</p></div></div>
+</body>
+</html>

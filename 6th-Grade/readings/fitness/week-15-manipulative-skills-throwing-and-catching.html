@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 15: Manipulative Skills: Throwing and Catching</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h3 data-start="491" data-end="527"><img src="media/image.png" alt="image.png" data-api-endpoint="https://optimadomi.instructure.com/api/v1/courses/2252/files/740665" data-api-returntype="File" loading="lazy">What Are Manipulative Skills?</h3>
+<p data-start="529" data-end="770">Manipulative skills are movements where you<strong> </strong>control an object using your body—most often your hands, arms, or feet. Two of the most important manipulative skills are throwing and catching, used in nearly every sport and activity.</p>
+<p data-start="772" data-end="903">In 6th grade, you build more accuracy, control, and understanding of how to use these skills for both performance and teamwork.</p>
+<hr data-start="905" data-end="908">
+<h3 data-start="910" data-end="955">🔄 What Happens When You Throw and Catch?</h3>
+<div class="_tableContainer_80l1q_1">
+<div class="_tableWrapper_80l1q_14 group flex w-fit flex-col-reverse">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse; width: 46.0744%; height: 109px;" border="1" data-start="957" data-end="1224">
+<thead data-start="957" data-end="989">
+<tr style="height: 27px;" data-start="957" data-end="989">
+<th style="width: 10.9281%; height: 27px;" data-start="957" data-end="969" data-col-size="sm"><strong data-start="959" data-end="968">Skill</strong></th>
+<th style="width: 89.0719%; height: 27px;" data-start="969" data-end="989" data-col-size="md"><strong data-start="971" data-end="987">How It Works</strong></th>
+</tr>
+</thead>
+<tbody data-start="1023" data-end="1224">
+<tr style="height: 29px;" data-start="1023" data-end="1119">
+<td style="width: 10.9281%; height: 29px;" data-start="1023" data-end="1038" data-col-size="sm"><strong data-start="1025" data-end="1037">Throwing</strong></td>
+<td style="width: 89.0719%; height: 29px;" data-start="1038" data-end="1119" data-col-size="md">Uses your arms, shoulders, and core to send an object to a target or partner.</td>
+</tr>
+<tr style="height: 53px;" data-start="1120" data-end="1224">
+<td style="width: 10.9281%; height: 53px;" data-start="1120" data-end="1135" data-col-size="sm"><strong data-start="1122" data-end="1134">Catching</strong></td>
+<td style="width: 89.0719%; height: 53px;" data-col-size="md" data-start="1135" data-end="1224">Involves hand-eye coordination, timing, and reaction to grab or trap a moving object.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p data-start="1226" data-end="1253">These actions help develop:</p>
+<ul data-start="1255" data-end="1486">
+<li data-start="1255" data-end="1289">
+<p data-start="1257" data-end="1289">Upper-body muscular strength</p>
+</li>
+<li data-start="1290" data-end="1341">
+<p data-start="1292" data-end="1341">Coordination between your brain and muscles</p>
+</li>
+<li data-start="1342" data-end="1384">
+<p data-start="1344" data-end="1384">Balance and stability while moving</p>
+</li>
+<li data-start="1385" data-end="1434">
+<p data-start="1387" data-end="1434">Decision-making and focus during gameplay</p>
+</li>
+<li data-start="1435" data-end="1486">
+<p data-start="1437" data-end="1486">Social skills like communication and teamwork</p>
+</li>
+</ul>
+<hr data-start="1488" data-end="1491">
+<h3 data-start="1493" data-end="1538">🏀 Why Are Throwing &amp; Catching Important?</h3>
+<p data-start="1540" data-end="1614">These skills are used in a wide variety of sports and physical activities:</p>
+<div class="_tableContainer_80l1q_1">
+<div class="_tableWrapper_80l1q_14 group flex w-fit flex-col-reverse">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse; width: 32.438%; height: 196px;" border="1" data-start="1616" data-end="1995">
+<thead data-start="1616" data-end="1652">
+<tr style="height: 27px;" data-start="1616" data-end="1652">
+<th style="width: 26.8094%; height: 27px;" data-start="1616" data-end="1631" data-col-size="sm"><strong data-start="1618" data-end="1630">Activity</strong></th>
+<th style="width: 73.1939%; height: 27px;" data-start="1631" data-end="1652" data-col-size="md"><strong data-start="1633" data-end="1650">Use of Skills</strong></th>
+</tr>
+</thead>
+<tbody data-start="1690" data-end="1995">
+<tr style="height: 29px;" data-start="1690" data-end="1741">
+<td style="width: 26.8094%; height: 29px;" data-start="1690" data-end="1707" data-col-size="sm"><strong data-start="1692" data-end="1706">Basketball</strong></td>
+<td style="width: 73.1939%; height: 29px;" data-col-size="md" data-start="1707" data-end="1741">Passing and receiving the ball</td>
+</tr>
+<tr style="height: 29px;" data-start="1742" data-end="1809">
+<td style="width: 26.8094%; height: 29px;" data-start="1742" data-end="1766" data-col-size="sm"><strong data-start="1744" data-end="1765">Baseball/Softball</strong></td>
+<td style="width: 73.1939%; height: 29px;" data-start="1766" data-end="1809" data-col-size="md">Pitching, fielding, and catching throws</td>
+</tr>
+<tr style="height: 29px;" data-start="1810" data-end="1873">
+<td style="width: 26.8094%; height: 29px;" data-start="1810" data-end="1825" data-col-size="sm"><strong data-start="1812" data-end="1824">Football</strong></td>
+<td style="width: 73.1939%; height: 29px;" data-col-size="md" data-start="1825" data-end="1873">Long and short passes, catching while moving</td>
+</tr>
+<tr style="height: 29px;" data-start="1874" data-end="1927">
+<td style="width: 26.8094%; height: 29px;" data-start="1874" data-end="1891" data-col-size="sm"><strong data-start="1876" data-end="1890">Volleyball</strong></td>
+<td style="width: 73.1939%; height: 29px;" data-col-size="md" data-start="1891" data-end="1927">Serving, tossing, and dig drills</td>
+</tr>
+<tr style="height: 53px;" data-start="1928" data-end="1995">
+<td style="width: 26.8094%; height: 53px;" data-start="1928" data-end="1943" data-col-size="sm"><strong data-start="1930" data-end="1942">PE Games</strong></td>
+<td style="width: 73.1939%; height: 53px;" data-start="1943" data-end="1995" data-col-size="md">Dodgeball, Four Square, Cornhole, or Target Toss</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p data-start="1997" data-end="2037">These movements improve your ability to:</p>
+<ul data-start="2039" data-end="2242">
+<li data-start="2039" data-end="2086">
+<p data-start="2041" data-end="2086">Play safely and<strong> </strong>avoid collisions or drops</p>
+</li>
+<li data-start="2087" data-end="2136">
+<p data-start="2089" data-end="2136">Support your teammates with accurate throws</p>
+</li>
+<li data-start="2137" data-end="2182">
+<p data-start="2139" data-end="2182">Respond quickly during fast-paced games</p>
+</li>
+<li data-start="2183" data-end="2242">
+<p data-start="2185" data-end="2242">Feel more confident in sports and physical challenges</p>
+</li>
+</ul>
+<hr data-start="2244" data-end="2247">
+<h3 data-start="2249" data-end="2292">🧠 How Do These Skills Help Your Brain?</h3>
+<p data-start="2294" data-end="2347">When you consistently practice throwing and catching:</p>
+<ul data-start="2349" data-end="2605">
+<li data-start="2349" data-end="2388">
+<p data-start="2351" data-end="2388">You develop<strong> </strong>faster reaction times</p>
+</li>
+<li data-start="2389" data-end="2472">
+<p data-start="2391" data-end="2472">Your brain creates stronger neural connections to control timing and movement</p>
+</li>
+<li data-start="2473" data-end="2529">
+<p data-start="2475" data-end="2529">You learn sportsmanship, responsibility, and focus</p>
+</li>
+<li data-start="2530" data-end="2605">
+<p data-start="2532" data-end="2605">You improve your listening and communication skills in group settings</p>
+</li>
+</ul>
+<p data-start="2607" data-end="2725">These benefits help in school and out of school, including better attention, goal setting, and peer collaboration.</p>
+<hr data-start="2727" data-end="2730">
+<h3 data-start="2732" data-end="2777">🏋️‍♀️ How Can You Practice These Skills?</h3>
+<p data-start="2779" data-end="2844">Try these<strong> </strong>individual and partner activities in PE or at home:</p>
+<div class="_tableContainer_80l1q_1">
+<div class="_tableWrapper_80l1q_14 group flex w-fit flex-col-reverse">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse;" border="1" data-start="2846" data-end="3343">
+<thead data-start="2846" data-end="2876">
+<tr data-start="2846" data-end="2876">
+<th data-start="2846" data-end="2861" data-col-size="sm"><strong data-start="2848" data-end="2860">Activity</strong></th>
+<th data-start="2861" data-end="2876" data-col-size="md"><strong data-start="2863" data-end="2874">Purpose</strong></th>
+</tr>
+</thead>
+<tbody data-start="2909" data-end="3343">
+<tr data-start="2909" data-end="3020">
+<td data-start="2909" data-end="2925" data-col-size="sm"><strong data-start="2911" data-end="2924">Wall Toss</strong></td>
+<td data-start="2925" data-end="3020" data-col-size="md">Throw a ball at a wall and catch it after it rebounds. Start close, then move farther back.</td>
+</tr>
+<tr data-start="3021" data-end="3115">
+<td data-start="3021" data-end="3040" data-col-size="sm"><strong data-start="3023" data-end="3039">Partner Pass</strong></td>
+<td data-col-size="md" data-start="3040" data-end="3115">Toss and catch with a partner—use underhand, overhand, and side throws.</td>
+</tr>
+<tr data-start="3116" data-end="3219">
+<td data-start="3116" data-end="3135" data-col-size="sm"><strong data-start="3118" data-end="3134">Target Throw</strong></td>
+<td data-col-size="md" data-start="3135" data-end="3219">Use beanbags or balls to aim at cones, hoops, or buckets from various distances.</td>
+</tr>
+<tr data-start="3220" data-end="3343">
+<td data-start="3220" data-end="3243" data-col-size="sm"><strong data-start="3222" data-end="3242">Catch Challenges</strong></td>
+<td data-col-size="md" data-start="3243" data-end="3343">Toss a ball in the air and add variations (clap once, turn in a circle, or catch with one hand).</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+<hr data-start="3345" data-end="3348">
+<h3 data-start="3350" data-end="3375"><img src="media/image-2.png" alt="image.png" data-api-endpoint="https://optimadomi.instructure.com/api/v1/courses/2252/files/740666" data-api-returntype="File" loading="lazy">Vocabulary to Know</h3>
+<div class="_tableContainer_80l1q_1">
+<div class="_tableWrapper_80l1q_14 group flex w-fit flex-col-reverse">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse;" border="1" data-start="3377" data-end="3938">
+<thead data-start="3377" data-end="3406">
+<tr data-start="3377" data-end="3406">
+<th data-start="3377" data-end="3388" data-col-size="sm"><strong data-start="3379" data-end="3387">Word</strong></th>
+<th data-start="3388" data-end="3406" data-col-size="md"><strong data-start="3390" data-end="3404">Definition</strong></th>
+</tr>
+</thead>
+<tbody data-start="3437" data-end="3938">
+<tr data-start="3437" data-end="3554">
+<td data-start="3437" data-end="3463" data-col-size="sm"><strong data-start="3439" data-end="3462">Manipulative Skills</strong></td>
+<td data-col-size="md" data-start="3463" data-end="3554">Movements that involve handling or controlling objects like balls, paddles, or beanbags</td>
+</tr>
+<tr data-start="3555" data-end="3672">
+<td data-start="3555" data-end="3583" data-col-size="sm"><strong data-start="3557" data-end="3582">Hand-Eye Coordination</strong></td>
+<td data-col-size="md" data-start="3583" data-end="3672">The ability to track and catch an object by connecting what you see with how you move</td>
+</tr>
+<tr data-start="3673" data-end="3755">
+<td data-start="3673" data-end="3688" data-col-size="sm"><strong data-start="3675" data-end="3687">Accuracy</strong></td>
+<td data-col-size="md" data-start="3688" data-end="3755">Hitting a target or passing the ball with control and precision</td>
+</tr>
+<tr data-start="3756" data-end="3835">
+<td data-start="3756" data-end="3776" data-col-size="sm"><strong data-start="3758" data-end="3775">Reaction Time</strong></td>
+<td data-col-size="md" data-start="3776" data-end="3835">How quickly you respond to a moving object or situation</td>
+</tr>
+<tr data-start="3836" data-end="3938">
+<td data-start="3836" data-end="3851" data-col-size="sm"><strong data-start="3838" data-end="3850">Tracking</strong></td>
+<td data-col-size="md" data-start="3851" data-end="3938">Watching an object closely as it moves so you can catch or intercept it effectively</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</body>
+</html>

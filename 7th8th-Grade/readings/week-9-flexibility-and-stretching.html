@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 9: Flexibility &amp; Stretching</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<div style="background: #0E1C42; color: #fff; border-radius: 12px; padding: 12px 24px; margin: 0 0 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; "><div style="display: flex; align-items: center; gap: 14px; flex: 0 0 auto;"><img src="https://optimadomi.instructure.com/courses/3296/files/1408697/preview" alt="OAO" style="height:44px;width:auto;display:block;flex-shrink:0;" loading="lazy"><div style="line-height: 1.1;"><div style="font-size: 18px;  color: #fff; ">Optima</div><div style="font-size: 8px;  color: rgba(255,255,255,0.7);   margin-top: 2px;">Academy Online</div></div></div><div style="width: 1px; height: 32px; background: rgba(255,255,255,0.2); flex-shrink: 0;"></div><div style="flex: 1 1 200px; line-height: 1.2; min-width: 180px;"><div style="font-size: 14px;  color: #55C8E8;">Mission: Move!</div><div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px;">7th–8th Grade PE · Unit 1.5 · Flexibility and Stretching</div></div><div style="background: #C7922C; color: #fff; padding: 6px 14px; border-radius: 8px;  font-size: 13px;  white-space: nowrap; flex: 0 0 auto;">Week 9</div></div><div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 900px; margin: 0 auto;">
+<h1 style="color:#0E1C42;margin:0 0 6px;">Flexibility and Stretching: The Range You Can Use</h1>
+<p style="font-size: 17px; color: #2c3148; margin: 18px 0 24px; line-height: 1.55;">Flexibility sounds quieter than strength or speed, but every other physical skill is built on top of it. A pitcher with a stiff shoulder cannot throw fast. A sprinter with locked hips can't extend at full stride. A goalkeeper who can't drop into a split gives up the corner. This week we'll go beyond "stretch more" into a more useful framework: the difference between active and passive flexibility, why the body resists stretching, and the kind of protocols that actually change tissue over weeks — not just provide a temporary feel-good.</p>
+<div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">1</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 1</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">What Flexibility Actually Is</div></div></div>
+<p>Bones move because muscles pull on them. Each muscle crosses one or more joints, and that muscle's length determines how far the joint can travel. Short, tight muscle = limited range. Long, supple muscle = full range. Simple. But here's the catch: flexibility is not one number. It's joint-specific and even direction-specific. You can have flexible shoulders and tight hips. Flexible hip flexors and tight hamstrings. A good exercise physiologist tests each major joint separately, then targets the actual limiters.</p>
+<p>There's also a difference between <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">active flexibility</span> (range you can reach using your own muscles) and <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">passive flexibility</span> (range you can reach with outside help — gravity, a partner, your own hands pulling). Passive range is almost always greater than active range. The gap matters: in a game, you only get to use the active version. Athletes who have lots of passive range but a big active-passive gap are at higher injury risk near end-of-range.</p>
+</div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">2</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 2</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Why the Body Resists Stretching</div></div></div>
+<p>Inside every muscle are sensors called <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">muscle spindles</span> that monitor stretch and rate of stretch. When a muscle stretches quickly, the spindles fire a protective reflex called the <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">stretch reflex</span> — the muscle contracts to prevent damage. This is why fast, bouncy stretches don't work well, and why slow, sustained holds do. A 20–30 second hold gives the spindles time to relax and the muscle to actually lengthen.</p>
+<p>But here's where it gets interesting. Most short-term flexibility gain isn't really tissue lengthening — it's <strong>stretch tolerance</strong>. Your nervous system gets used to the feel of end-range and stops firing the protective reflex as aggressively. Real tissue change takes much longer: 6–12 weeks of consistent training to measurably alter resting muscle length. Sport scientists call this the principle of <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">specificity</span> — your body adapts to the exact stress you apply, and only that stress, only if you apply it enough times.</p>
+<div style="border-left: 5px solid #67308F; background: #f5edfb; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4f2370;"><span style="font-size: 16px; margin-right: 6px;">🧪</span>Sport Science</div><p>A 2014 meta-analysis of stretching studies (covering 125 trials) confirmed something coaches have known intuitively for years: stretching <em>before</em> a power or sprint activity reduces immediate performance by 2–5%. But the same studies also found that consistent stretching <em>between</em> sessions (3–5 days/week for 4+ weeks) measurably increases range of motion AND has modest injury-prevention effects in certain activities. The trick is timing: dynamic mobility before play, static stretching after or in standalone sessions.</p></div></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">3</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Lesson 3</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">What Actually Works: Dose and Method</div></div></div>
+<p>Three methods of flexibility training, in order of evidence strength:</p>
+<ul>
+  <li><strong>Static stretching</strong> — holding a position 20–60 seconds. The most studied; best for long-term range gains. Do after activity or in separate sessions.</li>
+  <li><strong>Dynamic stretching</strong> — moving through full range repeatedly. Best before activity. Does not produce long-term range gains by itself.</li>
+  <li><strong>PNF (proprioceptive neuromuscular facilitation)</strong> — alternating 6–10 second muscle contractions with 20–30 second stretches. Most effective method for fast range gains. Usually done with a partner.</li>
+</ul>
+<p>Required dose for visible change: <strong>3–5 sessions per week, 4+ weeks minimum</strong>. One session changes nothing. A habit changes everything.</p>
+</div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">4</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Try It</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Six Foundation Stretches</div></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0;">
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🦋</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Butterfly</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Sit, soles together. Gently press knees toward floor. Adductors. 45s.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🦩</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Standing Quad</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Pull heel to glute. 30s per side.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🤲</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Standing Toe Touch</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Slow reach to toes. Hamstrings + lower back. 30s.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🐶</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Downward Dog</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Hands and feet on floor, hips up. Calves, hamstrings, shoulders. 30s.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🐍</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Cobra</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Face down, press chest up. Opens hip flexors and front of body. 30s.</div></div>
+  <div style="flex: 1 1 220px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 16px; min-width: 200px;"><div style="font-size: 26px;">🧘</div><div style=" color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Pigeon Pose</div><div style="font-size: 14px; color: #46506b; line-height: 1.4;">Front shin across body, back leg extended. Deep glute + hip rotator. 60s per side.</div></div>
+</div>
+<div style="border-left: 5px solid #F78F1E; background: #fff5ea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #b15c00;"><span style="font-size: 16px; margin-right: 6px;">💡</span>Did You Know?</div><p>Gymnasts and ballet dancers don't have naturally elastic tissue — most start training before age 6 and stretch <strong>1–2 hours every single day</strong> for years. That's the actual dose required to reach a full split or a backbend. The takeaway is honest: flexibility is earned through consistent reps, not gifted at birth. But measurable change is possible at any age with much smaller doses — even 10 minutes a day, 4 days per week, produces real ROM gains in 4 weeks.</p></div></div><div style="border-left: 5px solid #0E1C42; background: #eef1f7; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #0E1C42;"><span style="font-size: 16px; margin-right: 6px;">📊</span>Case Study</div><p><strong>Simone Biles and the body-awareness science:</strong> When Biles withdrew from the 2021 Olympic team gymnastics final, she described "the twisties" — a sudden loss of mid-air spatial awareness. Sport psychologists call this a <span style="background: rgba(199,146,44,0.18); padding: 1px 6px; border-radius: 4px; ">proprioceptive</span> disruption: the body's sensors stop accurately reporting where you are in space. The condition is real, dangerous in gymnastics, and connected to mental fatigue, stress, and overtraining. Lesson: flexibility, body control, and mental state are tightly coupled. Elite athletes train all three together — and rest when any one of them fails.</p></div><div style="border-left: 5px solid #76C043; background: #f1faea; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #4d8a1f;"><span style="font-size: 16px; margin-right: 6px;">🌎</span>Real-World Connection</div><p>NFL kickers spend 20+ minutes before every game opening hip flexors — if the hip can't fully extend, the kick loses measurable power. NBA centers spend hours weekly on ankle and hip mobility so they can land safely from jumps. The U.S. Olympic Training Center tests passive and active flexibility on every incoming athlete because the actual performance limiter is often a tight joint, not a weak muscle. Athletic trainers, physical therapists, and exercise physiologists all build careers around solving range-of-motion problems.</p></div><div style="border-left: 5px solid #0E5568; background: #e8f4f8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #0E5568;"><span style="font-size: 16px; margin-right: 6px;">🔬</span>Coach's Lab</div><p><strong>6-week ROM protocol with re-testing.</strong> Test your seated toe-touch: sit with legs straight, reach forward, measure how far past your toes you can reach (inches past = positive; inches short = negative). Record. Now run a 3×/week static stretching protocol for 6 weeks: hamstring stretch (3 × 30s) + butterfly (3 × 45s) + downward dog (3 × 30s). At Weeks 3 and 6, re-test the toe touch. A 2–4 inch gain in 6 weeks is realistic. If your number didn't move, examine the variables: did you actually do 3 sessions per week? Did you hold long enough? Did you stretch the right muscles for the test? An exercise physiologist diagnoses missed gains by interrogating the variables — not by guessing.</p></div><div style="margin: 32px 0 14px;"><div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;"><div style="display: inline-block; width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px;  font-size: 22px; flex-shrink: 0;">5</div><div><div style="font-size: 11px;   color: #0E5568;  margin-bottom: 2px;">Vocabulary</div><div style="font-size: 24px;  color: #0E1C42; line-height: 1.2;">Words to Know</div></div></div>
+<div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 22px; margin: 18px 0;"><div style=" color: #0E1C42; font-size: 17px; margin-bottom: 6px;">🎯 Words to Know</div><ul style="padding-left: 20px; margin: 8px 0 0; list-style: disc;"><li style="margin: 8px 0;"><strong>Flexibility</strong> — A muscle or joint's ability to move through its full range of motion.</li><li style="margin: 8px 0;"><strong>Range of motion (ROM)</strong> — How far a joint can move comfortably under control.</li><li style="margin: 8px 0;"><strong>Active flexibility</strong> — Range reachable using only your own muscles.</li><li style="margin: 8px 0;"><strong>Passive flexibility</strong> — Range reachable with outside help (gravity, a partner).</li><li style="margin: 8px 0;"><strong>Specificity</strong> — Training adapts to the exact stress applied — and only that stress (stretch term).</li><li style="margin: 8px 0;"><strong>Muscle spindle</strong> — Sensor inside a muscle; triggers protective contraction during fast stretch (stretch term).</li><li style="margin: 8px 0;"><strong>PNF</strong> — Proprioceptive neuromuscular facilitation; alternating contractions and stretches (stretch term).</li><li style="margin: 8px 0;"><strong>Proprioception</strong> — Body's awareness of its own position in space (stretch term).</li></ul></div>
+</div><div style="border-left: 5px solid #A53E97; background: #fdf0fa; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #A53E97;"><span style="font-size: 16px; margin-right: 6px;">📝</span>Weekly Reflection</div><p><strong>Critique prompt:</strong> A coach tells the team that "stretching prevents injury." Looking at what you read about stretching research, name two ways this statement is supported by evidence AND two ways it's misleading or incomplete. What kind of injuries does stretching actually help with, and what kind doesn't it help with at all?</p></div><div style="border-left: 5px solid #C7922C; background: #fff8e8; border-radius: 8px; padding: 14px 18px; margin: 16px 0;"><div style=" font-size: 13px;   margin-bottom: 8px; color: #8a6418;"><span style="font-size: 16px; margin-right: 6px;">→</span>What's Next</div><p>Next: design and run your own 4-week mobility protocol in Week 10, then test your active range in Flight Club.</p></div></div>
+</body>
+</html>

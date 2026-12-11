@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 9: Flexibility and Stretching</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h3 data-start="353" data-end="380"><img src="media/image.png" alt="image.png" loading="lazy">What Is Flexibility?</h3>
+<p data-start="382" data-end="648">Flexibility is your body’s ability to move muscles and joints smoothly and fully through their range of motion. Whether you’re reaching to tie your shoes, stretching to grab a rebound, or raising your hand in class, flexibility helps you move comfortably and safely.</p>
+<p data-start="650" data-end="808">Being flexible improves how you move, how you feel, and how you perform in physical activities. It's one of the five components of health-related fitness.</p>
+<hr data-start="810" data-end="813">
+<h3 data-start="815" data-end="851">💡 Why Is Flexibility Important?</h3>
+<p data-start="853" data-end="892">Developing flexibility helps your body:</p>
+<ul data-start="894" data-end="1210">
+<li data-start="894" data-end="960">
+<p data-start="896" data-end="960">🏃‍♂️ Move more efficiently in sports and daily activities</p>
+</li>
+<li data-start="961" data-end="1021">
+<p data-start="963" data-end="1021">🧍 Maintain better posture while sitting or standing</p>
+</li>
+<li data-start="1022" data-end="1075">
+<p data-start="1024" data-end="1075">🤸 Improve balance, coordination, and control</p>
+</li>
+<li data-start="1076" data-end="1146">
+<p data-start="1078" data-end="1146">🛡️ Reduce risk of injury such as pulled muscles or joint pain</p>
+</li>
+<li data-start="1147" data-end="1210">
+<p data-start="1149" data-end="1210">💪 Support strength and mobility across the entire body</p>
+</li>
+</ul>
+<p data-start="1212" data-end="1293">Flexibility helps you stay active and independent—both now and as you grow older.</p>
+<hr data-start="1295" data-end="1298">
+<h3 data-start="1300" data-end="1337">🔍 What Happens When You Stretch?</h3>
+<p data-start="1339" data-end="1548">Stretching gently lengthens your muscles, improves blood flow, and supports joint movement. Think of your muscles like rubber bands: flexible muscles move better and are less likely to snap or get injured.</p>
+<p data-start="1550" data-end="1577">Benefits of stretching:</p>
+<div class="_tableContainer_80l1q_1">
+<div class="_tableWrapper_80l1q_14 group flex w-fit flex-col-reverse">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse; width: 35.7438%;" border="1" data-start="1579" data-end="2136">
+<thead data-start="1579" data-end="1671">
+<tr data-start="1579" data-end="1671">
+<th style="width: 42.278%;" data-start="1579" data-end="1621" data-col-size="sm"><strong data-start="1581" data-end="1601">When You Stretch</strong></th>
+<th style="width: 57.722%;" data-start="1621" data-end="1671" data-col-size="md"><strong data-start="1623" data-end="1645">What It Helps With</strong></th>
+</tr>
+</thead>
+<tbody data-start="1765" data-end="2136">
+<tr data-start="1765" data-end="1857">
+<td style="width: 42.278%;" data-start="1765" data-end="1807" data-col-size="sm">Before activity</td>
+<td style="width: 57.722%;" data-col-size="md" data-start="1807" data-end="1857">Warms up muscles and prevents injury</td>
+</tr>
+<tr data-start="1858" data-end="1950">
+<td style="width: 42.278%;" data-start="1858" data-end="1900" data-col-size="sm">After activity</td>
+<td style="width: 57.722%;" data-col-size="md" data-start="1900" data-end="1950">Helps your body cool down and recover</td>
+</tr>
+<tr data-start="1951" data-end="2043">
+<td style="width: 42.278%;" data-start="1951" data-end="1993" data-col-size="sm">During the day</td>
+<td style="width: 57.722%;" data-col-size="md" data-start="1993" data-end="2043">Reduces stiffness and improves posture</td>
+</tr>
+<tr data-start="2044" data-end="2136">
+<td style="width: 42.278%;" data-start="2044" data-end="2086" data-col-size="sm">With focus and calm breathing</td>
+<td style="width: 57.722%;" data-col-size="md" data-start="2086" data-end="2136">Relieves stress and builds body awareness</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<hr data-start="2138" data-end="2141">
+<h3 data-start="2143" data-end="2203">🧠 How Flexibility Affects Mental and Emotional Wellness</h3>
+<p data-start="2205" data-end="2287">Flexibility isn’t just about your muscles—it supports your mental health, too:</p>
+<ul data-start="2289" data-end="2493">
+<li data-start="2289" data-end="2330">
+<p data-start="2291" data-end="2330">Reduces tension and helps you relax</p>
+</li>
+<li data-start="2331" data-end="2375">
+<p data-start="2333" data-end="2375">Helps you feel calmer and more focused</p>
+</li>
+<li data-start="2376" data-end="2446">
+<p data-start="2378" data-end="2446">Builds mind-body awareness—knowing how your body feels and moves</p>
+</li>
+<li data-start="2447" data-end="2493">
+<p data-start="2449" data-end="2493">Encourages self-care and personal growth</p>
+</li>
+</ul>
+<p data-start="2495" data-end="2585">Taking time to stretch regularly can help you feel both physically and mentally refreshed.</p>
+<hr data-start="2587" data-end="2590">
+<h3 data-start="2592" data-end="2620">🎉 Making Stretching Fun</h3>
+<p data-start="2622" data-end="2707">Stretching doesn’t have to be boring! Try fun and creative ways to build flexibility:</p>
+<ul data-start="2709" data-end="3002">
+<li data-start="2709" data-end="2781">
+<p data-start="2711" data-end="2781">🌟 Reach for the stars or stretch like you’re picking fruit from trees</p>
+</li>
+<li data-start="2782" data-end="2843">
+<p data-start="2784" data-end="2843">🐾 Do animal stretches (cat/cow, flamingo stand, seal pose)</p>
+</li>
+<li data-start="2844" data-end="2910">
+<p data-start="2846" data-end="2910">🧍‍♀️ Mirror a partner’s stretches in a “follow-the-leader” game</p>
+</li>
+<li data-start="2911" data-end="3002">
+<p data-start="2913" data-end="3002">🎵 Add calm music or create a stretching story (like space travel or underwater swimming)</p>
+</li>
+</ul>
+
+<hr data-start="3004" data-end="3007">
+<h3 data-start="3009" data-end="3035"><img src="media/image-2.png" alt="image.png" loading="lazy">Vocabulary to Know:</h3>
+<div class="_tableContainer_80l1q_1">
+<div class="_tableWrapper_80l1q_14 group flex w-fit flex-col-reverse">
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse; width: 47.6584%;" border="1" data-start="3037" data-end="3756">
+<thead data-start="3037" data-end="3138">
+<tr data-start="3037" data-end="3138">
+<th style="width: 25.0775%;" data-start="3037" data-end="3056" data-col-size="sm"><strong data-start="3039" data-end="3047">Word</strong></th>
+<th style="width: 74.9249%;" data-start="3056" data-end="3138" data-col-size="md"><strong data-start="3058" data-end="3072">Definition</strong></th>
+</tr>
+</thead>
+<tbody data-start="3243" data-end="3756">
+<tr data-start="3243" data-end="3345">
+<td style="width: 25.0775%;" data-start="3243" data-end="3262" data-col-size="sm">Flexibility</td>
+<td style="width: 74.9249%;" data-col-size="md" data-start="3262" data-end="3345">The ability to move joints and muscles through a full range of motion</td>
+</tr>
+<tr data-start="3346" data-end="3448">
+<td style="width: 25.0775%;" data-start="3346" data-end="3365" data-col-size="sm">Range of Motion</td>
+<td style="width: 74.9249%;" data-col-size="md" data-start="3365" data-end="3448">How far you can move a joint in different directions</td>
+</tr>
+<tr data-start="3449" data-end="3551">
+<td style="width: 25.0775%;" data-start="3449" data-end="3468" data-col-size="sm">Stretching</td>
+<td style="width: 74.9249%;" data-start="3468" data-end="3551" data-col-size="md">Gently lengthening muscles to improve flexibility and prevent injury</td>
+</tr>
+<tr data-start="3552" data-end="3654">
+<td style="width: 25.0775%;" data-start="3552" data-end="3571" data-col-size="sm">Mobility</td>
+<td style="width: 74.9249%;" data-col-size="md" data-start="3571" data-end="3654">The ability to move freely and easily</td>
+</tr>
+<tr data-start="3655" data-end="3756">
+<td style="width: 25.0775%;" data-start="3655" data-end="3677" data-col-size="sm">Mind-Body Awareness</td>
+<td style="width: 74.9249%;" data-col-size="md" data-start="3677" data-end="3756">Understanding how your body feels and moves during activity or rest</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</body>
+</html>

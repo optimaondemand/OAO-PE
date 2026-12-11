@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! — 4th Grade PE Home</title>
+
+<!--
+  ============================================================
+  HOMEPAGE FOR MISSION: MOVE! — 4th GRADE PE
+  ============================================================
+  Hosted on GitHub Pages, embedded in Canvas via <iframe>.
+  All links target _top so they break out of the iframe into
+  the parent Canvas window. Office Hours and Tech Help open
+  Microsoft Teams in a new tab via target="_blank".
+  ============================================================
+-->
+
+<style>
+  :root {
+    --binary-blue: #0E1C42;
+    --bitstream-blue: #55C8E8;
+    --gateway-gold: #C7922C;
+    --portal-purple: #67308F;
+    --pixel-pink: #A53E97;
+    --gamer-green: #76C043;
+    --odyssey-orange: #F78F1E;
+    --dark-bitstream: #0E5568;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: #1a1d29;
+    line-height: 1.6;
+    background: #f8f9fa;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* ============ OAO TOP STRIP ============ */
+  .oao-strip {
+    background: var(--binary-blue);
+    color: #fff;
+    padding: 12px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.18);
+  }
+  .oao-brand { display: flex; align-items: center; gap: 14px; flex: 0 0 auto; }
+  .oao-brand img { height: 44px; width: auto; display: block; }
+  .oao-wordmark { line-height: 1.1; }
+  .oao-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .oao-sub {
+    font-size: 8px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .oao-divider {
+    width: 1px;
+    height: 32px;
+    background: rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .oao-course-info { flex: 1 1 200px; line-height: 1.2; min-width: 180px; }
+  .oao-course-name { font-size: 14px; font-weight: 600; color: var(--bitstream-blue); }
+  .oao-course-sub { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+  .oao-pill {
+    background: var(--gateway-gold);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    position: relative;
+    background: linear-gradient(135deg, #0E1C42 0%, #0E5568 50%, #67308F 100%);
+    color: #fff;
+    padding: 64px 28px 78px;
+    text-align: center;
+    overflow: hidden;
+  }
+  /* Decorative radial glows */
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .hero::before {
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, var(--bitstream-blue) 0%, transparent 70%);
+    top: -60px; right: -40px;
+  }
+  .hero::after {
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, var(--gateway-gold) 0%, transparent 70%);
+    bottom: -100px; left: -60px;
+  }
+  /* Confetti dot particles */
+  .confetti {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.55;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .confetti.c1 { width: 10px; height: 10px; background: var(--bitstream-blue); top: 18%; left: 12%; }
+  .confetti.c2 { width: 7px;  height: 7px;  background: var(--gateway-gold);   top: 30%; left: 78%; }
+  .confetti.c3 { width: 12px; height: 12px; background: var(--gamer-green);    top: 62%; left: 8%;  }
+  .confetti.c4 { width: 8px;  height: 8px;  background: var(--odyssey-orange); top: 72%; left: 88%; }
+  .confetti.c5 { width: 6px;  height: 6px;  background: var(--pixel-pink);     top: 22%; left: 46%; }
+  .confetti.c6 { width: 9px;  height: 9px;  background: var(--bitstream-blue); top: 80%; left: 36%; }
+  .confetti.c7 { width: 11px; height: 11px; background: var(--gateway-gold);   top: 45%; left: 92%; }
+  .confetti.c8 { width: 7px;  height: 7px;  background: var(--gamer-green);    top: 88%; left: 60%; }
+  .confetti.c9 { width: 8px;  height: 8px;  background: var(--pixel-pink);     top: 12%; left: 65%; }
+  .confetti.c10{ width: 6px;  height: 6px;  background: var(--odyssey-orange); top: 55%; left: 22%; }
+
+  .hero-content { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; }
+  .hero-eyebrow {
+    display: inline-block;
+    background: rgba(85,200,232,0.18);
+    color: var(--bitstream-blue);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    border: 1px solid rgba(85,200,232,0.3);
+  }
+  .hero h1 {
+    font-size: 52px;
+    font-weight: 900;
+    margin: 0 0 16px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 .accent { color: var(--bitstream-blue); }
+  .hero p.tag {
+    font-size: 19px;
+    color: #c7d1e8;
+    max-width: 720px;
+    margin: 0 auto 24px;
+    line-height: 1.5;
+  }
+  .hero .scroll-hint {
+    margin-top: 36px;
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .hero .scroll-hint span {
+    display: inline-block;
+    animation: bounce 1.6s ease-in-out infinite;
+    margin-left: 6px;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(6px); }
+  }
+
+  /* ============ CONTAINER ============ */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ============ SECTION HEADERS ============ */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 40px 0 18px;
+  }
+  .section-tile {
+    width: 44px; height: 44px;
+    min-width: 44px;
+    border-radius: 10px;
+    background: var(--bitstream-blue);
+    color: var(--binary-blue);
+    text-align: center;
+    line-height: 44px;
+    font-weight: 800;
+    font-size: 22px;
+  }
+  .section-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dark-bitstream);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .section-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--binary-blue);
+    line-height: 1.2;
+  }
+
+  /* ============ MOOD CHECK-IN ============ */
+  .mood-box {
+    background: #fff;
+    border: 2px dashed var(--bitstream-blue);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin: 18px 0 32px;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.08);
+  }
+  .mood-question {
+    font-weight: 800;
+    color: var(--binary-blue);
+    font-size: 19px;
+    margin-bottom: 4px;
+  }
+  .mood-sub {
+    color: #46506b;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .mood-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .mood-btn {
+    flex: 1 1 130px;
+    background: #f8f9fa;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .mood-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--bitstream-blue);
+    background: #f0fbff;
+  }
+  .mood-btn.selected {
+    background: var(--bitstream-blue);
+    border-color: var(--bitstream-blue);
+    color: #fff;
+  }
+  .mood-emoji { font-size: 36px; display: block; margin-bottom: 4px; line-height: 1; }
+  .mood-label { font-weight: 700; font-size: 14px; }
+  .mood-response {
+    display: none;
+    margin-top: 16px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: #f0fbff;
+    border-left: 5px solid var(--bitstream-blue);
+  }
+  .mood-response-title {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--binary-blue);
+    margin-bottom: 4px;
+  }
+  .mood-response-body { color: #2c3148; font-size: 15px; }
+
+  /* ============ NAV CARDS ============ */
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 18px;
+    margin: 18px 0 32px;
+  }
+  .nav-card {
+    position: relative;
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    overflow: hidden;
+    cursor: pointer;
+    display: block;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.08);
+  }
+  /* Bold colored top accent bar */
+  .nav-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: var(--card-accent);
+    z-index: 3;
+  }
+  .nav-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--card-bg-from), var(--card-bg-to));
+    opacity: 0.08;
+    transition: opacity 0.25s;
+    z-index: 0;
+  }
+  .nav-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(14,28,66,0.20);
+    border-color: var(--card-accent);
+  }
+  .nav-card:hover::before { opacity: 0.18; }
+  .nav-card-inner { position: relative; z-index: 2; }
+  .nav-card-icon {
+    width: 72px;
+    height: 72px;
+    margin: 8px auto 14px;
+    border-radius: 18px;
+    background: var(--card-accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  }
+  .nav-card-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--card-accent);
+    margin-bottom: 4px;
+  }
+  .nav-card-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--binary-blue);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+  .nav-card-desc {
+    font-size: 14px;
+    color: #46506b;
+    line-height: 1.5;
+  }
+  .nav-card-arrow {
+    margin-top: 14px;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--card-accent);
+    letter-spacing: 0.5px;
+  }
+  /* Per-card accents */
+  .nav-card.modules    { --card-accent: var(--bitstream-blue); --card-bg-from: var(--bitstream-blue); --card-bg-to: var(--dark-bitstream); }
+  .nav-card.syllabus   { --card-accent: var(--portal-purple);  --card-bg-from: var(--portal-purple);  --card-bg-to: var(--pixel-pink); }
+  .nav-card.office     { --card-accent: var(--gamer-green);    --card-bg-from: var(--gamer-green);    --card-bg-to: #4d8a1f; }
+  .nav-card.tech       { --card-accent: var(--odyssey-orange); --card-bg-from: var(--odyssey-orange); --card-bg-to: #b15c00; }
+
+  /* ============ DAILY TIP STRIP ============ */
+  .tip-card {
+    background: linear-gradient(135deg, #fff5ea 0%, #fdf0fa 100%);
+    border: 1px solid #f5d4eb;
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin: 12px 0 32px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    box-shadow: 0 4px 20px rgba(14,28,66,0.08);
+  }
+  .tip-emoji {
+    font-size: 56px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .tip-body { flex: 1 1 280px; }
+  .tip-eyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--pixel-pink);
+    margin-bottom: 4px;
+  }
+  .tip-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--binary-blue);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .tip-desc { color: #2c3148; font-size: 15px; line-height: 1.5; }
+  .tip-refresh {
+    background: var(--pixel-pink);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    font-family: inherit;
+    transition: transform 0.3s;
+  }
+  .tip-refresh:hover { transform: rotate(180deg); }
+
+  /* ============ FOOTER ============ */
+  .footer {
+    text-align: center;
+    padding: 28px 24px 20px;
+    color: #6b7280;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 32px;
+  }
+  .footer-mission {
+    color: var(--binary-blue);
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 640px) {
+    .hero { padding: 48px 20px 60px; }
+    .hero h1 { font-size: 38px; }
+    .hero p.tag { font-size: 16px; }
+    .container { padding: 32px 16px 60px; }
+    .section-title { font-size: 22px; }
+    .nav-card { padding: 22px 18px; }
+    .nav-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ============ HERO ============ -->
+<div class="hero">
+  <!-- Confetti dot particles (CSS-only) -->
+  <span class="confetti c1"></span>
+  <span class="confetti c2"></span>
+  <span class="confetti c3"></span>
+  <span class="confetti c4"></span>
+  <span class="confetti c5"></span>
+  <span class="confetti c6"></span>
+  <span class="confetti c7"></span>
+  <span class="confetti c8"></span>
+  <span class="confetti c9"></span>
+  <span class="confetti c10"></span>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Welcome Aboard</div>
+    <h1>Welcome aboard,<br><span class="accent">Mission: Move! Pilot.</span></h1>
+    <p class="tag">This year you'll train like an athlete and think like a scientist — building strength, speed, balance, and the kind of habits that stick. 4th grade is when movement gets serious. Let's get to work.</p>
+    <div class="scroll-hint">Scroll Down<span>↓</span></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ============ MOOD CHECK-IN ============ -->
+  <div class="section-head">
+    <div class="section-tile" style="background: var(--pixel-pink); color: #fff;">📊</div>
+    <div>
+      <div class="section-eyebrow" style="color: var(--pixel-pink);">Quick Check-In</div>
+      <div class="section-title">How's Your Body Today?</div>
+    </div>
+  </div>
+
+  <div class="mood-box">
+    <div class="mood-question">Pick what fits — get a movement plan.</div>
+    <div class="mood-sub">How you feel changes what your body needs. Match the mood, get the move.</div>
+    <div class="mood-buttons" id="moodButtons">
+      <button class="mood-btn" data-mood="energized">
+        <span class="mood-emoji">🚀</span>
+        <span class="mood-label">ENERGIZED</span>
+      </button>
+      <button class="mood-btn" data-mood="good">
+        <span class="mood-emoji">🙂</span>
+        <span class="mood-label">GOOD</span>
+      </button>
+      <button class="mood-btn" data-mood="meh">
+        <span class="mood-emoji">😐</span>
+        <span class="mood-label">MEH</span>
+      </button>
+      <button class="mood-btn" data-mood="tired">
+        <span class="mood-emoji">😴</span>
+        <span class="mood-label">TIRED</span>
+      </button>
+      <button class="mood-btn" data-mood="stressed">
+        <span class="mood-emoji">😣</span>
+        <span class="mood-label">STRESSED</span>
+      </button>
+    </div>
+    <div class="mood-response" id="moodResponse">
+      <div class="mood-response-title" id="moodTitle"></div>
+      <div class="mood-response-body" id="moodBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ MOVEMENT TIP OF THE DAY ============ -->
+  <div class="section-head">
+    <div class="section-tile" style="background: var(--gateway-gold); color: #fff;">💡</div>
+    <div>
+      <div class="section-eyebrow" style="color: var(--gateway-gold);">Science Drop</div>
+      <div class="section-title">Movement Tip of the Day</div>
+    </div>
+  </div>
+
+  <div class="tip-card" id="tipCard">
+    <div class="tip-emoji" id="tipEmoji">⭐</div>
+    <div class="tip-body">
+      <div class="tip-eyebrow">Movement Tip of the Day</div>
+      <div class="tip-title" id="tipTitle">Loading your tip…</div>
+      <div class="tip-desc" id="tipDesc"></div>
+    </div>
+    <button class="tip-refresh" onclick="refreshTip()" title="Get a new tip">🔄 New Tip</button>
+  </div>
+
+</div>
+
+<!-- ============ FOOTER ============ -->
+<div class="footer">
+  <div class="footer-mission">MISSION: MOVE! · 4th GRADE PE</div>
+  © Optima Academy Online · Train smart. Move daily.
+</div>
+
+<!-- ============ INTERACTIVE SCRIPTS ============ -->
+<script>
+(function () {
+  // ========== MOOD CHECK-IN ==========
+  var MOODS = {
+    energized: {
+      title: 'Energized — put that fuel to work.',
+      body: 'Channel that energy into 50 jumping jacks or a sprint around the block. High-energy moments are the best time to attack something hard — pick the lesson you\'ve been putting off and start with that.'
+    },
+    good: {
+      title: 'Good — lock in.',
+      body: 'A steady mood is when real learning happens. Try a 5-minute Flight Club challenge to set the tone, then dive into the next module. Consistency in "good" days adds up faster than rare big efforts.'
+    },
+    meh: {
+      title: 'Meh is just a low-fuel signal.',
+      body: 'Start with 3 minutes of dance or a short walk. Your brain will thank you — light cardio increases blood flow to the brain by about 15%, which is exactly what "meh" needs to lift.'
+    },
+    tired: {
+      title: 'Tired — go light, not zero.',
+      body: 'Light movement helps more than rest when you\'re mildly tired. Try slow stretching for 5 minutes: reach overhead, fold forward, roll your shoulders. Then drink a full glass of water and reassess.'
+    },
+    stressed: {
+      title: 'Stressed — reset your system.',
+      body: 'Try box breathing: inhale 4 seconds, hold 4, exhale 4, hold 4. Repeat 4 times. Then take a 5-minute walk away from your screen. This drops your heart rate and clears your head before you tackle the next thing.'
+    }
+  };
+
+  document.querySelectorAll('.mood-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.mood-btn').forEach(function (b) { b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      var mood = btn.getAttribute('data-mood');
+      var data = MOODS[mood];
+      if (!data) return;
+      var resp = document.getElementById('moodResponse');
+      document.getElementById('moodTitle').textContent = data.title;
+      document.getElementById('moodBody').textContent = data.body;
+      resp.style.display = 'block';
+    });
+  });
+
+  // ========== MOVEMENT TIP OF THE DAY ==========
+  var TIPS = [
+    { emoji: '🫀', title: 'Your heart moves 2,000 gallons of blood a day.', desc: 'That pump is a muscle, and cardio makes it stronger. A stronger heart pushes more blood with each beat — which means more energy at rest, not just during exercise.' },
+    { emoji: '🧘', title: 'Stretch warm muscles, not cold ones.', desc: 'Stretching after a light warm-up (a few minutes of movement) is more effective and safer than stretching cold. Cold muscles are like cold rubber bands — less stretchy and easier to strain.' },
+    { emoji: '🧠', title: 'Finishing a challenge releases dopamine.', desc: 'Your brain rewards effort with a chemical called dopamine — that\'s the "I did it!" feeling. The more you finish hard things, the more your brain learns to seek that reward.' },
+    { emoji: '😴', title: 'Muscles rebuild while you sleep.', desc: 'Your body releases growth hormone during deep sleep, repairing the tiny tears exercise creates. 4th graders need 9–10 hours nightly. Skip sleep and you skip the gains.' },
+    { emoji: '💧', title: 'Lose 2% body water and focus drops.', desc: 'Even mild dehydration measurably hurts attention, memory, and reaction time. By the time you feel thirsty, you\'re already there — sip water steadily across the day.' },
+    { emoji: '🦴', title: 'Bones respond to impact.', desc: 'Jumping, running, and landing send a signal that tells your bones to add density. Childhood and adolescence are the prime window for building lifelong bone strength.' },
+    { emoji: '🌬️', title: 'Deep breathing changes your nervous system.', desc: 'Long exhales activate the "rest and recover" branch of your nervous system. Four slow breaths can drop your heart rate noticeably — useful before tests, games, or anything stressful.' },
+    { emoji: '🏃', title: 'Sprints build power; slow runs build endurance.', desc: 'Short, all-out efforts (10–30 seconds) train fast-twitch muscle fibers. Longer, steady movement trains your heart and lungs. You need both — and they train differently.' },
+    { emoji: '🧬', title: 'Movement turns on helpful genes.', desc: 'Exercise switches on genes that build mitochondria — the tiny power plants inside your cells. More mitochondria means more energy available, all the time.' },
+    { emoji: '⚖️', title: 'Balance is trainable, like any skill.', desc: 'Standing on one foot for 30 seconds a day measurably improves balance in weeks. Your nervous system rewires fast — but only if you practice.' },
+    { emoji: '🥦', title: 'Protein repairs; carbs refuel.', desc: 'After exercise, your muscles need protein to rebuild and carbs to restock energy. A balanced snack within an hour of activity speeds recovery noticeably.' },
+    { emoji: '⏱️', title: 'Sitting more than 30 minutes slows your metabolism.', desc: 'Even a 1-minute stand-and-stretch break every half hour keeps blood flow active and energy levels higher. Set a quiet timer if you forget.' },
+    { emoji: '🦵', title: 'Strong legs = strong everything.', desc: 'Your largest muscles are in your legs. Squats, jumps, and stair climbs train them — and bigger muscles burn more energy, even at rest.' },
+    { emoji: '🎯', title: 'Skill builds with reps, not luck.', desc: 'Most coordination skills improve about 5% per 10 quality repetitions. Throwing, dribbling, jumping rope — they all follow the same rule. Show up, repeat, improve.' },
+    { emoji: '🌡️', title: 'Warm up gradually, cool down slowly.', desc: 'Going from rest to full effort instantly is hard on your heart and joints. Three to five minutes of progressive movement at the start and end of a workout protects your body and improves performance.' }
+  ];
+
+  function refreshTip() {
+    var t = TIPS[Math.floor(Math.random() * TIPS.length)];
+    document.getElementById('tipEmoji').textContent = t.emoji;
+    document.getElementById('tipTitle').textContent = t.title;
+    document.getElementById('tipDesc').textContent = t.desc;
+  }
+  window.refreshTip = refreshTip;
+  refreshTip(); // initial load
+})();
+</script>
+
+</body>
+</html>

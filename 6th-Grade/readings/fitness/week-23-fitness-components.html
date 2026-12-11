@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 23: Fitness Components</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h2 data-start="244" data-end="305">📖 Reading: What Are the Components of Fitness?</h2>
+<p data-start="307" data-end="810">When people say someone is “fit,” they often picture a person who can run quickly, lift heavy weights, or has visible muscles. But <strong data-start="438" data-end="501">true fitness is about more than just appearance or strength</strong>. It is about how well your body performs in all areas of health. Physical education focuses on four main <strong data-start="607" data-end="629">fitness components</strong>: <strong data-start="631" data-end="707">muscular strength, muscular endurance, flexibility, and body composition</strong>. Together, these areas build the foundation for health, performance, and lifelong physical activity.</p>
+<hr data-start="812" data-end="815">
+<h2 data-start="3109" data-end="3136">🗝️ Vocabulary to Know</h2>
+<ul data-start="3137" data-end="3578">
+<li data-start="3137" data-end="3217">
+<p data-start="3139" data-end="3217"><strong data-start="3139" data-end="3161">Muscular Strength:</strong> The maximum force a muscle can produce in one effort.</p>
+</li>
+<li data-start="3218" data-end="3309">
+<p data-start="3220" data-end="3309"><strong data-start="3220" data-end="3243">Muscular Endurance:</strong> The ability of muscles to perform repeated movements over time.</p>
+</li>
+<li data-start="3310" data-end="3380">
+<p data-start="3312" data-end="3380"><strong data-start="3312" data-end="3328">Flexibility:</strong> The ability of joints and muscles to move freely.</p>
+</li>
+<li data-start="3381" data-end="3473">
+<p data-start="3383" data-end="3473"><strong data-start="3383" data-end="3404">Body Composition:</strong> The ratio of fat, muscle, and other tissues that make up the body.</p>
+</li>
+<li data-start="3474" data-end="3578">
+<p data-start="3476" data-end="3578"><strong data-start="3476" data-end="3503">Health-Related Fitness:</strong> Fitness components that directly improve health and reduce disease risk.</p>
+</li>
+</ul>
+<hr>
+<h3 data-start="817" data-end="846">1. Muscular Strength 💪</h3>
+<p data-start="847" data-end="933"><strong data-start="847" data-end="862">Definition:</strong> The ability of your muscles to produce a lot of force in one effort.</p>
+<ul data-start="934" data-end="1321">
+<li data-start="934" data-end="1080">
+<p data-start="936" data-end="1080"><strong data-start="936" data-end="959">Examples in sports:</strong> A soccer player kicking the ball downfield, a football lineman blocking, or a gymnast holding themselves on the rings.</p>
+</li>
+<li data-start="1081" data-end="1171">
+<p data-start="1083" data-end="1171"><strong data-start="1083" data-end="1105">Everyday examples:</strong> Carrying grocery bags, lifting a backpack, or moving furniture.</p>
+</li>
+<li data-start="1172" data-end="1321">
+<p data-start="1174" data-end="1321"><strong data-start="1174" data-end="1193">Why it matters:</strong> Strong muscles protect your joints, improve posture, and give you power. Without strength, even simple tasks can feel tiring.</p>
+</li>
+</ul>
+<hr data-start="1323" data-end="1326">
+<h3 data-start="1328" data-end="1358">2. Muscular Endurance 🏃</h3>
+<p data-start="1359" data-end="1465"><strong data-start="1359" data-end="1374">Definition:</strong> The ability of your muscles to keep working over time without getting tired too quickly.</p>
+<ul data-start="1466" data-end="1903">
+<li data-start="1466" data-end="1615">
+<p data-start="1468" data-end="1615"><strong data-start="1468" data-end="1491">Examples in sports:</strong> A basketball player running up and down the court, a swimmer doing multiple laps, or a cross-country runner keeping pace.</p>
+</li>
+<li data-start="1616" data-end="1701">
+<p data-start="1618" data-end="1701"><strong data-start="1618" data-end="1640">Everyday examples:</strong> Raking leaves, climbing stairs, or walking long distances.</p>
+</li>
+<li data-start="1702" data-end="1903">
+<p data-start="1704" data-end="1903"><strong data-start="1704" data-end="1723">Why it matters:</strong> Muscular endurance helps you stay active longer, prevents early fatigue, and supports your heart and lungs. Athletes with endurance can keep going when others are ready to stop.</p>
+</li>
+</ul>
+<hr data-start="1905" data-end="1908">
+<h3 data-start="1910" data-end="1933">3. Flexibility 🤸</h3>
+<p data-start="1934" data-end="2034"><strong data-start="1934" data-end="1949">Definition:</strong> The ability of your muscles and joints to move through their full range of motion.</p>
+<ul data-start="2035" data-end="2461">
+<li data-start="2035" data-end="2165">
+<p data-start="2037" data-end="2165"><strong data-start="2037" data-end="2060">Examples in sports:</strong> A dancer performing splits, a gymnast doing backbends, or a basketball player twisting to make a shot.</p>
+</li>
+<li data-start="2166" data-end="2287">
+<p data-start="2168" data-end="2287"><strong data-start="2168" data-end="2190">Everyday examples:</strong> Reaching for a high shelf, bending to tie your shoes, or turning your head to look behind you.</p>
+</li>
+<li data-start="2288" data-end="2461">
+<p data-start="2290" data-end="2461"><strong data-start="2290" data-end="2309">Why it matters:</strong> Flexibility lowers your risk of injury, improves mobility, and makes daily activities easier. Without flexibility, your body feels stiff and limited.</p>
+</li>
+</ul>
+<hr data-start="2463" data-end="2466">
+<h3 data-start="2468" data-end="2496">4. Body Composition ⚖️</h3>
+<p data-start="2497" data-end="2570"><strong data-start="2497" data-end="2512">Definition:</strong> The ratio of fat, muscle, bone, and water in your body.</p>
+<ul data-start="2571" data-end="3132">
+<li data-start="2571" data-end="2726">
+<p data-start="2573" data-end="2726"><strong data-start="2573" data-end="2596">Examples in sports:</strong> Sprinters or gymnasts usually have lean body composition to move quickly, while football linemen may carry more mass for power.</p>
+</li>
+<li data-start="2727" data-end="2845">
+<p data-start="2729" data-end="2845"><strong data-start="2729" data-end="2751">Everyday examples:</strong> People with healthier body composition tend to have more energy for school, work, and play.</p>
+</li>
+<li data-start="2846" data-end="3132">
+<p data-start="2848" data-end="3132"><strong data-start="2848" data-end="2867">Why it matters:</strong> Body composition is not the same as weight. Two people might weigh the same, but the one with more muscle and less body fat will usually be stronger and healthier. A balanced body composition lowers the risk of chronic diseases and helps you feel more energetic.</p>
+</li>
+</ul>
+<hr data-start="3134" data-end="3137">
+<h3 data-start="3139" data-end="3180">🧩 How the Components Work Together</h3>
+<p data-start="3181" data-end="3244">These four fitness components are <strong data-start="3215" data-end="3228">connected</strong>. For example:</p>
+<ul data-start="3245" data-end="3603">
+<li data-start="3245" data-end="3430">
+<p data-start="3247" data-end="3430">A volleyball player uses <strong data-start="3272" data-end="3284">strength</strong> to spike, <strong data-start="3295" data-end="3308">endurance</strong> to last through the match, <strong data-start="3336" data-end="3351">flexibility</strong> to reach difficult angles, and <strong data-start="3383" data-end="3403">body composition</strong> to stay light and quick.</p>
+</li>
+<li data-start="3431" data-end="3603">
+<p data-start="3433" data-end="3603">In everyday life, climbing stairs uses strength in your legs, endurance to keep going, flexibility in your joints, and healthy body composition to make movement easier.</p>
+</li>
+</ul>
+<p data-start="3605" data-end="3796">💡 The big idea: <strong data-start="3622" data-end="3680">Fitness isn’t about just one skill—it’s about balance.</strong> Developing all four components helps you move better, play harder, and stay healthier both now and in the future.</p>
+<hr>
+<p data-start="3605" data-end="3796"></p>
+</body>
+</html>

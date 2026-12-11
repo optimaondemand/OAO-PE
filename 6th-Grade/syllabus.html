@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mission: Move! — M/J Fitness Grade 6</title>
+<meta name="identifier" content="mission_move_syllabus_6th_v1"/>
+<meta name="editing_roles" content="teachers"/>
+<meta name="workflow_state" content="active"/>
+<style>
+  body { margin: 0; padding: 16px; background: #fff; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #1a1d29; }
+  .mm-container { max-width: 900px; margin: 0 auto; line-height: 1.6; }
+  .mm-grid-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+  .mm-grid-ranks { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  .mm-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; }
+  .mm-row > div { flex: 1 1 220px; }
+  .mm-flow > div { flex: 1 1 200px; }
+  .mm-grade-row { display: grid; grid-template-columns: 1.4fr 90px 1.6fr; align-items: center; }
+  .mm-smart-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+  .mm-smart-row > label { flex: 0 0 130px; }
+  @media (max-width: 600px) {
+    .mm-grade-row { grid-template-columns: 1fr 70px 1.2fr; }
+    h1.mm-h1 { font-size: 26px !important; }
+    .mm-smart-row > label { flex: 1 1 100%; }
+  }
+  button.mm-btn { font-family: inherit; }
+  input.mm-input, textarea.mm-input { font-family: inherit; }
+</style>
+</head>
+<body>
+
+<!-- ============ OAO HERO HEADER ============ -->
+<div style="background: #0E1C42; color: #fff; border-radius: 12px; padding: 14px 22px; margin: 0 0 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; box-shadow: 0 4px 20px rgba(14,28,66,0.18); font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;">
+  <div style="display: flex; align-items: center; gap: 14px; flex: 0 0 auto;">
+    <img src="../oao-logo.png" alt="OAO" style="height:44px;width:auto;display:block;flex-shrink:0;"/>
+    <div style="line-height: 1.1;">
+      <div style="font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -0.01em;">Optima</div>
+      <div style="font-size: 8px; font-weight: 500; color: rgba(255,255,255,0.7); letter-spacing: 0.18em; text-transform: uppercase; margin-top: 2px;">Academy Online</div>
+    </div>
+  </div>
+  <div style="width: 1px; height: 32px; background: rgba(255,255,255,0.2); flex-shrink: 0;"></div>
+  <div style="flex: 1 1 200px; line-height: 1.2; min-width: 180px;">
+    <div style="font-size: 14px; font-weight: 600; color: #55C8E8;">Mission: Move!</div>
+    <div style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px;">M/J Fitness Grade 6 · Syllabus</div>
+  </div>
+  <div style="background: #C7922C; color: #fff; padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; flex: 0 0 auto;">Syllabus</div>
+</div>
+
+<div class="mm-container" data-readaloud-root>
+
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+
+
+<!-- ============ WELCOME HOOK ============ -->
+<div style="background: linear-gradient(135deg, #f0fbff 0%, #fff5ea 100%); border: 2px solid #55C8E8; border-radius: 16px; padding: 26px 28px; margin: 0 0 28px;">
+  <div style="font-size: 13px; color: #0E5568; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px;">Welcome, 6th Grade Athlete</div>
+  <h1 class="mm-h1" style="font-size: 32px; font-weight: 800; color: #0E1C42; margin: 0 0 12px; line-height: 1.1;">Mission: Move! — M/J Fitness Grade 6</h1>
+  <p style="font-size: 17px; color: #2c3148; margin: 0;">This is the year training gets deliberate. Across the next 32 weeks you'll move past simply completing an activity and start engineering your own results — measuring your heart rate, testing each component of fitness, and building toward a higher <em>VO₂ max</em> (the most oxygen your body can use during hard effort). You'll study short lessons, complete VR or written tasks, train every week, and take on a Flight Club challenge at the end of each module. Treat each unit like a coach treats a season: collect data, compare it against your baseline, and adjust the plan so your body keeps adapting.</p>
+</div>
+
+<!-- ============ WHAT'S THIS COURSE ABOUT ============ -->
+<div style="margin: 32px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">1</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #0E5568; font-weight: 700;">About</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">What This Course Is About</div>
+  </div>
+</div>
+
+<p style="font-size: 16px; color: #2c3148; margin: 0 0 16px;">Four outcomes you'll build in Mission: Move! this year:</p>
+
+<div class="mm-row">
+  <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 30px;">🧠</div>
+    <div style="font-weight: 700; color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">PE for the Analytical Mind</div>
+    <div style="font-size: 14px; color: #46506b;">Ask precise questions, compare two training methods, and explain the physiological evidence behind why your body responds the way it does.</div>
+  </div>
+  <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 30px;">🔬</div>
+    <div style="font-weight: 700; color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">Movement Science</div>
+    <div style="font-size: 14px; color: #46506b;">Work with the real terms — <em>cardiovascular endurance</em>, <em>neuromuscular coordination</em>, <em>recovery heart rate</em> — and learn exactly what each one measures.</div>
+  </div>
+  <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 30px;">📈</div>
+    <div style="font-weight: 700; color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">A Year of Measured Growth</div>
+    <div style="font-size: 14px; color: #46506b;">Establish a baseline, track your data across the year, and apply <em>progressive overload</em> — gradually increasing the demand so the body adapts — to improve on schedule.</div>
+  </div>
+  <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 30px;">🥽</div>
+    <div style="font-weight: 700; color: #0E1C42; margin: 6px 0 4px; font-size: 16px;">VR + At-Home Training</div>
+    <div style="font-size: 14px; color: #46506b;">Some weeks you'll train in virtual reality, others in your own space. Both develop real capacity, and both count toward your record.</div>
+  </div>
+</div>
+
+<!-- ============ THE 16 UNITS ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">2</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #0E5568; font-weight: 700;">Your Season</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">The 16 Units</div>
+  </div>
+</div>
+
+<p style="font-size: 16px; color: #2c3148; margin: 0 0 18px;">Each unit runs about two weeks. They are sequenced to build on one another — early units lay the physiological foundation, later ones combine the skills you've trained and ask you to analyze your own results.</p>
+
+<div class="mm-grid-tiles">
+  <div style="background: #f0fbff; border: 1px solid #55C8E8; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #0E5568; letter-spacing: 0.5px;">UNIT 1 · WEEKS 1–2</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Intro to Physical Education</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Record your baseline data and learn how this year measures effort, skill, and steady adaptation.</div></div>
+  <div style="background: #fef9ef; border: 1px solid #C7922C; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #8a6418; letter-spacing: 0.5px;">UNIT 2 · WEEKS 3–4</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Warm-Ups &amp; Cool-Downs</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Study how warm-ups prime muscles and how cool-downs return your recovery heart rate to rest safely.</div></div>
+  <div style="background: #f1faea; border: 1px solid #76C043; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #4d8a1f; letter-spacing: 0.5px;">UNIT 3 · WEEKS 5–6</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Muscular Strength &amp; Endurance</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Distinguish strength from endurance and apply progressive overload to add reps week by week.</div></div>
+  <div style="background: #fff5ea; border: 1px solid #F78F1E; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #b15c00; letter-spacing: 0.5px;">UNIT 4 · WEEKS 7–8</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Cardiovascular Fitness</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Measure your heart rate, explore VO₂ max, and graph how your aerobic capacity improves over time.</div></div>
+  <div style="background: #f7f0fc; border: 1px solid #67308F; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #67308F; letter-spacing: 0.5px;">UNIT 5 · WEEKS 9–10</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Flexibility &amp; Stretching</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Compare dynamic and static stretching and track how your range of motion changes with practice.</div></div>
+  <div style="background: #fdf0fa; border: 1px solid #A53E97; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #A53E97; letter-spacing: 0.5px;">UNIT 6 · WEEKS 11–12</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Nutrition</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Analyze how food fuels training and which nutrients support energy, recovery, and growth.</div></div>
+  <div style="background: #f0fbff; border: 1px solid #55C8E8; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #0E5568; letter-spacing: 0.5px;">UNIT 7 · WEEKS 13–14</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Locomotor Skills</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Refine running, leaping, and skipping while studying how efficient mechanics conserve energy.</div></div>
+  <div style="background: #fef9ef; border: 1px solid #C7922C; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #8a6418; letter-spacing: 0.5px;">UNIT 8 · WEEKS 15–16</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Throwing &amp; Catching</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Break down throwing mechanics and use neuromuscular coordination to improve your accuracy.</div></div>
+  <div style="background: #f1faea; border: 1px solid #76C043; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #4d8a1f; letter-spacing: 0.5px;">UNIT 9 · WEEKS 17–18</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Kicking &amp; Striking</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Examine force, contact point, and follow-through to control where the object travels.</div></div>
+  <div style="background: #fff5ea; border: 1px solid #F78F1E; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #b15c00; letter-spacing: 0.5px;">UNIT 10 · WEEKS 19–20</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Teamwork &amp; Cooperation</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Design a cooperative game and analyze which strategies help a group reach a shared goal.</div></div>
+  <div style="background: #f7f0fc; border: 1px solid #67308F; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #67308F; letter-spacing: 0.5px;">UNIT 11 · WEEKS 21–22</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Sportsmanship &amp; Respect</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Evaluate fair-play decisions and explain how respect changes the outcome of competition.</div></div>
+  <div style="background: #fdf0fa; border: 1px solid #A53E97; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #A53E97; letter-spacing: 0.5px;">UNIT 12 · WEEKS 23–24</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Fitness Components</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Connect the five health-related components of fitness and compare your data across each one.</div></div>
+  <div style="background: #f0fbff; border: 1px solid #55C8E8; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #0E5568; letter-spacing: 0.5px;">UNIT 13 · WEEKS 25–26</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Personal Space &amp; Movement Safety</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Assess your training space, manage speed and spacing, and explain how to reduce injury risk.</div></div>
+  <div style="background: #fef9ef; border: 1px solid #C7922C; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #8a6418; letter-spacing: 0.5px;">UNIT 14 · WEEKS 27–28</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Rhythmic Movement &amp; Dance</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Build a routine to a beat and study how rhythm sharpens timing and coordination.</div></div>
+  <div style="background: #f1faea; border: 1px solid #76C043; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #4d8a1f; letter-spacing: 0.5px;">UNIT 15 · WEEKS 29–30</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Balance &amp; Coordination</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Test static and dynamic balance and explain how your body stays stable while moving.</div></div>
+  <div style="background: #fff5ea; border: 1px solid #F78F1E; border-radius: 12px; padding: 14px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);"><div style="font-size: 11px; font-weight: 700; color: #b15c00; letter-spacing: 0.5px;">UNIT 16 · WEEKS 31–32</div><div style="font-weight: 700; color: #0E1C42; margin-top: 4px;">Goal Setting &amp; Personal Fitness Plans</div><div style="font-size: 13px; color: #46506b; margin-top: 4px;">Compare your spring data to your baseline and engineer a personal fitness plan for next year.</div></div>
+</div>
+
+<!-- ============ COURSE STANDARDS ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">3</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #0E5568; font-weight: 700;">Standards</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">Course &amp; Standards</div>
+  </div>
+</div>
+
+<div style="background: #fafbff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px 22px; margin: 14px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+  <p style="font-size: 16px; color: #2c3148; margin: 0 0 12px;">Mission: Move! delivers the official course <strong>M/J Fitness — Grade 6</strong> (CPALMS course code <strong>1508000</strong>), a Florida Grade 6 Physical Education elective with B.E.S.T. standards embedded. Coursework is aligned to the four <strong>PE.6.*</strong> strands below, which together cover what you should know, how you train, what you can do, and how you conduct yourself.</p>
+  <ul style="margin: 8px 0 0; padding-left: 20px;">
+    <li style="margin: 6px 0; color: #2c3148;"><strong>PE.6.C — Cognitive / Movement Concepts:</strong> the science and strategy behind movement — why a technique or training method works.</li>
+    <li style="margin: 6px 0; color: #2c3148;"><strong>PE.6.L — Lifetime Fitness:</strong> building and maintaining the fitness habits that support an active, healthy life.</li>
+    <li style="margin: 6px 0; color: #2c3148;"><strong>PE.6.M — Movement Competency:</strong> performing motor skills and combining them with growing control and efficiency.</li>
+    <li style="margin: 6px 0; color: #2c3148;"><strong>PE.6.R — Responsible Behaviors &amp; Values:</strong> safety, cooperation, respect, and self-management in physical activity.</li>
+  </ul>
+</div>
+
+<!-- ============ LESSON PATTERN FLOW ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">4</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #0E5568; font-weight: 700;">How It Works</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">What a Typical Lesson Looks Like</div>
+  </div>
+</div>
+
+<p style="font-size: 16px; color: #2c3148; margin: 0 0 18px;">Every lesson follows the same four steps, so you always know what's coming next and can focus on the reasoning behind each one.</p>
+
+<div class="mm-row mm-flow" style="align-items: stretch;">
+  <div style="position: relative; background: #f0fbff; border-left: 5px solid #55C8E8; border-radius: 10px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 28px; margin-bottom: 6px;">📖</div>
+    <div style="font-weight: 800; color: #0E1C42; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Step 1 · Reading</div>
+    <div style="font-size: 14px; color: #2c3148;">Study a short lesson with diagrams, examples, and the key vocabulary you'll need to explain the science.</div>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: center; flex: 0 0 24px; color: #0E1C42; font-size: 22px; font-weight: 800;">→</div>
+  <div style="background: #f7f0fc; border-left: 5px solid #67308F; border-radius: 10px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 28px; margin-bottom: 6px;">🥽</div>
+    <div style="font-weight: 800; color: #0E1C42; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Step 2 · VR or Writing</div>
+    <div style="font-size: 14px; color: #2c3148;">Complete a VR experience or a written response that connects the reading to real evidence.</div>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: center; flex: 0 0 24px; color: #0E1C42; font-size: 22px; font-weight: 800;">→</div>
+  <div style="background: #f1faea; border-left: 5px solid #76C043; border-radius: 10px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 28px; margin-bottom: 6px;">🏃</div>
+    <div style="font-weight: 800; color: #0E1C42; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Step 3 · Training</div>
+    <div style="font-size: 14px; color: #2c3148;">Perform the movement at home, then submit a photo, short video, or a write-up of your results.</div>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: center; flex: 0 0 24px; color: #0E1C42; font-size: 22px; font-weight: 800;">→</div>
+  <div style="background: #fdf0fa; border-left: 5px solid #A53E97; border-radius: 10px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 28px; margin-bottom: 6px;">📋</div>
+    <div style="font-weight: 800; color: #0E1C42; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">Step 4 · Flight Club Challenge</div>
+    <div style="font-size: 14px; color: #2c3148;">Take on the module's Flight Club challenge, then answer a quick Flight Crew Check-In to earn credit.</div>
+  </div>
+</div>
+
+<!-- ============ FLIGHT CLUB ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #A53E97; color: #fff; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">5</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #A53E97; font-weight: 700;">Earn Your Credit</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">The Flight Club System</div>
+  </div>
+</div>
+
+<div style="background: linear-gradient(135deg, #fdf0fa 0%, #fff5ea 100%); border: 1px solid #f5d4eb; border-radius: 12px; padding: 18px 20px; margin: 16px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+  <span style="display: inline-block; background: #A53E97; color: #fff; font-weight: 800; padding: 5px 12px; border-radius: 999px; font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase;">Flight Club</span>
+  <p style="margin: 10px 0 0; font-size: 16px; color: #2c3148;">Flight Club is the engagement engine of this course — <strong>the active research arm of Mission: Move!</strong> Every module ends with a Flight Club challenge: a short, focused movement task tied to that module's topic, where the lesson content becomes your experimental data. There are no levels or ranks to climb — Flight Club runs on <strong>credit</strong>. The more challenges you take on, the more credit you build, and that work feeds the participation and effort part of your grade.</p>
+</div>
+
+<div class="mm-row" style="align-items: stretch;">
+  <div style="background: #fff; border: 1px solid #f5d4eb; border-radius: 12px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 30px;">🎯</div>
+    <div style="font-weight: 700; color: #A53E97; margin: 6px 0 4px; font-size: 16px;">Take On the Challenge</div>
+    <div style="font-size: 14px; color: #46506b;">Each module's challenge is a focused movement task built around that topic. Treat the lesson as your hypothesis and the challenge as the experiment that tests it.</div>
+  </div>
+  <div style="background: #fff; border: 1px solid #f5d4eb; border-radius: 12px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 30px;">🏅</div>
+    <div style="font-weight: 700; color: #A53E97; margin: 6px 0 4px; font-size: 16px;">Earn Flight Club Credit</div>
+    <div style="font-size: 14px; color: #46506b;">Complete a challenge — submit a video, a photo, a written reflection, or a guardian statement — to earn credit. More challenges completed means more credit, with no cap to "max out."</div>
+  </div>
+  <div style="background: #fff; border: 1px solid #f5d4eb; border-radius: 12px; padding: 16px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="font-size: 30px;">📊</div>
+    <div style="font-weight: 700; color: #A53E97; margin: 6px 0 4px; font-size: 16px;">Flight Crew Check-In</div>
+    <div style="font-size: 14px; color: #46506b;">Every challenge closes with a Flight Crew Check-In — two short, data-focused questions, such as which energy system the task used or what you'd change next time. Detailed, data-rich answers earn extra credit.</div>
+  </div>
+</div>
+
+<!-- ============ INTERACTIVE: FITNESS GOAL CALCULATOR ============ -->
+<div id="fitness-calc" style="background: #fff; border: 2px dashed #A53E97; border-radius: 12px; padding: 18px 22px; margin: 18px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+  <div style="font-weight: 800; color: #A53E97; font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;">Try It · Fitness Goal Calculator</div>
+  <p style="margin: 0 0 6px; color: #2c3148; font-size: 15px;">Enter your current baseline and your target for any measurable event — push-ups, PACER laps, mile time, and so on — plus how many weeks you have. The calculator returns a recommended <strong>weekly training increment</strong> using transparent progressive-overload math, and shows you every step.</p>
+  <p style="margin: 0 0 12px; color: #46506b; font-size: 13px; font-style: italic;">Progressive overload: gradually increasing the demand on the body so it adapts.</p>
+  <div class="mm-smart-row" style="gap: 10px;">
+    <div style="flex: 1 1 150px;">
+      <label for="calc-baseline" style="display: block; font-size: 12px; font-weight: 700; color: #0E1C42; margin-bottom: 4px;">Current baseline</label>
+      <input id="calc-baseline" class="mm-input" type="number" step="any" placeholder="e.g. 10" style="width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 16px; border: 2px solid #e5e7eb; border-radius: 8px; color: #0E1C42;"/>
+    </div>
+    <div style="flex: 1 1 150px;">
+      <label for="calc-target" style="display: block; font-size: 12px; font-weight: 700; color: #0E1C42; margin-bottom: 4px;">Target</label>
+      <input id="calc-target" class="mm-input" type="number" step="any" placeholder="e.g. 25" style="width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 16px; border: 2px solid #e5e7eb; border-radius: 8px; color: #0E1C42;"/>
+    </div>
+    <div style="flex: 1 1 150px;">
+      <label for="calc-weeks" style="display: block; font-size: 12px; font-weight: 700; color: #0E1C42; margin-bottom: 4px;">Number of weeks</label>
+      <input id="calc-weeks" class="mm-input" type="number" min="1" step="1" placeholder="e.g. 12" style="width: 100%; box-sizing: border-box; padding: 10px 12px; font-size: 16px; border: 2px solid #e5e7eb; border-radius: 8px; color: #0E1C42;"/>
+    </div>
+  </div>
+  <div style="margin-top: 12px;">
+    <button class="mm-btn" onclick="calcIncrement()" style="background: #A53E97; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; letter-spacing: 0.4px;">CALCULATE INCREMENT</button>
+  </div>
+  <div id="calc-result" style="margin-top: 14px; display: none; padding: 14px; border-radius: 10px; background: #fdf0fa; border-left: 5px solid #A53E97;"></div>
+</div>
+
+<!-- ============ FITNESSGRAM ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">6</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #0E5568; font-weight: 700;">Assessment</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">The FitnessGram Battery</div>
+  </div>
+</div>
+
+<p style="font-size: 16px; color: #2c3148; margin: 0 0 14px;">Twice a year — a fall window and a spring window — you'll complete the <strong>FitnessGram</strong> battery and self-report your results from home. Each event targets a different component of health-related fitness, so together they give you a full profile to compare against your baseline.</p>
+
+<div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px 20px; margin: 14px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+  <ul style="margin: 4px 0; padding-left: 20px;">
+    <li style="margin: 8px 0; color: #2c3148;"><strong>PACER or One-Mile Run</strong> — aerobic capacity (how well your heart and lungs deliver oxygen during sustained effort).</li>
+    <li style="margin: 8px 0; color: #2c3148;"><strong>Curl-Up</strong> — abdominal muscular strength and endurance.</li>
+    <li style="margin: 8px 0; color: #2c3148;"><strong>90° Push-Up</strong> — upper-body muscular strength and endurance.</li>
+    <li style="margin: 8px 0; color: #2c3148;"><strong>Back-Saver Sit-and-Reach</strong> — flexibility of the hamstrings and lower back.</li>
+    <li style="margin: 8px 0; color: #2c3148;"><strong>Trunk Lift</strong> — trunk extensor strength and flexibility.</li>
+  </ul>
+</div>
+
+<!-- ============ GRADING ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">7</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #0E5568; font-weight: 700;">Grades</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">How You'll Be Graded</div>
+  </div>
+</div>
+
+<p style="font-size: 16px; color: #2c3148; margin: 0 0 16px;">The goal is to <em>train, analyze, and improve</em>. Effort and evidence-based reasoning matter more than perfection. Here's how everything counts:</p>
+
+<div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 0; margin: 14px 0; overflow: hidden; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+  <div class="mm-grade-row" style="background: #0E1C42; color: #fff; padding: 12px 16px; font-weight: 800; font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase;">
+    <div>Category</div>
+    <div style="text-align: center;">Weight</div>
+    <div>How to Earn</div>
+  </div>
+  <div class="mm-grade-row" style="padding: 14px 16px; border-bottom: 1px solid #e5e7eb;">
+    <div><strong>📋 Participation &amp; Effort</strong></div>
+    <div style="text-align: center; color: #55C8E8; font-weight: 800;">30%</div>
+    <div style="font-size: 14px; color: #46506b;">Completed Flight Club challenges, sincere attempts, on-pace progress, and completed reflections.</div>
+  </div>
+  <div class="mm-grade-row" style="padding: 14px 16px; border-bottom: 1px solid #e5e7eb; background: #fafbff;">
+    <div><strong>🏃 Skill Demonstrations &amp; Performance Tasks</strong></div>
+    <div style="text-align: center; color: #76C043; font-weight: 800;">30%</div>
+    <div style="font-size: 14px; color: #46506b;">VR activities, recorded routines, fitness plans, posters, and games you design.</div>
+  </div>
+  <div class="mm-grade-row" style="padding: 14px 16px; border-bottom: 1px solid #e5e7eb;">
+    <div><strong>💪 Formal Fitness Assessment (FitnessGram)</strong></div>
+    <div style="text-align: center; color: #A53E97; font-weight: 800;">15%</div>
+    <div style="font-size: 14px; color: #46506b;">Fall and spring testing windows, self-reported from home across the five battery events.</div>
+  </div>
+  <div class="mm-grade-row" style="padding: 14px 16px; border-bottom: 1px solid #e5e7eb; background: #fafbff;">
+    <div><strong>🎯 Goal Arc (3 assignments)</strong></div>
+    <div style="text-align: center; color: #F78F1E; font-weight: 800;">10%</div>
+    <div style="font-size: 14px; color: #46506b;">Submit Your Fitness Goal + Goal Check-In + Mission Accomplished.</div>
+  </div>
+  <div class="mm-grade-row" style="padding: 14px 16px;">
+    <div><strong>📝 Quizzes &amp; Written Reflections</strong></div>
+    <div style="text-align: center; color: #67308F; font-weight: 800;">15%</div>
+    <div style="font-size: 14px; color: #46506b;">Unit quizzes plus written reflections with evidence-based responses.</div>
+  </div>
+</div>
+
+<!-- ============ ATHLETE'S CODE ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">8</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #0E5568; font-weight: 700;">The Code</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">The Athlete's Code</div>
+  </div>
+</div>
+
+<p style="font-size: 16px; color: #2c3148; margin: 0 0 14px;">Six commitments every Mission: Move! athlete makes for the year:</p>
+
+<ol style="padding-left: 0; list-style: none; margin: 14px 0;">
+  <li style="display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: #55C8E8; color: #0E1C42; text-align: center; line-height: 36px; font-weight: 800; font-size: 16px;">1</div>
+    <div><strong style="color: #0E1C42;">Train with purpose.</strong> Arrive prepared, target the skill you're developing, and give every activity a focused, full-effort attempt.</div>
+  </li>
+  <li style="display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: #C7922C; color: #fff; text-align: center; line-height: 36px; font-weight: 800; font-size: 16px;">2</div>
+    <div><strong style="color: #0E1C42;">Train safely.</strong> Clear your space, warm up properly, and read the signals your body sends so you can adjust before an injury happens.</div>
+  </li>
+  <li style="display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: #67308F; color: #fff; text-align: center; line-height: 36px; font-weight: 800; font-size: 16px;">3</div>
+    <div><strong style="color: #0E1C42;">Compete with respect.</strong> Value your classmates, recognize their effort, and keep your words constructive — online and off.</div>
+  </li>
+  <li style="display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: #76C043; color: #fff; text-align: center; line-height: 36px; font-weight: 800; font-size: 16px;">4</div>
+    <div><strong style="color: #0E1C42;">Log every session.</strong> Especially the hard ones. Reps build capacity through progressive overload — so predict, attempt, measure, and adjust.</div>
+  </li>
+  <li style="display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: #A53E97; color: #fff; text-align: center; line-height: 36px; font-weight: 800; font-size: 16px;">5</div>
+    <div><strong style="color: #0E1C42;">Ask when stuck.</strong> Message your teacher, re-read the lesson, or rewatch the demo. Strong athletes gather information before they quit.</div>
+  </li>
+  <li style="display: flex; gap: 14px; align-items: flex-start; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+    <div style="width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: #F78F1E; color: #fff; text-align: center; line-height: 36px; font-weight: 800; font-size: 16px;">6</div>
+    <div><strong style="color: #0E1C42;">Reflect on the evidence.</strong> Compare what felt easier and harder, ask what your data shows, and decide what you'd change next time.</div>
+  </li>
+</ol>
+
+<!-- ============ GET HELP ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #F78F1E; color: #fff; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">9</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #b15c00; font-weight: 700;">Get Help</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">If You Get Stuck</div>
+  </div>
+</div>
+
+<div style="background: #fff5ea; border-left: 5px solid #F78F1E; border-radius: 8px; padding: 16px 20px; margin: 14px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+  <div style="font-weight: 800; color: #b15c00; font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;">Three Ways to Get Help</div>
+  <ul style="margin: 8px 0; padding-left: 22px;">
+    <li style="margin: 6px 0;"><strong>Ask your teacher.</strong> Use the Canvas Inbox to send a direct message — most replies come within 24 hours.</li>
+    <li style="margin: 6px 0;"><strong>Check the Modules tab.</strong> Every reading, video, and demo lives there, organized by unit.</li>
+    <li style="margin: 6px 0;"><strong>Re-watch the lesson video.</strong> Pause and replay the key section — most answers are visible if you slow it down.</li>
+  </ul>
+  <div style="margin-top: 12px; font-size: 14px; color: #2c3148;"><strong>Instructor:</strong> Mr. Jorge Acevedo · <a href="mailto:jacevedo@optimaed.com" style="color: #0E5568;">jacevedo@optimaed.com</a> · 239.673.2801</div>
+</div>
+
+<!-- ============ NOTE FOR PARENTS ============ -->
+<div style="margin: 40px 0 18px; padding: 22px 26px; background: #f7f0fc; border: 1px solid #d8b8e6; border-radius: 12px; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+  <div style="font-size: 13px; color: #67308F; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px;">A Quick Note for Parents &amp; Guardians</div>
+  <p style="margin: 8px 0; color: #2c3148; font-size: 15px;">Mission: Move! is an on-demand, at-home physical education course built around safe, equipment-light training, and your sixth grader is ready to run more of it themselves. At this age the role shifts: rather than supervising daily, you become an occasional check-in partner. Your student sets the schedule, records their own FitnessGram and Flight Club data, uses real physiology vocabulary such as VO₂ max and recovery heart rate, and is expected to compare results and explain their reasoning. Most activities take 15–25 minutes and need no special equipment. The most helpful thing you can do is ask, every week or two, what the data is showing them — and let them lead the answer. If your student needs accommodations or an alternate way to demonstrate a skill, please message us through the Canvas Inbox.</p>
+</div>
+
+<!-- ============ INTERACTIVE: GOAL PLANNER (SMART) ============ -->
+<div style="margin: 36px 0 14px; display: flex; align-items: center; gap: 14px;">
+  <div style="width: 44px; height: 44px; min-width: 44px; border-radius: 10px; background: #76C043; color: #fff; text-align: center; line-height: 44px; font-weight: 800; font-size: 22px;">10</div>
+  <div>
+    <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #4d8a1f; font-weight: 700;">Make It Yours</div>
+    <div style="font-size: 24px; font-weight: 700; color: #0E1C42;">Build Your SMART Goal</div>
+  </div>
+</div>
+
+<p style="font-size: 16px; color: #2c3148; margin: 0 0 14px;">Before you start Unit 1, write one <em>SMART</em> goal for the year — Specific, Measurable, Achievable, Relevant, and Time-bound. Attach a number to the Measurable field so you can record it now as your baseline and compare against it in the spring.</p>
+
+<div style="background: linear-gradient(135deg, #f1faea 0%, #f0fbff 100%); border: 2px solid #76C043; border-radius: 12px; padding: 18px 22px; margin: 14px 0; box-shadow: 0 4px 20px rgba(14,28,66,0.06);">
+  <div style="font-weight: 800; color: #4d8a1f; font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px;">My SMART Goal</div>
+
+  <div class="mm-smart-row" style="margin-bottom: 10px;">
+    <label for="smart-s" style="font-weight: 700; color: #0E1C42; font-size: 14px; padding-top: 10px;">Specific</label>
+    <input id="smart-s" class="mm-input" type="text" placeholder="What exactly will you improve? (e.g. 90° push-ups)" style="flex: 1 1 240px; min-width: 200px; box-sizing: border-box; padding: 10px 12px; font-size: 15px; border: 2px solid #e5e7eb; border-radius: 8px; color: #0E1C42;"/>
+  </div>
+  <div class="mm-smart-row" style="margin-bottom: 10px;">
+    <label for="smart-m" style="font-weight: 700; color: #0E1C42; font-size: 14px; padding-top: 10px;">Measurable</label>
+    <input id="smart-m" class="mm-input" type="text" placeholder="What number proves it? (e.g. from 10 to 25 reps)" style="flex: 1 1 240px; min-width: 200px; box-sizing: border-box; padding: 10px 12px; font-size: 15px; border: 2px solid #e5e7eb; border-radius: 8px; color: #0E1C42;"/>
+  </div>
+  <div class="mm-smart-row" style="margin-bottom: 10px;">
+    <label for="smart-a" style="font-weight: 700; color: #0E1C42; font-size: 14px; padding-top: 10px;">Achievable</label>
+    <input id="smart-a" class="mm-input" type="text" placeholder="Why is this realistic for you in the time you have?" style="flex: 1 1 240px; min-width: 200px; box-sizing: border-box; padding: 10px 12px; font-size: 15px; border: 2px solid #e5e7eb; border-radius: 8px; color: #0E1C42;"/>
+  </div>
+  <div class="mm-smart-row" style="margin-bottom: 10px;">
+    <label for="smart-r" style="font-weight: 700; color: #0E1C42; font-size: 14px; padding-top: 10px;">Relevant</label>
+    <input id="smart-r" class="mm-input" type="text" placeholder="Why does this goal matter to you?" style="flex: 1 1 240px; min-width: 200px; box-sizing: border-box; padding: 10px 12px; font-size: 15px; border: 2px solid #e5e7eb; border-radius: 8px; color: #0E1C42;"/>
+  </div>
+  <div class="mm-smart-row" style="margin-bottom: 4px;">
+    <label for="smart-t" style="font-weight: 700; color: #0E1C42; font-size: 14px; padding-top: 10px;">Time-bound</label>
+    <input id="smart-t" class="mm-input" type="text" placeholder="By when? (e.g. by the spring testing window)" style="flex: 1 1 240px; min-width: 200px; box-sizing: border-box; padding: 10px 12px; font-size: 15px; border: 2px solid #e5e7eb; border-radius: 8px; color: #0E1C42;"/>
+  </div>
+
+  <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">
+    <button class="mm-btn" onclick="saveGoal()" style="background: #76C043; color: #fff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; letter-spacing: 0.4px;">SAVE MY GOAL</button>
+    <button class="mm-btn" onclick="clearGoal()" style="background: #fff; color: #46506b; border: 2px solid #e5e7eb; padding: 10px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer;">Clear</button>
+  </div>
+  <div id="goal-warn" style="display: none; margin-top: 12px; padding: 10px 14px; background: #fef9ef; border-left: 5px solid #C7922C; border-radius: 8px; font-size: 14px; color: #8a6418;"></div>
+  <div id="goal-saved" style="display: none; margin-top: 14px; padding: 14px; background: #fff; border-left: 5px solid #76C043; border-radius: 8px;"></div>
+  <p style="margin: 12px 0 0; font-size: 12px; color: #4d8a1f; font-style: italic;">Your goal saves to this browser. If you're viewing inside Canvas, saving may be disabled — copy your goal somewhere safe.</p>
+</div>
+
+<!-- ============ READY TO START CTA ============ -->
+<div style="margin: 36px 0; padding: 28px; background: linear-gradient(135deg, #C7922C 0%, #F78F1E 100%); border-radius: 14px; color: #fff; text-align: center; box-shadow: 0 4px 20px rgba(14,28,66,0.18);">
+  <div style="font-size: 13px; color: rgba(255,255,255,0.85); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 8px;">Start Your Season</div>
+  <div style="font-size: 28px; font-weight: 800; margin: 6px 0 12px;">Begin with Unit 1 — Intro to Physical Education</div>
+  <p style="font-size: 15px; color: rgba(255,255,255,0.95); margin: 0 0 4px;">You've got the plan and the code. Now pick a time, clear your space, record your baseline, and start training.</p>
+  <p style="font-size: 14px; color: rgba(255,255,255,0.85); margin: 10px 0 0;">Open the <strong style="color: #fff;">Modules</strong> tab in Canvas to launch your first reading.</p>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<div style="text-align: center; padding: 20px 0 8px; font-size: 12px; color: #6b7280; letter-spacing: 0.3px;">
+  &copy; Optima Academy Online · Mission: Move! · M/J Fitness Grade 6 · 2026–2027
+</div>
+
+</div>
+
+<!-- ============ INTERACTIVE SCRIPTS ============ -->
+<script>
+(function() {
+  // ========== FITNESS GOAL CALCULATOR ==========
+  window.calcIncrement = function() {
+    var baseline = parseFloat(document.getElementById('calc-baseline').value);
+    var target = parseFloat(document.getElementById('calc-target').value);
+    var weeks = parseInt(document.getElementById('calc-weeks').value, 10);
+    var result = document.getElementById('calc-result');
+
+    function warn(msg) {
+      result.style.display = 'block';
+      result.style.background = '#fef9ef';
+      result.style.borderLeftColor = '#C7922C';
+      result.innerHTML = '<strong>' + msg + '</strong>';
+    }
+
+    if (isNaN(baseline) || isNaN(target)) { warn('Enter a number for both your baseline and your target.'); return; }
+    if (isNaN(weeks) || weeks < 1) { warn('Enter how many weeks you have to train (1 or more).'); return; }
+    if (target <= baseline) { warn('Set a target higher than your baseline so there is room to improve.'); return; }
+
+    var totalChange = target - baseline;
+    var rawIncrement = totalChange / weeks;
+    var tenPctCeiling = baseline * 0.10;
+    var follow = (rawIncrement <= tenPctCeiling)
+      ? 'Your steady increment is within the 10% ceiling, so follow the steady increment.'
+      : 'Your steady increment is larger than the 10% ceiling. Cap each week near the ceiling and give yourself more weeks, or aim for a smaller target.';
+
+    function fmt(n) { return Math.round(n * 100) / 100; }
+
+    result.style.display = 'block';
+    result.style.background = '#fdf0fa';
+    result.style.borderLeftColor = '#A53E97';
+    result.innerHTML =
+      '<div style="font-weight: 800; color: #A53E97; font-size: 16px; margin-bottom: 8px;">Your weekly training plan</div>' +
+      '<div style="font-size: 14px; color: #2c3148; line-height: 1.7;">' +
+        '<div><strong>Step 1 — Total change needed:</strong> target &minus; baseline = ' + fmt(target) + ' &minus; ' + fmt(baseline) + ' = <strong>' + fmt(totalChange) + '</strong></div>' +
+        '<div><strong>Step 2 — Steady weekly increment:</strong> total change &divide; weeks = ' + fmt(totalChange) + ' &divide; ' + weeks + ' = <strong>' + fmt(rawIncrement) + ' per week</strong></div>' +
+        '<div><strong>Step 3 — The 10% rule ceiling:</strong> 10% of current = ' + fmt(baseline) + ' &times; 0.10 = <strong>' + fmt(tenPctCeiling) + ' per week</strong></div>' +
+      '</div>' +
+      '<div style="margin-top: 10px; padding: 10px 12px; background: #fff; border-radius: 8px; color: #0E1C42; font-size: 14px;">' +
+        '<strong>Which to follow:</strong> ' + follow +
+      '</div>' +
+      '<div style="margin-top: 8px; font-size: 12px; color: #46506b; font-style: italic;">The 10% rule keeps any single weekly jump small so your body adapts without overload injury.</div>';
+  };
+
+  // ========== SMART GOAL PLANNER ==========
+  var STORAGE_KEY = 'mission_move_goal_6th_v1';
+  var FIELDS = [
+    { id: 'smart-s', key: 's', label: 'Specific' },
+    { id: 'smart-m', key: 'm', label: 'Measurable' },
+    { id: 'smart-a', key: 'a', label: 'Achievable' },
+    { id: 'smart-r', key: 'r', label: 'Relevant' },
+    { id: 'smart-t', key: 't', label: 'Time-bound' }
+  ];
+
+  function esc(s) { return (s || '').replace(/[<>]/g, ''); }
+
+  function showSavedGoal(goal, savedDate) {
+    var box = document.getElementById('goal-saved');
+    box.style.display = 'block';
+    box.innerHTML =
+      '<div style="font-weight: 800; color: #4d8a1f; font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 6px;">Goal saved</div>' +
+      '<div style="color: #0E1C42; font-size: 14px; line-height: 1.7;">' +
+        '<div><strong>Specific:</strong> ' + esc(goal.s) + '</div>' +
+        '<div><strong>Measurable:</strong> ' + esc(goal.m) + '</div>' +
+        '<div><strong>Achievable:</strong> ' + esc(goal.a) + '</div>' +
+        '<div><strong>Relevant:</strong> ' + esc(goal.r) + '</div>' +
+        '<div><strong>Time-bound:</strong> ' + esc(goal.t) + '</div>' +
+      '</div>' +
+      (savedDate ? '<div style="font-size: 12px; color: #46506b; margin-top: 8px;">Saved ' + savedDate + ' · Revisit in the spring to compare.</div>' : '');
+  }
+
+  window.saveGoal = function() {
+    var warnBox = document.getElementById('goal-warn');
+    var goal = {};
+    var empties = [];
+    FIELDS.forEach(function(f) {
+      goal[f.key] = (document.getElementById(f.id).value || '').trim();
+      if (!goal[f.key]) empties.push(f.label);
+    });
+
+    if (empties.length) {
+      warnBox.style.display = 'block';
+      warnBox.style.borderLeftColor = '#C7922C';
+      warnBox.style.background = '#fef9ef';
+      warnBox.style.color = '#8a6418';
+      warnBox.innerHTML = 'Fill in every field before saving. Still needed: <strong>' + empties.join(', ') + '</strong>.';
+      return;
+    }
+
+    // Gentle warning if Measurable has no number — but still allow saving.
+    if (!/\d/.test(goal.m)) {
+      warnBox.style.display = 'block';
+      warnBox.style.borderLeftColor = '#C7922C';
+      warnBox.style.background = '#fef9ef';
+      warnBox.style.color = '#8a6418';
+      warnBox.innerHTML = 'Tip: a strong Measurable field includes a number you can track (e.g. "from 10 to 25"). Your goal was saved, but consider adding one.';
+    } else {
+      warnBox.style.display = 'none';
+    }
+
+    var dateStr = '';
+    try {
+      var d = new Date();
+      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      dateStr = months[d.getMonth()] + ' ' + d.getDate();
+    } catch (e) {}
+    goal.date = dateStr;
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(goal));
+    } catch (e) {
+      // Canvas embed may block localStorage — still show the saved view.
+    }
+    showSavedGoal(goal, dateStr);
+  };
+
+  window.clearGoal = function() {
+    FIELDS.forEach(function(f) { document.getElementById(f.id).value = ''; });
+    document.getElementById('goal-saved').style.display = 'none';
+    document.getElementById('goal-warn').style.display = 'none';
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  };
+
+  // Load saved goal on page open
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var saved = JSON.parse(raw);
+      if (saved && (saved.s || saved.m || saved.a || saved.r || saved.t)) {
+        FIELDS.forEach(function(f) {
+          if (saved[f.key]) document.getElementById(f.id).value = saved[f.key];
+        });
+        showSavedGoal(saved, saved.date);
+      }
+    }
+  } catch (e) {}
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 25: Personal Space and Movement Safety</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h2 data-start="959" data-end="1023">📖<span>&nbsp;</span><strong data-start="965" data-end="1021">Reading: What Is Personal Space and Movement Safety?</strong></h2>
+<p data-start="1025" data-end="1455">Personal space is the invisible “bubble” of space that surrounds your body. It is the area you need to move, stretch, or participate in activities without bumping into others. In physical education, respecting personal space is essential because many students are moving at the same time in the same area. Without awareness of personal space, activities can quickly become unsafe, leading to accidents, injuries, or frustration.</p>
+<p data-start="1457" data-end="1745">Think about it this way: if you stretch your arms out wide, that space is your personal bubble. When everyone respects their own bubble and the bubbles of others, the gym or field becomes safer and more organized. This makes activities smoother, fairer, and more enjoyable for everyone.</p>
+<p data-start="1747" data-end="2337">Movement safety is closely connected to personal space. Movement safety means making good decisions about how, when, and where you move so that you don’t put yourself or others at risk. It requires<span>&nbsp;</span><strong data-start="1945" data-end="1958">awareness</strong>,<span>&nbsp;</span><strong data-start="1960" data-end="1976">self-control</strong>, and<span>&nbsp;</span><strong data-start="1982" data-end="1993">respect</strong>. Safe movement doesn’t mean moving slowly—it means moving with purpose, control, and responsibility. For example, sprinting at full speed during a tag game without looking where you’re going may cause a collision. But sprinting while keeping your head up, changing direction carefully, and stopping when needed shows safe movement practices.</p>
+<h3 data-start="2339" data-end="2380">🔑 Why Is Personal Space Important?</h3>
+<ul data-start="2381" data-end="2871">
+<li data-start="2381" data-end="2498">
+<p data-start="2383" data-end="2498"><strong data-start="2383" data-end="2405">Prevents injuries:</strong><span>&nbsp;</span>When you respect your own space and others’ space, you avoid collisions, trips, and falls.</p>
+</li>
+<li data-start="2499" data-end="2599">
+<p data-start="2501" data-end="2599"><strong data-start="2501" data-end="2519">Shows respect:</strong><span>&nbsp;</span>Giving space demonstrates that you value your classmates’ safety and comfort.</p>
+</li>
+<li data-start="2600" data-end="2737">
+<p data-start="2602" data-end="2737"><strong data-start="2602" data-end="2624">Improves learning:</strong><span>&nbsp;</span>With clear space, you can focus on the skill you are practicing instead of worrying about bumping into others.</p>
+</li>
+<li data-start="2738" data-end="2871">
+<p data-start="2740" data-end="2871"><strong data-start="2740" data-end="2766">Encourages confidence:</strong><span>&nbsp;</span>Students feel more comfortable participating when they know they won’t be accidentally hit or crowded.</p>
+</li>
+</ul>
+<h3 data-start="2873" data-end="2915">🔑 Why Is Movement Safety Important?</h3>
+<ul data-start="2916" data-end="3357">
+<li data-start="2916" data-end="3006">
+<p data-start="2918" data-end="3006"><strong data-start="2918" data-end="2941">Protects your body:</strong><span>&nbsp;</span>Safe movement reduces the risk of sprains, falls, and strains.</p>
+</li>
+<li data-start="3007" data-end="3108">
+<p data-start="3009" data-end="3108"><strong data-start="3009" data-end="3032">Supports fair play:</strong><span>&nbsp;</span>Following safety rules keeps games structured and enjoyable for everyone.</p>
+</li>
+<li data-start="3109" data-end="3246">
+<p data-start="3111" data-end="3246"><strong data-start="3111" data-end="3138">Builds lifelong habits:</strong><span>&nbsp;</span>Learning to move safely now helps you avoid injuries in sports, recreation, and even everyday activities.</p>
+</li>
+<li data-start="3247" data-end="3357">
+<p data-start="3249" data-end="3357"><strong data-start="3249" data-end="3271">Improves teamwork:</strong><span>&nbsp;</span>Being aware of others shows cooperation and makes group activities more successful.</p>
+</li>
+</ul>
+<h3 data-start="3359" data-end="3386">🏀 Real-Life Examples</h3>
+<p data-start="3387" data-end="3477">Personal space and movement safety are used in nearly every sport and physical activity:</p>
+<ul data-start="3478" data-end="3900">
+<li data-start="3478" data-end="3594">
+<p data-start="3480" data-end="3594"><strong data-start="3480" data-end="3495">Basketball:</strong><span>&nbsp;</span>Players spread out to avoid collisions and use controlled movements to stop or change direction.</p>
+</li>
+<li data-start="3595" data-end="3703">
+<p data-start="3597" data-end="3703"><strong data-start="3597" data-end="3608">Soccer:</strong><span>&nbsp;</span>Players must be aware of teammates’ positions and use safe spacing when running to the ball.</p>
+</li>
+<li data-start="3704" data-end="3798">
+<p data-start="3706" data-end="3798"><strong data-start="3706" data-end="3721">Volleyball:</strong><span>&nbsp;</span>Players call “mine!” to claim the ball, preventing crashes with teammates.</p>
+</li>
+<li data-start="3799" data-end="3900">
+<p data-start="3801" data-end="3900"><strong data-start="3801" data-end="3830">Dance or fitness classes:</strong><span>&nbsp;</span>Students respect lines and formations so everyone has room to move.</p>
+</li>
+</ul>
+<p data-start="3902" data-end="4114">Even outside of sports, personal space and safety matter. Walking in crowded hallways, moving around desks in a classroom, or carrying groceries at home all require awareness of your body and others around you.</p>
+<h3 data-start="4116" data-end="4154">🧠 Mental and Emotional Benefits</h3>
+<p data-start="4155" data-end="4290">Respecting personal space and practicing safe movement aren’t just physical skills—they also affect your mental and emotional health:</p>
+<ul data-start="4291" data-end="4687">
+<li data-start="4291" data-end="4379">
+<p data-start="4293" data-end="4379"><strong data-start="4293" data-end="4308">Confidence:</strong><span>&nbsp;</span>You feel more secure and capable when you know you’re moving safely.</p>
+</li>
+<li data-start="4380" data-end="4491">
+<p data-start="4382" data-end="4491"><strong data-start="4382" data-end="4392">Focus:</strong><span>&nbsp;</span>Awareness of your surroundings improves concentration in both physical activities and academics.</p>
+</li>
+<li data-start="4492" data-end="4583">
+<p data-start="4494" data-end="4583"><strong data-start="4494" data-end="4517">Respect for others:</strong><span>&nbsp;</span>Recognizing others’ space teaches empathy and good citizenship.</p>
+</li>
+<li data-start="4584" data-end="4687">
+<p data-start="4586" data-end="4687"><strong data-start="4586" data-end="4605">Reduced stress:</strong><span>&nbsp;</span>A safe, organized environment makes activities less chaotic and more enjoyable.</p>
+</li>
+</ul>
+<p data-start="4689" data-end="4948">When students practice personal space and safe movement, they create an environment where everyone can learn, participate, and grow together. These are not just PE skills—they are life skills that prepare you for sports, teamwork, and everyday interactions.</p>
+<hr>
+<h2 data-start="6175" data-end="6197">📚<span>&nbsp;</span><strong data-start="6181" data-end="6195">Vocabulary</strong></h2>
+<ul data-start="6198" data-end="6653">
+<li data-start="6198" data-end="6293">
+<p data-start="6200" data-end="6293"><strong data-start="6200" data-end="6218">Personal Space</strong><span>&nbsp;</span>– The invisible bubble around your body that keeps you safe when moving.</p>
+</li>
+<li data-start="6294" data-end="6392">
+<p data-start="6296" data-end="6392"><strong data-start="6296" data-end="6315">Movement Safety</strong><span>&nbsp;</span>– Making choices to move responsibly and avoid harm to yourself or others.</p>
+</li>
+<li data-start="6393" data-end="6469">
+<p data-start="6395" data-end="6469"><strong data-start="6395" data-end="6408">Awareness</strong><span>&nbsp;</span>– Paying attention to your surroundings and others nearby.</p>
+</li>
+<li data-start="6470" data-end="6568">
+<p data-start="6472" data-end="6568"><strong data-start="6472" data-end="6483">Respect</strong><span>&nbsp;</span>– Showing care for yourself and others by giving space and following safety rules.</p>
+</li>
+<li data-start="6569" data-end="6653">
+<p data-start="6571" data-end="6653"><strong data-start="6571" data-end="6582">Control</strong><span>&nbsp;</span>– The ability to manage your body’s speed and movements responsibly.</p>
+</li>
+</ul>
+<hr>
+
+</body>
+</html>

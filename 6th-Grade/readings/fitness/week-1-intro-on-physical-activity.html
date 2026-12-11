@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Week 1: Intro on Physical Activity</title>
+</head>
+<body style="margin:0;padding:18px;background:#FFFFFF;">
+<!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+<div id="optima-read-aloud">
+<style>
+    #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+    #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+    #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+    #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+    #ora-play:hover:enabled { background: #1B2D5E; }
+    #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+    #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+    #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+    #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+    #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+    #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+    #ora-status { font-size: 12px; color: #666; }
+    .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+</style>
+    <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+    <div class="ora-controls">
+        <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+        <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+        <label class="ora-speed">Speed
+            <select id="ora-rate" aria-label="Reading speed">
+                <option value="0.8">Slower</option>
+                <option value="1" selected>Normal</option>
+                <option value="1.25">Faster</option>
+            </select>
+        </label>
+        <span id="ora-status" role="status" aria-live="polite"></span>
+    </div>
+<script>
+(function () {
+    "use strict";
+    var playBtn  = document.getElementById("ora-play");
+    var stopBtn  = document.getElementById("ora-stop");
+    var rateSel  = document.getElementById("ora-rate");
+    var statusEl = document.getElementById("ora-status");
+
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        playBtn.disabled = true;
+        rateSel.disabled = true;
+        statusEl.textContent = "Read-aloud is not supported in this browser.";
+        return;
+    }
+
+    var LABEL_PLAY   = "▶️ Listen";
+    var LABEL_PAUSE  = "⏸️ Pause";
+    var LABEL_RESUME = "▶️ Resume";
+    var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+    var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+
+    var queue = [];        // [{ el, text }] — one entry per sentence
+    var idx = 0;
+    var playing = false, paused = false, stopping = false;
+    var currentBlock = null;
+    var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+
+    var voices = [];
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+    loadVoices();
+    if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    function pickVoice() {
+        if (!voices.length) loadVoices();
+        var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+        return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+            || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+            || en.filter(function (v) { return v.default; })[0]
+            || en[0] || null;
+    }
+
+    function isVisible(el) {
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+    function collectQueue() {
+        var root = document.querySelector("[data-readaloud-root]")
+                || document.querySelector(".canvas-frame")
+                || document.body;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+        var items = [];   // [{ el, text }] — one entry per block, in reading order
+        var node;
+        while ((node = walker.nextNode())) {
+            if (!/\S/.test(node.textContent)) continue;
+            var el = node.parentElement;
+            if (!el || el.closest(SKIP_SEL)) continue;
+            if (!isVisible(el)) continue;
+            var block = el.closest(BLOCK_SEL) || root;
+            var last = items[items.length - 1];
+            if (last && last.el === block) last.text += " " + node.textContent;
+            else items.push({ el: block, text: node.textContent });
+        }
+        var q = [];
+        items.forEach(function (item) {
+            var clean = item.text.replace(/\s+/g, " ").trim();
+            if (!clean) return;
+            var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+            sentences.forEach(function (s) {
+                s = s.trim();
+                if (s) q.push({ el: item.el, text: s });
+            });
+        });
+        return q;
+    }
+
+    function highlight(el) {
+        if (el === currentBlock) return;
+        clearHighlight();
+        currentBlock = el;
+        if (el && el !== document.body) {
+            el.classList.add("ora-highlight");
+            try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+        }
+    }
+    function clearHighlight() {
+        if (currentBlock) currentBlock.classList.remove("ora-highlight");
+        currentBlock = null;
+    }
+
+    function speakNext() {
+        if (idx >= queue.length) { finish("Finished reading this page."); return; }
+        var item = queue[idx];
+        highlight(item.el);
+        var u = new SpeechSynthesisUtterance(item.text);
+        u.rate = parseFloat(rateSel.value) || 1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        u.onend = function () {
+            if (stopping) return;
+            idx++;
+            speakNext();
+        };
+        u.onerror = function (e) {
+            if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+            idx++;
+            speakNext();
+        };
+        currentUtterance = u;
+        window.speechSynthesis.speak(u);
+        statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+    }
+
+    function finish(message) {
+        playing = false;
+        paused = false;
+        clearHighlight();
+        playBtn.textContent = LABEL_PLAY;
+        stopBtn.disabled = true;
+        statusEl.textContent = message || "";
+        currentUtterance = null;
+    }
+
+    playBtn.addEventListener("click", function () {
+        if (playing && !paused) {
+            window.speechSynthesis.pause();
+            paused = true;
+            playBtn.textContent = LABEL_RESUME;
+            statusEl.textContent = "Paused";
+            return;
+        }
+        if (playing && paused) {
+            window.speechSynthesis.resume();
+            paused = false;
+            playBtn.textContent = LABEL_PAUSE;
+            statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+            return;
+        }
+        queue = collectQueue();
+        if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+        idx = 0;
+        stopping = false;
+        playing = true;
+        paused = false;
+        window.speechSynthesis.cancel();
+        playBtn.textContent = LABEL_PAUSE;
+        stopBtn.disabled = false;
+        speakNext();
+    });
+
+    stopBtn.addEventListener("click", function () {
+        stopping = true;
+        window.speechSynthesis.cancel();
+        finish("");
+    });
+
+    // Changing speed mid-read restarts the current sentence at the new rate.
+    rateSel.addEventListener("change", function () {
+        if (!playing || paused) return;
+        stopping = true;
+        window.speechSynthesis.cancel();
+        setTimeout(function () { stopping = false; speakNext(); }, 60);
+    });
+
+    window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+})();
+</script>
+</div>
+<!-- END OPTIMA READ-ALOUD PLAYER -->
+<h3 data-start="256" data-end="332"><img src="media/image.png" alt="image.png" data-api-endpoint="https://optimadomi.instructure.com/api/v1/courses/2252/files/740049" data-api-returntype="File" loading="lazy">Why Physical Activity Matters (6th Grade Level)</h3>
+<p data-start="334" data-end="639">By 6th grade, you’ve probably been active in lots of ways—through sports, outdoor play, biking, swimming, or dancing. But did you know that being physically active does much more than just make you stronger? It supports your entire body, including your heart, lungs, brain, and even your <strong data-start="626" data-end="638">emotions</strong>.</p>
+<p data-start="641" data-end="785">Staying active is not only important for athletes or sports teams—it’s something every person should do regularly to stay healthy and feel good.</p>
+<hr data-start="787" data-end="790">
+<h3 data-start="792" data-end="845">❤️‍🔥 What Happens Inside Your Body When You Move</h3>
+<p data-start="847" data-end="958">When you’re physically active—whether during PE, after school, or on your own—your body works in powerful ways:</p>
+<ul data-start="960" data-end="1398">
+<li data-start="960" data-end="1031">
+<p data-start="962" data-end="1031"><strong data-start="962" data-end="972">Heart:</strong> Your heart gets stronger and pumps blood more efficiently.</p>
+</li>
+<li data-start="1032" data-end="1110">
+<p data-start="1034" data-end="1110"><strong data-start="1034" data-end="1044">Lungs:</strong> Your breathing becomes deeper, bringing more oxygen to your body.</p>
+</li>
+<li data-start="1111" data-end="1201">
+<p data-start="1113" data-end="1201"><strong data-start="1113" data-end="1133">Muscles &amp; Bones:</strong> These grow stronger, making it easier to move, lift, jump, and run.</p>
+</li>
+<li data-start="1202" data-end="1297">
+<p data-start="1204" data-end="1297"><strong data-start="1204" data-end="1214">Brain:</strong> Increased blood flow helps you think clearly, focus better, and learn more easily.</p>
+</li>
+<li data-start="1298" data-end="1398">
+<p data-start="1300" data-end="1398"><strong data-start="1300" data-end="1311">Energy:</strong> You build endurance, which helps you stay active longer without getting tired quickly.</p>
+</li>
+</ul>
+<p data-start="1400" data-end="1540">You don’t need to be a superstar athlete. Walking your dog, dancing in your room, or playing tag with friends all count as healthy movement.</p>
+<hr data-start="1542" data-end="1545">
+<h3 data-start="1547" data-end="1593">🧠 How Physical Activity Affects Your Mood</h3>
+<p data-start="1595" data-end="1776">Your mental and emotional health also benefit from physical activity. Movement boosts your body’s production of endorphins, which are chemicals that naturally improve your mood.</p>
+<p data-start="1778" data-end="1822">When you stay active, you’re more likely to:</p>
+<ul data-start="1824" data-end="1962">
+<li data-start="1824" data-end="1861">
+<p data-start="1826" data-end="1861">Feel happier and more confident</p>
+</li>
+<li data-start="1862" data-end="1897">
+<p data-start="1864" data-end="1897">Reduce stress and frustration</p>
+</li>
+<li data-start="1898" data-end="1921">
+<p data-start="1900" data-end="1921">Sleep better at night</p>
+</li>
+<li data-start="1922" data-end="1962">
+<p data-start="1924" data-end="1962">Be more focused and ready to learn</p>
+</li>
+</ul>
+<p data-start="1964" data-end="2077">These effects don’t always happen instantly, but over time they make a big difference in how you feel day to day.</p>
+<hr data-start="2079" data-end="2082">
+<h3 data-start="2084" data-end="2142">🤝 Building Character and Friendships Through Activity</h3>
+<p data-start="2144" data-end="2331">Being active helps you<strong> </strong>build stronger social skills and become a better teammate and leader. Whether you're playing a group game or working through a PE challenge, you're learning to:</p>
+<ul data-start="2333" data-end="2482">
+<li data-start="2333" data-end="2384">
+<p data-start="2335" data-end="2384">Cooperate with classmates and communicate clearly</p>
+</li>
+<li data-start="2385" data-end="2438">
+<p data-start="2387" data-end="2438">Follow rules and handle wins or losses with respect</p>
+</li>
+<li data-start="2439" data-end="2482">
+<p data-start="2441" data-end="2482">Show encouragement and kindness to others</p>
+</li>
+</ul>
+<p data-start="2484" data-end="2614">Physical activity gives you more than a strong body—it builds your character, confidence, and connections with others.</p>
+<p data-start="2484" data-end="2614"></p>
+<hr>
+<p><strong><img src="https://optimadomi.instructure.com/courses/2249/files/736209/preview" alt="image.png" data-api-endpoint="https://optimadomi.instructure.com/api/v1/courses/2249/files/736209" data-api-returntype="File" loading="lazy"><span>&nbsp;</span>Vocabulary Words to Know</strong></p>
+<table class="w-fit min-w-(--thread-content-width)" style="border-collapse: collapse; float: left; width: 65.8929%;" border="1" data-start="654" data-end="1846">
+<thead data-start="654" data-end="759">
+<tr data-start="654" data-end="759">
+<th style="width: 18.6277%;" data-start="654" data-end="677" data-col-size="sm"><strong data-start="656" data-end="664">Word</strong></th>
+<th style="width: 81.3439%;" data-start="677" data-end="759" data-col-size="md"><strong data-start="679" data-end="693">Definition</strong></th>
+</tr>
+</thead>
+<tbody data-start="868" data-end="1846">
+<tr data-start="868" data-end="975">
+<td style="width: 18.6277%;" data-start="868" data-end="892" data-col-size="sm"><strong data-start="870" data-end="891">Physical Activity</strong></td>
+<td style="width: 81.3439%;" data-col-size="md" data-start="892" data-end="975">Any movement that makes your body use energy—like walking, running, or playing.</td>
+</tr>
+<tr data-start="976" data-end="1084">
+<td style="width: 18.6277%;" data-start="976" data-end="1000" data-col-size="sm"><strong data-start="978" data-end="991">Endurance</strong></td>
+<td style="width: 81.3439%;" data-start="1000" data-end="1084" data-col-size="md">The ability to stay active and keep going without getting tired too quickly.</td>
+</tr>
+<tr data-start="1085" data-end="1193">
+<td style="width: 18.6277%;" data-start="1085" data-end="1109" data-col-size="sm"><strong data-start="1087" data-end="1097">Oxygen</strong></td>
+<td style="width: 81.3439%;" data-col-size="md" data-start="1109" data-end="1193">A gas in the air that your body needs for energy and healthy function.</td>
+</tr>
+<tr data-start="1194" data-end="1302">
+<td style="width: 18.6277%;" data-start="1194" data-end="1218" data-col-size="sm"><strong data-start="1196" data-end="1210">Heart Rate</strong></td>
+<td style="width: 81.3439%;" data-start="1218" data-end="1302" data-col-size="md">How fast your heart beats per minute; it increases when you're active.</td>
+</tr>
+<tr data-start="1303" data-end="1411">
+<td style="width: 18.6277%;" data-start="1303" data-end="1327" data-col-size="sm"><strong data-start="1305" data-end="1321">Coordination</strong></td>
+<td style="width: 81.3439%;" data-col-size="md" data-start="1327" data-end="1411">How well your body parts work together to move smoothly and accurately.</td>
+</tr>
+<tr data-start="1412" data-end="1519">
+<td style="width: 18.6277%;" data-start="1412" data-end="1436" data-col-size="sm"><strong data-start="1414" data-end="1423">Focus</strong></td>
+<td style="width: 81.3439%;" data-start="1436" data-end="1519" data-col-size="md">The ability to pay attention and stay on task.</td>
+</tr>
+<tr data-start="1520" data-end="1628">
+<td style="width: 18.6277%;" data-start="1520" data-end="1544" data-col-size="sm"><strong data-start="1522" data-end="1534">Teamwork</strong></td>
+<td style="width: 81.3439%;" data-col-size="md" data-start="1544" data-end="1628">Working together with others to reach a goal or complete an activity.</td>
+</tr>
+<tr data-start="1629" data-end="1737">
+<td style="width: 18.6277%;" data-start="1629" data-end="1653" data-col-size="sm"><strong data-start="1631" data-end="1648">Sportsmanship</strong></td>
+<td style="width: 81.3439%;" data-col-size="md" data-start="1653" data-end="1737">Being fair, respectful, and kind to others while playing games or sports.</td>
+</tr>
+<tr data-start="1738" data-end="1846">
+<td style="width: 18.6277%;" data-start="1738" data-end="1762" data-col-size="sm"><strong data-start="1740" data-end="1754">Endorphins</strong></td>
+<td style="width: 81.3439%;" data-col-size="md" data-start="1762" data-end="1846">Chemicals your body releases during activity that help improve your mood.</td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>
