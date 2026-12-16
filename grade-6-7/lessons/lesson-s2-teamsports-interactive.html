@@ -1273,7 +1273,7 @@
 <!-- ============================================================
      ANIMATED INTRO — mission launch sequence
      ============================================================ -->
-<div class="intro" id="intro" role="dialog" aria-label="Lesson intro">
+<div class="intro" id="intro" role="dialog" aria-label="Lesson intro" data-ra-skip>
   <div class="intro-grid" aria-hidden="true"></div>
   <div class="ring" aria-hidden="true"></div>
   <div class="ring" aria-hidden="true"></div>
@@ -1315,7 +1315,7 @@
 <div class="app" id="app" aria-hidden="true">
 
   <!-- ---------- HUD ---------- -->
-  <header class="hud">
+  <header class="hud" data-ra-skip>
     <div class="hud-mark">
       <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-whistle"/></svg></div>
       <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.15 · Week 29</span></div>
@@ -1332,7 +1332,7 @@
   </header>
 
   <!-- ---------- STATION RAIL ---------- -->
-  <nav class="rail" id="rail" aria-label="Lesson stations">
+  <nav class="rail" id="rail" aria-label="Lesson stations" data-ra-skip>
     <button class="chip" data-go="s1"><i><em>1</em></i>Reading the Court</button>
     <button class="chip" data-go="s2"><i><em>2</em></i>Offense &amp; Defense</button>
     <button class="chip" data-go="s3"><i><em>3</em></i>Gear Check</button>
@@ -1360,18 +1360,228 @@
 
   <div class="wrap">
 
+      <!-- OPTIMA READ-ALOUD PLAYER - reused verbatim from
+           OAO-PE 5th-Grade/readings/week-1-intro.html, the same Web Speech
+           component as the other 188 OAO-PE readings. Placed as the first
+           child of .wrap so only the lesson header reads before it (the kit
+           checklist allows 800 characters of visible text; these sit at ~500).
+           The player reads p/li/h*/div and skips [data-ra-skip], which is why
+           the intro, HUD, rail, video box, live activity bodies and the debrief
+           number row carry that attribute: they are chrome, not the lesson. -->
+      <!-- OPTIMA READ-ALOUD PLAYER (Web Speech API) -->
+      <div id="optima-read-aloud">
+      <style>
+          #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+          #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+          #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+          #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+          #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+          #ora-play:hover:enabled { background: #1B2D5E; }
+          #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+          #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+          #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+          #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+          #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+          #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+          #ora-status { font-size: 12px; color: #666; }
+          .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+      </style>
+          <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+          <div class="ora-controls">
+              <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+              <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+              <label class="ora-speed">Speed
+                  <select id="ora-rate" aria-label="Reading speed">
+                      <option value="0.8">Slower</option>
+                      <option value="1" selected>Normal</option>
+                      <option value="1.25">Faster</option>
+                  </select>
+              </label>
+              <span id="ora-status" role="status" aria-live="polite"></span>
+          </div>
+      <script>
+      (function () {
+          "use strict";
+          var playBtn  = document.getElementById("ora-play");
+          var stopBtn  = document.getElementById("ora-stop");
+          var rateSel  = document.getElementById("ora-rate");
+          var statusEl = document.getElementById("ora-status");
+      
+          if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+              playBtn.disabled = true;
+              rateSel.disabled = true;
+              statusEl.textContent = "Read-aloud is not supported in this browser.";
+              return;
+          }
+      
+          var LABEL_PLAY   = "▶️ Listen";
+          var LABEL_PAUSE  = "⏸️ Pause";
+          var LABEL_RESUME = "▶️ Resume";
+          var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+          var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+      
+          var queue = [];        // [{ el, text }] — one entry per sentence
+          var idx = 0;
+          var playing = false, paused = false, stopping = false;
+          var currentBlock = null;
+          var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+      
+          var voices = [];
+          function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+          loadVoices();
+          if ("onvoiceschanged" in window.speechSynthesis) {
+              window.speechSynthesis.onvoiceschanged = loadVoices;
+          }
+          function pickVoice() {
+              if (!voices.length) loadVoices();
+              var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+              return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+                  || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+                  || en.filter(function (v) { return v.default; })[0]
+                  || en[0] || null;
+          }
+      
+          function isVisible(el) {
+              return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+          }
+      
+          // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+          function collectQueue() {
+              var root = document.querySelector("[data-readaloud-root]")
+                      || document.querySelector(".canvas-frame")
+                      || document.body;
+              var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+              var items = [];   // [{ el, text }] — one entry per block, in reading order
+              var node;
+              while ((node = walker.nextNode())) {
+                  if (!/\S/.test(node.textContent)) continue;
+                  var el = node.parentElement;
+                  if (!el || el.closest(SKIP_SEL)) continue;
+                  if (!isVisible(el)) continue;
+                  var block = el.closest(BLOCK_SEL) || root;
+                  var last = items[items.length - 1];
+                  if (last && last.el === block) last.text += " " + node.textContent;
+                  else items.push({ el: block, text: node.textContent });
+              }
+              var q = [];
+              items.forEach(function (item) {
+                  var clean = item.text.replace(/\s+/g, " ").trim();
+                  if (!clean) return;
+                  var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+                  sentences.forEach(function (s) {
+                      s = s.trim();
+                      if (s) q.push({ el: item.el, text: s });
+                  });
+              });
+              return q;
+          }
+      
+          function highlight(el) {
+              if (el === currentBlock) return;
+              clearHighlight();
+              currentBlock = el;
+              if (el && el !== document.body) {
+                  el.classList.add("ora-highlight");
+                  try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+              }
+          }
+          function clearHighlight() {
+              if (currentBlock) currentBlock.classList.remove("ora-highlight");
+              currentBlock = null;
+          }
+      
+          function speakNext() {
+              if (idx >= queue.length) { finish("Finished reading this page."); return; }
+              var item = queue[idx];
+              highlight(item.el);
+              var u = new SpeechSynthesisUtterance(item.text);
+              u.rate = parseFloat(rateSel.value) || 1;
+              var v = pickVoice();
+              if (v) u.voice = v;
+              u.onend = function () {
+                  if (stopping) return;
+                  idx++;
+                  speakNext();
+              };
+              u.onerror = function (e) {
+                  if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+                  idx++;
+                  speakNext();
+              };
+              currentUtterance = u;
+              window.speechSynthesis.speak(u);
+              statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+          }
+      
+          function finish(message) {
+              playing = false;
+              paused = false;
+              clearHighlight();
+              playBtn.textContent = LABEL_PLAY;
+              stopBtn.disabled = true;
+              statusEl.textContent = message || "";
+              currentUtterance = null;
+          }
+      
+          playBtn.addEventListener("click", function () {
+              if (playing && !paused) {
+                  window.speechSynthesis.pause();
+                  paused = true;
+                  playBtn.textContent = LABEL_RESUME;
+                  statusEl.textContent = "Paused";
+                  return;
+              }
+              if (playing && paused) {
+                  window.speechSynthesis.resume();
+                  paused = false;
+                  playBtn.textContent = LABEL_PAUSE;
+                  statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+                  return;
+              }
+              queue = collectQueue();
+              if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+              idx = 0;
+              stopping = false;
+              playing = true;
+              paused = false;
+              window.speechSynthesis.cancel();
+              playBtn.textContent = LABEL_PAUSE;
+              stopBtn.disabled = false;
+              speakNext();
+          });
+      
+          stopBtn.addEventListener("click", function () {
+              stopping = true;
+              window.speechSynthesis.cancel();
+              finish("");
+          });
+      
+          // Changing speed mid-read restarts the current sentence at the new rate.
+          rateSel.addEventListener("change", function () {
+              if (!playing || paused) return;
+              stopping = true;
+              window.speechSynthesis.cancel();
+              setTimeout(function () { stopping = false; speakNext(); }, 60);
+          });
+      
+          window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+      })();
+      </script>
+      </div>
+
+
     <div class="lead-card">
       <h1>Team Sports: Rules, Strategy and Equipment</h1>
       <p>You have spent this year building the parts — throwing, catching, kicking, striking, locomotion, teamwork. A team sport is where all of them get used at once, under pressure, against someone trying to stop you. This unit is the operating manual: the rules every team sport shares, the strategy underneath offense and defense, and the equipment that keeps you in the game.</p>
     </div>
 
-    <div class="vid" id="vidBox"></div>
+    <div class="vid" id="vidBox" data-ra-skip></div>
 
 
     <!-- ===================== STATION 1 ===================== -->
     <section class="station" id="s1" data-station="s1">
       <div class="st-head">
-        <div class="st-num">1</div>
+        <div class="st-num" data-ra-skip>1</div>
         <div>
           <div class="st-eyebrow">Lesson 1</div>
           <div class="st-title">Every Team Sport Has the Same Skeleton</div>
@@ -1405,7 +1615,7 @@
           <h3>Read the Court: Where Space Is Made and Taken</h3>
           <p>The second part of the skeleton is the playing area. Tap each pulsing point on the diagram — or reach it with the Tab key — to see how space is created there, and how it is taken away. Open every zone to clear this station.</p>
         </div>
-        <div class="act-body">
+        <div class="act-body" data-ra-skip>
           <div class="explore diagram">
             <div class="zonebox" id="zonebox">
               <svg id="zoneSvg" class="zonemap" viewBox="0 0 420 300" role="img" aria-labelledby="zoneTitle zoneDesc">
@@ -1454,7 +1664,7 @@
     <!-- ===================== STATION 2 ===================== -->
     <section class="station" id="s2" data-station="s2">
       <div class="st-head">
-        <div class="st-num">2</div>
+        <div class="st-num" data-ra-skip>2</div>
         <div>
           <div class="st-eyebrow">Lessons 2 and 3</div>
           <div class="st-title">Making Space, and Taking It Away</div>
@@ -1496,7 +1706,7 @@
           <h3>Call It: Offense or Defense</h3>
           <p>Each idea below belongs to one side of the ball. Decide whether it is a tactic for <strong>making space</strong> or a tactic for <strong>taking space away</strong>.</p>
         </div>
-        <div class="act-body">
+        <div class="act-body" data-ra-skip>
           <div class="sorter-q" id="sortQ">
             <div class="count" id="sortCount">Tactic 1 of 10</div>
             <p id="sortText">—</p>
@@ -1517,7 +1727,7 @@
     <!-- ===================== STATION 3 ===================== -->
     <section class="station" id="s3" data-station="s3">
       <div class="st-head">
-        <div class="st-num">3</div>
+        <div class="st-num" data-ra-skip>3</div>
         <div>
           <div class="st-eyebrow">Lesson 4</div>
           <div class="st-title">Equipment and Safety, Sport by Sport</div>
@@ -1533,7 +1743,7 @@
           <h3>The Gear Check: Equipment by Sport</h3>
           <p>Choose a sport, then choose every piece of gear and every safety check the reading lists for it — most sports take several, and some items belong to more than one sport. A sport locks only when its whole set is correct.</p>
         </div>
-        <div class="act-body">
+        <div class="act-body" data-ra-skip>
           <div class="mm-top">
             <div class="score"><span id="mmScore">0</span> / 6 sports kitted out</div>
             <button class="btn ghost sm" id="mmReset">Clear the board</button>
@@ -1575,7 +1785,7 @@
     <!-- ===================== STATION 4 ===================== -->
     <section class="station" id="s4" data-station="s4">
       <div class="st-head">
-        <div class="st-num">4</div>
+        <div class="st-num" data-ra-skip>4</div>
         <div>
           <div class="st-eyebrow">Mission Check</div>
           <div class="st-title">Prove It</div>
@@ -1594,7 +1804,7 @@
           <h3>Five Questions, Instant Feedback</h3>
           <p>Not graded. Nothing here reaches the gradebook — it's a self-check before you design your modified game.</p>
         </div>
-        <div class="act-body">
+        <div class="act-body" data-ra-skip>
           <div class="quiz-prog" id="quizProg"></div>
           <div id="quizStage" aria-live="polite"></div>
           <div class="act-done" id="doneQuiz" hidden><span class="tick">✓</span><span>Mission Check complete.</span></div>
@@ -1606,7 +1816,7 @@
     <!-- ===================== STATION 5 ===================== -->
     <section class="station" id="s5" data-station="s5">
       <div class="st-head">
-        <div class="st-num">5</div>
+        <div class="st-num" data-ra-skip>5</div>
         <div>
           <div class="st-eyebrow">Debrief</div>
           <div class="st-title">Mission Log</div>
@@ -1629,7 +1839,7 @@
           <h3>Write Your Modified Game</h3>
           <p>Draft it here — it saves as you type, on this device only. When you're happy with it, copy it into the Canvas assignment.</p>
         </div>
-        <div class="act-body">
+        <div class="act-body" data-ra-skip>
           <textarea id="reflect" placeholder="The sport I am modifying is ___. Change 1 is ___, which does ___ to the space and ___ to the least confident player's touches. Change 2 is… Change 3 is… The change that improves the game most is ___ because…"></textarea>
           <div class="sim-row">
             <button class="btn sm" id="copyLog">Copy my mission log</button>
@@ -1642,7 +1852,7 @@
       <div class="debrief">
         <h3 id="debriefTitle">Mission in progress</h3>
         <p id="debriefMsg">Clear all five stations to unlock your debrief.</p>
-        <div class="dstats">
+        <div class="dstats" data-ra-skip>
           <div class="dstat"><b id="dStations">0/5</b><span>Stations</span></div>
           <div class="dstat"><b id="dXp">0</b><span>XP earned</span></div>
           <div class="dstat"><b id="dBadges">0/5</b><span>Badges</span></div>
