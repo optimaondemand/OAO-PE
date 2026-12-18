@@ -1,0 +1,3249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! Sport Sampler — Individual, Dual &amp; Alternative Sports</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  Mission: Move! — M/J Comprehensive Physical Education, Grade 7/8 (CPALMS 1508070)
+  Semester 2 · Unit 1.15 · Sport Sampler: Individual, Dual & Alternative Sports
+
+  Self-contained interactive lesson page. Everything is inline: no frameworks,
+  no build step, and no network calls except the Google Fonts link above.
+  This reading names no video, so CONFIG.VIDEO_URL is '' and the player shows
+  a labelled placeholder. Safe to drop into a Canvas iframe.
+
+  Content is drawn only from the reading
+  (wiki_content/sport-sampler-individual-dual-alternative.html).
+
+  Structure
+    1. Pilot stylesheet, byte-for-byte from lesson-s1-w1-interactive.html
+    2. Sections 17-22: new rules for this lesson only, all classes .ss- prefixed
+    3. Icon sprite, intro, HUD, station rail
+    4. Read-aloud player (first child of .wrap), lead card, video placeholder
+    5. Stations s1-s8 + s9 debrief
+    6. CONFIG / STATIONS / BADGES / helpers, then one block per station
+
+  Accessibility: every station clears from a desk. Nothing is gated on a timer
+  or on performing a movement, and the two planner stations plus the debrief
+  each carry an explicit "mark this done" route that the mission log records.
+-->
+<style>
+  :root{
+    /* Optima brand palette — same tokens as the course homepage */
+    --binary-blue:#0E1C42;
+    --bitstream-blue:#55C8E8;
+    --gateway-gold:#C7922C;
+    --portal-purple:#67308F;
+    --pixel-pink:#A53E97;
+    --gamer-green:#76C043;
+    --odyssey-orange:#F78F1E;
+    --dark-bitstream:#0E5568;
+
+    --ink:#1a1d29;
+    --ink-soft:#46506b;
+    --line:#e2e6ee;
+    --paper:#eef1f6;
+    --card:#ffffff;
+
+    /* PE theme — athletic type stack.
+       Barlow Condensed does the jersey/scoreboard work (headings, chips,
+       buttons, every number); Barlow carries the reading text. */
+    --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --display:'Barlow Condensed','Barlow',system-ui,'Arial Narrow',Helvetica,sans-serif;
+    --mono:'Barlow Condensed','Barlow',ui-monospace,SFMono-Regular,Consolas,monospace;
+    --code:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',monospace;
+    --turf:#0f7a3d;
+    --clay:#c05621;
+    --r:12px;
+    --shadow:0 4px 20px rgba(14,28,66,.10);
+    --shadow-lg:0 18px 50px rgba(14,28,66,.22);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--bitstream-blue);outline-offset:3px;border-radius:6px}
+
+  /* ==========================================================
+     1. ANIMATED INTRO — the mission launch sequence
+     ========================================================== */
+  .intro{
+    position:fixed;inset:0;z-index:200;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(85,200,232,.22), transparent 62%),
+      radial-gradient(760px 460px at 12% 108%, rgba(199,146,44,.20), transparent 60%),
+      linear-gradient(145deg,#0a1430 0%,var(--binary-blue) 42%,var(--dark-bitstream) 100%);
+    color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;overflow:hidden;
+  }
+  .intro.is-out{animation:introOut .8s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes introOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+  /* grid floor */
+  .intro-grid{
+    position:absolute;left:-25%;right:-25%;bottom:-30%;height:68%;
+    background-image:
+      linear-gradient(rgba(85,200,232,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,200,232,.16) 1px,transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(420px) rotateX(64deg);
+    mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    animation:gridRun 2.6s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes gridRun{to{background-position:0 46px,0 0}}
+
+  /* expanding pulse rings */
+  .ring{
+    position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border:2px solid rgba(85,200,232,.55);border-radius:50%;
+    animation:ringOut 3.4s cubic-bezier(.2,.7,.3,1) infinite;pointer-events:none;
+  }
+  .ring:nth-of-type(2){animation-delay:1.13s}
+  .ring:nth-of-type(3){animation-delay:2.26s}
+  @keyframes ringOut{
+    0%{transform:scale(.3);opacity:0}
+    18%{opacity:.75}
+    100%{transform:scale(5.4);opacity:0}
+  }
+
+  .intro-inner{position:relative;z-index:3;max-width:760px;width:100%}
+
+  /* EKG trace */
+  .ekg{width:100%;max-width:560px;height:72px;display:block;margin:0 auto 10px;overflow:visible}
+  .ekg path{
+    fill:none;stroke:var(--bitstream-blue);stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(85,200,232,.85));
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:trace 2.1s cubic-bezier(.5,0,.3,1) .15s forwards;
+  }
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .ekg-dot{
+    fill:#fff;opacity:0;
+    filter:drop-shadow(0 0 7px var(--bitstream-blue));
+    animation:dotIn .5s ease 1.9s forwards, dotBeat 1s ease-in-out 2.4s infinite;
+  }
+  @keyframes dotIn{to{opacity:1}}
+  @keyframes dotBeat{0%,100%{r:4}45%{r:7}}
+
+  .intro-eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--bitstream-blue);font-weight:700;margin-bottom:14px;
+    opacity:0;animation:riseIn .7s ease 1.5s forwards;
+  }
+  .intro-title{
+    font-size:clamp(38px,8.5vw,76px);line-height:.96;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:4px;
+  }
+  .intro-title .w{display:inline-block;opacity:0;transform:translateY(32px) rotate(-5deg);
+    animation:wordIn .85s cubic-bezier(.2,.9,.25,1) forwards}
+  .intro-title .w:nth-child(1){animation-delay:1.75s}
+  .intro-title .w:nth-child(2){animation-delay:1.92s;color:var(--gateway-gold)}
+  @keyframes wordIn{to{opacity:1;transform:none}}
+  .bang{
+    display:inline-block;color:var(--odyssey-orange);opacity:0;
+    animation:bangIn .6s cubic-bezier(.2,1.6,.4,1) 2.2s forwards;
+  }
+  @keyframes bangIn{from{opacity:0;transform:scale(2.4) rotate(14deg)}to{opacity:1;transform:none}}
+
+  .intro-sub{
+    font-size:clamp(14px,2.4vw,18px);color:rgba(255,255,255,.82);margin:16px auto 4px;max-width:520px;
+    opacity:0;animation:riseIn .8s ease 2.35s forwards;
+  }
+  .intro-unit{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    background:rgba(85,200,232,.14);border:1px solid rgba(85,200,232,.42);
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bitstream-blue);
+    opacity:0;animation:riseIn .7s ease 2.5s forwards;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* counting stats */
+  .intro-stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 28px;max-width:640px;
+  }
+  .istat{
+    flex:1 1 128px;min-width:118px;padding:13px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(18px);animation:riseIn .7s ease forwards;
+  }
+  .istat:nth-child(1){animation-delay:2.7s}
+  .istat:nth-child(2){animation-delay:2.82s}
+  .istat:nth-child(3){animation-delay:2.94s}
+  .istat:nth-child(4){animation-delay:3.06s}
+  .istat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bitstream-blue);line-height:1.1}
+  .istat span{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:5px}
+
+  .begin{
+    display:inline-flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+    padding:16px 38px;border-radius:999px;box-shadow:0 10px 34px rgba(247,143,30,.42);
+    opacity:0;animation:riseIn .7s ease 3.2s forwards, breathe 2.6s ease-in-out 4s infinite;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .begin:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(247,143,30,.55)}
+  .begin:active{transform:translateY(0) scale(.99)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(247,143,30,.42)}50%{box-shadow:0 10px 44px rgba(247,143,30,.72)}}
+  .begin .chev{font-size:19px;animation:nudge 1.5s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .skip{
+    position:absolute;top:18px;right:20px;z-index:5;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);padding:9px 15px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);transition:.18s;
+  }
+  .skip:hover{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+
+  .resume-note{
+    margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.6);
+    opacity:0;animation:riseIn .6s ease 3.4s forwards;
+  }
+
+  /* ==========================================================
+     2. APP SHELL — HUD + station rail + scrolling body
+     ========================================================== */
+  .app{height:100%;display:flex;flex-direction:column;opacity:0}
+  .app.is-live{animation:appIn .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes appIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .hud{
+    background:var(--binary-blue);color:#fff;flex:0 0 auto;
+    padding:9px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(14,28,66,.3);z-index:30;
+  }
+  .hud-mark{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .hud-logo{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bitstream-blue),var(--dark-bitstream));
+    display:grid;place-items:center;font-size:17px;
+  }
+  .hud-name{line-height:1.15}
+  .hud-name b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .hud-name span{display:block;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px}
+
+  .hud-prog{flex:1 1 180px;min-width:150px}
+  .hud-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:5px}
+  .hud-prog-top b{font-family:var(--mono);font-size:12px;color:var(--bitstream-blue);letter-spacing:0}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--gamer-green));
+    transition:width .7s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .hud-xp{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:rgba(199,146,44,.18);border:1px solid rgba(199,146,44,.5);
+    padding:5px 13px;border-radius:999px;
+  }
+  .hud-xp b{font-family:var(--mono);font-size:14px;color:var(--gateway-gold)}
+  .hud-xp span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .hud-xp.pop{animation:xpPop .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes xpPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .hud-badges{display:flex;gap:5px;flex:0 0 auto}
+  .bslot{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);
+    filter:grayscale(1);opacity:.4;transition:.4s;
+  }
+  .bslot.got{
+    filter:none;opacity:1;border:1px solid var(--gateway-gold);
+    background:rgba(199,146,44,.22);animation:badgeIn .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes badgeIn{0%{transform:scale(0) rotate(-140deg)}100%{transform:none}}
+
+  /* station rail */
+  .rail{
+    flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:7px;padding:9px 18px;overflow-x:auto;scrollbar-width:thin;z-index:20;
+  }
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:#ccd3e0;border-radius:9px}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:6px 13px 6px 7px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    transition:.22s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--bitstream-blue);color:var(--binary-blue);transform:translateY(-1px)}
+  .chip i{
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;
+    background:#dfe4ec;color:#71809b;transition:.22s;flex-shrink:0;
+  }
+  .chip.active{background:var(--binary-blue);border-color:var(--binary-blue);color:#fff}
+  .chip.active i{background:var(--bitstream-blue);color:var(--binary-blue)}
+  .chip.done i{background:var(--gamer-green);color:#fff}
+  .chip.done i::after{content:'✓'}
+  .chip.done i em{display:none}
+
+  /* scrolling lesson body */
+  .body{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;position:relative}
+  .wrap{max-width:860px;margin:0 auto;padding:30px 22px 110px}
+
+  /* ==========================================================
+     3. LESSON TYPOGRAPHY + CONTENT BLOCKS (unchanged prose)
+     ========================================================== */
+  .lead-card{
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:16px;padding:30px 30px 26px;margin-bottom:26px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .lead-card::after{
+    content:'';position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(85,200,232,.35),transparent 70%);
+  }
+  .lead-card h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;position:relative}
+  .lead-card p{font-size:16px;color:rgba(255,255,255,.86);position:relative;max-width:640px}
+
+  .station{margin:38px 0;scroll-margin-top:12px}
+  .st-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .st-num{
+    width:46px;height:46px;min-width:46px;border-radius:11px;display:grid;place-items:center;
+    background:var(--bitstream-blue);color:var(--binary-blue);font-weight:800;font-size:21px;
+    box-shadow:0 5px 16px rgba(85,200,232,.42);transition:.4s;
+  }
+  .station.done .st-num{background:var(--gamer-green);color:#fff;box-shadow:0 5px 16px rgba(118,192,67,.45)}
+  .st-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dark-bitstream);font-weight:700}
+  .st-title{font-size:clamp(20px,3.3vw,25px);font-weight:700;color:var(--binary-blue);line-height:1.18}
+
+  .station p{margin:13px 0;color:#2c3148;font-size:15.5px}
+  .term{background:rgba(199,146,44,.18);padding:1px 6px;border-radius:4px;font-weight:600;cursor:help;border-bottom:1px dotted rgba(199,146,44,.8)}
+
+  .callout{border-left:5px solid;border-radius:9px;padding:15px 19px;margin:18px 0}
+  .callout .ctitle{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .callout p{margin:0;font-size:15px}
+  .c-science{border-color:var(--portal-purple);background:#f5edfb}
+  .c-science .ctitle{color:#4f2370}
+  .c-know{border-color:var(--odyssey-orange);background:#fff5ea}
+  .c-know .ctitle{color:#b15c00}
+  .c-real{border-color:var(--gamer-green);background:#f1faea}
+  .c-real .ctitle{color:#4d8a1f}
+  .c-lab{border-color:var(--dark-bitstream);background:#e8f4f8}
+  .c-lab .ctitle{color:var(--dark-bitstream)}
+  .c-reflect{border-color:var(--pixel-pink);background:#fdf0fa}
+  .c-reflect .ctitle{color:var(--pixel-pink)}
+  .c-next{border-color:var(--gateway-gold);background:#fff8e8}
+  .c-next .ctitle{color:#8a6418}
+
+  /* video */
+  .vid{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:20px 0;background:#000}
+  .vid video{width:100%;display:block}
+  .vid-ph{
+    aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));color:#fff;
+  }
+  .vid-ph b{display:block;font-size:17px;margin-bottom:6px}
+  .vid-ph span{font-size:13px;color:rgba(255,255,255,.65);max-width:380px;display:block}
+
+  /* ==========================================================
+     4. ACTIVITY FRAME — shared chrome for every activity type
+     ========================================================== */
+  .act{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:22px 0;box-shadow:var(--shadow);overflow:hidden;position:relative;
+  }
+  .act::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--portal-purple),var(--gateway-gold));
+  }
+  .act-head{padding:17px 21px 0;display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+  .act-kind{
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+    background:var(--binary-blue);color:var(--bitstream-blue);
+    padding:5px 10px;border-radius:6px;flex:0 0 auto;margin-top:2px;
+  }
+  .act-head h3{font-size:18px;color:var(--binary-blue);line-height:1.25;flex:1 1 220px}
+  .act-head p{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:2px 0 0}
+  .act-body{padding:17px 21px 21px}
+  .act-done{
+    display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 15px;border-radius:10px;
+    background:#f1faea;border:1px solid rgba(118,192,67,.42);color:#3d6f18;font-weight:700;font-size:14px;
+  }
+  .act-done[hidden]{display:none}
+  .act-done .tick{
+    width:22px;height:22px;border-radius:50%;background:var(--gamer-green);color:#fff;
+    display:grid;place-items:center;font-size:12px;animation:badgeIn .5s cubic-bezier(.2,1.6,.4,1);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:9px;
+    background:var(--binary-blue);color:#fff;font-weight:700;font-size:13.5px;transition:.18s;
+  }
+  .btn:hover{background:var(--dark-bitstream);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--binary-blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--bitstream-blue);background:#f2fbfe;transform:translateY(-1px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange))}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* ==========================================================
+     5. TYPE A — DRAG / CLICK BUILDER  (Build Your 60-Minute Day)
+     ========================================================== */
+  .meter{margin-bottom:16px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .meter-top b{font-family:var(--mono);font-size:26px;color:var(--binary-blue);transition:color .3s}
+  .meter-top b.hit{color:var(--gamer-green)}
+  .meter-top span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .meter-bar{height:16px;border-radius:999px;background:#eceff4;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .meter-bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--odyssey-orange),var(--gateway-gold));
+    transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s;
+  }
+  .meter-bar i.hit{background:linear-gradient(90deg,var(--gamer-green),#4e9e1f)}
+  .meter-note{font-size:13px;color:var(--ink-soft);margin-top:7px;min-height:20px}
+
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;min-height:46px}
+  .tile{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--binary-blue);
+    cursor:grab;transition:.16s;user-select:none;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.13);border-color:var(--bitstream-blue)}
+  .tile.picked{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.18);transform:translateY(-2px)}
+  .tile .min{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .tile .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tile[data-i="vig"] .dot{background:var(--pixel-pink)}
+  .tile[data-i="mod"] .dot{background:var(--odyssey-orange)}
+  .tile[data-i="light"] .dot{background:var(--bitstream-blue)}
+  .tile[data-i="sed"] .dot{background:#aeb6c6}
+  .tile.placed{cursor:pointer}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+  .slot{
+    border:2px dashed #d3dae6;border-radius:12px;padding:11px;min-height:112px;
+    background:#fafbfd;transition:.2s;
+  }
+  .slot.over,.slot.armed{border-color:var(--portal-purple);background:#f7f1fc;transform:scale(1.015)}
+  .slot h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .slot .drops{display:flex;flex-direction:column;gap:6px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;font-size:12px;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* ==========================================================
+     6. TYPE B — HOTSPOT EXPLORER  (Five Systems)
+     ========================================================== */
+  .explore{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  @media(max-width:620px){.explore{grid-template-columns:1fr}}
+  .figure{
+    position:relative;aspect-ratio:220/380;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.16),transparent 66%),#f3f6fa;
+    border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  }
+  .figure svg{position:absolute;inset:0;width:100%;height:100%}
+  .hot{
+    position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--bitstream-blue);display:grid;place-items:center;
+    font-size:15px;box-shadow:0 4px 12px rgba(14,28,66,.2);transition:.2s;z-index:2;
+  }
+  .hot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:2px solid var(--bitstream-blue);opacity:.55;animation:hotPing 2.2s ease-out infinite;
+  }
+  .hot.seen::after{display:none}
+  .hot.seen{border-color:var(--gamer-green)}
+  .hot.on{transform:scale(1.22);border-color:var(--portal-purple);box-shadow:0 0 0 5px rgba(103,48,143,.2),0 6px 16px rgba(14,28,66,.26);z-index:3}
+  @keyframes hotPing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  .detail{
+    background:#fafbfd;border:1px solid var(--line);border-radius:14px;padding:19px;min-height:214px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .detail .ph{text-align:center;color:var(--ink-soft);font-size:14px}
+  .detail .ph b{display:block;font-size:30px;margin-bottom:8px}
+  .detail .pane{animation:paneIn .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .detail .pane h4{font-size:20px;color:var(--binary-blue);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .detail .pane .role{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--portal-purple);font-weight:700;margin-bottom:9px}
+  .detail .pane p{font-size:14.5px;color:#2c3148;margin:0 0 11px}
+  .detail .pane .fact{
+    font-size:13px;color:var(--dark-bitstream);background:#e8f4f8;border-radius:8px;padding:9px 12px;
+    border-left:3px solid var(--dark-bitstream);
+  }
+  .tally{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--ink-soft)}
+  .tally .pips{display:flex;gap:4px}
+  .tally .pips i{width:10px;height:10px;border-radius:50%;background:#dde3ec;transition:.3s}
+  .tally .pips i.on{background:var(--gamer-green);transform:scale(1.18)}
+
+  /* ==========================================================
+     7. TYPE C — LIVE SIMULATOR  (Heart-Rate Zone Lab)
+     ========================================================== */
+  .sim{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:center}
+  @media(max-width:620px){.sim{grid-template-columns:1fr}}
+  .heart-stage{display:grid;place-items:center;gap:9px}
+  .heart{font-size:72px;line-height:1;transform-origin:center;will-change:transform}
+  .heart.beat{animation:beat var(--bd,1s) ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+  .bpm{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--binary-blue);line-height:1}
+  .bpm small{font-size:12px;color:var(--ink-soft);letter-spacing:.12em;display:block;margin-top:3px;font-family:var(--font)}
+
+  .zones{display:flex;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin:4px 0 7px}
+  .zone{flex:1;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.04em;opacity:.34;transition:.3s;text-align:center;line-height:1.1;padding:0 3px}
+  .zone.on{opacity:1;transform:scaleY(1.1)}
+  .z1{background:#8fd4ea}.z2{background:var(--bitstream-blue)}.z3{background:var(--gamer-green)}
+  .z4{background:var(--odyssey-orange)}.z5{background:var(--pixel-pink)}
+  .zone-label{font-size:13px;color:var(--ink-soft);min-height:22px;margin-bottom:11px}
+  .zone-label b{color:var(--binary-blue)}
+
+  input[type=range]{width:100%;accent-color:var(--portal-purple);height:28px}
+  .sim-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+  .mini input{
+    width:62px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-size:14px;text-align:center;
+  }
+  .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:13px}
+  .ro{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ro b{display:block;font-family:var(--mono);font-size:18px;color:var(--binary-blue)}
+  .ro span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .scen{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+
+  /* ==========================================================
+     8. TYPE D — REVEAL / FLIP CARDS  (Brain Lab)
+     ========================================================== */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .flip{perspective:900px;aspect-ratio:1/1.08;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:13px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border:1px solid var(--line);
+  }
+  .face.front{background:linear-gradient(145deg,#fff,#f4f7fb)}
+  .face.front .ic{font-size:30px;margin-bottom:9px}
+  .face.front b{font-size:14px;color:var(--binary-blue);line-height:1.25}
+  .face.front em{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--portal-purple);font-style:normal;font-weight:700;margin-top:9px}
+  .face.back{
+    transform:rotateY(180deg);background:linear-gradient(145deg,var(--portal-purple),#4a1f6b);
+    color:#fff;border-color:transparent;justify-content:center;
+  }
+  .face.back p{font-size:12.8px;line-height:1.45;color:rgba(255,255,255,.93);margin:0}
+  .face.back b{display:block;font-size:13px;color:var(--bitstream-blue);margin-bottom:6px}
+
+  /* ==========================================================
+     9. TYPE E — SORTER  (Character Skills)
+     ========================================================== */
+  .sorter-q{
+    background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:13px;
+  }
+  .sorter-q .count{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .sorter-q p{font-size:15.5px;color:#2c3148;margin:7px 0 0}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px}
+  .bucket{
+    border:2px solid var(--line);border-radius:11px;padding:13px 10px;text-align:center;transition:.18s;background:#fff;
+  }
+  .bucket:hover{border-color:var(--bitstream-blue);transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.11)}
+  .bucket .ic{font-size:22px;display:block;margin-bottom:5px}
+  .bucket b{font-size:13.5px;color:var(--binary-blue);display:block}
+  .bucket.right{border-color:var(--gamer-green);background:#f1faea;animation:badgeIn .45s}
+  .bucket.wrong{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(7px)}74%{transform:translateX(-4px)}}
+  .fb{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:14px;animation:paneIn .35s}
+  .fb.ok{background:#f1faea;border-left:4px solid var(--gamer-green);color:#3d6f18}
+  .fb.no{background:#fdeeee;border-left:4px solid #e05252;color:#9b2c2c}
+
+  /* ==========================================================
+     10. TYPE F — DATA LOGGER  (Coach's Lab: resting heart rate)
+     ========================================================== */
+  .pulse-pad{
+    width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,var(--dark-bitstream),var(--binary-blue));
+    color:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:0 12px 36px rgba(14,28,66,.3);transition:transform .08s;user-select:none;
+  }
+  .pulse-pad:active{transform:scale(.965)}
+  .pulse-pad.live{animation:padGlow 1.1s ease-in-out infinite}
+  @keyframes padGlow{0%,100%{box-shadow:0 12px 36px rgba(14,28,66,.3)}50%{box-shadow:0 12px 46px rgba(85,200,232,.55)}}
+  .pulse-pad .big{font-family:var(--mono);font-size:50px;font-weight:700;line-height:1}
+  .pulse-pad .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:7px}
+  .pulse-pad .hint{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:9px;max-width:180px}
+  .tap-flash{animation:tapF .22s ease}
+  @keyframes tapF{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .log-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+  .log-table th{
+    text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);padding:7px 9px;border-bottom:2px solid var(--line);
+  }
+  .log-table td{padding:9px;border-bottom:1px solid var(--line)}
+  .log-table td.num{font-family:var(--mono);font-weight:700;color:var(--binary-blue)}
+  .log-table tr.empty td{color:#aeb6c6;font-style:italic}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
+
+  .scale{margin-top:16px}
+  .scale-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;border:1px solid var(--line);position:relative}
+  .scale-bar div{flex:1;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.05em}
+  .sc1{background:var(--gamer-green);flex:0 0 26%!important}
+  .sc2{background:var(--bitstream-blue);flex:0 0 38%!important}
+  .sc3{background:var(--odyssey-orange);flex:0 0 22%!important}
+  .sc4{background:var(--pixel-pink);flex:0 0 14%!important}
+  .needle{
+    position:absolute;top:-7px;width:3px;height:42px;background:var(--binary-blue);border-radius:2px;
+    transition:left .7s cubic-bezier(.3,.9,.3,1);transform:translateX(-50%);
+  }
+  .needle::after{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--binary-blue);
+  }
+  .scale-key{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:14px;font-family:var(--mono)}
+
+  /* ==========================================================
+     11. TYPE G — MATCHING GAME  (Words to Know)
+     ========================================================== */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.match{grid-template-columns:1fr}}
+  .mcol h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .mcol .stack{display:flex;flex-direction:column;gap:7px}
+  .mitem{
+    padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;text-align:left;transition:.16s;line-height:1.35;
+  }
+  .mitem:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mitem.term-i{font-weight:700;color:var(--binary-blue)}
+  .mitem.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mitem.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;cursor:default;opacity:.9}
+  .mitem.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .match-top .score{font-family:var(--mono);font-size:15px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     12. TYPE H — KNOWLEDGE CHECK  (Mission Check)
+     ========================================================== */
+  .quiz-prog{display:flex;gap:5px;margin-bottom:14px}
+  .quiz-prog i{flex:1;height:5px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .quiz-prog i.on{background:var(--bitstream-blue)}
+  .quiz-prog i.ok{background:var(--gamer-green)}
+  .quiz-prog i.no{background:var(--odyssey-orange)}
+  .qtext{font-size:17px;font-weight:700;color:var(--binary-blue);margin-bottom:14px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    padding:12px 15px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    text-align:left;font-size:14.5px;transition:.16s;display:flex;gap:11px;align-items:flex-start;
+  }
+  .opt:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .opt .k{
+    width:23px;height:23px;border-radius:6px;background:var(--paper);color:var(--ink-soft);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0;margin-top:1px;
+  }
+  .opt.right{border-color:var(--gamer-green);background:#f1faea}
+  .opt.right .k{background:var(--gamer-green);color:#fff}
+  .opt.wrong{border-color:#e05252;background:#fdeeee}
+  .opt.wrong .k{background:#e05252;color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* ==========================================================
+     13. DEBRIEF
+     ========================================================== */
+  textarea{
+    width:100%;min-height:118px;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14.5px;resize:vertical;line-height:1.55;
+  }
+  textarea:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .saved-tag{font-size:12px;color:var(--gamer-green);font-weight:700;opacity:0;transition:.3s}
+  .saved-tag.on{opacity:1}
+
+  .debrief{
+    background:linear-gradient(145deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:18px;padding:28px;margin-top:26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .debrief::after{
+    content:'';position:absolute;width:300px;height:300px;right:-110px;bottom:-140px;border-radius:50%;
+    background:radial-gradient(circle,rgba(199,146,44,.34),transparent 70%);
+  }
+  .debrief h3{font-size:24px;margin-bottom:6px;position:relative}
+  .debrief > p{color:rgba(255,255,255,.78);font-size:15px;position:relative;max-width:560px}
+  .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:20px 0;position:relative}
+  .dstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:13px}
+  .dstat b{display:block;font-family:var(--mono);font-size:23px;color:var(--bitstream-blue)}
+  .dstat span{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+  .debrief .acts{display:flex;flex-wrap:wrap;gap:9px;position:relative}
+  .debrief .btn.ghost{color:#fff;border-color:rgba(255,255,255,.34)}
+  .debrief .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+  /* ==========================================================
+     14. TOASTS + CONFETTI
+     ========================================================== */
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .toast{
+    background:var(--binary-blue);color:#fff;border-radius:13px;padding:13px 19px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:13px;max-width:330px;
+    border-left:4px solid var(--gateway-gold);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .toast.out{animation:toastOut .45s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+  .toast .ic{font-size:24px;flex-shrink:0}
+  .toast b{display:block;font-size:14px}
+  .toast span{display:block;font-size:11.5px;color:rgba(255,255,255,.66);margin-top:1px}
+
+  .conf{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+  .conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+  /* ==========================================================
+     15. PE THEME LAYER
+     Everything above is structure. This block is the look:
+     athletic type, the line-icon set, and a court/track surface
+     under the lesson instead of flat paper.
+     ========================================================== */
+
+  /* ---- 15a. icon set ---------------------------------------- */
+  .sprite{display:none}
+  .ic{
+    width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.14em;
+    fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---- 15b. type -------------------------------------------- */
+  .lead-card h1,.st-title,.act-head h3,.qtext,.debrief h3,.detail .pane h4,
+  .intro-title,.slot h5,.mcol h5,.log-table th,.bucket b,.face.front b,
+  .hud-name b,.dstat span,.ro span,.zone,.act-kind,.st-eyebrow,.chip,.btn,
+  .begin,.skip,.intro-eyebrow,.intro-unit,.istat span,.callout .ctitle,
+  .meter-top span,.hud-prog-top,.hud-xp span,.tally,.sorter-q .count,
+  .pulse-pad .lbl,.legend,.scale-bar div{
+    font-family:var(--display);
+  }
+  .st-title{font-size:clamp(23px,3.6vw,29px);letter-spacing:-.005em}
+  .lead-card h1{font-size:clamp(30px,5vw,42px);letter-spacing:.004em;text-transform:uppercase}
+  .act-head h3{font-size:21px;letter-spacing:.01em}
+  .qtext{font-size:20px}
+  .debrief h3{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+  .detail .pane h4{font-size:22px}
+  .st-eyebrow{font-size:11.5px;letter-spacing:.22em}
+
+  /* every number on the page is a scoreboard number */
+  .hud-prog-top b,.hud-xp b,.meter-top b,.bpm,.ro b,.pulse-pad .big,.istat b,
+  .log-table td.num,.scale-key,.match-top .score,.dstat b,.tile .min,
+  .mini input,.st-num,.chip i,.opt .k,.sorter-q .count{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+  }
+  .hud-prog-top b{font-size:14px}
+  .hud-xp b{font-size:17px}
+  .meter-top b{font-size:30px}
+  .bpm{font-size:42px}
+  .ro b{font-size:21px}
+  .pulse-pad .big{font-size:58px}
+  .dstat b{font-size:27px}
+  .match-top .score{font-size:17px}
+
+  .btn,.act-kind,.chip{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  .btn{font-size:14.5px;border-radius:7px;padding:10px 18px}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .act-kind{
+    font-size:11px;letter-spacing:.2em;border-radius:4px;padding:6px 10px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));color:#fff;
+  }
+
+  /* ---- 15c. the surface: track + court lines ----------------- */
+  body{background:#e9edf4}
+  .body{
+    background:
+      repeating-linear-gradient(118deg,rgba(14,28,66,.021) 0 2px,transparent 2px 11px),
+      radial-gradient(1000px 520px at 50% -4%,rgba(85,200,232,.13),transparent 64%),
+      radial-gradient(780px 460px at 104% 102%,rgba(199,146,44,.10),transparent 62%),
+      #eef1f6;
+  }
+  .court{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .court svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+
+  /* ---- 15d. HUD as a scoreboard ----------------------------- */
+  .hud{
+    background:
+      repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 11px,transparent 11px 26px),
+      linear-gradient(180deg,#16295c 0%,var(--binary-blue) 100%);
+    border-bottom:3px solid var(--gateway-gold);padding:10px 18px;
+  }
+  .hud-logo{
+    background:linear-gradient(140deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;border-radius:8px;
+  }
+  .hud-logo .ic{width:21px;height:21px;stroke-width:1.9}
+  .hud-name b{font-size:16px;text-transform:uppercase;letter-spacing:.035em;font-weight:800}
+  .hud-name span{font-size:9.5px;letter-spacing:.2em}
+  .hud-prog-top{letter-spacing:.2em;font-size:10px}
+  .bar{height:8px;background:rgba(0,0,0,.26);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .hud-xp{border-radius:6px;padding:5px 12px}
+  .hud-xp span{letter-spacing:.2em}
+  .bslot{border-radius:6px}
+  .bslot .ic{width:15px;height:15px;color:rgba(255,255,255,.8)}
+  .bslot.got .ic{color:var(--gateway-gold)}
+
+  /* ---- 15e. rail as lane markers ---------------------------- */
+  .rail{
+    background:linear-gradient(180deg,#fff,#f4f7fb);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(199,146,44,.35);
+  }
+  .chip{
+    border-radius:6px;font-size:13.5px;padding:7px 14px 7px 7px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .chip i{border-radius:5px;font-size:12px;font-weight:800}
+  .chip.active{box-shadow:0 4px 12px rgba(14,28,66,.26)}
+
+  /* ---- 15f. jersey numbers + court lines on the cards ------- */
+  .st-num{
+    border-radius:10px 10px 15px 15px;font-size:26px;font-weight:800;
+    background:linear-gradient(165deg,#1d3570,var(--binary-blue));color:#fff;
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 6px 18px rgba(14,28,66,.3);
+  }
+  .station.done .st-num{
+    background:linear-gradient(165deg,#86cf52,var(--gamer-green));color:#fff;
+    box-shadow:0 6px 18px rgba(118,192,67,.45);
+  }
+  .act::before{height:5px;background:linear-gradient(90deg,var(--gateway-gold),var(--bitstream-blue) 60%,var(--portal-purple))}
+  .act::after{
+    content:'';position:absolute;right:-42px;top:-42px;width:150px;height:150px;border-radius:50%;
+    border:15px solid rgba(85,200,232,.08);pointer-events:none;
+  }
+  .act-head,.act-body{position:relative;z-index:1}
+  .lead-card{background:linear-gradient(135deg,#0a1734,var(--binary-blue) 46%,var(--dark-bitstream))}
+  .lead-card::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 15px,transparent 15px 36px);
+  }
+  .callout{border-radius:4px 10px 10px 4px}
+  .callout .ctitle{font-size:13px;letter-spacing:.18em}
+  .callout .ctitle .ic{width:17px;height:17px}
+
+  /* ---- 15g. icons inside the activities --------------------- */
+  .hot .ic{width:17px;height:17px;color:var(--binary-blue);stroke-width:1.9}
+  .hot.on .ic{color:var(--portal-purple)}
+  .hot.seen .ic{color:#3d7a18}
+  .detail .ph .ic{width:34px;height:34px;color:#9aa6bd;display:block;margin:0 auto 9px}
+  .detail .pane h4 .ic{width:23px;height:23px;color:var(--dark-bitstream)}
+  .face.front .ic{width:31px;height:31px;margin-bottom:9px;color:var(--portal-purple)}
+  .bucket .ic{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--dark-bitstream)}
+  .bucket.right .ic{color:#3d6f18}
+  .bucket.wrong .ic{color:#c23b3b}
+  .toast .tico{display:flex;flex-shrink:0}
+  .toast .tico .ic{width:24px;height:24px;color:var(--gateway-gold)}
+  .face.front .ic{display:block;margin:0 auto 9px}
+  .heart{font-size:0;color:#e0394f;display:grid;place-items:center}
+  .heart .ic{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(224,57,79,.3))}
+  @media(max-width:620px){.heart .ic{width:74px;height:74px}}
+
+  /* ---- 15h. anatomy layer under the hotspots ---------------- */
+  .figure{
+    background:
+      radial-gradient(circle at 50% 34%,rgba(85,200,232,.16),transparent 68%),
+      #f1f5fa;
+  }
+  .anat g{opacity:.45;transition:opacity .35s}
+  .anat g.seen{opacity:.72}
+  .anat g.lit,.anat g.seen.lit{opacity:1}
+  .anat .organ{fill:#fdfeff;stroke:#67748f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .anat g.lit .organ{stroke-width:2.7}
+  /* markers are translucent so the organ underneath stays readable */
+  .hot{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;background:rgba(255,255,255,.9)}
+  .hot.on{background:#fff}
+  .anat g.lit[data-an="cardio"] .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="resp"] .organ{fill:#d8eef9;stroke:#2f8fb5}
+  .anat g.lit[data-an="nervous"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="muscular"] .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="skeletal"] .organ{fill:#f1f3f7;stroke:#5a6880}
+
+  /* ---- 15i. assorted trims ---------------------------------- */
+  .zone{font-size:11px;letter-spacing:.07em}
+  .slot{border-radius:9px}
+  .slot h5{font-size:11.5px;letter-spacing:.17em}
+  .tile{border-radius:7px}
+  .pulse-pad .lbl{letter-spacing:.24em;font-size:12px}
+  .mitem,.opt,.bucket{border-radius:8px}
+  .log-table th{font-size:11.5px;letter-spacing:.17em}
+  .debrief{border-radius:16px}
+  .debrief::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 15px,transparent 15px 36px);
+  }
+  .debrief > *{position:relative}
+  .copy-out{font-family:var(--code)}
+
+  /* ==========================================================
+     16. REDUCED MOTION
+     ========================================================== */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important;
+    }
+    .intro-grid,.ring{display:none}
+    .intro-eyebrow,.intro-sub,.intro-unit,.istat,.begin,.resume-note,
+    .intro-title .w,.bang,.ekg-dot{opacity:1;transform:none}
+    .ekg path{stroke-dashoffset:0}
+    .app{opacity:1}
+  }
+
+/* ==================================================================
+   SECTION X — INLINE MANUAL ENTRY
+   Replaces the prompt()/alert() pair, which is blocked in a sandboxed
+   iframe. Used by the manual-entry button beside a live measuring pad.
+   ================================================================== */
+.manual-entry{
+  margin:14px auto 0; max-width:520px; padding:14px 16px;
+  background:rgba(85,200,232,.08); border:1px solid rgba(85,200,232,.35);
+  border-radius:14px; text-align:left;
+}
+.manual-entry label{
+  display:block; font-size:14px; line-height:1.45; margin-bottom:10px; font-weight:600;
+}
+.manual-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.manual-row input[type=number]{
+  flex:1 1 120px; min-width:110px; padding:10px 12px; font-size:16px;
+  border:1px solid rgba(14,28,66,.3); border-radius:10px; background:#fff;
+}
+.manual-fb{ margin:10px 0 0; font-size:14px; min-height:1.2em; color:#A53E97; font-weight:600; }
+.btn.armed{ outline:2px solid #F78F1E; outline-offset:2px; }
+  
+  /* ==========================================================
+     17. TYPE I — THREE-WAY CLASSIFIER (many-to-many set matcher)
+     Serves Station 1, "Sort the Sampler". A category legitimately
+     takes several sports, so a category row stays open until its
+     whole set is found. Adapted from the Unit 1.11 matcher.
+     ========================================================== */
+  .ss-mm{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  @media(max-width:620px){.ss-mm{grid-template-columns:1fr}}
+  .ss-mm-col h5{font-size:11.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px;font-family:var(--display)}
+  .ss-mm-stack{display:flex;flex-direction:column;gap:7px}
+
+  .ss-mm-term{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:10px 13px;border-radius:8px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;transition:.16s;line-height:1.3;
+  }
+  .ss-mm-term:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .ss-mm-term b{font-size:14.5px;color:var(--binary-blue);font-weight:700;flex:1 1 auto;min-width:0}
+  .ss-mm-term.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .ss-mm-term.locked{border-color:var(--gamer-green);background:#f1faea}
+  .ss-mm-term.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .ss-mm-count{
+    flex:0 0 auto;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px;
+    font-weight:700;color:var(--ink-soft);background:var(--paper);border-radius:5px;padding:3px 8px;
+  }
+  .ss-mm-term.locked .ss-mm-count{background:rgba(118,192,67,.22);color:#3d6f18}
+
+  .ss-mm-comp{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    padding:10px 13px;border-radius:8px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;transition:.16s;line-height:1.3;
+  }
+  .ss-mm-comp:hover{border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .ss-mm-comp.on{border-color:var(--portal-purple);background:#f7f1fc}
+  .ss-mm-comp.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18}
+  .ss-mm-comp.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .ss-mm-box{
+    width:20px;height:20px;min-width:20px;border-radius:5px;border:2px solid #c3cbdb;
+    display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;
+  }
+  .ss-mm-comp.on .ss-mm-box{background:var(--portal-purple);border-color:var(--portal-purple)}
+  .ss-mm-comp.on .ss-mm-box::after{content:'\2713'}
+  .ss-mm-comp.locked .ss-mm-box{background:var(--gamer-green);border-color:var(--gamer-green)}
+  .ss-mm-comp.locked .ss-mm-box::after{content:'\2713'}
+  .ss-mm-hint{font-size:12.5px;color:var(--ink-soft);margin:0 0 11px}
+  .ss-mm-fb{margin-top:13px;min-height:4px}
+  .ss-mm-fb .why{display:block;margin-top:6px;font-size:13.5px;line-height:1.45}
+  .ss-mm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .ss-mm-top .score{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:17px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     18. COURT PLAN VIEW + HOTSPOTS
+     Station 2. A top-down dual-sport court, drawn as a schematic.
+     No figures of people: positions are dots with a heading chevron.
+     ========================================================== */
+  .ss-fig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:16px 0;box-shadow:0 2px 10px rgba(14,28,66,.05)}
+  .ss-fig svg{display:block;width:100%;height:auto}
+  .ss-fig figcaption,.ss-cap{font-size:12.5px;color:var(--ink-soft);line-height:1.45;margin-top:9px;text-align:center}
+  .ss-hot{cursor:pointer}
+  .ss-hot circle.ss-dotring{fill:rgba(85,200,232,.22);stroke:var(--dark-bitstream);stroke-width:1.6}
+  .ss-hot.on circle.ss-dotring{fill:rgba(247,143,30,.3);stroke:var(--odyssey-orange);stroke-width:2.4}
+  .ss-hot.seen circle.ss-dotring{fill:rgba(118,192,67,.3);stroke:var(--gamer-green)}
+  .ss-hot text{font-family:var(--display);font-size:13px;font-weight:800;fill:var(--binary-blue)}
+  .ss-hot:focus{outline:none}
+  .ss-hot:focus circle.ss-dotring{stroke:var(--portal-purple);stroke-width:3}
+  .ss-panel{
+    border:1.5px solid var(--line);border-left:5px solid var(--bitstream-blue);border-radius:10px;
+    background:#f7fbfd;padding:13px 16px;margin-top:12px;min-height:72px;
+  }
+  .ss-panel h5{font-family:var(--display);font-size:16px;letter-spacing:.02em;color:var(--binary-blue);margin:0 0 5px}
+  .ss-panel p{font-size:14.5px;color:#2c3148;line-height:1.5;margin:0}
+  .ss-panel .ss-tagline{display:inline-block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--dark-bitstream);margin-bottom:6px}
+  .ss-panel.ph{color:var(--ink-soft);font-size:14px}
+
+  /* ==========================================================
+     19. REVEAL DECK + QUALITY GRID + MULTI-SELECT
+     Station 3. Cards flip open to the reading's own words; the grid
+     is an abstract comparison chart, not a picture of anybody.
+     ========================================================== */
+  .ss-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px;margin:14px 0}
+  .ss-card{
+    background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:14px 16px;text-align:left;
+    transition:.16s;box-shadow:0 2px 10px rgba(14,28,66,.05);
+  }
+  .ss-card:hover{border-color:var(--bitstream-blue);transform:translateY(-2px)}
+  .ss-card.open{border-color:var(--gamer-green);background:#f6fcf1}
+  .ss-card .ic{width:26px;height:26px;color:var(--dark-bitstream);display:block;margin-bottom:7px}
+  .ss-card b{display:block;font-family:var(--display);font-size:16px;letter-spacing:.02em;color:var(--binary-blue);margin-bottom:5px}
+  .ss-card .ss-tease{display:block;font-size:13px;color:var(--ink-soft);line-height:1.45;margin:0}
+  .ss-card .ss-body{display:none;font-size:13.5px;color:#2c3148;line-height:1.5;margin:0}
+  .ss-card.open .ss-tease{display:none}
+  .ss-card.open .ss-body{display:block}
+
+  .ss-grid{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  .ss-grid th,.ss-grid td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+  .ss-grid th{background:var(--paper);font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--binary-blue)}
+  .ss-grid td:first-child,.ss-grid th:first-child{text-align:left;font-weight:600;color:var(--binary-blue)}
+  .ss-grid .ss-yes{color:var(--gamer-green);font-weight:800}
+  .ss-grid .ss-no{color:#c3cbdb;font-weight:700}
+
+  .ss-chk{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .ss-chk button{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 15px;
+    font-size:13.5px;color:var(--binary-blue);transition:.15s;
+  }
+  .ss-chk button:hover{border-color:var(--bitstream-blue)}
+  .ss-chk button.on{border-color:var(--portal-purple);background:#f5edfb;font-weight:700}
+  .ss-chk button.right{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;font-weight:700}
+  .ss-chk button.wrong{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+
+  /* ==========================================================
+     20. SAFETY BENCH — gear rows + the 30-second setup sequence
+     Station 4. Equipment schematics only.
+     ========================================================== */
+  .ss-gear{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+  .ss-row{
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:11px 14px;
+  }
+  .ss-row.locked{border-color:var(--gamer-green);background:#f6fcf1}
+  .ss-row .ss-q{font-size:14.5px;color:var(--binary-blue);font-weight:600;margin:0 0 8px}
+  .ss-row .ss-opts{display:flex;flex-wrap:wrap;gap:7px}
+  .ss-row .ss-opts button{
+    border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;
+    font-size:13px;color:#2c3148;transition:.15s;
+  }
+  .ss-row .ss-opts button:hover:not(:disabled){border-color:var(--bitstream-blue)}
+  .ss-row .ss-opts button.right{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;font-weight:700}
+  .ss-row .ss-opts button.wrong{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .ss-row .ss-why{font-size:13px;color:var(--ink-soft);line-height:1.45;margin:8px 0 0;display:none}
+  .ss-row.locked .ss-why{display:block}
+
+  .ss-seq{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin:12px 0}
+  @media(max-width:620px){.ss-seq{grid-template-columns:1fr}}
+  .ss-seq h5{font-size:11.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px;font-family:var(--display)}
+  .ss-pool,.ss-chain{display:flex;flex-direction:column;gap:7px;min-height:64px}
+  .ss-chain{border:1.5px dashed var(--line);border-radius:10px;padding:8px;background:var(--paper)}
+  .ss-step{
+    border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:10px 13px;
+    font-size:13.5px;color:#2c3148;text-align:left;transition:.15s;
+  }
+  .ss-step:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .ss-step.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .ss-step.set{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;font-weight:600}
+  .ss-step .ss-k{
+    display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;margin-right:9px;
+    background:var(--dark-bitstream);color:#fff;font-size:11.5px;font-weight:800;
+  }
+
+  /* ==========================================================
+     21. THREE RINGS PLANNER
+     Station 5. Concentric-ring schematic plus one picker per ring.
+     ========================================================== */
+  .ss-ringpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:11px;margin:12px 0}
+  .ss-ring{border:1.5px solid var(--line);border-radius:11px;background:#fff;padding:13px 15px}
+  .ss-ring.picked{border-color:var(--gamer-green);background:#f6fcf1}
+  .ss-ring b{display:block;font-family:var(--display);font-size:15.5px;color:var(--binary-blue);margin-bottom:3px}
+  .ss-ring .ss-sub{font-size:12.5px;color:var(--ink-soft);line-height:1.4;margin:0 0 9px}
+  .ss-ring .ss-opts{display:flex;flex-wrap:wrap;gap:6px}
+  .ss-ring .ss-opts button{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;
+    font-size:12.5px;color:#2c3148;transition:.15s;
+  }
+  .ss-ring .ss-opts button:hover{border-color:var(--bitstream-blue)}
+  .ss-ring .ss-opts button.on{border-color:var(--portal-purple);background:#f5edfb;font-weight:700;color:var(--binary-blue)}
+
+  /* ==========================================================
+     22. FLOW PANEL + ALTERNATE ROUTE PANEL
+     Station 6 and the stations that offer an away-from-screen route.
+     ========================================================== */
+  .ss-flowlist{display:flex;flex-direction:column;gap:9px;margin:12px 0}
+  .ss-flowlist button{
+    border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;text-align:left;transition:.15s;
+  }
+  .ss-flowlist button:hover{border-color:var(--bitstream-blue)}
+  .ss-flowlist button.open{border-color:var(--gamer-green);background:#f6fcf1}
+  .ss-flowlist button b{display:block;font-size:14.5px;color:var(--binary-blue);margin-bottom:4px}
+  .ss-flowlist button span{display:none;font-size:13.5px;color:#2c3148;line-height:1.5}
+  .ss-flowlist button.open span{display:block}
+
+  .ss-alt{
+    border:1.5px dashed rgba(103,48,143,.45);border-radius:10px;background:#faf5fd;
+    padding:12px 15px;margin:14px 0 0;
+  }
+  .ss-alt p{font-size:13.5px;color:#2c3148;line-height:1.5;margin:0 0 9px}
+  .ss-route{font-size:12.5px;color:var(--ink-soft);margin:9px 0 0}
+  .ss-route b{color:var(--portal-purple)}
+
+  </style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     ICON SET — line icons, PE themed, one sprite, no dependencies.
+     Referenced as <svg class="ic"><use href="#i-name"/></svg>
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <symbol id="i-whistle" viewBox="0 0 24 24">
+    <circle cx="10" cy="13.2" r="6.8"/>
+    <circle cx="10" cy="13.2" r="2.2"/>
+    <path d="M15.6 8.5 20.2 6.2a1.4 1.4 0 0 1 2 1.3v1.2a1.4 1.4 0 0 1-1.4 1.4h-3.5"/>
+  </symbol>
+
+  <symbol id="i-stopwatch" viewBox="0 0 24 24">
+    <circle cx="12" cy="14" r="7"/>
+    <path d="M12 10.8V14l2.2 1.7"/>
+    <path d="M9.6 3.2h4.8M12 3.2V7M18.4 7.6 19.9 6.2"/>
+  </symbol>
+
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <rect x="4.8" y="4.6" width="14.4" height="16" rx="2.2"/>
+    <path d="M9.2 4.6V3.5A1.4 1.4 0 0 1 10.6 2.1h2.8a1.4 1.4 0 0 1 1.4 1.4v1.1Z"/>
+    <path d="M8.4 10.8h7.2M8.4 14.2h4.8"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 19.4h16"/>
+    <path d="M4.4 15.6 9 10.6l3.3 2.9L19.4 6"/>
+    <path d="M15.6 6h3.8v3.8"/>
+  </symbol>
+
+  <symbol id="i-brain" viewBox="0 0 24 24">
+    <path d="M12 5.4a2.9 2.9 0 0 0-5.4 1.3A2.7 2.7 0 0 0 4.9 9.4a2.7 2.7 0 0 0 1 2.1 2.8 2.8 0 0 0 .7 3.5A2.9 2.9 0 0 0 12 18.8Z"/>
+    <path d="M12 5.4a2.9 2.9 0 0 1 5.4 1.3 2.7 2.7 0 0 1 1.7 2.7 2.7 2.7 0 0 1-1 2.1 2.8 2.8 0 0 1-.7 3.5A2.9 2.9 0 0 1 12 18.8Z"/>
+    <path d="M12 5.4v13.4"/>
+  </symbol>
+
+  <symbol id="i-lungs" viewBox="0 0 24 24">
+    <path d="M12 3.4v8.2"/><path d="M9.4 7h5.2"/>
+    <path d="M12 11.3c-2.1 0-3 1.2-3.5 2.8l-1.7 5.1a1.8 1.8 0 0 0 1.5 2.3l1.7.2A2.1 2.1 0 0 0 12 19.5Z"/>
+    <path d="M12 11.3c2.1 0 3 1.2 3.5 2.8l1.7 5.1a1.8 1.8 0 0 1-1.5 2.3l-1.7.2A2.1 2.1 0 0 1 12 19.5Z"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4C7 16.8 3.8 13.9 3.8 10.7A4 4 0 0 1 12 8.1a4 4 0 0 1 8.2 2.6c0 3.2-3.2 6.1-8.2 9.7Z"/>
+    <path d="M4.6 12.4h3.2l1.5-2.9 2 4.6 1.5-2.6h4.4"/>
+  </symbol>
+
+  <symbol id="i-heart-solid" viewBox="0 0 24 24">
+    <path class="hs-body" d="M12 21C6.4 17 3 13.9 3 10.4A4.6 4.6 0 0 1 12 7.6a4.6 4.6 0 0 1 9 2.8C21 13.9 17.6 17 12 21Z" fill="currentColor" stroke="none"/>
+    <path d="M3.9 12.6h3.4l1.6-3.1 2.2 4.9 1.6-2.8h4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-dumbbell" viewBox="0 0 24 24">
+    <path d="M4.2 9.4v5.2M7 7.2v9.6M17 7.2v9.6M19.8 9.4v5.2M7 12h10"/>
+  </symbol>
+
+  <symbol id="i-bone" viewBox="0 0 24 24">
+    <path d="M9.3 14.7 14.7 9.3"/>
+    <circle cx="7" cy="15.3" r="2.2"/><circle cx="8.7" cy="17" r="2.2"/>
+    <circle cx="15.3" cy="7" r="2.2"/><circle cx="17" cy="8.7" r="2.2"/>
+  </symbol>
+
+  <symbol id="i-team" viewBox="0 0 24 24">
+    <circle cx="9" cy="8.2" r="2.7"/>
+    <path d="M3.8 19.2v-1.3A4.1 4.1 0 0 1 7.9 13.8h2.2a4.1 4.1 0 0 1 4.1 4.1v1.3"/>
+    <circle cx="17.2" cy="9.4" r="2.2"/>
+    <path d="M15.4 14.2h1.6a3.5 3.5 0 0 1 3.5 3.5v1.5"/>
+  </symbol>
+
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M3.8 5.3A1.8 1.8 0 0 1 5.6 3.5h4.9a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1 1.5-1.5h4.9a1.8 1.8 0 0 1 1.8 1.8v12a1.3 1.3 0 0 1-1.3 1.3h-5.4a1.5 1.5 0 0 0-1.5 1.4 1.5 1.5 0 0 0-1.5-1.4H5.1a1.3 1.3 0 0 1-1.3-1.3Z"/>
+    <path d="M12 5v15"/>
+  </symbol>
+
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/>
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 3.6h8v4.8a4 4 0 0 1-8 0Z"/>
+    <path d="M8 5.2H5.5a.9.9 0 0 0-.9 1.1A3.7 3.7 0 0 0 8.2 9.6"/>
+    <path d="M16 5.2h2.5a.9.9 0 0 1 .9 1.1A3.7 3.7 0 0 1 15.8 9.6"/>
+    <path d="M12 12.4v3.4"/>
+    <path d="M8.6 20.4h6.8l-.6-2.8a1.3 1.3 0 0 0-1.3-1h-3a1.3 1.3 0 0 0-1.3 1Z"/>
+  </symbol>
+
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3.2v6.2l-5 8.3a2 2 0 0 0 1.7 3.1h10.6a2 2 0 0 0 1.7-3.1l-5-8.3V3.2"/>
+    <path d="M8.8 3.2h6.4M7.4 14.8h9.2"/>
+  </symbol>
+
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+    <path d="M12 3.4a5.7 5.7 0 0 1 3.4 10.2 2.2 2.2 0 0 0-.9 1.7v.4h-5v-.4a2.2 2.2 0 0 0-.9-1.7A5.7 5.7 0 0 1 12 3.4Z"/>
+    <path d="M9.3 18.2h5.4M10.4 20.8h3.2"/>
+  </symbol>
+
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21.2s6.4-5.7 6.4-10.3A6.4 6.4 0 0 0 5.6 10.9C5.6 15.5 12 21.2 12 21.2Z"/>
+    <circle cx="12" cy="10.8" r="2.4"/>
+  </symbol>
+
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M4 20.2h4.2L19.9 8.5a2.1 2.1 0 0 0-3-3L5.2 17.2Z"/>
+    <path d="M14.9 6.6l3 3"/>
+  </symbol>
+
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path d="M6 21V3.6"/>
+    <path d="M6 4.6h11l-2 3.9 2 3.9H6"/>
+  </symbol>
+
+  <symbol id="i-speech" viewBox="0 0 24 24">
+    <path d="M21 12.8a3.4 3.4 0 0 1-3.4 3.4H10l-4.4 3.3V16A3.4 3.4 0 0 1 3 12.6V7.5A3.4 3.4 0 0 1 6.4 4.1h11.2A3.4 3.4 0 0 1 21 7.5Z"/>
+  </symbol>
+
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-balance" viewBox="0 0 24 24">
+    <path d="M12 4.2v15.4M6.6 7h10.8M8.6 19.6h6.8"/>
+    <path d="M6.6 7 4 13.2h5.2ZM17.4 7l-2.6 6.2H20Z"/>
+  </symbol>
+
+  <symbol id="i-rebound" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.7-6"/>
+    <path d="M20 4.2v4.6h-4.6"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.4 14 8.4 19 10.4 14 12.4 12 17.4 10 12.4 5 10.4 10 8.4Z"/>
+    <path d="M18.4 16.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>
+  </symbol>
+
+  <symbol id="i-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.6v-7"/>
+    <path d="M12 13.6c0-3.1-2.5-5.5-5.7-5.5 0 3.1 2.5 5.5 5.7 5.5Z"/>
+    <path d="M12 13.6c0-3.5 2.5-6 5.7-6 0 3.5-2.5 6-5.7 6Z"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.2 14.4A8.3 8.3 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 5.8v5.5c0 4.2-2.9 7.7-7 9.7-4.1-2-7-5.5-7-9.7V5.8Z"/>
+    <path d="M9.2 12.1l2 2 3.6-3.8"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.1"/>
+    <path d="M5.6 15.2H5a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2h9a1.2 1.2 0 0 1 1.2 1.2v.6"/>
+  </symbol>
+
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11.2v5.2"/>
+    <circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+</defs></svg>
+
+
+<!-- ============================================================
+     ANIMATED INTRO — mission launch sequence
+     ============================================================ -->
+<div class="intro" id="intro" data-ra-skip role="dialog" aria-label="Lesson intro">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+
+  <button class="skip" id="skip">Skip intro</button>
+
+  <div class="intro-inner">
+    <svg class="ekg" viewBox="0 0 560 72" aria-hidden="true">
+      <path d="M0 36 H92 l13 -4 l11 10 l14 -30 l15 56 l14 -34 l12 2 H230 l13 -5 l10 11 l15 -31 l14 56 l13 -33 l12 2 H560"/>
+      <circle class="ekg-dot" cx="552" cy="36" r="4"/>
+    </svg>
+
+    <div class="intro-eyebrow">Optima Academy Online · Grade 7/8 Physical Education</div>
+
+    <h1 class="intro-title">
+      <span class="w">Mission:</span> <span class="w">Move</span><span class="bang">!</span>
+    </h1>
+
+    <p class="intro-sub">Team sports get the spotlight. Most adults who stay active for life do something else.</p>
+    <div class="intro-unit">Unit 1.15 · Sport Sampler: Individual, Dual &amp; Alternative Sports</div>
+
+    <div class="intro-stats">
+      <div class="istat"><b data-to="13">0</b><span>Sports on the menu</span></div>
+      <div class="istat"><b data-to="3">0</b><span>Categories</span></div>
+      <div class="istat"><b data-to="3">0</b><span>Rings of opportunity</span></div>
+      <div class="istat"><b data-to="7">0</b><span>Words to know</span></div>
+    </div>
+
+    <button class="begin" id="begin">Begin mission <span class="chev">›</span></button>
+    <div class="resume-note" id="resumeNote" hidden></div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ---------- HUD ---------- -->
+  <header class="hud" data-ra-skip>
+    <div class="hud-mark">
+      <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-whistle"/></svg></div>
+      <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.15 · Sport Sampler</span></div>
+    </div>
+
+    <div class="hud-prog">
+      <div class="hud-prog-top"><span>Mission progress</span><b id="progTxt">0 / 9</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="hud-xp" id="xpBox"><b id="xpTxt">0</b><span>XP</span></div>
+
+    <div class="hud-badges" id="badges" aria-label="Badges earned"></div>
+  </header>
+
+  <!-- ---------- STATION RAIL ---------- -->
+  <nav class="rail" data-ra-skip id="rail" aria-label="Lesson stations">
+    <button class="chip" data-go="s1"><i><em>1</em></i>Sort the Sampler</button>
+    <button class="chip" data-go="s2"><i><em>2</em></i>Court Tactics</button>
+    <button class="chip" data-go="s3"><i><em>3</em></i>Alternative &amp; Extreme</button>
+    <button class="chip" data-go="s4"><i><em>4</em></i>Safety Bench</button>
+    <button class="chip" data-go="s5"><i><em>5</em></i>Three Rings</button>
+    <button class="chip" data-go="s6"><i><em>6</em></i>Flow &amp; Stress</button>
+    <button class="chip" data-go="s7"><i><em>7</em></i>Words to Know</button>
+    <button class="chip" data-go="s8"><i><em>8</em></i>Mission Check</button>
+    <button class="chip" data-go="s9"><i><em>9</em></i>Debrief</button>
+  </nav>
+
+  <!-- ---------- LESSON BODY ---------- -->
+  <div class="body" id="scroller">
+
+  <!-- court markings under the lesson — fixed, decorative only -->
+  <div class="court" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#0E1C42" stroke-opacity=".055" stroke-width="2.6">
+        <circle cx="600" cy="400" r="235"/>
+        <circle cx="600" cy="400" r="62"/>
+        <path d="M-200 400h1600"/>
+        <path d="M600 -200v1200"/>
+      </g>
+      <g fill="none" stroke="#C7922C" stroke-opacity=".085" stroke-width="2.2">
+        <path d="M-200 110h1600M-200 690h1600"/>
+      </g>
+    </svg>
+  </div>
+
+
+  <div class="wrap">
+      <div id="optima-read-aloud">
+      <style>
+          #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+          #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+          #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+          #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+          #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+          #ora-play:hover:enabled { background: #1B2D5E; }
+          #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+          #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+          #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+          #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+          #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+          #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+          #ora-status { font-size: 12px; color: #666; }
+          .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+      </style>
+          <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+          <div class="ora-controls">
+              <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+              <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+              <label class="ora-speed">Speed
+                  <select id="ora-rate" aria-label="Reading speed">
+                      <option value="0.8">Slower</option>
+                      <option value="1" selected>Normal</option>
+                      <option value="1.25">Faster</option>
+                  </select>
+              </label>
+              <span id="ora-status" role="status" aria-live="polite"></span>
+          </div>
+      <script>
+      (function () {
+          "use strict";
+          var playBtn  = document.getElementById("ora-play");
+          var stopBtn  = document.getElementById("ora-stop");
+          var rateSel  = document.getElementById("ora-rate");
+          var statusEl = document.getElementById("ora-status");
+      
+          if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+              playBtn.disabled = true;
+              rateSel.disabled = true;
+              statusEl.textContent = "Read-aloud is not supported in this browser.";
+              return;
+          }
+      
+          var LABEL_PLAY   = "▶️ Listen";
+          var LABEL_PAUSE  = "⏸️ Pause";
+          var LABEL_RESUME = "▶️ Resume";
+          var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+          var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+      
+          var queue = [];        // [{ el, text }] — one entry per sentence
+          var idx = 0;
+          var playing = false, paused = false, stopping = false;
+          var currentBlock = null;
+          var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+      
+          var voices = [];
+          function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+          loadVoices();
+          if ("onvoiceschanged" in window.speechSynthesis) {
+              window.speechSynthesis.onvoiceschanged = loadVoices;
+          }
+          function pickVoice() {
+              if (!voices.length) loadVoices();
+              var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+              return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+                  || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+                  || en.filter(function (v) { return v.default; })[0]
+                  || en[0] || null;
+          }
+      
+          function isVisible(el) {
+              return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+          }
+      
+          // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+          function collectQueue() {
+              var root = document.querySelector("[data-readaloud-root]")
+                      || document.querySelector(".canvas-frame")
+                      || document.body;
+              var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+              var items = [];   // [{ el, text }] — one entry per block, in reading order
+              var node;
+              while ((node = walker.nextNode())) {
+                  if (!/\S/.test(node.textContent)) continue;
+                  var el = node.parentElement;
+                  if (!el || el.closest(SKIP_SEL)) continue;
+                  if (!isVisible(el)) continue;
+                  var block = el.closest(BLOCK_SEL) || root;
+                  var last = items[items.length - 1];
+                  if (last && last.el === block) last.text += " " + node.textContent;
+                  else items.push({ el: block, text: node.textContent });
+              }
+              var q = [];
+              items.forEach(function (item) {
+                  var clean = item.text.replace(/\s+/g, " ").trim();
+                  if (!clean) return;
+                  var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+                  sentences.forEach(function (s) {
+                      s = s.trim();
+                      if (s) q.push({ el: item.el, text: s });
+                  });
+              });
+              return q;
+          }
+      
+          function highlight(el) {
+              if (el === currentBlock) return;
+              clearHighlight();
+              currentBlock = el;
+              if (el && el !== document.body) {
+                  el.classList.add("ora-highlight");
+                  try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+              }
+          }
+          function clearHighlight() {
+              if (currentBlock) currentBlock.classList.remove("ora-highlight");
+              currentBlock = null;
+          }
+      
+          function speakNext() {
+              if (idx >= queue.length) { finish("Finished reading this page."); return; }
+              var item = queue[idx];
+              highlight(item.el);
+              var u = new SpeechSynthesisUtterance(item.text);
+              u.rate = parseFloat(rateSel.value) || 1;
+              var v = pickVoice();
+              if (v) u.voice = v;
+              u.onend = function () {
+                  if (stopping) return;
+                  idx++;
+                  speakNext();
+              };
+              u.onerror = function (e) {
+                  if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+                  idx++;
+                  speakNext();
+              };
+              currentUtterance = u;
+              window.speechSynthesis.speak(u);
+              statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+          }
+      
+          function finish(message) {
+              playing = false;
+              paused = false;
+              clearHighlight();
+              playBtn.textContent = LABEL_PLAY;
+              stopBtn.disabled = true;
+              statusEl.textContent = message || "";
+              currentUtterance = null;
+          }
+      
+          playBtn.addEventListener("click", function () {
+              if (playing && !paused) {
+                  window.speechSynthesis.pause();
+                  paused = true;
+                  playBtn.textContent = LABEL_RESUME;
+                  statusEl.textContent = "Paused";
+                  return;
+              }
+              if (playing && paused) {
+                  window.speechSynthesis.resume();
+                  paused = false;
+                  playBtn.textContent = LABEL_PAUSE;
+                  statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+                  return;
+              }
+              queue = collectQueue();
+              if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+              idx = 0;
+              stopping = false;
+              playing = true;
+              paused = false;
+              window.speechSynthesis.cancel();
+              playBtn.textContent = LABEL_PAUSE;
+              stopBtn.disabled = false;
+              speakNext();
+          });
+      
+          stopBtn.addEventListener("click", function () {
+              stopping = true;
+              window.speechSynthesis.cancel();
+              finish("");
+          });
+      
+          // Changing speed mid-read restarts the current sentence at the new rate.
+          rateSel.addEventListener("change", function () {
+              if (!playing || paused) return;
+              stopping = true;
+              window.speechSynthesis.cancel();
+              setTimeout(function () { stopping = false; speakNext(); }, 60);
+          });
+      
+          window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+      })();
+      </script>
+      </div>
+
+    <div class="lead-card">
+      <h1>Sport Sampler: Individual, Dual &amp; Alternative Sports</h1>
+      <p>Team sports get the spotlight, but most adults who stay active for life do it through <strong>individual and dual sports</strong> (you alone, or you versus one other person) and <strong>alternative and extreme sports</strong> (climbing, skating, disc sports, biking). These activities build the same health-related fitness, carry their own offense and defense, and &mdash; most importantly &mdash; give you options you can keep doing long after school team rosters close. This lesson is your menu.</p>
+    </div>
+
+    <div class="vid" id="vidBox" data-ra-skip></div>
+
+
+    <!-- ===================== STATION 1 ===================== -->
+    <section class="station" id="s1" data-station="s1">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>1</div>
+        <div>
+          <div class="st-eyebrow">Lesson 1</div>
+          <div class="st-title">Individual &amp; Dual Sports</div>
+        </div>
+      </div>
+
+      <p><strong>Individual</strong> sports are you against the clock, the distance, or yourself (running, swimming, golf, track). <strong>Dual</strong> sports put you one-on-one or two-on-two against an opponent across a net or course (tennis, badminton, pickleball, table tennis).</p>
+
+      <p><strong>Alternative</strong> and extreme sports break the traditional mold &mdash; often self-directed, outdoors, or built around a board, wheels, a rope, or a disc. Three categories, one menu. Sort it before you shop it.</p>
+
+      <div class="act" id="actSort">
+        <div class="act-head">
+          <span class="act-kind">Sort</span>
+          <h3>Sort the Sampler</h3>
+          <p>Choose a category on the left, then choose every sport the reading files under it. Most categories take several sports, so a category only locks when its whole set is on the board &mdash; no movement and no equipment needed.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="ss-mm-top">
+            <div class="score"><span id="mmScore">0</span> / 3 categories sorted</div>
+            <button class="btn ghost sm" id="mmReset" type="button">Clear the board</button>
+          </div>
+          <p class="ss-mm-hint" id="mmHint">Pick a category on the left to start.</p>
+          <div class="ss-mm">
+            <div class="ss-mm-col"><h5>Category</h5><div class="ss-mm-stack" id="mmTerms"></div></div>
+            <div class="ss-mm-col"><h5>Sports on the menu</h5><div class="ss-mm-stack" id="mmComps"></div></div>
+          </div>
+          <div class="sim-row">
+            <button class="btn sm" id="mmCheck" type="button">Check my board</button>
+          </div>
+          <div class="ss-mm-fb" id="mmFb" aria-live="polite"></div>
+          <div class="act-done" id="doneSort" hidden><span class="tick">&#10003;</span><span>All three categories sorted.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Why it matters</div>
+        <p>These activities build the same health-related fitness as team sports, carry their own offense and defense, and give you options you can keep doing long after school team rosters close.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 2 ===================== -->
+    <section class="station" id="s2" data-station="s2">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>2</div>
+        <div>
+          <div class="st-eyebrow">Tactics</div>
+          <div class="st-title">Offense and Defense Across the Net</div>
+        </div>
+      </div>
+
+      <p>Notice that <strong>offense and defense exist here too</strong>. In tennis you attack by moving your opponent and taking the net; you defend by recovering to a central, balanced position. Reading angles and creating space is the same thinking as a team game &mdash; just with fewer teammates.</p>
+
+      <div class="act" id="actCourt">
+        <div class="act-head">
+          <span class="act-kind">Explore</span>
+          <h3>The Court, From Above</h3>
+          <p>A dual-sport court seen from overhead. Each marker is one tactic the reading names &mdash; tap all four to clear this station. Positions are drawn as a dot with a heading arrow, not as people.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="ss-fig">
+            <svg viewBox="0 0 560 330" role="img" aria-label="Top-down schematic of a dual-sport court with four numbered tactic markers">
+              <rect x="40" y="30" width="480" height="270" rx="6" fill="#f3f7f9" stroke="#0E1C42" stroke-opacity=".3" stroke-width="2"/>
+              <path d="M40 165h480" stroke="#0E1C42" stroke-opacity=".55" stroke-width="3" stroke-dasharray="7 5"/>
+              <text x="280" y="159" text-anchor="middle" font-size="11" font-family="Barlow Condensed, sans-serif" letter-spacing="2" fill="#0E5568">N E T</text>
+              <g fill="none" stroke="#0E1C42" stroke-opacity=".22" stroke-width="1.6">
+                <path d="M100 30v270M460 30v270"/>
+                <path d="M100 100h360M100 230h360"/>
+                <path d="M280 100v130"/>
+              </g>
+              <g fill="none" stroke="#C7922C" stroke-opacity=".5" stroke-width="2">
+                <path d="M265 288h30"/>
+              </g>
+              <text x="280" y="313" text-anchor="middle" font-size="11" font-family="Barlow Condensed, sans-serif" letter-spacing="1.6" fill="#8a6418">CENTRE MARK</text>
+
+              <!-- your side: position dot with a heading chevron (no human figure) -->
+              <circle cx="280" cy="266" r="9" fill="#55C8E8" stroke="#0E1C42" stroke-width="2"/>
+              <path d="M268 252l12-11 12 11" fill="none" stroke="#0E1C42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- opponent side: position dot with a heading chevron -->
+              <circle cx="200" cy="72" r="9" fill="#A53E97" stroke="#0E1C42" stroke-width="2" opacity=".85"/>
+              <path d="M188 86l12 11 12-11" fill="none" stroke="#0E1C42" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- attack angle, away from the opponent -->
+              <path d="M280 258 L432 96" fill="none" stroke="#F78F1E" stroke-width="2.6" stroke-dasharray="8 6"/>
+              <path d="M424 88l12 2 -2 12" fill="none" stroke="#F78F1E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <g class="ss-hot" id="hotA" data-hot="a" role="button" tabindex="0" aria-label="Tactic 1: serve and move up to attack">
+                <circle class="ss-dotring" cx="280" cy="196" r="16"/>
+                <text x="280" y="201" text-anchor="middle">1</text>
+              </g>
+              <g class="ss-hot" id="hotB" data-hot="b" role="button" tabindex="0" aria-label="Tactic 2: aim away from your opponent">
+                <circle class="ss-dotring" cx="432" cy="86" r="16"/>
+                <text x="432" y="91" text-anchor="middle">2</text>
+              </g>
+              <g class="ss-hot" id="hotC" data-hot="c" role="button" tabindex="0" aria-label="Tactic 3: recover to centre court and stay balanced">
+                <circle class="ss-dotring" cx="280" cy="288" r="16"/>
+                <text x="280" y="293" text-anchor="middle">3</text>
+              </g>
+              <g class="ss-hot" id="hotD" data-hot="d" role="button" tabindex="0" aria-label="Tactic 4: high deep clears to reset the rally">
+                <circle class="ss-dotring" cx="112" cy="54" r="16"/>
+                <text x="112" y="59" text-anchor="middle">4</text>
+              </g>
+            </svg>
+            <div class="ss-cap">Plan view. Blue dot and chevron: your position and the way you are facing. Purple: your opponent. Orange dashed line: a shot aimed away from them.</div>
+          </div>
+
+          <div class="ss-panel ph" id="courtPanel"><p>Tap a numbered marker on the court to open the tactic it stands for.</p></div>
+          <div class="tally"><div class="pips" id="courtPips"></div><span id="courtPipTxt">0 of 4 tactics opened</span></div>
+          <div class="act-done" id="doneCourt" hidden><span class="tick">&#10003;</span><span>All four tactics opened.</span></div>
+        </div>
+      </div>
+
+      <div class="ss-deck">
+        <div class="ss-card open"><svg class="ic"><use href="#i-target"/></svg><b>Tennis / Pickleball</b><p class="ss-body">Cardio + agility. Offense: serve and move up to attack; aim away from your opponent. Defense: recover to center court and stay balanced.</p></div>
+        <div class="ss-card open"><svg class="ic"><use href="#i-rebound"/></svg><b>Badminton</b><p class="ss-body">Fast reactions + footwork. Offense: smash downward into open space. Defense: high, deep clears to reset the rally.</p></div>
+        <div class="ss-card open"><svg class="ic"><use href="#i-compass"/></svg><b>Golf</b><p class="ss-body">Skill + focus. Offense: course management &mdash; play the smart shot, not the hero shot. Builds rotational power and balance.</p></div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 3 ===================== -->
+    <section class="station" id="s3" data-station="s3">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>3</div>
+        <div>
+          <div class="st-eyebrow">Lesson 2</div>
+          <div class="st-title">Alternative &amp; Extreme Sports</div>
+        </div>
+      </div>
+
+      <p>These break the traditional mold &mdash; often self-directed, outdoors, or built around a board, wheels, a rope, or a disc.</p>
+
+      <div class="act" id="actAlt">
+        <div class="act-head">
+          <span class="act-kind">Reveal</span>
+          <h3>Open the Three Cards</h3>
+          <p>Each card holds what the reading says that sport builds and how &lsquo;offense&rsquo; works in it. Open all three, then settle the Olympic question underneath.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="ss-deck" id="altDeck">
+            <button class="ss-card" type="button" data-alt="climb">
+              <svg class="ic"><use href="#i-balance"/></svg><b>Rock climbing / Bouldering</b>
+              <span class="ss-tease">Tap to open &mdash; what does a wall actually train?</span>
+              <span class="ss-body">Total-body strength + problem-solving. &lsquo;Offense&rsquo; is route strategy: reading the wall and planning your moves before you commit.</span>
+            </button>
+            <button class="ss-card" type="button" data-alt="skate">
+              <svg class="ic"><use href="#i-spark"/></svg><b>Skateboarding / Inline</b>
+              <span class="ss-tease">Tap to open &mdash; what makes progress happen here?</span>
+              <span class="ss-body">Balance + courage + repetition. Progress one trick at a time; falling safely is a skill you train.</span>
+            </button>
+            <button class="ss-card" type="button" data-alt="disc">
+              <svg class="ic"><use href="#i-flag"/></svg><b>Disc golf / Ultimate</b>
+              <span class="ss-tease">Tap to open &mdash; where do team tactics reappear?</span>
+              <span class="ss-body">Aerobic + accuracy. In ultimate, offense is cutting to open space; defense is marking the thrower and denying the lane &mdash; invasion-game tactics with a disc.</span>
+            </button>
+          </div>
+
+          <table class="ss-grid" id="altGrid">
+            <caption class="ss-cap" style="caption-side:bottom">What the reading names for each of the three. A filled mark means the reading lists that quality for that sport.</caption>
+            <thead><tr><th>Quality named</th><th>Climbing</th><th>Skating</th><th>Disc sports</th></tr></thead>
+            <tbody>
+              <tr><td>Total-body strength</td><td class="ss-yes">&#9679;</td><td class="ss-no">&#9675;</td><td class="ss-no">&#9675;</td></tr>
+              <tr><td>Problem-solving / strategy</td><td class="ss-yes">&#9679;</td><td class="ss-no">&#9675;</td><td class="ss-yes">&#9679;</td></tr>
+              <tr><td>Balance</td><td class="ss-no">&#9675;</td><td class="ss-yes">&#9679;</td><td class="ss-no">&#9675;</td></tr>
+              <tr><td>Repetition / one step at a time</td><td class="ss-no">&#9675;</td><td class="ss-yes">&#9679;</td><td class="ss-no">&#9675;</td></tr>
+              <tr><td>Aerobic</td><td class="ss-no">&#9675;</td><td class="ss-no">&#9675;</td><td class="ss-yes">&#9679;</td></tr>
+              <tr><td>Accuracy</td><td class="ss-no">&#9675;</td><td class="ss-no">&#9675;</td><td class="ss-yes">&#9679;</td></tr>
+            </tbody>
+          </table>
+
+          <p class="ss-mm-hint">Which three of these debuted as Olympic events at the 2020 Tokyo Games (held in 2021)? Choose exactly three, then check.</p>
+          <div class="ss-chk" id="olyChk"></div>
+          <div class="sim-row"><button class="btn sm" id="olyCheck" type="button">Check my three</button></div>
+          <div class="fb" id="olyFb" hidden></div>
+          <div class="act-done" id="doneAlt" hidden><span class="tick">&#10003;</span><span>Three cards open, three Olympic debuts named.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Did You Know?</div>
+        <p>Several alternative sports are now Olympic events: sport climbing, skateboarding, and BMX freestyle all debuted at the 2020 Tokyo Games (held in 2021). &lsquo;Alternative&rsquo; doesn&rsquo;t mean less serious &mdash; it means a different path to the same fitness.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 4 ===================== -->
+    <section class="station" id="s4" data-station="s4">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>4</div>
+        <div>
+          <div class="st-eyebrow">Lesson 3</div>
+          <div class="st-title">Safety: Procedures &amp; Equipment</div>
+        </div>
+      </div>
+
+      <p>Every activity has <strong>safety procedures and equipment</strong> that are not optional &mdash; they are part of doing the sport correctly.</p>
+
+      <ul>
+        <li><strong>Protective gear:</strong> helmet for biking/skating, harness and checked knots for climbing, eye protection for racket sports played in tight spaces, proper footwear for grip.</li>
+        <li><strong>Procedures:</strong> warm up first; check equipment before you start; climb only on inspected walls with a spotter or belayer; skate within your skill level; know the boundaries and surface you&rsquo;re on.</li>
+        <li><strong>Progression:</strong> the biggest safety tool is patience &mdash; earn the next level before you attempt it. Most injuries happen when athletes skip steps.</li>
+      </ul>
+
+      <div class="ss-fig">
+        <svg viewBox="0 0 560 150" role="img" aria-label="Schematic drawings of four pieces of protective equipment: a helmet shell, a climbing harness and knot, eye protection, and a shoe sole tread">
+          <g fill="none" stroke="#0E1C42" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M40 92a42 42 0 0 1 84 0z"/>
+            <path d="M34 92h96M58 96v14M106 96v14M58 110h48"/>
+            <path d="M178 54h64v22h-64z"/>
+            <path d="M186 76v16M234 76v16M178 65h-10M242 65h10"/>
+            <path d="M196 96c0 14 28 14 28 0s-28-14-28 0z"/>
+            <path d="M210 110v16"/>
+            <path d="M318 62h84a10 10 0 0 1 10 10v16a14 14 0 0 1-14 14h-24a10 10 0 0 1-10-10 10 10 0 0 0-10-10 10 10 0 0 0-10 10 10 10 0 0 1-10 10h-16a14 14 0 0 1-14-14V72a10 10 0 0 1 10-10z" transform="translate(-20 0)"/>
+            <path d="M452 46c30 0 44 18 44 40s-10 44-32 50c-14 4-24-2-24-16 0-22 4-32 4-46 0-16 2-28 8-28z"/>
+            <path d="M448 70h40M444 92h46M444 112h40"/>
+          </g>
+          <g font-family="Barlow Condensed, sans-serif" font-size="12" letter-spacing="1.4" fill="#0E5568" text-anchor="middle">
+            <text x="82" y="140">HELMET</text>
+            <text x="210" y="140">HARNESS + KNOT</text>
+            <text x="350" y="140">EYE PROTECTION</text>
+            <text x="468" y="140">SOLE TREAD</text>
+          </g>
+        </svg>
+        <div class="ss-cap">Equipment schematics. The gear is drawn; nobody is wearing it.</div>
+      </div>
+
+      <div class="act" id="actSafety">
+        <div class="act-head">
+          <span class="act-kind">Check</span>
+          <h3>The Safety Bench</h3>
+          <p>Two parts: pair each piece of gear with the activity the reading assigns it to, then put the thirty-second setup in order. Finish both to clear this station.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="ss-gear" id="gearRows"></div>
+
+          <h5 style="font-family:var(--display);font-size:11.5px;letter-spacing:.17em;text-transform:uppercase;color:var(--ink-soft);margin:18px 0 0">Before any session</h5>
+          <div class="ss-seq">
+            <div><h5>The three steps, scrambled</h5><div class="ss-pool" id="seqPool"></div></div>
+            <div><h5>Your thirty seconds, in order</h5><div class="ss-chain" id="seqChain"></div></div>
+          </div>
+          <div class="fb" id="seqFb" hidden></div>
+          <div class="act-done" id="doneSafety" hidden><span class="tick">&#10003;</span><span>Gear paired and setup ordered.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-shield"/></svg>Check for Understanding</div>
+        <p>Before any session: <strong>scan the space</strong> (hazards, room to move), <strong>check the gear</strong> (fit, condition), and <strong>know the exit</strong> (how to stop or bail safely). Thirty seconds of setup prevents most accidents.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 5 ===================== -->
+    <section class="station" id="s5" data-station="s5">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>5</div>
+        <div>
+          <div class="st-eyebrow">Lesson 4</div>
+          <div class="st-title">Where to Play: In-School &amp; Community</div>
+        </div>
+      </div>
+
+      <p>Knowing a sport only helps if you can find a place to do it. Opportunities come in three rings.</p>
+
+      <div class="ss-fig">
+        <svg viewBox="0 0 420 240" role="img" aria-label="Three concentric rings labelled on your own, community and in school">
+          <circle cx="210" cy="120" r="104" fill="rgba(85,200,232,.10)" stroke="#55C8E8" stroke-width="2.4"/>
+          <circle cx="210" cy="120" r="70" fill="rgba(118,192,67,.12)" stroke="#76C043" stroke-width="2.4"/>
+          <circle cx="210" cy="120" r="36" fill="rgba(199,146,44,.14)" stroke="#C7922C" stroke-width="2.4"/>
+          <g font-family="Barlow Condensed, sans-serif" font-size="13" letter-spacing="1.3" fill="#0E1C42" text-anchor="middle">
+            <text x="210" y="124">ON YOUR OWN</text>
+            <text x="210" y="74">COMMUNITY</text>
+            <text x="210" y="40">IN SCHOOL</text>
+          </g>
+          <g font-family="Barlow Condensed, sans-serif" font-size="11.5" letter-spacing="1.1" fill="#0E5568">
+            <text x="8" y="214">Closest to you, least setup</text>
+            <text x="412" y="214" text-anchor="end">Widest reach, most options</text>
+          </g>
+          <path d="M210 156v52" fill="none" stroke="#0E1C42" stroke-opacity=".25" stroke-width="1.6" stroke-dasharray="4 4"/>
+        </svg>
+        <div class="ss-cap">Three rings of opportunity, drawn as a schematic.</div>
+      </div>
+
+      <div class="act" id="actRings">
+        <div class="act-head">
+          <span class="act-kind">Plan</span>
+          <h3>Pick One Per Ring</h3>
+          <p>Choose one realistic option in each ring. Your choices save on this device and go into your mission log &mdash; nothing is graded and nothing is submitted here.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="ss-ringpick" id="ringPick"></div>
+          <div class="fb" id="ringFb" hidden></div>
+          <div class="ss-alt">
+            <p>Planning this with a parent or coach instead, or away from the screen? Log it here and your mission log will record that route.</p>
+            <button class="btn sm ghost" id="ringMark" type="button">Mark the ring plan done</button>
+          </div>
+          <div class="ss-route" id="ringRoute">Route: <b>not logged yet</b></div>
+          <div class="act-done" id="doneRings" hidden><span class="tick">&#10003;</span><span>A place picked in all three rings.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 6 ===================== -->
+    <section class="station" id="s6" data-station="s6">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>6</div>
+        <div>
+          <div class="st-eyebrow">Lesson 5</div>
+          <div class="st-title">Sport for Stress Management</div>
+        </div>
+      </div>
+
+      <p>Activity is one of the most reliable ways to manage stress. Steady aerobic sports &mdash; running, swimming, cycling, climbing &mdash; trigger a calmer nervous system, and the focus they demand pulls your attention out of worry and into the moment (athletes call this <span class="term">flow</span>).</p>
+
+      <div class="ss-fig">
+        <svg viewBox="0 0 520 170" role="img" aria-label="Abstract schematic: scattered attention arrows on the left converge into a single focused line on the right, labelled flow">
+          <g stroke="#A53E97" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".75">
+            <path d="M40 34l34 16M34 70h40M44 108l32-16M60 136l22-22M58 26l14 30"/>
+          </g>
+          <text x="66" y="160" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="12" letter-spacing="1.3" fill="#A53E97">SCATTERED</text>
+          <path d="M120 85c70-54 150-54 220 0" fill="none" stroke="#55C8E8" stroke-width="2.4" stroke-dasharray="7 6"/>
+          <path d="M120 85c70 54 150 54 220 0" fill="none" stroke="#55C8E8" stroke-width="2.4" stroke-dasharray="7 6"/>
+          <path d="M350 85h120" fill="none" stroke="#76C043" stroke-width="5" stroke-linecap="round"/>
+          <path d="M462 76l12 9-12 9" fill="none" stroke="#76C043" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="350" cy="85" r="9" fill="#76C043"/>
+          <text x="410" y="66" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="13" letter-spacing="1.6" fill="#3d6f18">FLOW</text>
+          <text x="230" y="160" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="12" letter-spacing="1.3" fill="#0E5568">STEADY AEROBIC ACTIVITY</text>
+        </svg>
+        <div class="ss-cap">Abstract diagram of attention, not of a person.</div>
+      </div>
+
+      <div class="act" id="actFlow">
+        <div class="act-head">
+          <span class="act-kind">Reveal</span>
+          <h3>Four Things the Reading Says About Stress</h3>
+          <p>Open all four, then name the steady aerobic sport you would actually reach for. Both parts are clickable at a desk &mdash; there is nothing to perform.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="ss-flowlist" id="flowList"></div>
+
+          <p class="ss-mm-hint" style="margin-top:14px">Of the four steady aerobic sports the reading names, which is your go-to?</p>
+          <div class="ss-chk" id="flowPick"></div>
+          <div class="ss-alt">
+            <p>Thinking this one through off-screen, or talking it over with someone first? Log it here instead.</p>
+            <button class="btn sm ghost" id="flowMark" type="button">Mark the stress station done</button>
+          </div>
+          <div class="ss-route" id="flowRoute">Route: <b>not logged yet</b></div>
+          <div class="act-done" id="doneFlow" hidden><span class="tick">&#10003;</span><span>Stress station logged.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-real">
+        <div class="ctitle"><svg class="ic"><use href="#i-pin"/></svg>Real-World Connection</div>
+        <p>For stress relief, the best sport is usually the one you&rsquo;ll actually keep doing: rhythmic, moderate, and a little social. That&rsquo;s why building a <strong>variety</strong> of activities you enjoy matters &mdash; it protects both your body and your mind for life.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 7 ===================== -->
+    <section class="station" id="s7" data-station="s7">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>7</div>
+        <div>
+          <div class="st-eyebrow">Vocabulary</div>
+          <div class="st-title">Words to Know</div>
+        </div>
+      </div>
+
+      <p>Seven terms carry this lesson. Match each one to the meaning the reading gives it.</p>
+
+      <div class="act" id="actVocab">
+        <div class="act-head">
+          <span class="act-kind">Match</span>
+          <h3>Term to Meaning</h3>
+          <p>Tap a term, then tap its meaning. A wrong pair shakes and stays open. All seven pairs clear this station.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="match-top">
+            <span class="ss-mm-hint" style="margin:0">Seven terms, seven meanings</span>
+            <span class="score" id="voScore">0 / 7</span>
+          </div>
+          <div class="match">
+            <div class="mcol"><h5>Term</h5><div class="stack" id="voTerms"></div></div>
+            <div class="mcol"><h5>Meaning</h5><div class="stack" id="voDefs"></div></div>
+          </div>
+          <div class="fb" id="voFb" hidden></div>
+          <div class="act-done" id="doneVocab" hidden><span class="tick">&#10003;</span><span>All seven terms matched.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 8 ===================== -->
+    <section class="station" id="s8" data-station="s8">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>8</div>
+        <div>
+          <div class="st-eyebrow">Mission Check</div>
+          <div class="st-title">Five Questions, Instant Feedback</div>
+        </div>
+      </div>
+
+      <p>Not graded. Nothing here reaches the gradebook &mdash; it is a self-check before you build your own menu in the debrief.</p>
+
+      <div class="act" id="actQuiz">
+        <div class="act-head">
+          <span class="act-kind">Check</span>
+          <h3>Mission Check</h3>
+          <p>One question at a time, with the reason underneath either way.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="quiz-prog" id="quizProg"></div>
+          <div id="quizStage" aria-live="polite"></div>
+          <div class="act-done" id="doneQuiz" hidden><span class="tick">&#10003;</span><span>Mission Check complete.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 9 — DEBRIEF ===================== -->
+    <section class="station" id="s9" data-station="s9">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>9</div>
+        <div>
+          <div class="st-eyebrow">Debrief</div>
+          <div class="st-title">Build Your Menu</div>
+        </div>
+      </div>
+
+      <p><strong>Build your menu.</strong> Choose ONE individual/dual sport and ONE alternative/extreme sport you&rsquo;d like to try. For each, name (1) the health-related fitness it builds, (2) one piece of safety equipment or procedure it requires, and (3) a real place &mdash; in school, in your community, or at home &mdash; where you could actually do it.</p>
+
+      <div class="act" id="actReflect">
+        <div class="act-head">
+          <span class="act-kind">Reflect</span>
+          <h3>Write Your Menu</h3>
+          <p>Draft it here &mdash; it saves as you type, on this device only. When you&rsquo;re happy with it, copy it into the Canvas assignment.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <textarea id="reflect" placeholder="My individual or dual sport is&hellip; it builds&hellip; it needs&hellip; and I could do it at&hellip;"></textarea>
+          <div class="sim-row">
+            <button class="btn sm" id="copyLog" type="button">Copy my mission log</button>
+            <span class="saved-tag" id="savedTag">Saved</span>
+          </div>
+          <div class="ss-alt">
+            <p>Writing it somewhere else, or finishing this one off-screen? Log the debrief here instead and your mission log will record that route.</p>
+            <button class="btn sm ghost" id="debriefMark" type="button">Mark the debrief done</button>
+          </div>
+          <div class="ss-route" id="debriefRoute">Route: <b>not logged yet</b></div>
+          <div class="act-done" id="doneReflect" hidden><span class="tick">&#10003;</span><span>Debrief logged.</span></div>
+        </div>
+      </div>
+
+      <div class="debrief">
+        <h3 id="debriefTitle">Mission in progress</h3>
+        <p id="debriefMsg">Clear all nine stations to unlock your debrief.</p>
+        <div class="dstats" data-ra-skip>
+          <div class="dstat"><b id="dStations">0/9</b><span>Stations</span></div>
+          <div class="dstat"><b id="dXp">0</b><span>XP earned</span></div>
+          <div class="dstat"><b id="dBadges">0/8</b><span>Badges</span></div>
+          <div class="dstat"><b id="dRings">0/3</b><span>Rings planned</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="replay" type="button">Replay the intro</button>
+          <button class="btn ghost" id="resetAll" type="button">Reset my mission</button>
+        </div>
+      </div>
+
+      <div class="callout c-next">
+        <div class="ctitle"><svg class="ic"><use href="#i-flag"/></svg>What&rsquo;s Next</div>
+        <p>Keep the menu. The whole point of a sampler is that you now have options you can keep doing long after school team rosters close &mdash; and a variety of activities you enjoy protects both your body and your mind for life.</p>
+      </div>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ==================================================================
+   CONFIG — edit this before publishing
+   ================================================================== */
+const CONFIG = {
+  // This reading names no video, so the player shows a labelled placeholder.
+  VIDEO_URL: '',
+  STORE_KEY: 'mm_g78_s2_sportsampler_v1'
+};
+
+/* ==================================================================
+   STATE  —  all progress is local to this browser, nothing is graded
+   ================================================================== */
+const STATIONS = ['s1','s2','s3','s4','s5','s6','s7','s8','s9'];
+
+const BADGES = [
+  {id:'sort',    icon:'compass',   label:'Menu Sorter',    note:'Sorted all three categories',   xp:70},
+  {id:'tactics', icon:'target',    label:'Angle Reader',   note:'Opened all four court tactics', xp:60},
+  {id:'alt',     icon:'spark',     label:'Off the Map',    note:'Named the three Olympic debuts',xp:60},
+  {id:'safety',  icon:'shield',    label:'Bench Checked',  note:'Gear paired, setup ordered',    xp:70},
+  {id:'rings',   icon:'pin',       label:'Place Finder',   note:'A place in all three rings',    xp:60},
+  {id:'flow',    icon:'brain',     label:'Found the Flow', note:'Logged the stress station',     xp:50},
+  {id:'vocab',   icon:'book',      label:'Lexicon Locked', note:'Matched all seven terms',       xp:50},
+  {id:'check',   icon:'clipboard', label:'Mission Check',  note:'Finished the self-check',       xp:60}
+];
+
+let S = { done:{}, badges:[], xp:0, mm:{}, mmDone:[], hot:[], alt:[], oly:[], olyOk:false,
+          gear:{}, seq:0, rings:{}, ringRoute:'', flow:[], flowPick:'', flowRoute:'',
+          vocab:[], quizIx:0, quizRes:[], reflect:'', debriefRoute:'', started:false };
+let STORAGE_OK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(CONFIG.STORE_KEY);
+    if(raw) S = Object.assign(S, JSON.parse(raw));
+  }catch(e){ STORAGE_OK = false; }
+}
+function save(){
+  if(!STORAGE_OK) return;
+  try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }
+  catch(e){ STORAGE_OK = false; }
+}
+load();
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Icons come from the inline sprite at the top of the body, so there is
+   no font or network dependency and they inherit colour from CSS. */
+function ico(name){
+  return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+
+/* ==================================================================
+   HUD / PROGRESS / BADGES / TOASTS
+   ================================================================== */
+function renderBadgeTray(){
+  const tray = $('#badges');
+  tray.innerHTML = '';
+  BADGES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className = 'bslot' + (S.badges.includes(b.id) ? ' got' : '');
+    el.id = 'bslot-' + b.id;
+    el.innerHTML = ico(b.icon);
+    el.title = b.label;
+    tray.appendChild(el);
+  });
+}
+
+function toast(icon, title, sub){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="tico">'+ico(icon)+'</div><div><b></b><span></span></div>';
+  t.querySelector('b').textContent = title;
+  t.querySelector('span').textContent = sub;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 460); }, 3600);
+}
+
+function award(id){
+  const b = BADGES.find(x=>x.id===id);
+  if(!b || S.badges.includes(id)) return;
+  S.badges.push(id);
+  S.xp += b.xp;
+  save();
+  const slot = $('#bslot-'+id);
+  if(slot) slot.classList.add('got');
+  const box = $('#xpBox');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  $('#xpTxt').textContent = S.xp;
+  toast(b.icon, b.label + ' earned', '+' + b.xp + ' XP · ' + b.note);
+  confetti(28);
+}
+
+function clearStation(id){
+  if(S.done[id]) return;
+  S.done[id] = true;
+  save();
+  const sec = $('#'+id);
+  if(sec) sec.classList.add('done');
+  const chip = $('.chip[data-go="'+id+'"]');
+  if(chip) chip.classList.add('done');
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishMission();
+}
+
+function updateProgress(){
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  $('#progTxt').textContent = n + ' / ' + STATIONS.length;
+  $('#progBar').style.width = (n/STATIONS.length*100) + '%';
+  $('#xpTxt').textContent = S.xp;
+  $('#dStations').textContent = n + '/' + STATIONS.length;
+  $('#dXp').textContent = S.xp;
+  $('#dBadges').textContent = S.badges.length + '/' + BADGES.length;
+  const dr = $('#dRings');
+  if(dr) dr.textContent = (typeof ringsPicked === 'function' ? ringsPicked() : 0) + '/3';
+}
+
+function finishMission(){
+  $('#debriefTitle').textContent = 'Mission complete, Sport Sampler';
+  $('#debriefMsg').textContent =
+    'All ' + STATIONS.length + ' stations cleared. You can sort any activity into individual, dual or alternative, ' +
+    'read offense and defense on a court with no teammates on it, name the gear and the thirty-second setup a sport ' +
+    'requires, and point at a real place where you could do it. That is a menu you can keep using long after school ' +
+    'team rosters close.';
+  confetti(90);
+  toast('trophy','Mission complete','All ' + STATIONS.length + ' stations cleared');
+}
+
+function confetti(n){
+  if(REDUCED) return;
+  const colors = ['#55C8E8','#C7922C','#76C043','#F78F1E','#A53E97','#67308F'];
+  const box = document.createElement('div');
+  box.className = 'conf';
+  for(let i=0;i<n;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.7 + Math.random()*1.5) + 's';
+    p.style.animationDelay = (Math.random()*.35) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 3800);
+}
+
+/* ==================================================================
+   ANIMATED INTRO
+   ================================================================== */
+function countUp(el){
+  const to = +el.dataset.to;
+  const comma = el.dataset.comma === '1';
+  const suffix = el.dataset.suffix || '';
+  if(REDUCED){ el.textContent = (comma ? to.toLocaleString() : to) + suffix; return; }
+  const dur = 1100, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1,(t-t0)/dur);
+    const e = 1 - Math.pow(1-k,3);
+    const v = Math.round(to*e);
+    el.textContent = (comma ? v.toLocaleString() : v) + suffix;
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function enterApp(){
+  const intro = $('#intro');
+  intro.classList.add('is-out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    const app = $('#app');
+    app.setAttribute('aria-hidden','false');
+    app.classList.add('is-live');
+    const first = $('.chip');
+    if(first) first.focus({preventScroll:true});
+  }, REDUCED ? 0 : 780);
+  S.started = true; save();
+}
+
+function startIntro(){
+  const intro = $('#intro');
+  intro.style.display = '';
+  intro.classList.remove('is-out');
+  $('#app').classList.remove('is-live');
+  $('#app').setAttribute('aria-hidden','true');
+  $$('.istat b').forEach(el=>el.textContent='0');
+  setTimeout(()=>$$('.istat b').forEach(countUp), REDUCED ? 0 : 2750);
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const note = $('#resumeNote');
+  if(n>0){ note.hidden = false; note.textContent = 'Resuming — ' + n + ' of ' + STATIONS.length + ' stations already cleared.'; }
+  else note.hidden = true;
+}
+
+$('#begin').addEventListener('click', enterApp);
+$('#skip').addEventListener('click', enterApp);
+$('#replay').addEventListener('click', ()=>{ startIntro(); $('#scroller').scrollTop = 0; });
+
+/* ==================================================================
+   VIDEO
+   ================================================================== */
+(function video(){
+  const box = $('#vidBox');
+  if(CONFIG.VIDEO_URL){
+    const v = document.createElement('video');
+    v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+    v.src = CONFIG.VIDEO_URL;
+    box.appendChild(v);
+  }else{
+    box.innerHTML =
+      '<div class="vid-ph"><div><b>'+ico('flag')+' No video for this lesson</b>' +
+      '<span>This reading names no video clip. Everything you need is on the page \u2014 ' +
+      'the stations below carry the whole lesson.</span></div></div>';
+  }
+})();
+
+/* ==================================================================
+   STATION RAIL + SCROLL SPY
+   ================================================================== */
+$$('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const el = $('#'+c.dataset.go);
+    if(el) el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+(function spy(){
+  const root = $('#scroller');
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const id = e.target.dataset.station;
+      $$('.chip').forEach(c=>c.classList.toggle('active', c.dataset.go===id));
+    });
+  }, {root, rootMargin:'-15% 0px -70% 0px', threshold:0});
+  $$('.station').forEach(s=>io.observe(s));
+})();
+
+/* ==================================================================
+   SHARED — click-to-select + HTML5 drag, used by builder & sorter
+   ================================================================== */
+let picked = null;
+function setPicked(el){
+  if(picked) picked.classList.remove('picked');
+  picked = (picked===el) ? null : el;
+  if(picked) picked.classList.add('picked');
+  $$('.slot').forEach(s=>s.classList.toggle('armed', !!picked));
+}
+
+/* ==================================================================
+   SHARED HELPERS for this lesson's stations
+   ================================================================== */
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ==================================================================
+   STATION 1 — THREE-WAY CLASSIFIER (many-to-many set matcher)
+   ------------------------------------------------------------------
+   A category legitimately takes several sports, so the validator
+   judges a whole set: a correct pick on an unfinished set reports
+   RIGHT BUT INCOMPLETE, and a category locks only when its set is
+   complete with no extras. Mechanism adapted from the Unit 1.11
+   gear matcher; the content here is this reading's own.
+   ================================================================== */
+const MM = {
+  terms: [
+    {id:'ind', label:'Individual', pairs:['running','swimming','golf','track'],
+     why:'Individual sports are you against the clock, the distance, or yourself \u2014 running, swimming, golf, track.'},
+    {id:'dual', label:'Dual', pairs:['tennis','badminton','pickleball','tabletennis'],
+     why:'Dual sports put you one-on-one or two-on-two against an opponent across a net or course \u2014 tennis, badminton, pickleball, table tennis.'},
+    {id:'alt', label:'Alternative / extreme', pairs:['climbing','skating','discgolf','ultimate','bmx'],
+     why:'Alternative and extreme sports break the traditional mold \u2014 often self-directed, outdoors, or built around a board, wheels, a rope, or a disc.'}
+  ],
+  defs: [
+    {id:'running',     label:'Running'},
+    {id:'tennis',      label:'Tennis'},
+    {id:'climbing',    label:'Rock climbing / bouldering'},
+    {id:'swimming',    label:'Swimming'},
+    {id:'badminton',   label:'Badminton'},
+    {id:'skating',     label:'Skateboarding / inline'},
+    {id:'golf',        label:'Golf'},
+    {id:'pickleball',  label:'Pickleball'},
+    {id:'discgolf',    label:'Disc golf'},
+    {id:'track',       label:'Track'},
+    {id:'tabletennis', label:'Table tennis'},
+    {id:'ultimate',    label:'Ultimate'},
+    {id:'bmx',         label:'BMX freestyle'}
+  ]
+};
+
+let mmSel = null;
+
+function mmTerm(id){ return MM.terms.find(t=>t.id===id) || null; }
+function mmDef(id){ const d = MM.defs.find(x=>x.id===id); return d ? d.label : id; }
+function mmPicked(termId){ return (S.mm && S.mm[termId]) ? S.mm[termId].slice() : []; }
+function mmIsDone(termId){ return (S.mmDone||[]).includes(termId); }
+
+function mmValidateTerm(termId){
+  const t = mmTerm(termId);
+  if(!t) return {state:'unknown'};
+  const picked = mmPicked(termId);
+  const missing = t.pairs.filter(p=>!picked.includes(p));
+  const extra   = picked.filter(p=>!t.pairs.includes(p));
+  if(extra.length) return {state:'wrong', missing, extra, total:t.pairs.length, have:picked.length};
+  if(missing.length) return {state:'incomplete', missing, extra, total:t.pairs.length, have:picked.length};
+  return {state:'complete', missing, extra, total:t.pairs.length, have:picked.length};
+}
+
+function mmBoardComplete(){
+  return MM.terms.every(t=>mmValidateTerm(t.id).state === 'complete');
+}
+
+function mmFeedback(kind, head, why){
+  const host = $('#mmFb');
+  host.innerHTML = '';
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (kind === 'ok' ? 'ok' : 'no');
+  fb.innerHTML = '<strong>'+esc(head)+'</strong>' + (why ? '<span class="why">'+esc(why)+'</span>' : '');
+  host.appendChild(fb);
+}
+
+function mmSelectTerm(id){
+  if(mmIsDone(id)){
+    const t = mmTerm(id);
+    mmSel = null;
+    mmFeedback('ok', t.label + ' is already sorted.', t.why);
+    renderMM();
+    return;
+  }
+  mmSel = (mmSel === id) ? null : id;
+  renderMM();
+  const t = mmTerm(id);
+  if(mmSel && t){
+    $('#mmHint').textContent = t.label + ' \u2014 choose every sport the reading files here, then pick the next category.';
+  }else{
+    $('#mmHint').textContent = 'Pick a category on the left to start.';
+  }
+}
+
+function mmToggleDef(defId, el){
+  if(!mmSel){
+    el.classList.add('bad');
+    setTimeout(()=>el.classList.remove('bad'), 420);
+    mmFeedback('no','Choose a category first.','A sport only means something next to the category you are filing it under \u2014 so the board needs to know which one you are sorting.');
+    return;
+  }
+  const t = mmTerm(mmSel);
+  if(!t || mmIsDone(t.id)) return;
+  const picked = mmPicked(t.id);
+  const at = picked.indexOf(defId);
+
+  if(at > -1){
+    picked.splice(at,1);
+    S.mm[t.id] = picked; save();
+    renderMM();
+    mmFeedback('no', 'Removed "'+mmDef(defId)+'" from '+t.label+'.',
+      t.label + ' now has ' + picked.length + ' of ' + t.pairs.length + ' sports.');
+    return;
+  }
+
+  if(!t.pairs.includes(defId)){
+    el.classList.add('bad');
+    setTimeout(()=>el.classList.remove('bad'), 440);
+    mmFeedback('no', 'Not quite \u2014 the reading does not file "' + mmDef(defId) + '" under ' + t.label + '.', t.why);
+    return;
+  }
+
+  S.mm = S.mm || {};
+  S.mm[t.id] = picked.concat([defId]);
+  save();
+
+  const res = mmValidateTerm(t.id);
+  renderMM();
+
+  if(res.state === 'complete'){
+    if(!(S.mmDone||[]).includes(t.id)){ S.mmDone = (S.mmDone||[]).concat([t.id]); save(); }
+    mmSel = null;
+    renderMM();
+    mmFeedback('ok', t.label + ' is sorted \u2014 all ' + res.total + ' sports.', t.why);
+    toast('compass','Category sorted', t.label + ' \u00b7 ' + res.total + ' sports');
+    $('#mmHint').textContent = 'Pick the next category on the left.';
+    mmAfterChange();
+    return;
+  }
+
+  mmFeedback('ok',
+    'Right category \u2014 but ' + t.label + ' is not finished.',
+    t.label + ' takes ' + res.total + ' sports and you have ' + res.have + '. ' +
+    'Keep going: ' + res.missing.length + ' still to find.');
+  mmAfterChange();
+}
+
+function mmAfterChange(){
+  const n = (S.mmDone||[]).length;
+  $('#mmScore').textContent = n;
+  if(mmBoardComplete() && n === MM.terms.length){
+    $('#doneSort').hidden = false;
+    award('sort'); clearStation('s1');
+  }
+}
+
+function mmCheckBoard(){
+  const open = MM.terms.filter(t=>mmValidateTerm(t.id).state !== 'complete');
+  if(!open.length){
+    $('#doneSort').hidden = false;
+    mmFeedback('ok','Board complete \u2014 every category holds its whole set.',
+      'Individual, dual, alternative. Three categories, one menu \u2014 and every one of them builds the same health-related fitness a team sport does.');
+    award('sort'); clearStation('s1');
+    return;
+  }
+  const bits = open.map(t=>{
+    const r = mmValidateTerm(t.id);
+    if(r.state === 'wrong') return t.label + ' (holds a sport the reading files elsewhere)';
+    return t.label + ' (' + r.have + ' of ' + r.total + ')';
+  });
+  mmFeedback('no', open.length + ' ' + (open.length===1?'category is':'categories are') + ' still incomplete.',
+    'Right so far, but not finished: ' + bits.join('; ') + '. A category only counts when its whole set is on the board.');
+}
+
+function renderMM(){
+  const terms = $('#mmTerms');
+  const comps = $('#mmComps');
+  terms.innerHTML = ''; comps.innerHTML = '';
+
+  MM.terms.forEach(t=>{
+    const res = mmValidateTerm(t.id);
+    const done = res.state === 'complete';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ss-mm-term' + (done ? ' locked' : '') + (mmSel === t.id ? ' sel' : '');
+    b.innerHTML = '<b>'+esc(t.label)+'</b><span class="ss-mm-count">'+res.have+'/'+res.total+'</span>';
+    b.setAttribute('aria-pressed', mmSel === t.id ? 'true' : 'false');
+    b.setAttribute('aria-label', t.label + ' \u2014 ' + res.have + ' of ' + res.total + ' sports chosen' +
+      (done ? ', complete' : '. Choose this category, then choose its sports.'));
+    b.addEventListener('click', ()=> mmSelectTerm(t.id));
+    terms.appendChild(b);
+  });
+
+  const picked = mmSel ? mmPicked(mmSel) : [];
+  MM.defs.forEach(d=>{
+    const on = picked.includes(d.id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ss-mm-comp' + (on ? ' on' : '');
+    b.innerHTML = '<span class="ss-mm-box" aria-hidden="true"></span><span>'+esc(d.label)+'</span>';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.setAttribute('aria-label', d.label + (mmSel ? (on ? ' \u2014 chosen for ' + mmTerm(mmSel).label + ', activate to remove' : ' \u2014 activate to add to ' + mmTerm(mmSel).label) : ' \u2014 choose a category first'));
+    b.addEventListener('click', ()=> mmToggleDef(d.id, b));
+    comps.appendChild(b);
+  });
+
+  $('#mmScore').textContent = MM.terms.filter(t=>mmValidateTerm(t.id).state === 'complete').length;
+}
+
+$('#mmCheck').addEventListener('click', mmCheckBoard);
+$('#mmReset').addEventListener('click', ()=>{
+  S.mm = {}; S.mmDone = []; mmSel = null; save();
+  $('#mmFb').innerHTML = '';
+  $('#doneSort').hidden = true;
+  $('#mmHint').textContent = 'Pick a category on the left to start.';
+  renderMM();
+});
+
+/* ==================================================================
+   STATION 2 — COURT PLAN VIEW, FOUR TACTIC HOTSPOTS
+   ================================================================== */
+const HOTS = [
+  {id:'a', kind:'Tennis / pickleball \u00b7 offense', title:'Serve and move up to attack',
+   text:'In tennis you attack by moving your opponent and taking the net. Offense: serve and move up to attack.'},
+  {id:'b', kind:'Tennis / pickleball \u00b7 offense', title:'Aim away from your opponent',
+   text:'Aim away from your opponent. Reading angles and creating space is the same thinking as a team game \u2014 just with fewer teammates.'},
+  {id:'c', kind:'Tennis / pickleball \u00b7 defense', title:'Recover to center court',
+   text:'Defense: recover to center court and stay balanced. You defend by recovering to a central, balanced position.'},
+  {id:'d', kind:'Badminton \u00b7 offense and defense', title:'Smash down, clear deep',
+   text:'Fast reactions + footwork. Offense: smash downward into open space. Defense: high, deep clears to reset the rally.'}
+];
+
+function hotSeen(){ return S.hot || []; }
+
+function paintHots(){
+  const seen = hotSeen();
+  HOTS.forEach(h=>{
+    const g = $('#hot' + h.id.toUpperCase());
+    if(g) g.classList.toggle('seen', seen.includes(h.id));
+  });
+  const pips = $('#courtPips');
+  pips.innerHTML = '';
+  HOTS.forEach(h=>{
+    const i = document.createElement('i');
+    if(seen.includes(h.id)) i.className = 'on';
+    pips.appendChild(i);
+  });
+  $('#courtPipTxt').textContent = seen.length + ' of ' + HOTS.length + ' tactics opened';
+}
+
+function openHot(id){
+  const h = HOTS.find(x=>x.id===id);
+  if(!h) return;
+  S.hot = S.hot || [];
+  if(!S.hot.includes(id)){ S.hot.push(id); save(); }
+  const panel = $('#courtPanel');
+  panel.classList.remove('ph');
+  panel.innerHTML = '<span class="ss-tagline">'+esc(h.kind)+'</span><h5>'+esc(h.title)+'</h5><p>'+esc(h.text)+'</p>';
+  $$('.ss-hot').forEach(g=>g.classList.toggle('on', g.dataset.hot === id));
+  paintHots();
+  if(S.hot.length >= HOTS.length){
+    $('#doneCourt').hidden = false;
+    award('tactics'); clearStation('s2');
+  }
+}
+
+$$('.ss-hot').forEach(g=>{
+  g.addEventListener('click', ()=> openHot(g.dataset.hot));
+  g.addEventListener('keydown', e=>{
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openHot(g.dataset.hot); }
+  });
+});
+
+/* ==================================================================
+   STATION 3 — ALTERNATIVE DECK + OLYMPIC DEBUT MULTI-SELECT
+   ================================================================== */
+const OLY = [
+  {id:'climb',  label:'Sport climbing',  ok:true},
+  {id:'skate',  label:'Skateboarding',   ok:true},
+  {id:'bmx',    label:'BMX freestyle',   ok:true},
+  {id:'disc',   label:'Disc golf',       ok:false},
+  {id:'pickle', label:'Pickleball',      ok:false},
+  {id:'ult',    label:'Ultimate',        ok:false}
+];
+
+function altOpen(){ return S.alt || []; }
+
+function paintAlt(){
+  const open = altOpen();
+  $$('#altDeck .ss-card').forEach(c=>{
+    const on = open.includes(c.dataset.alt);
+    c.classList.toggle('open', on);
+    c.setAttribute('aria-expanded', on ? 'true' : 'false');
+  });
+}
+
+$$('#altDeck .ss-card').forEach(c=>{
+  c.setAttribute('aria-expanded','false');
+  c.addEventListener('click', ()=>{
+    S.alt = S.alt || [];
+    const id = c.dataset.alt;
+    if(!S.alt.includes(id)){ S.alt.push(id); save(); }
+    paintAlt();
+    altAfterChange();
+  });
+});
+
+function renderOly(){
+  const host = $('#olyChk');
+  host.innerHTML = '';
+  OLY.forEach(o=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    const on = (S.oly||[]).includes(o.id);
+    b.className = 'ss-chk-b' + (S.olyOk ? (o.ok ? ' right' : '') : (on ? ' on' : ''));
+    b.textContent = o.label;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if(S.olyOk) b.disabled = true;
+    b.addEventListener('click', ()=>{
+      S.oly = S.oly || [];
+      const at = S.oly.indexOf(o.id);
+      if(at > -1) S.oly.splice(at,1); else S.oly.push(o.id);
+      save(); renderOly();
+    });
+    host.appendChild(b);
+  });
+}
+
+function olyCheck(){
+  const fb = $('#olyFb');
+  const picked = (S.oly||[]).slice();
+  fb.hidden = false;
+  if(picked.length !== 3){
+    fb.className = 'fb no';
+    fb.textContent = 'Choose exactly three \u2014 you have ' + picked.length + '.';
+    return;
+  }
+  const right = OLY.filter(o=>o.ok).map(o=>o.id);
+  const ok = right.every(r=>picked.includes(r));
+  if(ok){
+    S.olyOk = true; save(); renderOly();
+    fb.className = 'fb ok';
+    fb.textContent = 'Correct. Sport climbing, skateboarding and BMX freestyle all debuted at the 2020 Tokyo Games (held in 2021). \u2018Alternative\u2019 doesn\u2019t mean less serious \u2014 it means a different path to the same fitness.';
+    altAfterChange();
+  }else{
+    fb.className = 'fb no';
+    fb.textContent = 'Not those three. The reading names three alternative sports that are now Olympic events \u2014 look again at the Did You Know panel below.';
+    $$('#olyChk button').forEach(b=>{
+      b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+      setTimeout(()=>b.classList.remove('wrong'), 460);
+    });
+  }
+}
+
+function altAfterChange(){
+  if(altOpen().length >= 3 && S.olyOk){
+    $('#doneAlt').hidden = false;
+    award('alt'); clearStation('s3');
+  }
+}
+
+$('#olyCheck').addEventListener('click', olyCheck);
+
+/* ==================================================================
+   STATION 4 — SAFETY BENCH: GEAR ROWS + THIRTY-SECOND SETUP
+   ================================================================== */
+const GEAR = [
+  {id:'g1', q:'A helmet is named for which of these?',
+   opts:['Biking / skating','Table tennis','Golf putting'], a:0,
+   why:'Protective gear: helmet for biking/skating.'},
+  {id:'g2', q:'A harness and checked knots belong to\u2026',
+   opts:['Running','Climbing','Disc golf'], a:1,
+   why:'Protective gear: harness and checked knots for climbing. Climb only on inspected walls with a spotter or belayer.'},
+  {id:'g3', q:'Eye protection is named for\u2026',
+   opts:['Swimming laps','Track sprints','Racket sports played in tight spaces'], a:2,
+   why:'Protective gear: eye protection for racket sports played in tight spaces.'},
+  {id:'g4', q:'Proper footwear is named for\u2026',
+   opts:['Grip','Warmth','Speed records'], a:0,
+   why:'Protective gear: proper footwear for grip.'}
+];
+
+const SEQ = [
+  {id:'q1', label:'Scan the space \u2014 hazards, room to move'},
+  {id:'q2', label:'Check the gear \u2014 fit, condition'},
+  {id:'q3', label:'Know the exit \u2014 how to stop or bail safely'}
+];
+const SEQ_SHUFFLED = ['q3','q1','q2'];
+
+function renderGear(){
+  const host = $('#gearRows');
+  host.innerHTML = '';
+  GEAR.forEach(g=>{
+    const done = (S.gear||{})[g.id] === true;
+    const row = document.createElement('div');
+    row.className = 'ss-row' + (done ? ' locked' : '');
+    const q = document.createElement('p');
+    q.className = 'ss-q'; q.textContent = g.q;
+    row.appendChild(q);
+    const opts = document.createElement('div');
+    opts.className = 'ss-opts';
+    g.opts.forEach((txt,ix)=>{
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = txt;
+      if(done){ b.disabled = true; if(ix === g.a) b.classList.add('right'); }
+      b.addEventListener('click', ()=>{
+        if(ix === g.a){
+          S.gear = S.gear || {}; S.gear[g.id] = true; save();
+          renderGear(); safetyAfterChange();
+        }else{
+          b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong');
+          setTimeout(()=>b.classList.remove('wrong'), 460);
+        }
+      });
+      opts.appendChild(b);
+    });
+    row.appendChild(opts);
+    const why = document.createElement('p');
+    why.className = 'ss-why'; why.textContent = g.why;
+    row.appendChild(why);
+    host.appendChild(row);
+  });
+}
+
+function renderSeq(){
+  const pool = $('#seqPool'), chain = $('#seqChain');
+  pool.innerHTML = ''; chain.innerHTML = '';
+  const n = S.seq || 0;
+  SEQ.slice(0,n).forEach((s,i)=>{
+    const d = document.createElement('div');
+    d.className = 'ss-step set';
+    d.innerHTML = '<span class="ss-k">'+(i+1)+'</span>' + esc(s.label);
+    chain.appendChild(d);
+  });
+  if(n === 0){
+    const ph = document.createElement('div');
+    ph.className = 'ss-step';
+    ph.style.borderStyle = 'dashed'; ph.style.color = 'var(--ink-soft)';
+    ph.textContent = 'Nothing placed yet \u2014 start with the first thirty seconds.';
+    chain.appendChild(ph);
+  }
+  SEQ_SHUFFLED.forEach(id=>{
+    const s = SEQ.find(x=>x.id===id);
+    const ix = SEQ.findIndex(x=>x.id===id);
+    if(ix < n) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ss-step';
+    b.textContent = s.label;
+    b.addEventListener('click', ()=>{
+      const fb = $('#seqFb');
+      if(ix === (S.seq||0)){
+        S.seq = (S.seq||0) + 1; save(); renderSeq();
+        fb.hidden = false; fb.className = 'fb ok';
+        fb.textContent = S.seq >= SEQ.length
+          ? 'Thirty seconds of setup prevents most accidents.'
+          : 'In place. ' + S.seq + ' of ' + SEQ.length + '.';
+        safetyAfterChange();
+      }else{
+        b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        setTimeout(()=>b.classList.remove('bad'), 460);
+        fb.hidden = false; fb.className = 'fb no';
+        fb.textContent = 'Something comes before that one. Read the Check for Understanding panel underneath.';
+      }
+    });
+    pool.appendChild(b);
+  });
+}
+
+function safetyAfterChange(){
+  const gearDone = GEAR.every(g=>(S.gear||{})[g.id] === true);
+  if(gearDone && (S.seq||0) >= SEQ.length){
+    $('#doneSafety').hidden = false;
+    award('safety'); clearStation('s4');
+  }
+}
+
+/* ==================================================================
+   STATION 5 — THREE RINGS PLANNER
+   ================================================================== */
+const RINGS = [
+  {id:'school', name:'In school',
+   sub:'PE electives and intramurals, fitness rooms, before/after-school clubs, open-gym times. Ask what your school offers.',
+   opts:['PE electives','Intramurals','Fitness room','Before/after-school club','Open-gym time']},
+  {id:'community', name:'Community',
+   sub:'City parks and courts, recreation centers, climbing gyms, disc-golf courses, YMCA leagues, trails, and learn-to-play clinics.',
+   opts:['City park or court','Recreation center','Climbing gym','Disc-golf course','YMCA league','A trail','Learn-to-play clinic']},
+  {id:'own', name:'On your own',
+   sub:'Running and biking routes, a driveway hoop, a wall for tennis, a park for disc \u2014 activities that need almost no setup.',
+   opts:['A running route','A biking route','A driveway hoop','A wall for tennis','A park for disc']}
+];
+
+function ringsPicked(){
+  const r = S.rings || {};
+  return RINGS.filter(x=>r[x.id]).length;
+}
+
+function renderRings(){
+  const host = $('#ringPick');
+  host.innerHTML = '';
+  const chosen = S.rings || {};
+  RINGS.forEach(r=>{
+    const box = document.createElement('div');
+    box.className = 'ss-ring' + (chosen[r.id] ? ' picked' : '');
+    const b = document.createElement('b'); b.textContent = r.name; box.appendChild(b);
+    const sub = document.createElement('p'); sub.className = 'ss-sub'; sub.textContent = r.sub; box.appendChild(sub);
+    const opts = document.createElement('div'); opts.className = 'ss-opts';
+    r.opts.forEach(o=>{
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = o;
+      if(chosen[r.id] === o) btn.classList.add('on');
+      btn.setAttribute('aria-pressed', chosen[r.id] === o ? 'true' : 'false');
+      btn.addEventListener('click', ()=>{
+        S.rings = S.rings || {};
+        S.rings[r.id] = (S.rings[r.id] === o) ? '' : o;
+        if(!S.rings[r.id]) delete S.rings[r.id];
+        save(); renderRings(); ringsAfterChange(true);
+      });
+      opts.appendChild(btn);
+    });
+    box.appendChild(opts);
+    host.appendChild(box);
+  });
+  paintRingRoute();
+  updateProgress();
+}
+
+function paintRingRoute(){
+  const el = $('#ringRoute');
+  const r = S.ringRoute;
+  el.innerHTML = 'Route: <b>' + (r === 'picked' ? 'planned on this page' : r === 'marked' ? 'marked done away from the screen' : 'not logged yet') + '</b>';
+}
+
+function ringsAfterChange(fromPick){
+  if(ringsPicked() >= RINGS.length){
+    if(fromPick && !S.ringRoute){ S.ringRoute = 'picked'; save(); paintRingRoute(); }
+    $('#doneRings').hidden = false;
+    const fb = $('#ringFb');
+    fb.hidden = false; fb.className = 'fb ok';
+    fb.textContent = 'A place in all three rings. Knowing a sport only helps if you can find a place to do it.';
+    award('rings'); clearStation('s5');
+  }
+}
+
+$('#ringMark').addEventListener('click', ()=>{
+  S.ringRoute = S.ringRoute || 'marked'; save();
+  paintRingRoute();
+  $('#doneRings').hidden = false;
+  award('rings'); clearStation('s5');
+  toast('clipboard','Ring plan logged','Marked done away from the screen');
+});
+
+/* ==================================================================
+   STATION 6 — FLOW AND STRESS
+   ================================================================== */
+const FLOW = [
+  {id:'f1', t:'Activity is one of the most reliable ways to manage stress.',
+   d:'Steady aerobic sports \u2014 running, swimming, cycling, climbing \u2014 trigger a calmer nervous system.'},
+  {id:'f2', t:'The focus a sport demands moves your attention.',
+   d:'The focus they demand pulls your attention out of worry and into the moment. Athletes call this flow.'},
+  {id:'f3', t:'The best sport for stress is the one you will keep doing.',
+   d:'For stress relief, the best sport is usually the one you\u2019ll actually keep doing: rhythmic, moderate, and a little social.'},
+  {id:'f4', t:'Variety protects your body and your mind.',
+   d:'That\u2019s why building a variety of activities you enjoy matters \u2014 it protects both your body and your mind for life.'}
+];
+const FLOW_SPORTS = ['Running','Swimming','Cycling','Climbing'];
+
+function renderFlow(){
+  const host = $('#flowList');
+  host.innerHTML = '';
+  const open = S.flow || [];
+  FLOW.forEach(f=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ss-flow-b' + (open.includes(f.id) ? ' open' : '');
+    b.innerHTML = '<b>'+esc(f.t)+'</b><span>'+esc(f.d)+'</span>';
+    b.setAttribute('aria-expanded', open.includes(f.id) ? 'true' : 'false');
+    b.addEventListener('click', ()=>{
+      S.flow = S.flow || [];
+      if(!S.flow.includes(f.id)){ S.flow.push(f.id); save(); }
+      renderFlow(); flowAfterChange(true);
+    });
+    host.appendChild(b);
+  });
+
+  const pick = $('#flowPick');
+  pick.innerHTML = '';
+  FLOW_SPORTS.forEach(sp=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = sp;
+    if(S.flowPick === sp) b.classList.add('on');
+    b.setAttribute('aria-pressed', S.flowPick === sp ? 'true' : 'false');
+    b.addEventListener('click', ()=>{
+      S.flowPick = (S.flowPick === sp) ? '' : sp;
+      save(); renderFlow(); flowAfterChange(true);
+    });
+    pick.appendChild(b);
+  });
+
+  paintFlowRoute();
+}
+
+function paintFlowRoute(){
+  const r = S.flowRoute;
+  $('#flowRoute').innerHTML = 'Route: <b>' + (r === 'onscreen' ? 'worked through on this page' : r === 'marked' ? 'marked done away from the screen' : 'not logged yet') + '</b>';
+}
+
+function flowAfterChange(onscreen){
+  if((S.flow||[]).length >= FLOW.length && S.flowPick){
+    if(onscreen && !S.flowRoute){ S.flowRoute = 'onscreen'; save(); paintFlowRoute(); }
+    $('#doneFlow').hidden = false;
+    award('flow'); clearStation('s6');
+  }
+}
+
+$('#flowMark').addEventListener('click', ()=>{
+  S.flowRoute = S.flowRoute || 'marked'; save();
+  paintFlowRoute();
+  $('#doneFlow').hidden = false;
+  award('flow'); clearStation('s6');
+  toast('clipboard','Stress station logged','Marked done away from the screen');
+});
+
+/* ==================================================================
+   STATION 7 — VOCABULARY MATCHER
+   ================================================================== */
+const VOCAB = [
+  {id:'v1', t:'Individual sport',          d:'An activity you do alone, against the clock, distance, or yourself (running, golf, swimming).'},
+  {id:'v2', t:'Dual sport',                d:'A one-on-one or two-on-two activity across a net or course (tennis, badminton, pickleball).'},
+  {id:'v3', t:'Alternative/extreme sport', d:'Non-traditional, often self-directed activities (climbing, skating, disc golf, BMX).'},
+  {id:'v4', t:'Health-related fitness',    d:'The fitness that supports health: aerobic capacity, strength, endurance, flexibility, body composition.'},
+  {id:'v5', t:'Course management',         d:'Choosing smart, low-risk options (especially in golf) instead of always the hardest shot.'},
+  {id:'v6', t:'Progression',               d:'Earning each level of difficulty before attempting the next \u2014 the core of safe practice.'},
+  {id:'v7', t:'Flow',                      d:'A focused, absorbed mental state during activity that reduces stress.'}
+];
+const DEF_ORDER = ['v5','v2','v7','v1','v6','v3','v4'];
+let voSel = null;
+
+function renderVocab(){
+  const tc = $('#voTerms'), dc = $('#voDefs');
+  tc.innerHTML = ''; dc.innerHTML = '';
+  VOCAB.forEach(v=>{
+    const b = document.createElement('button');
+    b.type='button'; b.className='mitem term-i' + (S.vocab.includes(v.id)?' locked':'');
+    b.textContent = v.t; b.dataset.vo = v.id;
+    if(S.vocab.includes(v.id)) b.disabled = true;
+    tc.appendChild(b);
+  });
+  DEF_ORDER.forEach(id=>{
+    const v = VOCAB.find(x=>x.id===id);
+    const b = document.createElement('button');
+    b.type='button'; b.className='mitem' + (S.vocab.includes(id)?' locked':'');
+    b.textContent = v.d; b.dataset.def = id;
+    if(S.vocab.includes(id)) b.disabled = true;
+    dc.appendChild(b);
+  });
+  $('#voScore').textContent = S.vocab.length + ' / ' + VOCAB.length;
+  if(S.vocab.length >= VOCAB.length) $('#doneVocab').hidden = false;
+}
+
+function voClick(e){
+  const t = e.target.closest('[data-vo]'), d = e.target.closest('[data-def]');
+  const fb = $('#voFb');
+  if(t && !t.disabled){
+    $$('#voTerms .mitem').forEach(x=>x.classList.remove('sel'));
+    voSel = (voSel === t.dataset.vo) ? null : t.dataset.vo;
+    if(voSel) t.classList.add('sel');
+    return;
+  }
+  if(d && !d.disabled){
+    if(!voSel){
+      fb.hidden = false; fb.className = 'fb no'; fb.textContent = 'Pick a term on the left first, then its meaning.';
+      return;
+    }
+    if(voSel === d.dataset.def){
+      S.vocab.push(voSel); save(); voSel = null; renderVocab();
+      fb.hidden = false; fb.className = 'fb ok'; fb.textContent = 'Matched.';
+      if(S.vocab.length >= VOCAB.length){
+        fb.textContent = 'All seven terms matched.';
+        award('vocab'); clearStation('s7');
+      }
+    }else{
+      d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad');
+      fb.hidden = false; fb.className = 'fb no'; fb.textContent = 'Not that one \u2014 read the meaning again and try another.';
+    }
+  }
+}
+$('#voTerms').addEventListener('click', voClick);
+$('#voDefs').addEventListener('click', voClick);
+
+/* ==================================================================
+   STATION 8 — MISSION CHECK
+   ================================================================== */
+const QUIZ = [
+  {q:'How does the reading define a dual sport?',
+   o:['An activity you do alone against the clock','A one-on-one or two-on-two activity across a net or course','Any sport played outdoors','A sport with two referees'],
+   a:1, why:'Dual sport \u2014 a one-on-one or two-on-two activity across a net or course (tennis, badminton, pickleball).'},
+  {q:'In tennis, what does the reading say defense looks like?',
+   o:['Recovering to a central, balanced position','Standing still at the net','Serving harder','Switching racket hands'],
+   a:0, why:'You attack by moving your opponent and taking the net; you defend by recovering to a central, balanced position.'},
+  {q:'Which three alternative sports debuted at the 2020 Tokyo Games (held in 2021)?',
+   o:['Disc golf, pickleball, ultimate','Sport climbing, skateboarding, BMX freestyle','Golf, tennis, badminton','Running, swimming, cycling'],
+   a:1, why:'Sport climbing, skateboarding and BMX freestyle all debuted at the 2020 Tokyo Games. \u2018Alternative\u2019 doesn\u2019t mean less serious \u2014 it means a different path to the same fitness.'},
+  {q:'What does the reading call the biggest safety tool?',
+   o:['Expensive equipment','Patience \u2014 earn the next level before you attempt it','Stretching for ten minutes','Playing only indoors'],
+   a:1, why:'Progression: the biggest safety tool is patience \u2014 earn the next level before you attempt it. Most injuries happen when athletes skip steps.'},
+  {q:'For stress relief, which sport does the reading say is usually best?',
+   o:['The hardest one you can find','The one you\u2019ll actually keep doing','Whichever burns the most calories','A sport with no opponent'],
+   a:1, why:'For stress relief, the best sport is usually the one you\u2019ll actually keep doing: rhythmic, moderate, and a little social.'}
+];
+
+function quizIx(){ return (S.quizIx || 0); }
+
+function renderQuizProg(){
+  const host = $('#quizProg'); host.innerHTML = '';
+  QUIZ.forEach((_,i)=>{
+    const b = document.createElement('i');
+    const r = (S.quizRes||[])[i];
+    if(r==='ok') b.className='ok'; else if(r==='no') b.className='no';
+    else if(i===quizIx()) b.className='on';
+    host.appendChild(b);
+  });
+}
+
+function renderQuiz(){
+  renderQuizProg();
+  const i = quizIx();
+  const stage = $('#quizStage');
+  stage.innerHTML = '';
+  if(i >= QUIZ.length){
+    const res = S.quizRes || [];
+    const right = res.filter(x=>x==='ok').length;
+    stage.innerHTML =
+      '<div class="qtext">' + right + ' of ' + QUIZ.length + ' first-try correct</div>' +
+      '<p style="font-size:14.5px;color:var(--ink-soft);margin-bottom:14px">Nothing here was graded. If any of these felt shaky, scroll back to that station \u2014 the answer is in the lesson.</p>';
+    const again = document.createElement('button');
+    again.className = 'btn ghost sm'; again.type = 'button'; again.textContent = 'Run it again';
+    again.addEventListener('click', ()=>{ S.quizIx=0; S.quizRes=[]; save(); renderQuiz(); });
+    stage.appendChild(again);
+    $('#doneQuiz').hidden = false;
+    award('check'); clearStation('s8');
+    return;
+  }
+
+  const item = QUIZ[i];
+  const q = document.createElement('div');
+  q.className = 'qtext';
+  q.innerHTML = '<span style="color:var(--dark-bitstream);font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:5px">Question '+(i+1)+' of '+QUIZ.length+'</span>' + esc(item.q);
+  stage.appendChild(q);
+
+  const opts = document.createElement('div');
+  opts.className = 'opts';
+  item.o.forEach((text,ix)=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.innerHTML = '<span class="k">'+String.fromCharCode(65+ix)+'</span><span>'+esc(text)+'</span>';
+    b.setAttribute('aria-label', 'Answer ' + String.fromCharCode(65+ix) + ': ' + text);
+    b.addEventListener('click', ()=> answerQuiz(ix, b, opts, item, i));
+    opts.appendChild(b);
+  });
+  stage.appendChild(opts);
+}
+
+function answerQuiz(ix, btn, opts, item, i){
+  const ok = ix === item.a;
+  $$('.opt', opts).forEach(o=>o.disabled = true);
+  btn.classList.add(ok ? 'right' : 'wrong');
+  if(!ok) $$('.opt', opts)[item.a].classList.add('right');
+  S.quizRes = S.quizRes || [];
+  if(S.quizRes[i] === undefined) S.quizRes[i] = ok ? 'ok' : 'no';
+  save();
+  renderQuizProg();
+
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = '<strong>' + (ok ? 'Correct. ' : 'Not quite. ') + '</strong>' + esc(item.why);
+  $('#quizStage').appendChild(fb);
+
+  const next = document.createElement('button');
+  next.className = 'btn sm'; next.type = 'button'; next.style.marginTop = '12px';
+  next.textContent = (i === QUIZ.length-1) ? 'See results' : 'Next question';
+  next.addEventListener('click', ()=>{ S.quizIx = i+1; save(); renderQuiz(); });
+  $('#quizStage').appendChild(next);
+  next.focus({preventScroll:true});
+}
+
+/* ==================================================================
+   STATION 9 — DEBRIEF: REFLECTION, MISSION LOG, RESET
+   ================================================================== */
+const reflectEl = $('#reflect');
+reflectEl.value = S.reflect || '';
+let saveTimer = null;
+
+function paintDebriefRoute(){
+  const r = S.debriefRoute;
+  $('#debriefRoute').innerHTML = 'Route: <b>' + (r === 'written' ? 'menu written on this page' : r === 'marked' ? 'marked done away from the screen' : 'not logged yet') + '</b>';
+}
+
+reflectEl.addEventListener('input', ()=>{
+  S.reflect = reflectEl.value; save();
+  const tag = $('#savedTag'); tag.classList.add('on');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>tag.classList.remove('on'), 1200);
+  if(S.reflect.trim().length > 80){
+    $('#doneReflect').hidden = false;
+    if(!S.done.s9){ S.debriefRoute = S.debriefRoute || 'written'; save(); paintDebriefRoute(); clearStation('s9'); }
+  }
+});
+
+$('#debriefMark').addEventListener('click', ()=>{
+  S.debriefRoute = S.debriefRoute || 'marked'; save();
+  paintDebriefRoute();
+  $('#doneReflect').hidden = false;
+  clearStation('s9');
+  toast('clipboard','Debrief logged','Marked done away from the screen');
+});
+
+function missionLog(){
+  const lines = [];
+  lines.push('MISSION: MOVE! \u2014 Unit 1.15 \u00b7 Sport Sampler: Individual, Dual & Alternative Sports');
+  lines.push('Stations cleared: ' + STATIONS.filter(x=>S.done[x]).length + ' / ' + STATIONS.length);
+  lines.push('Badges: ' + S.badges.length + ' / ' + BADGES.length + '  \u00b7  XP: ' + S.xp);
+  lines.push('Categories sorted: ' + (S.mmDone||[]).length + ' / ' + MM.terms.length);
+  lines.push('Court tactics opened: ' + (S.hot||[]).length + ' / ' + HOTS.length);
+  lines.push('Alternative cards opened: ' + (S.alt||[]).length + ' / 3  \u00b7  Olympic debuts named: ' + (S.olyOk ? 'yes' : 'not yet'));
+  lines.push('Gear pairings: ' + Object.keys(S.gear||{}).length + ' / ' + GEAR.length +
+             '  \u00b7  Thirty-second setup ordered: ' + (S.seq||0) + ' / ' + SEQ.length);
+  lines.push('Where I could play:');
+  RINGS.forEach(r=>{
+    lines.push('  \u00b7 ' + r.name + ': ' + ((S.rings||{})[r.id] || '(not chosen)'));
+  });
+  lines.push('Ring plan route: ' + (S.ringRoute === 'picked' ? 'planned on this page' : S.ringRoute === 'marked' ? 'marked done away from the screen' : 'not logged yet'));
+  lines.push('Stress statements opened: ' + (S.flow||[]).length + ' / ' + FLOW.length +
+             '  \u00b7  My go-to steady aerobic sport: ' + (S.flowPick || '(not chosen)'));
+  lines.push('Stress station route: ' + (S.flowRoute === 'onscreen' ? 'worked through on this page' : S.flowRoute === 'marked' ? 'marked done away from the screen' : 'not logged yet'));
+  lines.push('Vocabulary matched: ' + (S.vocab||[]).length + ' / ' + VOCAB.length);
+  lines.push('Mission Check: ' + (S.quizRes||[]).filter(x=>x==='ok').length + ' / ' + QUIZ.length + ' first-try correct');
+  lines.push('Debrief route: ' + (S.debriefRoute === 'written' ? 'menu written on this page' : S.debriefRoute === 'marked' ? 'marked done away from the screen' : 'not logged yet'));
+  lines.push('');
+  lines.push('My menu:');
+  lines.push(S.reflect || '(not written yet)');
+  return lines.join('\n');
+}
+
+$('#copyLog').addEventListener('click', ()=>{
+  const txt = missionLog();
+  const done = ()=> toast('copy','Mission log copied','Paste it into the Canvas assignment');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, ()=>fallbackCopy(txt, done));
+  }else fallbackCopy(txt, done);
+});
+
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea');
+  ta.className = 'copy-out';
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }
+  catch(e){ toast('info','Copy blocked here','Select the text in the box above and copy it by hand'); }
+  ta.remove();
+}
+
+$('#resetAll').addEventListener('click', ()=>{
+  try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+  S = { done:{}, badges:[], xp:0, mm:{}, mmDone:[], hot:[], alt:[], oly:[], olyOk:false,
+        gear:{}, seq:0, rings:{}, ringRoute:'', flow:[], flowPick:'', flowRoute:'',
+        vocab:[], quizIx:0, quizRes:[], reflect:'', debriefRoute:'', started:false };
+  save();
+  mmSel = null; voSel = null;
+  $$('.station').forEach(s=>s.classList.remove('done'));
+  $$('.chip').forEach(c=>c.classList.remove('done'));
+  $$('.act-done').forEach(d=>d.hidden = true);
+  $$('.fb').forEach(f=>f.hidden = true);
+  $('#mmFb').innerHTML = '';
+  $('#mmHint').textContent = 'Pick a category on the left to start.';
+  const panel = $('#courtPanel');
+  panel.classList.add('ph');
+  panel.innerHTML = '<p>Tap a numbered marker on the court to open the tactic it stands for.</p>';
+  $$('.ss-hot').forEach(g=>g.classList.remove('on','seen'));
+  reflectEl.value = '';
+  $('#debriefTitle').textContent = 'Mission in progress';
+  $('#debriefMsg').textContent = 'Clear all nine stations to unlock your debrief.';
+  renderBadgeTray(); renderMM(); paintHots(); paintAlt(); renderOly();
+  renderGear(); renderSeq(); renderRings(); renderFlow(); renderVocab(); renderQuiz();
+  paintDebriefRoute();
+  updateProgress();
+  toast('rebound','Mission reset','Every station is open again');
+});
+
+/* ==================================================================
+   BOOT
+   ================================================================== */
+function boot(){
+  renderBadgeTray();
+  STATIONS.forEach(id=>{
+    if(S.done[id]){
+      const sec = $('#'+id); if(sec) sec.classList.add('done');
+      const chip = $('.chip[data-go="'+id+'"]'); if(chip) chip.classList.add('done');
+    }
+  });
+  renderMM();
+  paintHots();
+  if((S.hot||[]).length) openHot(S.hot[S.hot.length-1]);
+  paintAlt();
+  renderOly();
+  renderGear();
+  renderSeq();
+  renderRings();
+  renderFlow();
+  renderVocab();
+  renderQuiz();
+  safetyAfterChange();
+  altAfterChange();
+  ringsAfterChange(false);
+  flowAfterChange(false);
+  if((S.reflect||'').trim().length > 80) $('#doneReflect').hidden = false;
+  paintDebriefRoute();
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])){
+    $('#debriefTitle').textContent = 'Mission complete, Sport Sampler';
+    $('#debriefMsg').textContent = 'All ' + STATIONS.length + ' stations cleared. Take your menu into the Canvas assignment.';
+  }
+  if(!STORAGE_OK){
+    toast('info','Progress won\u2019t be saved','This browser is blocking storage in an embedded frame.');
+  }
+  startIntro();
+}
+boot();
+</script>
+</body>
+</html>

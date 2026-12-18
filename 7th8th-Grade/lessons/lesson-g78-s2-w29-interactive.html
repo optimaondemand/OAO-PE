@@ -1,0 +1,2898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! — Balance and Coordination: The Quiet Skills That Decide Everything (Unit 1.15 · Week 29)</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  Mission: Move! — M/J Comprehensive PE Grade 7/8 (CPALMS 1508070)
+  Semester 2 · Unit 1.15 · Balance and Coordination · Week 29
+  Self-contained interactive lesson page, built on the Mission: Move! pilot shell.
+  Content source (only): build/wiki_content/week-29-balance-and-coordination.html
+  Unit/week chip taken from that reading's own header.
+  No <audio>, no modals, no human figures — runs inside a Canvas iframe.
+-->
+<style>
+  :root{
+    /* Optima brand palette — same tokens as the course homepage */
+    --binary-blue:#0E1C42;
+    --bitstream-blue:#55C8E8;
+    --gateway-gold:#C7922C;
+    --portal-purple:#67308F;
+    --pixel-pink:#A53E97;
+    --gamer-green:#76C043;
+    --odyssey-orange:#F78F1E;
+    --dark-bitstream:#0E5568;
+
+    --ink:#1a1d29;
+    --ink-soft:#46506b;
+    --line:#e2e6ee;
+    --paper:#eef1f6;
+    --card:#ffffff;
+
+    /* PE theme — athletic type stack.
+       Barlow Condensed does the jersey/scoreboard work (headings, chips,
+       buttons, every number); Barlow carries the reading text. */
+    --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --display:'Barlow Condensed','Barlow',system-ui,'Arial Narrow',Helvetica,sans-serif;
+    --mono:'Barlow Condensed','Barlow',ui-monospace,SFMono-Regular,Consolas,monospace;
+    --code:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',monospace;
+    --turf:#0f7a3d;
+    --clay:#c05621;
+    --r:12px;
+    --shadow:0 4px 20px rgba(14,28,66,.10);
+    --shadow-lg:0 18px 50px rgba(14,28,66,.22);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--bitstream-blue);outline-offset:3px;border-radius:6px}
+
+  /* ==========================================================
+     1. ANIMATED INTRO — the mission launch sequence
+     ========================================================== */
+  .intro{
+    position:fixed;inset:0;z-index:200;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(85,200,232,.22), transparent 62%),
+      radial-gradient(760px 460px at 12% 108%, rgba(199,146,44,.20), transparent 60%),
+      linear-gradient(145deg,#0a1430 0%,var(--binary-blue) 42%,var(--dark-bitstream) 100%);
+    color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;overflow:hidden;
+  }
+  .intro.is-out{animation:introOut .8s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes introOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+  /* grid floor */
+  .intro-grid{
+    position:absolute;left:-25%;right:-25%;bottom:-30%;height:68%;
+    background-image:
+      linear-gradient(rgba(85,200,232,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,200,232,.16) 1px,transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(420px) rotateX(64deg);
+    mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    animation:gridRun 2.6s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes gridRun{to{background-position:0 46px,0 0}}
+
+  /* expanding pulse rings */
+  .ring{
+    position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border:2px solid rgba(85,200,232,.55);border-radius:50%;
+    animation:ringOut 3.4s cubic-bezier(.2,.7,.3,1) infinite;pointer-events:none;
+  }
+  .ring:nth-of-type(2){animation-delay:1.13s}
+  .ring:nth-of-type(3){animation-delay:2.26s}
+  @keyframes ringOut{
+    0%{transform:scale(.3);opacity:0}
+    18%{opacity:.75}
+    100%{transform:scale(5.4);opacity:0}
+  }
+
+  .intro-inner{position:relative;z-index:3;max-width:760px;width:100%}
+
+  /* EKG trace */
+  .ekg{width:100%;max-width:560px;height:72px;display:block;margin:0 auto 10px;overflow:visible}
+  .ekg path{
+    fill:none;stroke:var(--bitstream-blue);stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(85,200,232,.85));
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:trace 2.1s cubic-bezier(.5,0,.3,1) .15s forwards;
+  }
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .ekg-dot{
+    fill:#fff;opacity:0;
+    filter:drop-shadow(0 0 7px var(--bitstream-blue));
+    animation:dotIn .5s ease 1.9s forwards, dotBeat 1s ease-in-out 2.4s infinite;
+  }
+  @keyframes dotIn{to{opacity:1}}
+  @keyframes dotBeat{0%,100%{r:4}45%{r:7}}
+
+  .intro-eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--bitstream-blue);font-weight:700;margin-bottom:14px;
+    opacity:0;animation:riseIn .7s ease 1.5s forwards;
+  }
+  .intro-title{
+    font-size:clamp(38px,8.5vw,76px);line-height:.96;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:4px;
+  }
+  .intro-title .w{display:inline-block;opacity:0;transform:translateY(32px) rotate(-5deg);
+    animation:wordIn .85s cubic-bezier(.2,.9,.25,1) forwards}
+  .intro-title .w:nth-child(1){animation-delay:1.75s}
+  .intro-title .w:nth-child(2){animation-delay:1.92s;color:var(--gateway-gold)}
+  @keyframes wordIn{to{opacity:1;transform:none}}
+  .bang{
+    display:inline-block;color:var(--odyssey-orange);opacity:0;
+    animation:bangIn .6s cubic-bezier(.2,1.6,.4,1) 2.2s forwards;
+  }
+  @keyframes bangIn{from{opacity:0;transform:scale(2.4) rotate(14deg)}to{opacity:1;transform:none}}
+
+  .intro-sub{
+    font-size:clamp(14px,2.4vw,18px);color:rgba(255,255,255,.82);margin:16px auto 4px;max-width:520px;
+    opacity:0;animation:riseIn .8s ease 2.35s forwards;
+  }
+  .intro-unit{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    background:rgba(85,200,232,.14);border:1px solid rgba(85,200,232,.42);
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bitstream-blue);
+    opacity:0;animation:riseIn .7s ease 2.5s forwards;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* counting stats */
+  .intro-stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 28px;max-width:640px;
+  }
+  .istat{
+    flex:1 1 128px;min-width:118px;padding:13px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(18px);animation:riseIn .7s ease forwards;
+  }
+  .istat:nth-child(1){animation-delay:2.7s}
+  .istat:nth-child(2){animation-delay:2.82s}
+  .istat:nth-child(3){animation-delay:2.94s}
+  .istat:nth-child(4){animation-delay:3.06s}
+  .istat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bitstream-blue);line-height:1.1}
+  .istat span{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:5px}
+
+  .begin{
+    display:inline-flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+    padding:16px 38px;border-radius:999px;box-shadow:0 10px 34px rgba(247,143,30,.42);
+    opacity:0;animation:riseIn .7s ease 3.2s forwards, breathe 2.6s ease-in-out 4s infinite;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .begin:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(247,143,30,.55)}
+  .begin:active{transform:translateY(0) scale(.99)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(247,143,30,.42)}50%{box-shadow:0 10px 44px rgba(247,143,30,.72)}}
+  .begin .chev{font-size:19px;animation:nudge 1.5s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .skip{
+    position:absolute;top:18px;right:20px;z-index:5;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);padding:9px 15px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);transition:.18s;
+  }
+  .skip:hover{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+
+  .resume-note{
+    margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.6);
+    opacity:0;animation:riseIn .6s ease 3.4s forwards;
+  }
+
+  /* ==========================================================
+     2. APP SHELL — HUD + station rail + scrolling body
+     ========================================================== */
+  .app{height:100%;display:flex;flex-direction:column;opacity:0}
+  .app.is-live{animation:appIn .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes appIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .hud{
+    background:var(--binary-blue);color:#fff;flex:0 0 auto;
+    padding:9px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(14,28,66,.3);z-index:30;
+  }
+  .hud-mark{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .hud-logo{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bitstream-blue),var(--dark-bitstream));
+    display:grid;place-items:center;font-size:17px;
+  }
+  .hud-name{line-height:1.15}
+  .hud-name b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .hud-name span{display:block;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px}
+
+  .hud-prog{flex:1 1 180px;min-width:150px}
+  .hud-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:5px}
+  .hud-prog-top b{font-family:var(--mono);font-size:12px;color:var(--bitstream-blue);letter-spacing:0}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--gamer-green));
+    transition:width .7s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .hud-xp{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:rgba(199,146,44,.18);border:1px solid rgba(199,146,44,.5);
+    padding:5px 13px;border-radius:999px;
+  }
+  .hud-xp b{font-family:var(--mono);font-size:14px;color:var(--gateway-gold)}
+  .hud-xp span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .hud-xp.pop{animation:xpPop .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes xpPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .hud-badges{display:flex;gap:5px;flex:0 0 auto}
+  .bslot{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);
+    filter:grayscale(1);opacity:.4;transition:.4s;
+  }
+  .bslot.got{
+    filter:none;opacity:1;border:1px solid var(--gateway-gold);
+    background:rgba(199,146,44,.22);animation:badgeIn .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes badgeIn{0%{transform:scale(0) rotate(-140deg)}100%{transform:none}}
+
+  /* station rail */
+  .rail{
+    flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:7px;padding:9px 18px;overflow-x:auto;scrollbar-width:thin;z-index:20;
+  }
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:#ccd3e0;border-radius:9px}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:6px 13px 6px 7px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    transition:.22s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--bitstream-blue);color:var(--binary-blue);transform:translateY(-1px)}
+  .chip i{
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;
+    background:#dfe4ec;color:#71809b;transition:.22s;flex-shrink:0;
+  }
+  .chip.active{background:var(--binary-blue);border-color:var(--binary-blue);color:#fff}
+  .chip.active i{background:var(--bitstream-blue);color:var(--binary-blue)}
+  .chip.done i{background:var(--gamer-green);color:#fff}
+  .chip.done i::after{content:'✓'}
+  .chip.done i em{display:none}
+
+  /* scrolling lesson body */
+  .body{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;position:relative}
+  .wrap{max-width:860px;margin:0 auto;padding:30px 22px 110px}
+
+  /* ==========================================================
+     3. LESSON TYPOGRAPHY + CONTENT BLOCKS (unchanged prose)
+     ========================================================== */
+  .lead-card{
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:16px;padding:30px 30px 26px;margin-bottom:26px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .lead-card::after{
+    content:'';position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(85,200,232,.35),transparent 70%);
+  }
+  .lead-card h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;position:relative}
+  .lead-card p{font-size:16px;color:rgba(255,255,255,.86);position:relative;max-width:640px}
+
+  .station{margin:38px 0;scroll-margin-top:12px}
+  .st-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .st-num{
+    width:46px;height:46px;min-width:46px;border-radius:11px;display:grid;place-items:center;
+    background:var(--bitstream-blue);color:var(--binary-blue);font-weight:800;font-size:21px;
+    box-shadow:0 5px 16px rgba(85,200,232,.42);transition:.4s;
+  }
+  .station.done .st-num{background:var(--gamer-green);color:#fff;box-shadow:0 5px 16px rgba(118,192,67,.45)}
+  .st-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dark-bitstream);font-weight:700}
+  .st-title{font-size:clamp(20px,3.3vw,25px);font-weight:700;color:var(--binary-blue);line-height:1.18}
+
+  .station p{margin:13px 0;color:#2c3148;font-size:15.5px}
+  .term{background:rgba(199,146,44,.18);padding:1px 6px;border-radius:4px;font-weight:600;cursor:help;border-bottom:1px dotted rgba(199,146,44,.8)}
+
+  .callout{border-left:5px solid;border-radius:9px;padding:15px 19px;margin:18px 0}
+  .callout .ctitle{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .callout p{margin:0;font-size:15px}
+  .c-science{border-color:var(--portal-purple);background:#f5edfb}
+  .c-science .ctitle{color:#4f2370}
+  .c-know{border-color:var(--odyssey-orange);background:#fff5ea}
+  .c-know .ctitle{color:#b15c00}
+  .c-real{border-color:var(--gamer-green);background:#f1faea}
+  .c-real .ctitle{color:#4d8a1f}
+  .c-lab{border-color:var(--dark-bitstream);background:#e8f4f8}
+  .c-lab .ctitle{color:var(--dark-bitstream)}
+  .c-reflect{border-color:var(--pixel-pink);background:#fdf0fa}
+  .c-reflect .ctitle{color:var(--pixel-pink)}
+  .c-next{border-color:var(--gateway-gold);background:#fff8e8}
+  .c-next .ctitle{color:#8a6418}
+
+  /* video */
+  .vid{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:20px 0;background:#000}
+  .vid video{width:100%;display:block}
+  .vid-ph{
+    aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));color:#fff;
+  }
+  .vid-ph b{display:block;font-size:17px;margin-bottom:6px}
+  .vid-ph span{font-size:13px;color:rgba(255,255,255,.65);max-width:380px;display:block}
+
+  /* ==========================================================
+     4. ACTIVITY FRAME — shared chrome for every activity type
+     ========================================================== */
+  .act{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:22px 0;box-shadow:var(--shadow);overflow:hidden;position:relative;
+  }
+  .act::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--portal-purple),var(--gateway-gold));
+  }
+  .act-head{padding:17px 21px 0;display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+  .act-kind{
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+    background:var(--binary-blue);color:var(--bitstream-blue);
+    padding:5px 10px;border-radius:6px;flex:0 0 auto;margin-top:2px;
+  }
+  .act-head h3{font-size:18px;color:var(--binary-blue);line-height:1.25;flex:1 1 220px}
+  .act-head p{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:2px 0 0}
+  .act-body{padding:17px 21px 21px}
+  .act-done{
+    display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 15px;border-radius:10px;
+    background:#f1faea;border:1px solid rgba(118,192,67,.42);color:#3d6f18;font-weight:700;font-size:14px;
+  }
+  .act-done[hidden]{display:none}
+  .act-done .tick{
+    width:22px;height:22px;border-radius:50%;background:var(--gamer-green);color:#fff;
+    display:grid;place-items:center;font-size:12px;animation:badgeIn .5s cubic-bezier(.2,1.6,.4,1);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:9px;
+    background:var(--binary-blue);color:#fff;font-weight:700;font-size:13.5px;transition:.18s;
+  }
+  .btn:hover{background:var(--dark-bitstream);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--binary-blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--bitstream-blue);background:#f2fbfe;transform:translateY(-1px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange))}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* ==========================================================
+     5. TYPE A — DRAG / CLICK BUILDER  (Build Your 60-Minute Day)
+     ========================================================== */
+  .meter{margin-bottom:16px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .meter-top b{font-family:var(--mono);font-size:26px;color:var(--binary-blue);transition:color .3s}
+  .meter-top b.hit{color:var(--gamer-green)}
+  .meter-top span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .meter-bar{height:16px;border-radius:999px;background:#eceff4;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .meter-bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--odyssey-orange),var(--gateway-gold));
+    transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s;
+  }
+  .meter-bar i.hit{background:linear-gradient(90deg,var(--gamer-green),#4e9e1f)}
+  .meter-note{font-size:13px;color:var(--ink-soft);margin-top:7px;min-height:20px}
+
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;min-height:46px}
+  .tile{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--binary-blue);
+    cursor:grab;transition:.16s;user-select:none;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.13);border-color:var(--bitstream-blue)}
+  .tile.picked{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.18);transform:translateY(-2px)}
+  .tile .min{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .tile .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tile[data-i="vig"] .dot{background:var(--pixel-pink)}
+  .tile[data-i="mod"] .dot{background:var(--odyssey-orange)}
+  .tile[data-i="light"] .dot{background:var(--bitstream-blue)}
+  .tile[data-i="sed"] .dot{background:#aeb6c6}
+  .tile.placed{cursor:pointer}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+  .slot{
+    border:2px dashed #d3dae6;border-radius:12px;padding:11px;min-height:112px;
+    background:#fafbfd;transition:.2s;
+  }
+  .slot.over,.slot.armed{border-color:var(--portal-purple);background:#f7f1fc;transform:scale(1.015)}
+  .slot h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .slot .drops{display:flex;flex-direction:column;gap:6px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;font-size:12px;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* ==========================================================
+     6. TYPE B — HOTSPOT EXPLORER  (Five Systems)
+     ========================================================== */
+  .explore{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  @media(max-width:620px){.explore{grid-template-columns:1fr}}
+  .figure{
+    position:relative;aspect-ratio:220/380;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.16),transparent 66%),#f3f6fa;
+    border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  }
+  .figure svg{position:absolute;inset:0;width:100%;height:100%}
+  .hot{
+    position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--bitstream-blue);display:grid;place-items:center;
+    font-size:15px;box-shadow:0 4px 12px rgba(14,28,66,.2);transition:.2s;z-index:2;
+  }
+  .hot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:2px solid var(--bitstream-blue);opacity:.55;animation:hotPing 2.2s ease-out infinite;
+  }
+  .hot.seen::after{display:none}
+  .hot.seen{border-color:var(--gamer-green)}
+  .hot.on{transform:scale(1.22);border-color:var(--portal-purple);box-shadow:0 0 0 5px rgba(103,48,143,.2),0 6px 16px rgba(14,28,66,.26);z-index:3}
+  @keyframes hotPing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  .detail{
+    background:#fafbfd;border:1px solid var(--line);border-radius:14px;padding:19px;min-height:214px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .detail .ph{text-align:center;color:var(--ink-soft);font-size:14px}
+  .detail .ph b{display:block;font-size:30px;margin-bottom:8px}
+  .detail .pane{animation:paneIn .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .detail .pane h4{font-size:20px;color:var(--binary-blue);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .detail .pane .role{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--portal-purple);font-weight:700;margin-bottom:9px}
+  .detail .pane p{font-size:14.5px;color:#2c3148;margin:0 0 11px}
+  .detail .pane .fact{
+    font-size:13px;color:var(--dark-bitstream);background:#e8f4f8;border-radius:8px;padding:9px 12px;
+    border-left:3px solid var(--dark-bitstream);
+  }
+  .tally{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--ink-soft)}
+  .tally .pips{display:flex;gap:4px}
+  .tally .pips i{width:10px;height:10px;border-radius:50%;background:#dde3ec;transition:.3s}
+  .tally .pips i.on{background:var(--gamer-green);transform:scale(1.18)}
+
+  /* ==========================================================
+     7. TYPE C — LIVE SIMULATOR  (Heart-Rate Zone Lab)
+     ========================================================== */
+  .sim{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:center}
+  @media(max-width:620px){.sim{grid-template-columns:1fr}}
+  .heart-stage{display:grid;place-items:center;gap:9px}
+  .heart{font-size:72px;line-height:1;transform-origin:center;will-change:transform}
+  .heart.beat{animation:beat var(--bd,1s) ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+  .bpm{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--binary-blue);line-height:1}
+  .bpm small{font-size:12px;color:var(--ink-soft);letter-spacing:.12em;display:block;margin-top:3px;font-family:var(--font)}
+
+  .zones{display:flex;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin:4px 0 7px}
+  .zone{flex:1;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.04em;opacity:.34;transition:.3s;text-align:center;line-height:1.1;padding:0 3px}
+  .zone.on{opacity:1;transform:scaleY(1.1)}
+  .z1{background:#8fd4ea}.z2{background:var(--bitstream-blue)}.z3{background:var(--gamer-green)}
+  .z4{background:var(--odyssey-orange)}.z5{background:var(--pixel-pink)}
+  .zone-label{font-size:13px;color:var(--ink-soft);min-height:22px;margin-bottom:11px}
+  .zone-label b{color:var(--binary-blue)}
+
+  input[type=range]{width:100%;accent-color:var(--portal-purple);height:28px}
+  .sim-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+  .mini input{
+    width:62px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-size:14px;text-align:center;
+  }
+  .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:13px}
+  .ro{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ro b{display:block;font-family:var(--mono);font-size:18px;color:var(--binary-blue)}
+  .ro span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .scen{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+
+  /* ==========================================================
+     8. TYPE D — REVEAL / FLIP CARDS  (Brain Lab)
+     ========================================================== */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .flip{perspective:900px;aspect-ratio:1/1.08;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:13px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border:1px solid var(--line);
+  }
+  .face.front{background:linear-gradient(145deg,#fff,#f4f7fb)}
+  .face.front .ic{font-size:30px;margin-bottom:9px}
+  .face.front b{font-size:14px;color:var(--binary-blue);line-height:1.25}
+  .face.front em{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--portal-purple);font-style:normal;font-weight:700;margin-top:9px}
+  .face.back{
+    transform:rotateY(180deg);background:linear-gradient(145deg,var(--portal-purple),#4a1f6b);
+    color:#fff;border-color:transparent;justify-content:center;
+  }
+  .face.back p{font-size:12.8px;line-height:1.45;color:rgba(255,255,255,.93);margin:0}
+  .face.back b{display:block;font-size:13px;color:var(--bitstream-blue);margin-bottom:6px}
+
+  /* ==========================================================
+     9. TYPE E — SORTER  (Character Skills)
+     ========================================================== */
+  .sorter-q{
+    background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:13px;
+  }
+  .sorter-q .count{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .sorter-q p{font-size:15.5px;color:#2c3148;margin:7px 0 0}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px}
+  .bucket{
+    border:2px solid var(--line);border-radius:11px;padding:13px 10px;text-align:center;transition:.18s;background:#fff;
+  }
+  .bucket:hover{border-color:var(--bitstream-blue);transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.11)}
+  .bucket .ic{font-size:22px;display:block;margin-bottom:5px}
+  .bucket b{font-size:13.5px;color:var(--binary-blue);display:block}
+  .bucket.right{border-color:var(--gamer-green);background:#f1faea;animation:badgeIn .45s}
+  .bucket.wrong{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(7px)}74%{transform:translateX(-4px)}}
+  .fb{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:14px;animation:paneIn .35s}
+  .fb.ok{background:#f1faea;border-left:4px solid var(--gamer-green);color:#3d6f18}
+  .fb.no{background:#fdeeee;border-left:4px solid #e05252;color:#9b2c2c}
+
+  /* ==========================================================
+     10. TYPE F — DATA LOGGER  (Coach's Lab: resting heart rate)
+     ========================================================== */
+  .pulse-pad{
+    width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,var(--dark-bitstream),var(--binary-blue));
+    color:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:0 12px 36px rgba(14,28,66,.3);transition:transform .08s;user-select:none;
+  }
+  .pulse-pad:active{transform:scale(.965)}
+  .pulse-pad.live{animation:padGlow 1.1s ease-in-out infinite}
+  @keyframes padGlow{0%,100%{box-shadow:0 12px 36px rgba(14,28,66,.3)}50%{box-shadow:0 12px 46px rgba(85,200,232,.55)}}
+  .pulse-pad .big{font-family:var(--mono);font-size:50px;font-weight:700;line-height:1}
+  .pulse-pad .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:7px}
+  .pulse-pad .hint{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:9px;max-width:180px}
+  .tap-flash{animation:tapF .22s ease}
+  @keyframes tapF{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .log-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+  .log-table th{
+    text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);padding:7px 9px;border-bottom:2px solid var(--line);
+  }
+  .log-table td{padding:9px;border-bottom:1px solid var(--line)}
+  .log-table td.num{font-family:var(--mono);font-weight:700;color:var(--binary-blue)}
+  .log-table tr.empty td{color:#aeb6c6;font-style:italic}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
+
+  .scale{margin-top:16px}
+  .scale-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;border:1px solid var(--line);position:relative}
+  .scale-bar div{flex:1;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.05em}
+  .sc1{background:var(--gamer-green);flex:0 0 26%!important}
+  .sc2{background:var(--bitstream-blue);flex:0 0 38%!important}
+  .sc3{background:var(--odyssey-orange);flex:0 0 22%!important}
+  .sc4{background:var(--pixel-pink);flex:0 0 14%!important}
+  .needle{
+    position:absolute;top:-7px;width:3px;height:42px;background:var(--binary-blue);border-radius:2px;
+    transition:left .7s cubic-bezier(.3,.9,.3,1);transform:translateX(-50%);
+  }
+  .needle::after{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--binary-blue);
+  }
+  .scale-key{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:14px;font-family:var(--mono)}
+
+  /* ==========================================================
+     11. TYPE G — MATCHING GAME  (Words to Know)
+     ========================================================== */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.match{grid-template-columns:1fr}}
+  .mcol h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .mcol .stack{display:flex;flex-direction:column;gap:7px}
+  .mitem{
+    padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;text-align:left;transition:.16s;line-height:1.35;
+  }
+  .mitem:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mitem.term-i{font-weight:700;color:var(--binary-blue)}
+  .mitem.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mitem.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;cursor:default;opacity:.9}
+  .mitem.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .match-top .score{font-family:var(--mono);font-size:15px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     12. TYPE H — KNOWLEDGE CHECK  (Mission Check)
+     ========================================================== */
+  .quiz-prog{display:flex;gap:5px;margin-bottom:14px}
+  .quiz-prog i{flex:1;height:5px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .quiz-prog i.on{background:var(--bitstream-blue)}
+  .quiz-prog i.ok{background:var(--gamer-green)}
+  .quiz-prog i.no{background:var(--odyssey-orange)}
+  .qtext{font-size:17px;font-weight:700;color:var(--binary-blue);margin-bottom:14px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    padding:12px 15px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    text-align:left;font-size:14.5px;transition:.16s;display:flex;gap:11px;align-items:flex-start;
+  }
+  .opt:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .opt .k{
+    width:23px;height:23px;border-radius:6px;background:var(--paper);color:var(--ink-soft);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0;margin-top:1px;
+  }
+  .opt.right{border-color:var(--gamer-green);background:#f1faea}
+  .opt.right .k{background:var(--gamer-green);color:#fff}
+  .opt.wrong{border-color:#e05252;background:#fdeeee}
+  .opt.wrong .k{background:#e05252;color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* ==========================================================
+     13. DEBRIEF
+     ========================================================== */
+  textarea{
+    width:100%;min-height:118px;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14.5px;resize:vertical;line-height:1.55;
+  }
+  textarea:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .saved-tag{font-size:12px;color:var(--gamer-green);font-weight:700;opacity:0;transition:.3s}
+  .saved-tag.on{opacity:1}
+
+  .debrief{
+    background:linear-gradient(145deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:18px;padding:28px;margin-top:26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .debrief::after{
+    content:'';position:absolute;width:300px;height:300px;right:-110px;bottom:-140px;border-radius:50%;
+    background:radial-gradient(circle,rgba(199,146,44,.34),transparent 70%);
+  }
+  .debrief h3{font-size:24px;margin-bottom:6px;position:relative}
+  .debrief > p{color:rgba(255,255,255,.78);font-size:15px;position:relative;max-width:560px}
+  .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:20px 0;position:relative}
+  .dstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:13px}
+  .dstat b{display:block;font-family:var(--mono);font-size:23px;color:var(--bitstream-blue)}
+  .dstat span{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+  .debrief .acts{display:flex;flex-wrap:wrap;gap:9px;position:relative}
+  .debrief .btn.ghost{color:#fff;border-color:rgba(255,255,255,.34)}
+  .debrief .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+  /* ==========================================================
+     14. TOASTS + CONFETTI
+     ========================================================== */
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .toast{
+    background:var(--binary-blue);color:#fff;border-radius:13px;padding:13px 19px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:13px;max-width:330px;
+    border-left:4px solid var(--gateway-gold);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .toast.out{animation:toastOut .45s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+  .toast .ic{font-size:24px;flex-shrink:0}
+  .toast b{display:block;font-size:14px}
+  .toast span{display:block;font-size:11.5px;color:rgba(255,255,255,.66);margin-top:1px}
+
+  .conf{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+  .conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+  /* ==========================================================
+     15. PE THEME LAYER
+     Everything above is structure. This block is the look:
+     athletic type, the line-icon set, and a court/track surface
+     under the lesson instead of flat paper.
+     ========================================================== */
+
+  /* ---- 15a. icon set ---------------------------------------- */
+  .sprite{display:none}
+  .ic{
+    width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.14em;
+    fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---- 15b. type -------------------------------------------- */
+  .lead-card h1,.st-title,.act-head h3,.qtext,.debrief h3,.detail .pane h4,
+  .intro-title,.slot h5,.mcol h5,.log-table th,.bucket b,.face.front b,
+  .hud-name b,.dstat span,.ro span,.zone,.act-kind,.st-eyebrow,.chip,.btn,
+  .begin,.skip,.intro-eyebrow,.intro-unit,.istat span,.callout .ctitle,
+  .meter-top span,.hud-prog-top,.hud-xp span,.tally,.sorter-q .count,
+  .pulse-pad .lbl,.legend,.scale-bar div{
+    font-family:var(--display);
+  }
+  .st-title{font-size:clamp(23px,3.6vw,29px);letter-spacing:-.005em}
+  .lead-card h1{font-size:clamp(30px,5vw,42px);letter-spacing:.004em;text-transform:uppercase}
+  .act-head h3{font-size:21px;letter-spacing:.01em}
+  .qtext{font-size:20px}
+  .debrief h3{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+  .detail .pane h4{font-size:22px}
+  .st-eyebrow{font-size:11.5px;letter-spacing:.22em}
+
+  /* every number on the page is a scoreboard number */
+  .hud-prog-top b,.hud-xp b,.meter-top b,.bpm,.ro b,.pulse-pad .big,.istat b,
+  .log-table td.num,.scale-key,.match-top .score,.dstat b,.tile .min,
+  .mini input,.st-num,.chip i,.opt .k,.sorter-q .count{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+  }
+  .hud-prog-top b{font-size:14px}
+  .hud-xp b{font-size:17px}
+  .meter-top b{font-size:30px}
+  .bpm{font-size:42px}
+  .ro b{font-size:21px}
+  .pulse-pad .big{font-size:58px}
+  .dstat b{font-size:27px}
+  .match-top .score{font-size:17px}
+
+  .btn,.act-kind,.chip{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  .btn{font-size:14.5px;border-radius:7px;padding:10px 18px}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .act-kind{
+    font-size:11px;letter-spacing:.2em;border-radius:4px;padding:6px 10px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));color:#fff;
+  }
+
+  /* ---- 15c. the surface: track + court lines ----------------- */
+  body{background:#e9edf4}
+  .body{
+    background:
+      repeating-linear-gradient(118deg,rgba(14,28,66,.021) 0 2px,transparent 2px 11px),
+      radial-gradient(1000px 520px at 50% -4%,rgba(85,200,232,.13),transparent 64%),
+      radial-gradient(780px 460px at 104% 102%,rgba(199,146,44,.10),transparent 62%),
+      #eef1f6;
+  }
+  .court{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .court svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+
+  /* ---- 15d. HUD as a scoreboard ----------------------------- */
+  .hud{
+    background:
+      repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 11px,transparent 11px 26px),
+      linear-gradient(180deg,#16295c 0%,var(--binary-blue) 100%);
+    border-bottom:3px solid var(--gateway-gold);padding:10px 18px;
+  }
+  .hud-logo{
+    background:linear-gradient(140deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;border-radius:8px;
+  }
+  .hud-logo .ic{width:21px;height:21px;stroke-width:1.9}
+  .hud-name b{font-size:16px;text-transform:uppercase;letter-spacing:.035em;font-weight:800}
+  .hud-name span{font-size:9.5px;letter-spacing:.2em}
+  .hud-prog-top{letter-spacing:.2em;font-size:10px}
+  .bar{height:8px;background:rgba(0,0,0,.26);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .hud-xp{border-radius:6px;padding:5px 12px}
+  .hud-xp span{letter-spacing:.2em}
+  .bslot{border-radius:6px}
+  .bslot .ic{width:15px;height:15px;color:rgba(255,255,255,.8)}
+  .bslot.got .ic{color:var(--gateway-gold)}
+
+  /* ---- 15e. rail as lane markers ---------------------------- */
+  .rail{
+    background:linear-gradient(180deg,#fff,#f4f7fb);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(199,146,44,.35);
+  }
+  .chip{
+    border-radius:6px;font-size:13.5px;padding:7px 14px 7px 7px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .chip i{border-radius:5px;font-size:12px;font-weight:800}
+  .chip.active{box-shadow:0 4px 12px rgba(14,28,66,.26)}
+
+  /* ---- 15f. jersey numbers + court lines on the cards ------- */
+  .st-num{
+    border-radius:10px 10px 15px 15px;font-size:26px;font-weight:800;
+    background:linear-gradient(165deg,#1d3570,var(--binary-blue));color:#fff;
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 6px 18px rgba(14,28,66,.3);
+  }
+  .station.done .st-num{
+    background:linear-gradient(165deg,#86cf52,var(--gamer-green));color:#fff;
+    box-shadow:0 6px 18px rgba(118,192,67,.45);
+  }
+  .act::before{height:5px;background:linear-gradient(90deg,var(--gateway-gold),var(--bitstream-blue) 60%,var(--portal-purple))}
+  .act::after{
+    content:'';position:absolute;right:-42px;top:-42px;width:150px;height:150px;border-radius:50%;
+    border:15px solid rgba(85,200,232,.08);pointer-events:none;
+  }
+  .act-head,.act-body{position:relative;z-index:1}
+  .lead-card{background:linear-gradient(135deg,#0a1734,var(--binary-blue) 46%,var(--dark-bitstream))}
+  .lead-card::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 15px,transparent 15px 36px);
+  }
+  .callout{border-radius:4px 10px 10px 4px}
+  .callout .ctitle{font-size:13px;letter-spacing:.18em}
+  .callout .ctitle .ic{width:17px;height:17px}
+
+  /* ---- 15g. icons inside the activities --------------------- */
+  .hot .ic{width:17px;height:17px;color:var(--binary-blue);stroke-width:1.9}
+  .hot.on .ic{color:var(--portal-purple)}
+  .hot.seen .ic{color:#3d7a18}
+  .detail .ph .ic{width:34px;height:34px;color:#9aa6bd;display:block;margin:0 auto 9px}
+  .detail .pane h4 .ic{width:23px;height:23px;color:var(--dark-bitstream)}
+  .face.front .ic{width:31px;height:31px;margin-bottom:9px;color:var(--portal-purple)}
+  .bucket .ic{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--dark-bitstream)}
+  .bucket.right .ic{color:#3d6f18}
+  .bucket.wrong .ic{color:#c23b3b}
+  .toast .tico{display:flex;flex-shrink:0}
+  .toast .tico .ic{width:24px;height:24px;color:var(--gateway-gold)}
+  .face.front .ic{display:block;margin:0 auto 9px}
+  .heart{font-size:0;color:#e0394f;display:grid;place-items:center}
+  .heart .ic{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(224,57,79,.3))}
+  @media(max-width:620px){.heart .ic{width:74px;height:74px}}
+
+  /* ---- 15h. anatomy layer under the hotspots ---------------- */
+  .figure{
+    background:
+      radial-gradient(circle at 50% 34%,rgba(85,200,232,.16),transparent 68%),
+      #f1f5fa;
+  }
+  .anat g{opacity:.45;transition:opacity .35s}
+  .anat g.seen{opacity:.72}
+  .anat g.lit,.anat g.seen.lit{opacity:1}
+  .anat .organ{fill:#fdfeff;stroke:#67748f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .anat g.lit .organ{stroke-width:2.7}
+  /* markers are translucent so the organ underneath stays readable */
+  .hot{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;background:rgba(255,255,255,.9)}
+  .hot.on{background:#fff}
+  .anat g.lit[data-an="cardio"] .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="resp"] .organ{fill:#d8eef9;stroke:#2f8fb5}
+  .anat g.lit[data-an="nervous"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="muscular"] .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="skeletal"] .organ{fill:#f1f3f7;stroke:#5a6880}
+
+  /* ---- 15i. assorted trims ---------------------------------- */
+  .zone{font-size:11px;letter-spacing:.07em}
+  .slot{border-radius:9px}
+  .slot h5{font-size:11.5px;letter-spacing:.17em}
+  .tile{border-radius:7px}
+  .pulse-pad .lbl{letter-spacing:.24em;font-size:12px}
+  .mitem,.opt,.bucket{border-radius:8px}
+  .log-table th{font-size:11.5px;letter-spacing:.17em}
+  .debrief{border-radius:16px}
+  .debrief::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 15px,transparent 15px 36px);
+  }
+  .debrief > *{position:relative}
+  .copy-out{font-family:var(--code)}
+
+  /* ==========================================================
+     16. REDUCED MOTION
+     ========================================================== */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important;
+    }
+    .intro-grid,.ring{display:none}
+    .intro-eyebrow,.intro-sub,.intro-unit,.istat,.begin,.resume-note,
+    .intro-title .w,.bang,.ekg-dot{opacity:1;transform:none}
+    .ekg path{stroke-dashoffset:0}
+    .app{opacity:1}
+  }
+
+/* ==================================================================
+   SECTION X — INLINE MANUAL ENTRY
+   Replaces the prompt()/alert() pair, which is blocked in a sandboxed
+   iframe. Used by the manual-entry button beside a live measuring pad.
+   ================================================================== */
+.manual-entry{
+  margin:14px auto 0; max-width:520px; padding:14px 16px;
+  background:rgba(85,200,232,.08); border:1px solid rgba(85,200,232,.35);
+  border-radius:14px; text-align:left;
+}
+.manual-entry label{
+  display:block; font-size:14px; line-height:1.45; margin-bottom:10px; font-weight:600;
+}
+.manual-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.manual-row input[type=number]{
+  flex:1 1 120px; min-width:110px; padding:10px 12px; font-size:16px;
+  border:1px solid rgba(14,28,66,.3); border-radius:10px; background:#fff;
+}
+.manual-fb{ margin:10px 0 0; font-size:14px; min-height:1.2em; color:#A53E97; font-weight:600; }
+.btn.armed{ outline:2px solid #F78F1E; outline-offset:2px; }
+  
+  /* ==========================================================
+     W29-1. STATIC / DYNAMIC SORTER (station 1)
+     New classes, prefix .bm-  — nothing above this line is edited.
+     ========================================================== */
+  .bm-sortwrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+  @media(max-width:720px){.bm-sortwrap{grid-template-columns:1fr}}
+  .bm-bin{border:1.5px dashed var(--line);border-radius:12px;background:#fafbfd;padding:12px 14px;min-height:92px}
+  .bm-bin h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);
+    margin-bottom:9px;font-family:var(--display)}
+  .bm-bin.bm-static{border-color:rgba(85,200,232,.55);background:rgba(85,200,232,.07)}
+  .bm-bin.bm-dyn{border-color:rgba(247,143,30,.55);background:rgba(247,143,30,.07)}
+  .bm-chipline{display:flex;flex-wrap:wrap;gap:7px}
+  .bm-chip{padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:#fff;
+    font-size:13.5px;line-height:1.3;color:#2c3148;text-align:left;transition:.16s}
+  .bm-chip.bm-ok{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18}
+  .bm-chip.bm-bad{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  .bm-card{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:15px 17px;margin-bottom:12px}
+  .bm-card .bm-q{font-size:16px;color:var(--binary-blue);font-weight:600;margin:0 0 11px}
+  .bm-pick{display:flex;flex-wrap:wrap;gap:9px}
+  .bm-pick button{padding:11px 18px;border:1.5px solid var(--line);border-radius:9px;background:#fff;
+    font-family:var(--display);font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    font-size:13px;color:var(--binary-blue);transition:.16s}
+  .bm-pick button:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateY(-2px)}
+  .bm-pick button:disabled{opacity:.5;cursor:default}
+
+  /* ==========================================================
+     W29-2. BALANCE LAB (station 2) — centre of mass over a base of
+     support. Abstract dot, polygon and sway trace. No human figure.
+     ========================================================== */
+  .bm-lab{display:grid;grid-template-columns:1fr 250px;gap:20px;align-items:start}
+  @media(max-width:760px){.bm-lab{grid-template-columns:1fr}}
+  .bm-stage{background:radial-gradient(circle at 50% 45%,rgba(85,200,232,.15),transparent 70%),#f1f5fa;
+    border:1px solid var(--line);border-radius:14px;padding:12px}
+  .bm-stage svg{width:100%;height:auto;display:block}
+  .bm-base{fill:rgba(118,192,67,.2);stroke:#76C043;stroke-width:2;stroke-dasharray:6 5}
+  .bm-trace{stroke:#67308F;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+  .bm-com{fill:#F78F1E;stroke:#fff;stroke-width:2.2}
+  .bm-cross{stroke:#0E1C42;stroke-opacity:.3;stroke-width:1.4;stroke-dasharray:4 5}
+  .bm-axis{font-family:'Barlow Condensed',sans-serif;font-size:11.5px;fill:#5a6480;letter-spacing:.1em}
+  .bm-ring{fill:none;stroke:#55C8E8;stroke-width:1.6;stroke-opacity:.6}
+  .bm-src{display:flex;flex-direction:column;gap:8px}
+  .bm-srcbtn{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;padding:10px 13px;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:13.5px;line-height:1.35;transition:.16s}
+  .bm-srcbtn:hover{border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .bm-srcbtn i{width:11px;height:11px;border-radius:50%;background:var(--gamer-green);flex-shrink:0;
+    margin-top:4px;display:block}
+  .bm-srcbtn.bm-off{border-color:var(--pixel-pink);background:#fdf0fa}
+  .bm-srcbtn.bm-off i{background:var(--pixel-pink)}
+  .bm-srcbtn b{display:block;color:var(--binary-blue);font-size:14.5px}
+  .bm-srcbtn span{color:var(--ink-soft);font-size:12.5px}
+  .bm-read{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:12px;font-size:14px}
+  .bm-read b{display:block;color:var(--binary-blue);font-size:15.5px;margin-bottom:3px}
+
+  /* ==========================================================
+     W29-3. COORDINATION MATCHER (station 3) — many examples to five types
+     ========================================================== */
+  .bm-cowrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+  @media(max-width:760px){.bm-cowrap{grid-template-columns:1fr}}
+  .bm-types{display:flex;flex-direction:column;gap:8px}
+  .bm-type{border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:10px 13px;transition:.16s;text-align:left;width:100%}
+  .bm-type b{display:block;color:var(--binary-blue);font-size:14.5px}
+  .bm-type span{color:var(--ink-soft);font-size:12.5px;line-height:1.35;display:block}
+  .bm-type.bm-armed{border-color:var(--odyssey-orange);box-shadow:0 0 0 3px rgba(247,143,30,.17)}
+  .bm-type.bm-full{border-color:var(--gamer-green);background:#f7fcf3}
+  .bm-type.bm-bad{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  .bm-chip.picked{border-color:var(--odyssey-orange);background:#fff5ea;box-shadow:0 0 0 3px rgba(247,143,30,.17)}
+  .bm-type .bm-slots{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .bm-slot{font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:4px 8px;border-radius:6px;
+    background:rgba(118,192,67,.17);color:#3d6f18}
+  .bm-slot.bm-empty{background:#eef1f7;color:#9aa3b5;font-style:italic;font-weight:600}
+
+  /* ==========================================================
+     W29-4. REVEAL DECK (station 4)
+     ========================================================== */
+  .bm-deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .bm-tile{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px;
+    text-align:left;transition:.18s;min-height:116px}
+  .bm-tile:hover{border-color:var(--bitstream-blue);transform:translateY(-3px)}
+  .bm-tile h5{font-size:15px;color:var(--binary-blue);margin-bottom:5px}
+  .bm-tile p{font-size:13.5px;color:var(--ink-soft);margin:0;line-height:1.4}
+  .bm-tile .bm-hint{font-size:12px;color:var(--dark-bitstream);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .bm-tile.bm-open{border-color:var(--gamer-green);background:#f7fcf3}
+
+  /* ==========================================================
+     W29-5. DRILL DECK (station 5) — hold timer plus an off-screen route
+     ========================================================== */
+  .bm-drills{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+  .bm-drill{border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:14px 16px;transition:.18s}
+  .bm-drill.bm-logged{border-color:var(--gamer-green);background:#f7fcf3}
+  .bm-drill h5{font-size:15.5px;color:var(--binary-blue);margin-bottom:4px}
+  .bm-drill p{font-size:13.5px;color:var(--ink-soft);margin:0 0 10px}
+  .bm-clock{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--binary-blue);margin-bottom:9px}
+  .bm-clock.bm-run{color:var(--odyssey-orange)}
+  .bm-clock.bm-fin{color:var(--gamer-green)}
+  .bm-clock.bm-none{font-size:14px;font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+  .bm-btns{display:flex;flex-wrap:wrap;gap:7px}
+  .bm-route{margin-top:9px;font-size:12px;font-weight:700;color:var(--dark-bitstream);min-height:1.1em}
+
+  /* ==========================================================
+     W29-6. VISION-DEPENDENCY GAP LAB (station 6)
+     ========================================================== */
+  .bm-gapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .bm-field label{display:block;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:700;margin-bottom:6px;font-family:var(--display)}
+  .bm-field input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;
+    font-family:var(--mono);font-size:16px;color:var(--binary-blue);background:#fff}
+  .bm-field input:focus{outline:2px solid var(--bitstream-blue);outline-offset:1px}
+  .bm-bars{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+  .bm-barrow{display:grid;grid-template-columns:120px 1fr 62px;gap:10px;align-items:center;font-size:13px}
+  .bm-barrow span:first-child{color:var(--ink-soft);font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;font-weight:700}
+  .bm-bartrack{height:16px;border-radius:8px;background:#eef1f7;overflow:hidden}
+  .bm-bartrack i{display:block;height:100%;border-radius:8px;background:var(--bitstream-blue);width:0;transition:width .4s}
+  .bm-barrow.bm-closed .bm-bartrack i{background:var(--portal-purple)}
+  .bm-barrow.bm-after .bm-bartrack i{background:var(--gamer-green)}
+  .bm-barrow b{font-family:var(--mono);color:var(--binary-blue);text-align:right}
+  .bm-gapout{margin-top:15px}
+  .bm-alt{margin-top:13px;padding:12px 15px;border-radius:12px;
+    background:rgba(85,200,232,.08);border:1px solid rgba(85,200,232,.35)}
+  .bm-alt p{margin:0 0 9px;font-size:13.5px;color:#2c3148}
+
+  /* ==========================================================
+     W29-7. SHARED SMALL BITS
+     ========================================================== */
+  .bm-note{font-size:13px;color:var(--ink-soft);margin-top:10px}
+  .bm-vocab{font-size:13px;color:var(--ink-soft);margin-top:11px}
+
+  </style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     ICON SET — line icons, PE themed, one sprite, no dependencies.
+     Referenced as <svg class="ic"><use href="#i-name"/></svg>
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <symbol id="i-whistle" viewBox="0 0 24 24">
+    <circle cx="10" cy="13.2" r="6.8"/>
+    <circle cx="10" cy="13.2" r="2.2"/>
+    <path d="M15.6 8.5 20.2 6.2a1.4 1.4 0 0 1 2 1.3v1.2a1.4 1.4 0 0 1-1.4 1.4h-3.5"/>
+  </symbol>
+
+  <symbol id="i-stopwatch" viewBox="0 0 24 24">
+    <circle cx="12" cy="14" r="7"/>
+    <path d="M12 10.8V14l2.2 1.7"/>
+    <path d="M9.6 3.2h4.8M12 3.2V7M18.4 7.6 19.9 6.2"/>
+  </symbol>
+
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <rect x="4.8" y="4.6" width="14.4" height="16" rx="2.2"/>
+    <path d="M9.2 4.6V3.5A1.4 1.4 0 0 1 10.6 2.1h2.8a1.4 1.4 0 0 1 1.4 1.4v1.1Z"/>
+    <path d="M8.4 10.8h7.2M8.4 14.2h4.8"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 19.4h16"/>
+    <path d="M4.4 15.6 9 10.6l3.3 2.9L19.4 6"/>
+    <path d="M15.6 6h3.8v3.8"/>
+  </symbol>
+
+  <symbol id="i-brain" viewBox="0 0 24 24">
+    <path d="M12 5.4a2.9 2.9 0 0 0-5.4 1.3A2.7 2.7 0 0 0 4.9 9.4a2.7 2.7 0 0 0 1 2.1 2.8 2.8 0 0 0 .7 3.5A2.9 2.9 0 0 0 12 18.8Z"/>
+    <path d="M12 5.4a2.9 2.9 0 0 1 5.4 1.3 2.7 2.7 0 0 1 1.7 2.7 2.7 2.7 0 0 1-1 2.1 2.8 2.8 0 0 1-.7 3.5A2.9 2.9 0 0 1 12 18.8Z"/>
+    <path d="M12 5.4v13.4"/>
+  </symbol>
+
+  <symbol id="i-lungs" viewBox="0 0 24 24">
+    <path d="M12 3.4v8.2"/><path d="M9.4 7h5.2"/>
+    <path d="M12 11.3c-2.1 0-3 1.2-3.5 2.8l-1.7 5.1a1.8 1.8 0 0 0 1.5 2.3l1.7.2A2.1 2.1 0 0 0 12 19.5Z"/>
+    <path d="M12 11.3c2.1 0 3 1.2 3.5 2.8l1.7 5.1a1.8 1.8 0 0 1-1.5 2.3l-1.7.2A2.1 2.1 0 0 1 12 19.5Z"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4C7 16.8 3.8 13.9 3.8 10.7A4 4 0 0 1 12 8.1a4 4 0 0 1 8.2 2.6c0 3.2-3.2 6.1-8.2 9.7Z"/>
+    <path d="M4.6 12.4h3.2l1.5-2.9 2 4.6 1.5-2.6h4.4"/>
+  </symbol>
+
+  <symbol id="i-heart-solid" viewBox="0 0 24 24">
+    <path class="hs-body" d="M12 21C6.4 17 3 13.9 3 10.4A4.6 4.6 0 0 1 12 7.6a4.6 4.6 0 0 1 9 2.8C21 13.9 17.6 17 12 21Z" fill="currentColor" stroke="none"/>
+    <path d="M3.9 12.6h3.4l1.6-3.1 2.2 4.9 1.6-2.8h4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-dumbbell" viewBox="0 0 24 24">
+    <path d="M4.2 9.4v5.2M7 7.2v9.6M17 7.2v9.6M19.8 9.4v5.2M7 12h10"/>
+  </symbol>
+
+  <symbol id="i-bone" viewBox="0 0 24 24">
+    <path d="M9.3 14.7 14.7 9.3"/>
+    <circle cx="7" cy="15.3" r="2.2"/><circle cx="8.7" cy="17" r="2.2"/>
+    <circle cx="15.3" cy="7" r="2.2"/><circle cx="17" cy="8.7" r="2.2"/>
+  </symbol>
+
+  <symbol id="i-team" viewBox="0 0 24 24">
+    <circle cx="9" cy="8.2" r="2.7"/>
+    <path d="M3.8 19.2v-1.3A4.1 4.1 0 0 1 7.9 13.8h2.2a4.1 4.1 0 0 1 4.1 4.1v1.3"/>
+    <circle cx="17.2" cy="9.4" r="2.2"/>
+    <path d="M15.4 14.2h1.6a3.5 3.5 0 0 1 3.5 3.5v1.5"/>
+  </symbol>
+
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M3.8 5.3A1.8 1.8 0 0 1 5.6 3.5h4.9a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1 1.5-1.5h4.9a1.8 1.8 0 0 1 1.8 1.8v12a1.3 1.3 0 0 1-1.3 1.3h-5.4a1.5 1.5 0 0 0-1.5 1.4 1.5 1.5 0 0 0-1.5-1.4H5.1a1.3 1.3 0 0 1-1.3-1.3Z"/>
+    <path d="M12 5v15"/>
+  </symbol>
+
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/>
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 3.6h8v4.8a4 4 0 0 1-8 0Z"/>
+    <path d="M8 5.2H5.5a.9.9 0 0 0-.9 1.1A3.7 3.7 0 0 0 8.2 9.6"/>
+    <path d="M16 5.2h2.5a.9.9 0 0 1 .9 1.1A3.7 3.7 0 0 1 15.8 9.6"/>
+    <path d="M12 12.4v3.4"/>
+    <path d="M8.6 20.4h6.8l-.6-2.8a1.3 1.3 0 0 0-1.3-1h-3a1.3 1.3 0 0 0-1.3 1Z"/>
+  </symbol>
+
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3.2v6.2l-5 8.3a2 2 0 0 0 1.7 3.1h10.6a2 2 0 0 0 1.7-3.1l-5-8.3V3.2"/>
+    <path d="M8.8 3.2h6.4M7.4 14.8h9.2"/>
+  </symbol>
+
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+    <path d="M12 3.4a5.7 5.7 0 0 1 3.4 10.2 2.2 2.2 0 0 0-.9 1.7v.4h-5v-.4a2.2 2.2 0 0 0-.9-1.7A5.7 5.7 0 0 1 12 3.4Z"/>
+    <path d="M9.3 18.2h5.4M10.4 20.8h3.2"/>
+  </symbol>
+
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21.2s6.4-5.7 6.4-10.3A6.4 6.4 0 0 0 5.6 10.9C5.6 15.5 12 21.2 12 21.2Z"/>
+    <circle cx="12" cy="10.8" r="2.4"/>
+  </symbol>
+
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M4 20.2h4.2L19.9 8.5a2.1 2.1 0 0 0-3-3L5.2 17.2Z"/>
+    <path d="M14.9 6.6l3 3"/>
+  </symbol>
+
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path d="M6 21V3.6"/>
+    <path d="M6 4.6h11l-2 3.9 2 3.9H6"/>
+  </symbol>
+
+  <symbol id="i-speech" viewBox="0 0 24 24">
+    <path d="M21 12.8a3.4 3.4 0 0 1-3.4 3.4H10l-4.4 3.3V16A3.4 3.4 0 0 1 3 12.6V7.5A3.4 3.4 0 0 1 6.4 4.1h11.2A3.4 3.4 0 0 1 21 7.5Z"/>
+  </symbol>
+
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-balance" viewBox="0 0 24 24">
+    <path d="M12 4.2v15.4M6.6 7h10.8M8.6 19.6h6.8"/>
+    <path d="M6.6 7 4 13.2h5.2ZM17.4 7l-2.6 6.2H20Z"/>
+  </symbol>
+
+  <symbol id="i-rebound" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.7-6"/>
+    <path d="M20 4.2v4.6h-4.6"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.4 14 8.4 19 10.4 14 12.4 12 17.4 10 12.4 5 10.4 10 8.4Z"/>
+    <path d="M18.4 16.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>
+  </symbol>
+
+  <symbol id="i-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.6v-7"/>
+    <path d="M12 13.6c0-3.1-2.5-5.5-5.7-5.5 0 3.1 2.5 5.5 5.7 5.5Z"/>
+    <path d="M12 13.6c0-3.5 2.5-6 5.7-6 0 3.5-2.5 6-5.7 6Z"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.2 14.4A8.3 8.3 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 5.8v5.5c0 4.2-2.9 7.7-7 9.7-4.1-2-7-5.5-7-9.7V5.8Z"/>
+    <path d="M9.2 12.1l2 2 3.6-3.8"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.1"/>
+    <path d="M5.6 15.2H5a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2h9a1.2 1.2 0 0 1 1.2 1.2v.6"/>
+  </symbol>
+
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11.2v5.2"/>
+    <circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+</defs></svg>
+
+
+<!-- ============================================================
+     ANIMATED INTRO — mission launch sequence
+     ============================================================ -->
+<div class="intro" id="intro" data-ra-skip role="dialog" aria-label="Lesson intro">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+
+  <button class="skip" id="skip">Skip intro</button>
+
+  <div class="intro-inner">
+    <svg class="ekg" viewBox="0 0 560 72" aria-hidden="true">
+      <path d="M0 36 H92 l13 -4 l11 10 l14 -30 l15 56 l14 -34 l12 2 H230 l13 -5 l10 11 l15 -31 l14 56 l13 -33 l12 2 H560"/>
+      <circle class="ekg-dot" cx="552" cy="36" r="4"/>
+    </svg>
+
+    <div class="intro-eyebrow">Optima Academy Online · Grade 7/8 Physical Education</div>
+
+    <h1 class="intro-title">
+      <span class="w">Mission:</span> <span class="w">Move</span><span class="bang">!</span>
+    </h1>
+
+    <p class="intro-sub">Nobody claps for balance. It is the skill you only notice the second it fails.</p>
+    <div class="intro-unit">Unit 1.15 · Week 29 · Balance and Coordination</div>
+
+    <div class="intro-stats">
+      <div class="istat"><b data-to="3">0</b><span>Senses holding you up</span></div>
+      <div class="istat"><b data-to="5">0</b><span>Types of coordination</span></div>
+      <div class="istat"><b data-to="6">0</b><span>Drills, no equipment</span></div>
+      <div class="istat"><b data-to="4">0</b><span>Week protocol</span></div>
+    </div>
+
+    <button class="begin" id="begin">Begin mission <span class="chev">›</span></button>
+    <div class="resume-note" id="resumeNote" hidden></div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ---------- HUD ---------- -->
+  <header class="hud" data-ra-skip>
+    <div class="hud-mark">
+      <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-whistle"/></svg></div>
+      <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.15 · Week 29</span></div>
+    </div>
+
+    <div class="hud-prog">
+      <div class="hud-prog-top"><span>Mission progress</span><b id="progTxt">0 / 9</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="hud-xp" id="xpBox"><b id="xpTxt">0</b><span>XP</span></div>
+
+    <div class="hud-badges" id="badges" aria-label="Badges earned"></div>
+  </header>
+
+  <!-- ---------- STATION RAIL ---------- -->
+  <nav class="rail" data-ra-skip id="rail" aria-label="Lesson stations">
+    <button class="chip" type="button" data-go="s1"><i><em>1</em></i>Static or Dynamic</button>
+    <button class="chip" type="button" data-go="s2"><i><em>2</em></i>Three Senses</button>
+    <button class="chip" type="button" data-go="s3"><i><em>3</em></i>Coordination Types</button>
+    <button class="chip" type="button" data-go="s4"><i><em>4</em></i>Why Train Them</button>
+    <button class="chip" type="button" data-go="s5"><i><em>5</em></i>Drill Deck</button>
+    <button class="chip" type="button" data-go="s6"><i><em>6</em></i>Coach’s Lab</button>
+    <button class="chip" type="button" data-go="s7"><i><em>7</em></i>Words to Know</button>
+    <button class="chip" type="button" data-go="s8"><i><em>8</em></i>Mission Check</button>
+    <button class="chip" type="button" data-go="s9"><i><em>9</em></i>Debrief</button>
+  </nav>
+
+  <!-- ---------- LESSON BODY ---------- -->
+  <div class="body" id="scroller">
+
+  <!-- court markings under the lesson — fixed, decorative only -->
+  <div class="court" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#0E1C42" stroke-opacity=".055" stroke-width="2.6">
+        <circle cx="600" cy="400" r="235"/>
+        <circle cx="600" cy="400" r="62"/>
+        <path d="M-200 400h1600"/>
+        <path d="M600 -200v1200"/>
+      </g>
+      <g fill="none" stroke="#C7922C" stroke-opacity=".085" stroke-width="2.2">
+        <path d="M-200 110h1600M-200 690h1600"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wrap">
+      <div id="optima-read-aloud">
+      <style>
+          #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+          #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+          #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+          #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+          #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+          #ora-play:hover:enabled { background: #1B2D5E; }
+          #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+          #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+          #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+          #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+          #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+          #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+          #ora-status { font-size: 12px; color: #666; }
+          .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+      </style>
+          <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+          <div class="ora-controls">
+              <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+              <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+              <label class="ora-speed">Speed
+                  <select id="ora-rate" aria-label="Reading speed">
+                      <option value="0.8">Slower</option>
+                      <option value="1" selected>Normal</option>
+                      <option value="1.25">Faster</option>
+                  </select>
+              </label>
+              <span id="ora-status" role="status" aria-live="polite"></span>
+          </div>
+      <script>
+      (function () {
+          "use strict";
+          var playBtn  = document.getElementById("ora-play");
+          var stopBtn  = document.getElementById("ora-stop");
+          var rateSel  = document.getElementById("ora-rate");
+          var statusEl = document.getElementById("ora-status");
+      
+          if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+              playBtn.disabled = true;
+              rateSel.disabled = true;
+              statusEl.textContent = "Read-aloud is not supported in this browser.";
+              return;
+          }
+      
+          var LABEL_PLAY   = "▶️ Listen";
+          var LABEL_PAUSE  = "⏸️ Pause";
+          var LABEL_RESUME = "▶️ Resume";
+          var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+          var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+      
+          var queue = [];        // [{ el, text }] — one entry per sentence
+          var idx = 0;
+          var playing = false, paused = false, stopping = false;
+          var currentBlock = null;
+          var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+      
+          var voices = [];
+          function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+          loadVoices();
+          if ("onvoiceschanged" in window.speechSynthesis) {
+              window.speechSynthesis.onvoiceschanged = loadVoices;
+          }
+          function pickVoice() {
+              if (!voices.length) loadVoices();
+              var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+              return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+                  || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+                  || en.filter(function (v) { return v.default; })[0]
+                  || en[0] || null;
+          }
+      
+          function isVisible(el) {
+              return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+          }
+      
+          // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+          function collectQueue() {
+              var root = document.querySelector("[data-readaloud-root]")
+                      || document.querySelector(".canvas-frame")
+                      || document.body;
+              var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+              var items = [];   // [{ el, text }] — one entry per block, in reading order
+              var node;
+              while ((node = walker.nextNode())) {
+                  if (!/\S/.test(node.textContent)) continue;
+                  var el = node.parentElement;
+                  if (!el || el.closest(SKIP_SEL)) continue;
+                  if (!isVisible(el)) continue;
+                  var block = el.closest(BLOCK_SEL) || root;
+                  var last = items[items.length - 1];
+                  if (last && last.el === block) last.text += " " + node.textContent;
+                  else items.push({ el: block, text: node.textContent });
+              }
+              var q = [];
+              items.forEach(function (item) {
+                  var clean = item.text.replace(/\s+/g, " ").trim();
+                  if (!clean) return;
+                  var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+                  sentences.forEach(function (s) {
+                      s = s.trim();
+                      if (s) q.push({ el: item.el, text: s });
+                  });
+              });
+              return q;
+          }
+      
+          function highlight(el) {
+              if (el === currentBlock) return;
+              clearHighlight();
+              currentBlock = el;
+              if (el && el !== document.body) {
+                  el.classList.add("ora-highlight");
+                  try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+              }
+          }
+          function clearHighlight() {
+              if (currentBlock) currentBlock.classList.remove("ora-highlight");
+              currentBlock = null;
+          }
+      
+          function speakNext() {
+              if (idx >= queue.length) { finish("Finished reading this page."); return; }
+              var item = queue[idx];
+              highlight(item.el);
+              var u = new SpeechSynthesisUtterance(item.text);
+              u.rate = parseFloat(rateSel.value) || 1;
+              var v = pickVoice();
+              if (v) u.voice = v;
+              u.onend = function () {
+                  if (stopping) return;
+                  idx++;
+                  speakNext();
+              };
+              u.onerror = function (e) {
+                  if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+                  idx++;
+                  speakNext();
+              };
+              currentUtterance = u;
+              window.speechSynthesis.speak(u);
+              statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+          }
+      
+          function finish(message) {
+              playing = false;
+              paused = false;
+              clearHighlight();
+              playBtn.textContent = LABEL_PLAY;
+              stopBtn.disabled = true;
+              statusEl.textContent = message || "";
+              currentUtterance = null;
+          }
+      
+          playBtn.addEventListener("click", function () {
+              if (playing && !paused) {
+                  window.speechSynthesis.pause();
+                  paused = true;
+                  playBtn.textContent = LABEL_RESUME;
+                  statusEl.textContent = "Paused";
+                  return;
+              }
+              if (playing && paused) {
+                  window.speechSynthesis.resume();
+                  paused = false;
+                  playBtn.textContent = LABEL_PAUSE;
+                  statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+                  return;
+              }
+              queue = collectQueue();
+              if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+              idx = 0;
+              stopping = false;
+              playing = true;
+              paused = false;
+              window.speechSynthesis.cancel();
+              playBtn.textContent = LABEL_PAUSE;
+              stopBtn.disabled = false;
+              speakNext();
+          });
+      
+          stopBtn.addEventListener("click", function () {
+              stopping = true;
+              window.speechSynthesis.cancel();
+              finish("");
+          });
+      
+          // Changing speed mid-read restarts the current sentence at the new rate.
+          rateSel.addEventListener("change", function () {
+              if (!playing || paused) return;
+              stopping = true;
+              window.speechSynthesis.cancel();
+              setTimeout(function () { stopping = false; speakNext(); }, 60);
+          });
+      
+          window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+      })();
+      </script>
+      </div>
+
+    <div class="lead-card">
+      <h1>Balance and Coordination: The Quiet Skills That Decide Everything</h1>
+      <p>Balance and coordination are the quiet skills behind every athletic move. You don&rsquo;t see them on a scoreboard, but the moment they fail you trip, drop, or get blocked. Athletes who look smooth almost always have well-trained balance and coordination &mdash; and exercise physiologists can measure how much each contributes to performance. Both are highly trainable at home with no equipment, and both decline measurably with age if you stop using them. Your <span class="term">proprioception</span> &mdash; internal body-position sense &mdash; is at peak trainability right now.</p>
+    </div>
+
+    <div class="vid" id="vidBox" data-ra-skip></div>
+
+
+    <!-- ===================== STATION 1 ===================== -->
+    <section class="station" id="s1" data-station="s1">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>1</div>
+        <div>
+          <div class="st-eyebrow">Lesson 1</div>
+          <div class="st-title">Static vs. Dynamic Balance</div>
+        </div>
+      </div>
+
+      <p><span class="term">Static balance</span> is holding a position without moving &mdash; standing on one foot, eyes open. <span class="term">Dynamic balance</span> is keeping balance while moving &mdash; running on a balance beam, dribbling a soccer ball at full speed.</p>
+
+      <p>Sports almost always demand dynamic balance, but static is the foundation: if you can&rsquo;t hold a still position, you can&rsquo;t control a moving one. Your <span class="term">center of mass</span> &mdash; the balance point of your body &mdash; is constantly shifting during movement, and your job is to track it. Skilled athletes adjust their stance, foot pressure, and arm position dozens of times per second to keep center of mass over their base of support.</p>
+
+      <div class="act" id="actSort">
+        <div class="act-head">
+          <span class="act-kind">Sort</span>
+          <h3>Static or Dynamic?</h3>
+          <p>Eight tasks, one call each. Decide whether the task asks you to hold a position or to keep balance while moving. A wrong call stays open with a hint. All eight sorted clears this station &mdash; nothing to perform, nothing to stand on.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="bm-card">
+            <p class="bm-q" id="sortQ">&nbsp;</p>
+            <div class="bm-pick" id="sortPick">
+              <button type="button" data-kind="static">Static balance</button>
+              <button type="button" data-kind="dynamic">Dynamic balance</button>
+            </div>
+          </div>
+          <div class="bm-sortwrap">
+            <div class="bm-bin bm-static">
+              <h5>Static &mdash; holding a position</h5>
+              <div class="bm-chipline" id="binStatic"></div>
+            </div>
+            <div class="bm-bin bm-dyn">
+              <h5>Dynamic &mdash; balance while moving</h5>
+              <div class="bm-chipline" id="binDyn"></div>
+            </div>
+          </div>
+          <div class="tally"><div class="pips" id="sortPips"></div><span id="sortPipTxt">0 of 8 sorted</span></div>
+          <div class="fb" id="sortFb" hidden></div>
+          <div class="act-done" id="doneSort" hidden><span class="tick">&#10003;</span><span>All eight tasks sorted.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 2 ===================== -->
+    <section class="station" id="s2" data-station="s2">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>2</div>
+        <div>
+          <div class="st-eyebrow">Sport Science</div>
+          <div class="st-title">Three Senses Hold You Up</div>
+        </div>
+      </div>
+
+      <p>Balance comes from three sensory sources working together: <strong>eyes</strong> (visual feedback), <strong>inner ear</strong> (fluid-filled tubes that detect head motion and rotation), and <span class="term">proprioception</span> (sensors in joints and muscles reporting position). When one source fails &mdash; like closing your eyes &mdash; the other two work harder. That&rsquo;s why one-foot standing is much harder eyes shut.</p>
+
+      <div class="act" id="actLab2">
+        <div class="act-head">
+          <span class="act-kind">Model</span>
+          <h3>Centre of Mass Over the Base of Support</h3>
+          <p>The orange dot is your centre of mass seen from above; the dashed green shape is your base of support. Switch each sensory source off and watch the sway trace. Switch all three off and on again &mdash; opening all three clears this station.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="bm-lab">
+            <div class="bm-stage">
+              <svg viewBox="0 0 320 300" role="img" aria-label="Top-down diagram: a dashed base-of-support shape with a centre-of-mass dot drifting inside it and a trace of its sway path.">
+                <text class="bm-axis" x="12" y="18">TOP-DOWN VIEW</text>
+                <path class="bm-cross" d="M160 40V262M48 150H272"/>
+                <circle class="bm-ring" cx="160" cy="150" r="44"/>
+                <circle class="bm-ring" cx="160" cy="150" r="80"/>
+                <path class="bm-base" id="labBase" d="M126 78h68a16 16 0 0 1 16 16v112a16 16 0 0 1-16 16h-68a16 16 0 0 1-16-16V94a16 16 0 0 1 16-16Z"/>
+                <path class="bm-trace" id="labTrace" d="M160 150"/>
+                <circle class="bm-com" id="labCom" cx="160" cy="150" r="9"/>
+                <text class="bm-axis" x="112" y="286">BASE OF SUPPORT</text>
+              </svg>
+            </div>
+            <div>
+              <div class="bm-src" id="labSrc">
+                <button class="bm-srcbtn" type="button" data-src="eyes"><i></i><span><b>Eyes</b><span>Visual feedback</span></span></button>
+                <button class="bm-srcbtn" type="button" data-src="ear"><i></i><span><b>Inner ear</b><span>Fluid-filled tubes detecting head motion and rotation</span></span></button>
+                <button class="bm-srcbtn" type="button" data-src="prop"><i></i><span><b>Proprioception</b><span>Sensors in joints and muscles reporting position</span></span></button>
+              </div>
+              <div class="bm-read" id="labRead"><b>All three online</b><span>The centre of mass stays close to the middle of the base of support.</span></div>
+              <div class="tally"><div class="pips" id="labPips"></div><span id="labPipTxt">0 of 3 sources tested</span></div>
+            </div>
+          </div>
+          <p class="bm-note">The sway trace is a model built to show what the reading describes &mdash; one source off, the other two working harder. It is not measured data and the numbers of your own sway are not being estimated here.</p>
+          <div class="act-done" id="doneLab2" hidden><span class="tick">&#10003;</span><span>All three sources tested.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-science">
+        <div class="ctitle"><svg class="ic"><use href="#i-flask"/></svg>Sport Science</div>
+        <p>Sport scientists use this exact test &mdash; one-foot standing, eyes shut &mdash; to assess proprioception in athletes recovering from ankle injuries. Lost proprioception is one of the strongest predictors of re-injury.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 3 ===================== -->
+    <section class="station" id="s3" data-station="s3">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>3</div>
+        <div>
+          <div class="st-eyebrow">Lesson 2</div>
+          <div class="st-title">Types of Coordination</div>
+        </div>
+      </div>
+
+      <p>Coordination is the smooth working-together of multiple body parts during movement. There are several specific types, and the examples below come straight from the reading.</p>
+
+      <div class="act" id="actCoord">
+        <div class="act-head">
+          <span class="act-kind">Match</span>
+          <h3>Ten Examples, Five Types</h3>
+          <p>Tap an example, then tap the type it belongs to. Each type takes two examples. A wrong pairing bounces back with the type&rsquo;s own definition. All ten placed clears this station.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="bm-cowrap">
+            <div>
+              <h5 class="bm-vocab">Examples</h5>
+              <div class="bm-chipline" id="coPool"></div>
+            </div>
+            <div>
+              <h5 class="bm-vocab">Types of coordination</h5>
+              <div class="bm-types" id="coTypes"></div>
+            </div>
+          </div>
+          <div class="tally"><div class="pips" id="coPips"></div><span id="coPipTxt">0 of 10 placed</span></div>
+          <div class="fb" id="coFb" hidden></div>
+          <div class="act-done" id="doneCoord" hidden><span class="tick">&#10003;</span><span>All ten examples placed.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 4 ===================== -->
+    <section class="station" id="s4" data-station="s4">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>4</div>
+        <div>
+          <div class="st-eyebrow">Lesson 3</div>
+          <div class="st-title">Why Athletes Train These Deliberately</div>
+        </div>
+      </div>
+
+      <p>A goalkeeper with bad hand-eye doesn&rsquo;t catch shots. A soccer player with weak foot-eye trips over the ball. A swimmer with poor bilateral coordination has an uneven stroke. Exercise physiologists call balance and coordination the <em>skill-related fitness components</em> and distinguish them from the five health-related components because they translate directly to sport performance.</p>
+
+      <div class="act" id="actDeck">
+        <div class="act-head">
+          <span class="act-kind">Reveal</span>
+          <h3>Six Cards, Six Reasons</h3>
+          <p>Tap each card to turn it over. Opening all six clears this station.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="bm-deck" id="deckGrid"></div>
+          <div class="tally"><div class="pips" id="deckPips"></div><span id="deckPipTxt">0 of 6 cards opened</span></div>
+          <div class="act-done" id="doneDeck" hidden><span class="tick">&#10003;</span><span>All six cards opened.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Did You Know?</div>
+        <p>Babies don&rsquo;t have coordination at birth &mdash; they develop it month by month. First they learn to track an object visually (about 3 months). Then to reach for it (about 5 months). Then to bring their hands together (about 6 months). By age 1, they can pick something up with intent. The same building-block process happens when you learn a new sport skill, just faster &mdash; your brain builds the same motor pathways, layer by layer.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 5 ===================== -->
+    <section class="station" id="s5" data-station="s5">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>5</div>
+        <div>
+          <div class="st-eyebrow">Try It</div>
+          <div class="st-title">Balance and Coordination Drills</div>
+        </div>
+      </div>
+
+      <p>Six drills, no equipment. Three of them name a hold length in the reading, so those cards carry a practice timer you can run on screen. Every card also has an off-screen route for a drill you finish away from the screen or cannot perform today &mdash; either route logs the drill, and your mission log records which one you used.</p>
+
+      <div class="act" id="actDrill">
+        <div class="act-head">
+          <span class="act-kind">Train</span>
+          <h3>Drill Deck</h3>
+          <p>Log all six drills to clear this station. Nothing here is graded and nothing is timed against you &mdash; the clock is a practice aid, not a gate.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="bm-drills" id="drGrid"></div>
+          <div class="tally"><div class="pips" id="drPips"></div><span id="drPipTxt">0 of 6 drills logged</span></div>
+          <div class="act-done" id="doneDrill" hidden><span class="tick">&#10003;</span><span>All six drills logged.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-real">
+        <div class="ctitle"><svg class="ic"><use href="#i-pin"/></svg>Real-World Connection</div>
+        <p>Olympic figure skaters land jumps from heights of 2+ feet onto a quarter-inch metal blade &mdash; and stick the landing while spinning, all while making it look smooth. Pro snowboarders make split-second balance adjustments while sliding down mountains. NBA centers land from rebounds with body awareness that prevents most catastrophic knee injuries. They all got there by training the same fundamentals listed above, plus thousands of harder progressions, for a decade or more. Career paths in this space include vestibular therapist (treats inner-ear-based balance disorders), orthopedic physical therapist, and gymnastics coach.</p>
+      </div>
+
+      <div class="callout c-lab">
+        <div class="ctitle"><svg class="ic"><use href="#i-chart"/></svg>Case Study</div>
+        <p><strong>Simone Biles&rsquo; &ldquo;Yurchenko double pike&rdquo; (2021 U.S. Classic):</strong> Biles became the first woman in history to land this vault &mdash; a backflip with a half-twist onto the springboard, followed by two backflips in pike position. The skill is so demanding that the International Gymnastics Federation initially scored it lower than it deserved because they feared rewarding the difficulty would push other gymnasts to attempt it unsafely. The biomechanics: takeoff velocity over 24 mph, rotation speed of about 500&deg;/sec, peak height of 11+ feet. Lesson: balance, coordination, and body awareness at the elite level meet physics at its limit. The same proprioceptive skills you train with one-foot stands are what Biles trained for two decades to control mid-air.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 6 ===================== -->
+    <section class="station" id="s6" data-station="s6">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>6</div>
+        <div>
+          <div class="st-eyebrow">Coach&rsquo;s Lab</div>
+          <div class="st-title">Your Vision Dependency Gap</div>
+        </div>
+      </div>
+
+      <p><strong>4-week protocol: train your proprioception by removing vision.</strong> <strong>Week 1 (baseline):</strong> stand on one foot eyes open. Time how long you can hold without wobbling or putting the other foot down. Rest. Same test eyes closed. Time both. Subtract &mdash; that&rsquo;s your <span class="term">vision dependency gap</span>. Most untrained people hold 30+ sec eyes open but under 10 sec with eyes closed.</p>
+
+      <div class="act" id="actGap">
+        <div class="act-head">
+          <span class="act-kind">Measure</span>
+          <h3>Baseline, Gap, Re-test</h3>
+          <p>Type the two Week 1 times to see your gap. Add the Week 4 eyes-closed re-test later and the chart shows whether the gap shrank. Reading your gap clears this station &mdash; and if you can&rsquo;t run the test, log it as a plan instead, further down.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="bm-gapgrid">
+            <div class="bm-field">
+              <label for="gapOpen">Week 1 &middot; eyes open (sec)</label>
+              <input type="number" id="gapOpen" min="0" max="600" step="1" inputmode="numeric" placeholder="e.g. 34"/>
+            </div>
+            <div class="bm-field">
+              <label for="gapShut">Week 1 &middot; eyes closed (sec)</label>
+              <input type="number" id="gapShut" min="0" max="600" step="1" inputmode="numeric" placeholder="e.g. 8"/>
+            </div>
+            <div class="bm-field">
+              <label for="gapAfter">Week 4 &middot; eyes closed (sec)</label>
+              <input type="number" id="gapAfter" min="0" max="600" step="1" inputmode="numeric" placeholder="later"/>
+            </div>
+          </div>
+          <div class="bm-bars">
+            <div class="bm-barrow"><span>Eyes open</span><div class="bm-bartrack"><i id="barOpen"></i></div><b id="valOpen">&mdash;</b></div>
+            <div class="bm-barrow bm-closed"><span>Eyes closed</span><div class="bm-bartrack"><i id="barShut"></i></div><b id="valShut">&mdash;</b></div>
+            <div class="bm-barrow bm-after"><span>Week 4 closed</span><div class="bm-bartrack"><i id="barAfter"></i></div><b id="valAfter">&mdash;</b></div>
+          </div>
+          <div class="sim-row">
+            <button class="btn" id="gapGo" type="button">Read my gap</button>
+          </div>
+          <div class="bm-gapout fb" id="gapOut" hidden></div>
+          <div class="bm-alt">
+            <p>Can&rsquo;t stand on one foot today, or running the test away from the screen? Log the protocol as a plan instead &mdash; your mission log records which route you used.</p>
+            <button class="btn sm ghost" id="gapMark" type="button">Log the protocol as a plan to run</button>
+          </div>
+          <div class="act-done" id="doneGap" hidden><span class="tick">&#10003;</span><span>Protocol logged.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-lab">
+        <div class="ctitle"><svg class="ic"><use href="#i-flask"/></svg>Coach&rsquo;s Lab</div>
+        <p><strong>Weeks 2&ndash;3:</strong> train one-foot stands eyes closed, 3 sets of 20 sec per side, 4 days per week. <strong>Week 4:</strong> re-test both. Did your eyes-closed time grow? Did the gap shrink? If yes, you&rsquo;ve measurably improved proprioceptive control of your own balance &mdash; exactly the skill that prevents ankle re-injury in returning athletes.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 7 ===================== -->
+    <section class="station" id="s7" data-station="s7">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>7</div>
+        <div>
+          <div class="st-eyebrow">Vocabulary</div>
+          <div class="st-title">Words to Know</div>
+        </div>
+      </div>
+
+      <p>Eight terms carry this week. Three of them &mdash; proprioception, center of mass and vestibular system &mdash; are stretch terms: you are not expected to own them yet, only to recognise them.</p>
+
+      <div class="act" id="actVocab">
+        <div class="act-head">
+          <span class="act-kind">Match</span>
+          <h3>Term to Meaning</h3>
+          <p>Tap a term, then tap its meaning. A wrong pair shakes and stays open. All eight pairs clear this station.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="match-top">
+            <span class="bm-vocab">Stretch terms are marked &#9733;</span>
+            <span class="score" id="voScore">0 / 8</span>
+          </div>
+          <div class="match">
+            <div class="mcol"><h5>Term</h5><div class="stack" id="voTerms"></div></div>
+            <div class="mcol"><h5>Meaning</h5><div class="stack" id="voDefs"></div></div>
+          </div>
+          <div class="fb" id="voFb" hidden></div>
+          <div class="act-done" id="doneVocab" hidden><span class="tick">&#10003;</span><span>All eight terms matched.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 8 ===================== -->
+    <section class="station" id="s8" data-station="s8">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>8</div>
+        <div>
+          <div class="st-eyebrow">Mission Check</div>
+          <div class="st-title">Five Questions, Instant Feedback</div>
+        </div>
+      </div>
+
+      <div class="act" id="actQuiz">
+        <div class="act-head">
+          <span class="act-kind">Check</span>
+          <h3>What Stuck?</h3>
+          <p>Not graded. Nothing here reaches the gradebook &mdash; it&rsquo;s a self-check before the Wall Ball Toss Flight Club Challenge.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="quiz-prog" id="quizProg"></div>
+          <div id="quizStage"></div>
+          <div class="act-done" id="doneQuiz" hidden><span class="tick">&#10003;</span><span>Mission Check complete.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 9 ===================== -->
+    <section class="station" id="s9" data-station="s9">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>9</div>
+        <div>
+          <div class="st-eyebrow">Debrief</div>
+          <div class="st-title">Mission Log</div>
+        </div>
+      </div>
+
+      <div class="callout c-reflect">
+        <div class="ctitle"><svg class="ic"><use href="#i-pencil"/></svg>Weekly Reflection</div>
+        <p><strong>Multi-variable design prompt:</strong> Two athletes both hold a one-foot stand for 60 seconds eyes open. Athlete A holds 45 seconds eyes closed; Athlete B holds 15 seconds. Both are about to start preseason for a sport that requires lots of cutting and jumping. Design different training plans for each &mdash; what specifically would you have each one work on, and why? Then identify the single measurement you&rsquo;d use to verify each plan worked.</p>
+      </div>
+
+      <div class="act" id="actReflect">
+        <div class="act-head">
+          <span class="act-kind">Reflect</span>
+          <h3>Write Your Two Plans</h3>
+          <p>Draft it here &mdash; it saves as you type, on this device only. When you&rsquo;re happy with it, copy it into the Canvas assignment.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <textarea id="reflect" placeholder="Athlete A&rsquo;s gap is small, so&hellip; Athlete B depends on vision, so&hellip;"></textarea>
+          <div class="sim-row">
+            <button class="btn sm" id="copyLog" type="button">Copy my mission log</button>
+            <span class="saved-tag" id="savedTag">Saved</span>
+          </div>
+          <div class="bm-alt">
+            <p>Writing it somewhere else, or finishing this one off-screen? Log the debrief here instead and your mission log will record that route.</p>
+            <button class="btn sm ghost" id="debriefMark" type="button">Mark the debrief done</button>
+          </div>
+          <div class="act-done" id="doneReflect" hidden><span class="tick">&#10003;</span><span>Debrief logged.</span></div>
+        </div>
+      </div>
+
+      <div class="debrief">
+        <h3 id="debriefTitle">Mission in progress</h3>
+        <p id="debriefMsg">Clear all nine stations to unlock your debrief.</p>
+        <div class="dstats" data-ra-skip>
+          <div class="dstat"><b id="dStations">0/9</b><span>Stations</span></div>
+          <div class="dstat"><b id="dXp">0</b><span>XP earned</span></div>
+          <div class="dstat"><b id="dBadges">0/8</b><span>Badges</span></div>
+          <div class="dstat"><b id="dDrill">0/6</b><span>Drills logged</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="replay" type="button">Replay the intro</button>
+          <button class="btn ghost" id="resetAll" type="button">Reset my mission</button>
+        </div>
+      </div>
+
+      <div class="callout c-next">
+        <div class="ctitle"><svg class="ic"><use href="#i-flag"/></svg>What&#39;s Next</div>
+        <p>Next: experience and analyze your balance and coordination, then take the Wall Ball Toss Flight Club Challenge.</p>
+      </div>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ==================================================================
+   CONFIG — edit this before publishing
+   ================================================================== */
+const CONFIG = {
+  // Release asset for this week's video. Leave '' to show a labelled placeholder.
+  VIDEO_URL: 'https://github.com/optimaondemand/OAO-PE/releases/download/course-media/Unlocking_Your_Bodys_Potential_The_Importance_of_B.mp4',
+  STORE_KEY: 'mm_g78_s2_w29_v1'
+};
+
+/* ==================================================================
+   STATE  —  all progress is local to this browser, nothing is graded
+   ================================================================== */
+const STATIONS = ['s1','s2','s3','s4','s5','s6','s7','s8','s9'];
+
+const BADGES = [
+  {id:'sort',   icon:'balance',   label:'Still or Moving', note:'Sorted all eight tasks',     xp:60},
+  {id:'senses', icon:'brain',     label:'Three Senses',    note:'Tested all three sources',   xp:60},
+  {id:'coord',  icon:'team',      label:'Type Caller',     note:'Placed all ten examples',    xp:70},
+  {id:'deck',   icon:'bulb',      label:'Card Turner',     note:'Opened all six cards',       xp:50},
+  {id:'drills', icon:'stopwatch', label:'Hold Keeper',     note:'Logged all six drills',      xp:80},
+  {id:'gap',    icon:'chart',     label:'Gap Finder',      note:'Logged the 4-week protocol', xp:70},
+  {id:'vocab',  icon:'book',      label:'Lexicon Locked',  note:'Matched all eight terms',    xp:50},
+  {id:'check',  icon:'target',    label:'Mission Check',   note:'Finished the self-check',    xp:60}
+];
+
+let S = { done:{}, badges:[], xp:0, sorted:{}, labSeen:[], coord:{}, deck:[], drills:{},
+          gap:{}, gapRoute:'', vocab:[], quiz:null, reflect:'', debriefRoute:'', started:false };
+let STORAGE_OK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(CONFIG.STORE_KEY);
+    if(raw) S = Object.assign(S, JSON.parse(raw));
+  }catch(e){ STORAGE_OK = false; }
+}
+function save(){
+  if(!STORAGE_OK) return;
+  try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }
+  catch(e){ STORAGE_OK = false; }
+}
+load();
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Icons come from the inline sprite at the top of the body, so there is
+   no font or network dependency and they inherit colour from CSS. */
+function ico(name){
+  return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+
+/* ==================================================================
+   HUD / PROGRESS / BADGES / TOASTS
+   ================================================================== */
+function renderBadgeTray(){
+  const tray = $('#badges');
+  tray.innerHTML = '';
+  BADGES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className = 'bslot' + (S.badges.includes(b.id) ? ' got' : '');
+    el.id = 'bslot-' + b.id;
+    el.innerHTML = ico(b.icon);
+    el.title = b.label;
+    tray.appendChild(el);
+  });
+}
+
+function toast(icon, title, sub){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="tico">'+ico(icon)+'</div><div><b></b><span></span></div>';
+  t.querySelector('b').textContent = title;
+  t.querySelector('span').textContent = sub;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 460); }, 3600);
+}
+
+function award(id){
+  const b = BADGES.find(x=>x.id===id);
+  if(!b || S.badges.includes(id)) return;
+  S.badges.push(id);
+  S.xp += b.xp;
+  save();
+  const slot = $('#bslot-'+id);
+  if(slot) slot.classList.add('got');
+  const box = $('#xpBox');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  $('#xpTxt').textContent = S.xp;
+  toast(b.icon, b.label + ' earned', '+' + b.xp + ' XP · ' + b.note);
+  confetti(28);
+}
+
+function clearStation(id){
+  if(S.done[id]) return;
+  S.done[id] = true;
+  save();
+  const sec = $('#'+id);
+  if(sec) sec.classList.add('done');
+  const chip = $('.chip[data-go="'+id+'"]');
+  if(chip) chip.classList.add('done');
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishMission();
+}
+
+function updateProgress(){
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  $('#progTxt').textContent = n + ' / ' + STATIONS.length;
+  $('#progBar').style.width = (n/STATIONS.length*100) + '%';
+  $('#xpTxt').textContent = S.xp;
+  $('#dStations').textContent = n + '/' + STATIONS.length;
+  $('#dXp').textContent = S.xp;
+  $('#dBadges').textContent = S.badges.length + '/' + BADGES.length;
+  const dd = $('#dDrill');
+  if(dd) dd.textContent = Object.keys(S.drills||{}).length + '/6';
+}
+
+function finishMission(){
+  $('#debriefTitle').textContent = 'Mission complete, Sport Scientist';
+  $('#debriefMsg').textContent =
+    'Nine stations cleared. You can tell static balance from dynamic, name the three sensory sources that hold you up, ' +
+    'place every type of coordination, and you have a 4-week protocol with a number to beat. Next: experience and analyze ' +
+    'your balance and coordination, then take the Wall Ball Toss Flight Club Challenge.';
+  confetti(90);
+  toast('trophy','Mission complete','All ' + STATIONS.length + ' stations cleared');
+}
+
+function confetti(n){
+  if(REDUCED) return;
+  const colors = ['#55C8E8','#C7922C','#76C043','#F78F1E','#A53E97','#67308F'];
+  const box = document.createElement('div');
+  box.className = 'conf';
+  for(let i=0;i<n;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.7 + Math.random()*1.5) + 's';
+    p.style.animationDelay = (Math.random()*.35) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 3800);
+}
+
+/* ==================================================================
+   ANIMATED INTRO
+   ================================================================== */
+function countUp(el){
+  const to = +el.dataset.to;
+  const comma = el.dataset.comma === '1';
+  const suffix = el.dataset.suffix || '';
+  if(REDUCED){ el.textContent = (comma ? to.toLocaleString() : to) + suffix; return; }
+  const dur = 1100, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1,(t-t0)/dur);
+    const e = 1 - Math.pow(1-k,3);
+    const v = Math.round(to*e);
+    el.textContent = (comma ? v.toLocaleString() : v) + suffix;
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function enterApp(){
+  const intro = $('#intro');
+  intro.classList.add('is-out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    const app = $('#app');
+    app.setAttribute('aria-hidden','false');
+    app.classList.add('is-live');
+    const first = $('.chip');
+    if(first) first.focus({preventScroll:true});
+  }, REDUCED ? 0 : 780);
+  S.started = true; save();
+}
+
+function startIntro(){
+  const intro = $('#intro');
+  intro.style.display = '';
+  intro.classList.remove('is-out');
+  $('#app').classList.remove('is-live');
+  $('#app').setAttribute('aria-hidden','true');
+  $$('.istat b').forEach(el=>el.textContent='0');
+  setTimeout(()=>$$('.istat b').forEach(countUp), REDUCED ? 0 : 2750);
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const note = $('#resumeNote');
+  if(n>0){ note.hidden = false; note.textContent = 'Resuming — ' + n + ' of ' + STATIONS.length + ' stations already cleared.'; }
+  else note.hidden = true;
+}
+
+$('#begin').addEventListener('click', enterApp);
+$('#skip').addEventListener('click', enterApp);
+$('#replay').addEventListener('click', ()=>{ startIntro(); $('#scroller').scrollTop = 0; });
+
+/* ==================================================================
+   VIDEO
+   ================================================================== */
+(function video(){
+  const box = $('#vidBox');
+  if(CONFIG.VIDEO_URL){
+    const v = document.createElement('video');
+    v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+    v.src = CONFIG.VIDEO_URL;
+    box.appendChild(v);
+  }else{
+    box.innerHTML =
+      '<div class="vid-ph"><div><b>'+ico('flag')+' Week 29 video</b>' +
+      '<span>Set <code>CONFIG.VIDEO_URL</code> at the top of this file to the release link for ' +
+      'the balance and coordination video and the player replaces this card.</span></div></div>';
+  }
+})();
+
+/* ==================================================================
+   STATION RAIL + SCROLL SPY
+   ================================================================== */
+$$('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const el = $('#'+c.dataset.go);
+    if(el) el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+(function spy(){
+  const root = $('#scroller');
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const id = e.target.dataset.station;
+      $$('.chip').forEach(c=>c.classList.toggle('active', c.dataset.go===id));
+    });
+  }, {root, rootMargin:'-15% 0px -70% 0px', threshold:0});
+  $$('.station').forEach(s=>io.observe(s));
+})();
+
+/* ==================================================================
+   SHARED — click-to-select + HTML5 drag, used by builder & sorter
+   ================================================================== */
+let picked = null;
+function setPicked(el){
+  if(picked) picked.classList.remove('picked');
+  picked = (picked===el) ? null : el;
+  if(picked) picked.classList.add('picked');
+  $$('.slot').forEach(s=>s.classList.toggle('armed', !!picked));
+}
+
+
+/* ==================================================================
+   STATION 1 — STATIC OR DYNAMIC (every task comes from the reading)
+   ================================================================== */
+const TASKS = [
+  {id:'t1', text:'Standing on one foot, eyes open',            kind:'static'},
+  {id:'t2', text:'Running on a balance beam',                  kind:'dynamic'},
+  {id:'t3', text:'Dribbling a soccer ball at full speed',      kind:'dynamic'},
+  {id:'t4', text:'Stork stand — opposite foot on the knee, 30 sec each side', kind:'static'},
+  {id:'t5', text:'Heel-to-toe walk down a straight line, 20 steps', kind:'dynamic'},
+  {id:'t6', text:'Tree pose hold, hands overhead, 60 sec per side', kind:'static'},
+  {id:'t7', text:'Hop forward on one foot and stick the landing', kind:'dynamic'},
+  {id:'t8', text:'One-foot stand held 30 sec with eyes closed', kind:'static'}
+];
+
+function sortState(){ S.sorted = S.sorted || {}; return S.sorted; }
+function sortCount(){ return Object.keys(sortState()).length; }
+
+function sortNext(){
+  return TASKS.find(t=>!sortState()[t.id]) || null;
+}
+
+function renderSort(){
+  const st = sortState();
+  const t = sortNext();
+  $('#sortQ').textContent = t ? t.text : 'All eight tasks sorted — static is the foundation, dynamic is what sport asks for.';
+  $$('#sortPick button').forEach(b=>b.disabled = !t);
+
+  const bins = {static: $('#binStatic'), dynamic: $('#binDyn')};
+  bins.static.innerHTML = ''; bins.dynamic.innerHTML = '';
+  TASKS.forEach(x=>{
+    if(!st[x.id]) return;
+    const el = document.createElement('span');
+    el.className = 'bm-chip bm-ok';
+    el.textContent = x.text;
+    bins[x.kind].appendChild(el);
+  });
+  ['static','dynamic'].forEach(k=>{
+    if(!bins[k].childNodes.length){
+      const e = document.createElement('span');
+      e.className = 'bm-chip'; e.style.fontStyle = 'italic'; e.style.color = '#9aa3b5';
+      e.textContent = 'Nothing here yet.';
+      bins[k].appendChild(e);
+    }
+  });
+
+  const pips = $('#sortPips'); pips.innerHTML = '';
+  TASKS.forEach((x,i)=>{ const p=document.createElement('i'); if(i<sortCount()) p.className='on'; pips.appendChild(p); });
+  $('#sortPipTxt').textContent = sortCount() + ' of ' + TASKS.length + ' sorted';
+  if(sortCount() >= TASKS.length) $('#doneSort').hidden = false;
+}
+
+$('#sortPick').addEventListener('click', e=>{
+  const b = e.target.closest('button[data-kind]');
+  if(!b || b.disabled) return;
+  const t = sortNext(); if(!t) return;
+  const fb = $('#sortFb');
+  fb.hidden = false;
+  if(b.dataset.kind !== t.kind){
+    b.classList.remove('bm-bad'); void b.offsetWidth; b.classList.add('bm-bad');
+    fb.className = 'fb no';
+    fb.textContent = t.kind === 'static'
+      ? 'Not dynamic — nothing is travelling here. Static balance is holding a position without moving.'
+      : 'Not static — the body is travelling. Dynamic balance is keeping balance while moving.';
+    return;
+  }
+  sortState()[t.id] = t.kind; save();
+  fb.className = 'fb ok';
+  fb.textContent = t.kind === 'static'
+    ? 'Static — holding a position without moving.'
+    : 'Dynamic — keeping balance while moving.';
+  renderSort();
+  if(sortCount() >= TASKS.length){
+    fb.textContent = 'All eight sorted. Sports almost always demand dynamic balance, but static is the foundation: if you can’t hold a still position, you can’t control a moving one.';
+    award('sort'); clearStation('s1');
+  }
+});
+
+/* ==================================================================
+   STATION 2 — BALANCE LAB: centre of mass over the base of support
+   An abstract model of the reading's three sensory sources. No figure.
+   ================================================================== */
+const SOURCES = [
+  {id:'eyes', name:'Eyes',           off:'Eyes closed — the inner ear and proprioception work harder, and one-foot standing is much harder eyes shut.'},
+  {id:'ear',  name:'Inner ear',      off:'Inner ear muted — the fluid-filled tubes that detect head motion and rotation stop reporting, so eyes and proprioception carry the load.'},
+  {id:'prop', name:'Proprioception', off:'Proprioception dulled — the sensors in joints and muscles stop reporting position. Lost proprioception is one of the strongest predictors of re-injury.'}
+];
+let labOff = {};
+
+function labSway(){
+  const n = SOURCES.filter(s=>labOff[s.id]).length;
+  const amp = [14, 38, 62, 84][n];
+  let d = '', pts = 46;
+  for(let i=0;i<=pts;i++){
+    const k = i/pts, a = k*Math.PI*6.2;
+    const x = 160 + amp*Math.sin(a)*(0.55 + 0.45*Math.sin(a*0.37));
+    const y = 150 + amp*0.78*Math.cos(a*1.31)*(0.6 + 0.4*Math.sin(a*0.19));
+    d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    if(i === pts){ $('#labCom').setAttribute('cx', x.toFixed(1)); $('#labCom').setAttribute('cy', y.toFixed(1)); }
+  }
+  $('#labTrace').setAttribute('d', d);
+}
+
+function labPaint(){
+  $$('.bm-srcbtn').forEach(b=>b.classList.toggle('bm-off', !!labOff[b.dataset.src]));
+  const offs = SOURCES.filter(s=>labOff[s.id]);
+  const read = $('#labRead');
+  read.innerHTML = '<b></b><span></span>';
+  if(!offs.length){
+    read.querySelector('b').textContent = 'All three online';
+    read.querySelector('span').textContent =
+      'Balance comes from three sensory sources working together. The centre of mass stays close to the middle of the base of support.';
+  }else if(offs.length === 1){
+    read.querySelector('b').textContent = offs[0].name + ' off';
+    read.querySelector('span').textContent = offs[0].off;
+  }else{
+    read.querySelector('b').textContent = offs.map(o=>o.name).join(' + ') + ' off';
+    read.querySelector('span').textContent =
+      'When one source fails the other two work harder — take more than one away and the centre of mass drifts toward the edge of the base of support.';
+  }
+  const seen = S.labSeen || [];
+  const pips = $('#labPips'); pips.innerHTML = '';
+  SOURCES.forEach(s=>{ const i=document.createElement('i'); if(seen.includes(s.id)) i.className='on'; pips.appendChild(i); });
+  $('#labPipTxt').textContent = seen.length + ' of ' + SOURCES.length + ' sources tested';
+  if(seen.length >= SOURCES.length) $('#doneLab2').hidden = false;
+  labSway();
+}
+
+$('#labSrc').addEventListener('click', e=>{
+  const b = e.target.closest('[data-src]'); if(!b) return;
+  const id = b.dataset.src;
+  labOff[id] = !labOff[id];
+  if(labOff[id]){
+    S.labSeen = S.labSeen || [];
+    if(!S.labSeen.includes(id)){ S.labSeen.push(id); save(); }
+  }
+  labPaint();
+  if((S.labSeen||[]).length >= SOURCES.length){
+    $('#doneLab2').hidden = false;
+    award('senses'); clearStation('s2');
+  }
+});
+
+/* ==================================================================
+   STATION 3 — COORDINATION MATCHER
+   ================================================================== */
+const CO_TYPES = [
+  {id:'hand', name:'Hand-Eye',      def:'Eyes tracking while hands perform — catching, throwing, hitting.'},
+  {id:'foot', name:'Foot-Eye',      def:'Same idea with feet — soccer dribbling, hurdling, jumping over obstacles.'},
+  {id:'bi',   name:'Bilateral',     def:'Both sides of the body working together — swimming strokes, jumping rope.'},
+  {id:'cross',name:'Cross-Lateral', def:'Opposite arm and leg coordinating — walking, running, freestyle swimming.'},
+  {id:'react',name:'Reactive',      def:'Adjusting movement to an external trigger — catching a thrown ball, dodging a tackle.'}
+];
+const CO_ITEMS = [
+  {id:'c1', text:'Throwing',               type:'hand'},
+  {id:'c2', text:'Hitting',                type:'hand'},
+  {id:'c3', text:'Soccer dribbling',       type:'foot'},
+  {id:'c4', text:'Hurdling',               type:'foot'},
+  {id:'c5', text:'Jumping rope',           type:'bi'},
+  {id:'c6', text:'Swimming strokes',       type:'bi'},
+  {id:'c7', text:'Walking',                type:'cross'},
+  {id:'c8', text:'Running',                type:'cross'},
+  {id:'c9', text:'Dodging a tackle',       type:'react'},
+  {id:'c10',text:'Catching a thrown ball', type:'react'}
+];
+let coSel = null;
+
+function coPlaced(){ S.coord = S.coord || {}; return S.coord; }
+function coCount(){ return Object.keys(coPlaced()).length; }
+
+function renderCoord(){
+  const pool = $('#coPool'); pool.innerHTML = '';
+  CO_ITEMS.forEach(it=>{
+    if(coPlaced()[it.id]) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bm-chip' + (coSel === it.id ? ' picked' : '');
+    b.textContent = it.text;
+    b.dataset.item = it.id;
+    pool.appendChild(b);
+  });
+  if(!pool.childNodes.length){
+    const e = document.createElement('span');
+    e.className = 'bm-chip bm-ok'; e.textContent = 'Pool empty — every example is placed.';
+    pool.appendChild(e);
+  }
+
+  const box = $('#coTypes'); box.innerHTML = '';
+  CO_TYPES.forEach(t=>{
+    const mine = CO_ITEMS.filter(i=>i.type===t.id);
+    const got = mine.filter(i=>coPlaced()[i.id]);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bm-type' + (coSel ? ' bm-armed' : '') + (got.length === mine.length ? ' bm-full' : '');
+    b.dataset.type = t.id;
+    b.innerHTML = '<b></b><span></span><span class="bm-slots"></span>';
+    b.querySelector('b').textContent = t.name;
+    b.querySelectorAll('span')[0].textContent = got.length === mine.length ? t.def : (got.length + ' of ' + mine.length + ' examples placed');
+    const slots = b.querySelector('.bm-slots');
+    mine.forEach(i=>{
+      const s = document.createElement('span');
+      s.className = 'bm-slot' + (coPlaced()[i.id] ? '' : ' bm-empty');
+      s.textContent = coPlaced()[i.id] ? i.text : 'empty';
+      slots.appendChild(s);
+    });
+    box.appendChild(b);
+  });
+
+  const pips = $('#coPips'); pips.innerHTML = '';
+  CO_ITEMS.forEach((x,i)=>{ const p=document.createElement('i'); if(i<coCount()) p.className='on'; pips.appendChild(p); });
+  $('#coPipTxt').textContent = coCount() + ' of ' + CO_ITEMS.length + ' placed';
+  if(coCount() >= CO_ITEMS.length) $('#doneCoord').hidden = false;
+}
+
+$('#coPool').addEventListener('click', e=>{
+  const b = e.target.closest('[data-item]'); if(!b) return;
+  coSel = (coSel === b.dataset.item) ? null : b.dataset.item;
+  renderCoord();
+});
+
+$('#coTypes').addEventListener('click', e=>{
+  const b = e.target.closest('[data-type]'); if(!b) return;
+  const fb = $('#coFb');
+  fb.hidden = false;
+  if(!coSel){
+    fb.className = 'fb no';
+    fb.textContent = 'Pick an example on the left first, then tap the type it belongs to.';
+    return;
+  }
+  const item = CO_ITEMS.find(i=>i.id===coSel);
+  const type = CO_TYPES.find(t=>t.id===b.dataset.type);
+  if(item.type !== type.id){
+    b.classList.remove('bm-bad'); void b.offsetWidth; b.classList.add('bm-bad');
+    fb.className = 'fb no';
+    fb.textContent = type.name + ' is: ' + type.def + ' Try another type for “' + item.text + '”.';
+    return;
+  }
+  coPlaced()[item.id] = type.id; save();
+  coSel = null;
+  fb.className = 'fb ok';
+  fb.textContent = '“' + item.text + '” is ' + type.name + ' coordination.';
+  renderCoord();
+  if(coCount() >= CO_ITEMS.length){
+    fb.textContent = 'All ten placed. Coordination is the smooth working-together of multiple body parts during movement — and it comes in specific types.';
+    award('coord'); clearStation('s3');
+  }
+});
+
+/* ==================================================================
+   STATION 4 — REVEAL DECK
+   ================================================================== */
+const DECK = [
+  {id:'keep',  front:'A goalkeeper with bad hand-eye…',   back:'…doesn’t catch shots. Eyes tracking while hands perform is the whole job.'},
+  {id:'socc',  front:'A soccer player with weak foot-eye…', back:'…trips over the ball. Foot-eye is the same tracking problem, solved with the feet.'},
+  {id:'swim',  front:'A swimmer with poor bilateral coordination…', back:'…has an uneven stroke. Bilateral means both sides of the body working together.'},
+  {id:'skill', front:'Skill-related, not health-related',  back:'Exercise physiologists call balance and coordination the skill-related fitness components and distinguish them from the five health-related components, because they translate directly to sport performance.'},
+  {id:'decay', front:'They fade faster than you think',    back:'Skill-related components decline faster with disuse — they require regular practice to maintain across a lifetime, and both decline measurably with age if you stop using them.'},
+  {id:'brain', front:'Your brain rebuilds for them',       back:'Adults who learn a new skill — juggling, dancing, surfing — show measurable brain changes, with gray-matter density increases in motor and sensory regions within weeks.'}
+];
+
+function deckOpened(){ S.deck = S.deck || []; return S.deck; }
+
+function renderDeck(){
+  const grid = $('#deckGrid'); grid.innerHTML = '';
+  DECK.forEach(c=>{
+    const open = deckOpened().includes(c.id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bm-tile' + (open ? ' bm-open' : '');
+    b.dataset.card = c.id;
+    b.innerHTML = '<h5></h5><p></p>';
+    b.querySelector('h5').textContent = c.front;
+    if(open){ b.querySelector('p').textContent = c.back; }
+    else{
+      const h = document.createElement('div');
+      h.className = 'bm-hint'; h.textContent = 'Tap to turn over';
+      b.appendChild(h);
+    }
+    grid.appendChild(b);
+  });
+  const pips = $('#deckPips'); pips.innerHTML = '';
+  DECK.forEach(c=>{ const i=document.createElement('i'); if(deckOpened().includes(c.id)) i.className='on'; pips.appendChild(i); });
+  $('#deckPipTxt').textContent = deckOpened().length + ' of ' + DECK.length + ' cards opened';
+  if(deckOpened().length >= DECK.length) $('#doneDeck').hidden = false;
+}
+
+$('#deckGrid').addEventListener('click', e=>{
+  const b = e.target.closest('[data-card]'); if(!b) return;
+  const id = b.dataset.card;
+  if(!deckOpened().includes(id)){ deckOpened().push(id); save(); }
+  renderDeck();
+  if(deckOpened().length >= DECK.length){ award('deck'); clearStation('s4'); }
+});
+
+/* ==================================================================
+   STATION 5 — DRILL DECK (hold timer OR an off-screen route)
+   ================================================================== */
+const DRILLS = [
+  {id:'onefoot', icon:'balance',   name:'One-Foot Stand', secs:30,
+   text:'Hold 30 sec, then try with eyes closed. Switch feet.'},
+  {id:'heel',    icon:'compass',   name:'Heel-to-Toe Walk', secs:0,
+   text:'Walk a straight line, heel touching toe. 20 steps.'},
+  {id:'stork',   icon:'sprout',    name:'Stork Stand', secs:30,
+   text:'Stand on one foot, opposite foot resting on the knee. Hold 30 sec each side.'},
+  {id:'toss',    icon:'target',    name:'Ball Toss + Clap', secs:0,
+   text:'Toss a ball up, catch with both hands. Then ONE hand. Then add a clap.'},
+  {id:'hop',     icon:'rebound',   name:'Hop-Stick', secs:0,
+   text:'Hop forward on one foot — stick the landing without wobbling. Try eyes closed.'},
+  {id:'tree',    icon:'spark',     name:'Tree Pose Hold', secs:60,
+   text:'Yoga balance position with hands overhead. 60 sec per side.'}
+];
+let drTimers = {};
+
+function drFmt(s){ return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+function drRoutes(){ S.drills = S.drills || {}; return S.drills; }
+function drCount(){ return Object.keys(drRoutes()).length; }
+
+function renderDrills(){
+  const grid = $('#drGrid'); grid.innerHTML = '';
+  DRILLS.forEach(d=>{
+    const route = drRoutes()[d.id];
+    const card = document.createElement('div');
+    card.className = 'bm-drill' + (route ? ' bm-logged' : '');
+    const clock = d.secs
+      ? '<div class="bm-clock" id="drClock-'+d.id+'">'+drFmt(d.secs)+'</div>'
+      : '<div class="bm-clock bm-none">No hold length given — log it when you’ve done it</div>';
+    const startBtn = d.secs
+      ? '<button class="btn sm" type="button" data-start="'+d.id+'">Start '+d.secs+'s hold timer</button>'
+      : '';
+    card.innerHTML =
+      '<h5></h5><p></p>' + clock +
+      '<div class="bm-btns">' + startBtn +
+        '<button class="btn sm ghost" type="button" data-mark="'+d.id+'">Mark done off-screen</button>' +
+      '</div>' +
+      '<div class="bm-route"></div>';
+    card.querySelector('h5').textContent = d.name;
+    card.querySelector('p').textContent = d.text;
+    const r = card.querySelector('.bm-route');
+    if(route === 'timer') r.textContent = '✓ Logged — hold timer run on screen';
+    else if(route === 'marked') r.textContent = '✓ Logged — marked done away from the screen';
+    grid.appendChild(card);
+  });
+  paintDrills();
+}
+
+function paintDrills(){
+  const pips = $('#drPips'); pips.innerHTML = '';
+  DRILLS.forEach(d=>{ const i=document.createElement('i'); if(drRoutes()[d.id]) i.className='on'; pips.appendChild(i); });
+  $('#drPipTxt').textContent = drCount() + ' of ' + DRILLS.length + ' drills logged';
+  const el = $('#dDrill'); if(el) el.textContent = drCount() + '/' + DRILLS.length;
+  if(drCount() >= DRILLS.length) $('#doneDrill').hidden = false;
+}
+
+function logDrill(id, route){
+  if(drRoutes()[id]) return;
+  drRoutes()[id] = route; save();
+  renderDrills();
+  const d = DRILLS.find(x=>x.id===id);
+  toast(d.icon, d.name + ' logged', route==='timer' ? 'Hold timer route' : 'Off-screen route');
+  if(drCount() >= DRILLS.length){ award('drills'); clearStation('s5'); }
+}
+
+$('#drGrid').addEventListener('click', e=>{
+  const mark = e.target.closest('[data-mark]'), start = e.target.closest('[data-start]');
+  if(mark){ logDrill(mark.dataset.mark, 'marked'); return; }
+  if(!start) return;
+  const id = start.dataset.start;
+  if(drTimers[id]) return;
+  const d = DRILLS.find(x=>x.id===id);
+  let left = d.secs;
+  const clock = $('#drClock-'+id);
+  clock.classList.add('bm-run'); clock.textContent = drFmt(left);
+  start.textContent = 'Holding…'; start.disabled = true;
+  drTimers[id] = setInterval(()=>{
+    left--;
+    const c = $('#drClock-'+id);
+    if(c) c.textContent = drFmt(Math.max(0,left));
+    if(left<=0){
+      clearInterval(drTimers[id]); drTimers[id] = null;
+      if(c){ c.classList.remove('bm-run'); c.classList.add('bm-fin'); }
+      logDrill(id, 'timer');
+    }
+  }, 1000);
+});
+
+/* ==================================================================
+   STATION 6 — VISION DEPENDENCY GAP
+   ================================================================== */
+function gapNum(el){
+  const v = parseFloat(el.value);
+  return (isFinite(v) && v >= 0) ? Math.round(v) : null;
+}
+
+function gapPaint(){
+  const g = S.gap || {};
+  const vals = [g.open, g.shut, g.after].filter(v=>typeof v === 'number');
+  const max = Math.max(30, ...vals);
+  const rows = [['open','#barOpen','#valOpen'],['shut','#barShut','#valShut'],['after','#barAfter','#valAfter']];
+  rows.forEach(([k, bar, val])=>{
+    const v = g[k];
+    $(bar).style.width = (typeof v === 'number' ? Math.min(100, v/max*100) : 0) + '%';
+    $(val).textContent = (typeof v === 'number') ? (v + 's') : '—';
+  });
+}
+
+function gapRead(quiet){
+  const g = S.gap || {};
+  const out = $('#gapOut');
+  if(typeof g.open !== 'number' || typeof g.shut !== 'number'){
+    if(quiet) return;
+    out.hidden = false; out.className = 'bm-gapout fb no';
+    out.textContent = 'Type both Week 1 times first — eyes open, then eyes closed. Subtracting the two is what makes the gap.';
+    return;
+  }
+  const gap = g.open - g.shut;
+  const bits = [];
+  bits.push('Vision dependency gap: ' + gap + ' sec (' + g.open + 's eyes open − ' + g.shut + 's eyes closed).');
+  bits.push(g.shut < 10
+    ? 'Most untrained people hold 30+ sec eyes open but under 10 sec with eyes closed — yours sits in that untrained band, which is exactly what the 4-week protocol is built for.'
+    : 'You are already holding 10 sec or more with your eyes closed, which is past the band the reading describes for most untrained people.');
+  if(typeof g.after === 'number'){
+    const gap2 = g.open - g.after;
+    const grew = g.after - g.shut;
+    bits.push('Week 4 re-test: eyes closed ' + (grew > 0 ? 'grew ' + grew + ' sec' : grew < 0 ? 'fell ' + Math.abs(grew) + ' sec' : 'did not change') +
+      ', so the gap is now ' + gap2 + ' sec (' + (gap2 < gap ? 'shrank ' + (gap - gap2) : gap2 > gap ? 'widened ' + (gap2 - gap) : 'unchanged, 0') + ' sec).');
+    bits.push(gap2 < gap
+      ? 'The gap shrank — you have measurably improved proprioceptive control of your own balance, exactly the skill that prevents ankle re-injury in returning athletes.'
+      : 'The gap has not shrunk yet. Weeks 2–3 of the protocol are 3 sets of 20 sec per side, 4 days per week.');
+  }else{
+    bits.push('Weeks 2–3: train one-foot stands eyes closed, 3 sets of 20 sec per side, 4 days per week. Week 4: re-test both and come back to fill in the third box.');
+  }
+  out.hidden = false; out.className = 'bm-gapout fb ok';
+  out.textContent = bits.join(' ');
+  S.gapRoute = S.gapRoute || 'measured'; save();
+  $('#doneGap').hidden = false;
+  clearStation('s6');
+  if(!quiet) award('gap');
+}
+
+['gapOpen','gapShut','gapAfter'].forEach(id=>{
+  $('#'+id).addEventListener('input', ()=>{
+    S.gap = S.gap || {};
+    S.gap[id === 'gapOpen' ? 'open' : id === 'gapShut' ? 'shut' : 'after'] = gapNum($('#'+id));
+    save(); gapPaint();
+  });
+});
+
+$('#gapGo').addEventListener('click', ()=>gapRead(false));
+
+$('#gapMark').addEventListener('click', ()=>{
+  S.gapRoute = S.gapRoute || 'planned'; save();
+  const out = $('#gapOut');
+  out.hidden = false; out.className = 'bm-gapout fb ok';
+  out.textContent = 'Protocol logged as a plan to run: Week 1 time both one-foot holds, eyes open and eyes closed, and subtract. Weeks 2–3, one-foot stands eyes closed, 3 sets of 20 sec per side, 4 days per week. Week 4, re-test both.';
+  $('#gapMark').disabled = true;
+  $('#gapMark').textContent = 'Logged as a plan to run';
+  $('#doneGap').hidden = false;
+  award('gap'); clearStation('s6');
+  toast('clipboard','Protocol logged','Marked as a plan to run away from the screen');
+});
+
+/* ==================================================================
+   STATION 7 — VOCABULARY MATCHER
+   ================================================================== */
+const VOCAB = [
+  {id:'v1', t:'Balance',                d:'The ability to control body position.'},
+  {id:'v2', t:'Static balance',         d:'Holding a still position without falling.'},
+  {id:'v3', t:'Dynamic balance',        d:'Keeping balance while moving.'},
+  {id:'v4', t:'Coordination',           d:'Smooth, organized movement of multiple body parts.'},
+  {id:'v5', t:'Hand-eye coordination',  d:'Eyes and hands working together accurately.'},
+  {id:'v6', t:'Proprioception ★',       d:'Body’s internal sense of where its parts are.'},
+  {id:'v7', t:'Center of mass ★',       d:'The balance point of the body during movement.'},
+  {id:'v8', t:'Vestibular system ★',    d:'Inner-ear apparatus that detects head motion and rotation.'}
+];
+const DEF_ORDER = ['v4','v7','v1','v6','v3','v8','v5','v2'];
+let voSel = null;
+
+function renderVocab(){
+  S.vocab = S.vocab || [];
+  const tc = $('#voTerms'), dc = $('#voDefs');
+  tc.innerHTML = ''; dc.innerHTML = '';
+  VOCAB.forEach(v=>{
+    const b = document.createElement('button');
+    b.type='button'; b.className='mitem term-i' + (S.vocab.includes(v.id)?' locked':'');
+    b.textContent = v.t; b.dataset.vo = v.id;
+    if(S.vocab.includes(v.id)) b.disabled = true;
+    tc.appendChild(b);
+  });
+  DEF_ORDER.forEach(id=>{
+    const v = VOCAB.find(x=>x.id===id);
+    const b = document.createElement('button');
+    b.type='button'; b.className='mitem' + (S.vocab.includes(id)?' locked':'');
+    b.textContent = v.d; b.dataset.def = id;
+    if(S.vocab.includes(id)) b.disabled = true;
+    dc.appendChild(b);
+  });
+  $('#voScore').textContent = S.vocab.length + ' / ' + VOCAB.length;
+  if(S.vocab.length >= VOCAB.length) $('#doneVocab').hidden = false;
+}
+
+function voClick(e){
+  const t = e.target.closest('[data-vo]'), d = e.target.closest('[data-def]');
+  const fb = $('#voFb');
+  if(t && !t.disabled){
+    $$('#voTerms .mitem').forEach(x=>x.classList.remove('sel'));
+    voSel = (voSel === t.dataset.vo) ? null : t.dataset.vo;
+    if(voSel) t.classList.add('sel');
+    return;
+  }
+  if(d && !d.disabled){
+    if(!voSel){
+      fb.hidden = false; fb.className = 'fb no'; fb.textContent = 'Pick a term on the left first, then its meaning.';
+      return;
+    }
+    if(voSel === d.dataset.def){
+      S.vocab.push(voSel); save(); voSel = null; renderVocab();
+      fb.hidden = false; fb.className = 'fb ok'; fb.textContent = 'Matched.';
+      if(S.vocab.length >= VOCAB.length){
+        fb.textContent = 'All eight terms matched — including the three stretch terms.';
+        award('vocab'); clearStation('s7');
+      }
+    }else{
+      d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad');
+      fb.hidden = false; fb.className = 'fb no'; fb.textContent = 'Not that one — read the meaning again and try another.';
+    }
+  }
+}
+$('#voTerms').addEventListener('click', voClick);
+$('#voDefs').addEventListener('click', voClick);
+
+/* ==================================================================
+   STATION 8 — MISSION CHECK
+   ================================================================== */
+const QUIZ = [
+  {q:'Which of these is static balance?',
+   a:['Dribbling a soccer ball at full speed','Running on a balance beam','Standing on one foot, eyes open','Hopping forward and sticking the landing'], c:2,
+   why:'Static balance is holding a position without moving. The other three are all dynamic — balance while moving.'},
+  {q:'Which three sensory sources work together to produce balance?',
+   a:['Eyes, inner ear, proprioception','Eyes, lungs, heart','Skin, hearing, smell','Inner ear, lungs, proprioception'], c:0,
+   why:'Eyes for visual feedback, the inner ear’s fluid-filled tubes for head motion and rotation, and proprioception from sensors in joints and muscles.'},
+  {q:'Opposite arm and leg coordinating — walking, running, freestyle swimming — is which type?',
+   a:['Bilateral','Cross-lateral','Reactive','Hand-eye'], c:1,
+   why:'Cross-lateral. Bilateral is both sides working together, like swimming strokes or jumping rope.'},
+  {q:'Why do exercise physiologists separate balance and coordination from the health-related components?',
+   a:['They cannot be trained','They are skill-related and translate directly to sport performance','They only matter after age 40','They need special equipment'], c:1,
+   why:'They are the skill-related fitness components — and they also decline faster with disuse, so they need regular practice to maintain.'},
+  {q:'In the Coach’s Lab protocol, what is your vision dependency gap?',
+   a:['Eyes-closed time minus eyes-open time','Eyes-open time minus eyes-closed time','Total hold time across four weeks','Hold time divided by your age'], c:1,
+   why:'Time the one-foot hold eyes open, then eyes closed, and subtract. Most untrained people hold 30+ sec eyes open but under 10 sec with eyes closed.'}
+];
+
+function renderQuiz(){
+  const prog = $('#quizProg'); prog.innerHTML = '';
+  const st = S.quiz || {i:0, marks:[]};
+  QUIZ.forEach((_,k)=>{
+    const i = document.createElement('i');
+    if(st.marks[k] === 1) i.className = 'ok';
+    else if(st.marks[k] === 0) i.className = 'no';
+    else if(k === st.i) i.className = 'on';
+    prog.appendChild(i);
+  });
+  const stage = $('#quizStage');
+  stage.innerHTML = '';
+  if(st.i >= QUIZ.length){
+    const n = st.marks.filter(x=>x===1).length;
+    const d = document.createElement('div');
+    d.className = 'fb ok';
+    d.textContent = 'Self-check complete — ' + n + ' of ' + QUIZ.length + ' first-try correct. Nothing here is graded.';
+    stage.appendChild(d);
+    const again = document.createElement('button');
+    again.type='button'; again.className='btn sm ghost'; again.style.marginTop='12px';
+    again.textContent = 'Run the check again';
+    again.addEventListener('click', ()=>{ S.quiz = {i:0, marks:[]}; save(); renderQuiz(); });
+    stage.appendChild(again);
+    $('#doneQuiz').hidden = false;
+    return;
+  }
+  const q = QUIZ[st.i];
+  const h = document.createElement('div'); h.className = 'qtext'; h.textContent = (st.i+1) + '. ' + q.q;
+  stage.appendChild(h);
+  const opts = document.createElement('div'); opts.className = 'opts';
+  q.a.forEach((txt,k)=>{
+    const b = document.createElement('button');
+    b.type='button'; b.className='opt';
+    b.innerHTML = '<span class="k"></span><span></span>';
+    b.querySelector('.k').textContent = 'ABCD'[k];
+    b.querySelector('span:last-child').textContent = txt;
+    b.addEventListener('click', ()=>quizAnswer(k, opts));
+    opts.appendChild(b);
+  });
+  stage.appendChild(opts);
+}
+
+function quizAnswer(k, opts){
+  const st = S.quiz || {i:0, marks:[]};
+  const q = QUIZ[st.i];
+  $$('button', opts).forEach((b,i)=>{
+    b.disabled = true;
+    if(i === q.c) b.classList.add('right');
+    else if(i === k) b.classList.add('wrong');
+  });
+  st.marks[st.i] = (k === q.c) ? 1 : 0;
+  S.quiz = st; save();
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (k === q.c ? 'ok' : 'no');
+  fb.textContent = (k === q.c ? 'Correct. ' : 'Not quite. ') + q.why;
+  opts.parentNode.appendChild(fb);
+  const next = document.createElement('button');
+  next.type='button'; next.className='btn sm'; next.style.marginTop='12px';
+  next.textContent = (st.i + 1 >= QUIZ.length) ? 'See my result' : 'Next question';
+  next.addEventListener('click', ()=>{
+    st.i++; S.quiz = st; save(); renderQuiz();
+    if(st.i >= QUIZ.length){ award('check'); clearStation('s8'); }
+  });
+  opts.parentNode.appendChild(next);
+}
+
+/* ==================================================================
+   STATION 9 — REFLECTION, MISSION LOG, RESET
+   ================================================================== */
+const reflectEl = $('#reflect');
+reflectEl.value = S.reflect || '';
+let saveTimer = null;
+reflectEl.addEventListener('input', ()=>{
+  S.reflect = reflectEl.value; save();
+  const tag = $('#savedTag'); tag.classList.add('on');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>tag.classList.remove('on'), 1200);
+  if(S.reflect.trim().length > 80){
+    $('#doneReflect').hidden = false;
+    if(!S.done.s9){ S.debriefRoute = 'written'; save(); clearStation('s9'); }
+  }
+});
+
+$('#debriefMark').addEventListener('click', ()=>{
+  S.debriefRoute = S.debriefRoute || 'marked'; save();
+  $('#doneReflect').hidden = false;
+  clearStation('s9');
+  toast('clipboard','Debrief logged','Marked done away from the screen');
+});
+
+function missionLog(){
+  const lines = [];
+  lines.push('MISSION: MOVE! — Unit 1.15 · Week 29 · Balance and Coordination');
+  lines.push('Stations cleared: ' + STATIONS.filter(x=>S.done[x]).length + ' / ' + STATIONS.length);
+  lines.push('Badges: ' + S.badges.length + ' / ' + BADGES.length + '  ·  XP: ' + S.xp);
+  lines.push('Static/dynamic sorted: ' + Object.keys(S.sorted||{}).length + ' / ' + TASKS.length);
+  lines.push('Sensory sources tested: ' + (S.labSeen||[]).length + ' / ' + SOURCES.length);
+  lines.push('Coordination examples placed: ' + Object.keys(S.coord||{}).length + ' / ' + CO_ITEMS.length);
+  lines.push('Reveal cards opened: ' + (S.deck||[]).length + ' / ' + DECK.length);
+  lines.push('Drills logged:');
+  DRILLS.forEach(d=>{
+    const r = (S.drills||{})[d.id];
+    lines.push('  · ' + d.name + ': ' + (r === 'timer' ? 'done with the on-screen hold timer' : r === 'marked' ? 'done away from the screen (marked)' : 'not logged'));
+  });
+  const g = S.gap || {};
+  lines.push('Coach’s Lab route: ' + (S.gapRoute === 'measured' ? 'times entered and gap read on this page'
+    : S.gapRoute === 'planned' ? 'logged as a plan to run away from the screen' : 'not logged yet'));
+  lines.push('  · Week 1 eyes open: ' + (typeof g.open === 'number' ? g.open + 's' : '—') +
+             '  · Week 1 eyes closed: ' + (typeof g.shut === 'number' ? g.shut + 's' : '—') +
+             '  · Week 4 eyes closed: ' + (typeof g.after === 'number' ? g.after + 's' : '—'));
+  if(typeof g.open === 'number' && typeof g.shut === 'number'){
+    lines.push('  · Vision dependency gap: ' + (g.open - g.shut) + ' sec');
+  }
+  lines.push('Vocabulary matched: ' + (S.vocab||[]).length + ' / ' + VOCAB.length);
+  const st = S.quiz || {marks:[]};
+  lines.push('Mission Check: ' + st.marks.filter(x=>x===1).length + ' / ' + QUIZ.length + ' first-try correct');
+  lines.push('Debrief route: ' + (S.debriefRoute === 'written' ? 'plans written on this page' : S.debriefRoute === 'marked' ? 'marked done away from the screen' : 'not logged yet'));
+  lines.push('');
+  lines.push('My two training plans:');
+  lines.push(S.reflect || '(not written yet)');
+  return lines.join('\n');
+}
+
+$('#copyLog').addEventListener('click', ()=>{
+  const txt = missionLog();
+  const done = ()=> toast('copy','Mission log copied','Paste it into the Canvas assignment');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, ()=>fallbackCopy(txt, done));
+  }else fallbackCopy(txt, done);
+});
+
+function fallbackCopy(txt, done){
+  const ta = document.createElement('textarea');
+  ta.className = 'copy-out';
+  ta.value = txt;
+  ta.style.position = 'fixed'; ta.style.left = '-9999px';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }
+  catch(e){ toast('info','Copy blocked here','Select the text in the box above and copy it by hand'); }
+  ta.remove();
+}
+
+$('#resetAll').addEventListener('click', ()=>{
+  Object.keys(drTimers).forEach(k=>{ if(drTimers[k]) clearInterval(drTimers[k]); });
+  drTimers = {};
+  try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+  S = { done:{}, badges:[], xp:0, sorted:{}, labSeen:[], coord:{}, deck:[], drills:{},
+        gap:{}, gapRoute:'', vocab:[], quiz:null, reflect:'', debriefRoute:'', started:false };
+  save();
+  labOff = {}; coSel = null; voSel = null;
+  $$('.station').forEach(s=>s.classList.remove('done'));
+  $$('.chip').forEach(c=>c.classList.remove('done'));
+  $$('.act-done').forEach(d=>d.hidden = true);
+  $$('.fb').forEach(f=>f.hidden = true);
+  $('#gapOut').hidden = true;
+  ['gapOpen','gapShut','gapAfter'].forEach(id=>{ $('#'+id).value = ''; });
+  $('#gapMark').disabled = false;
+  $('#gapMark').textContent = 'Log the protocol as a plan to run';
+  reflectEl.value = '';
+  $('#debriefTitle').textContent = 'Mission in progress';
+  $('#debriefMsg').textContent = 'Clear all nine stations to unlock your debrief.';
+  renderBadgeTray(); renderSort(); labPaint(); renderCoord(); renderDeck();
+  renderDrills(); gapPaint(); renderVocab(); renderQuiz();
+  updateProgress();
+  toast('rebound','Mission reset','Every station is open again');
+});
+
+/* ==================================================================
+   BOOT
+   ================================================================== */
+function boot(){
+  renderBadgeTray();
+  STATIONS.forEach(id=>{
+    if(S.done[id]){
+      const sec = $('#'+id); if(sec) sec.classList.add('done');
+      const chip = $('.chip[data-go="'+id+'"]'); if(chip) chip.classList.add('done');
+    }
+  });
+  renderSort();
+  labPaint();
+  renderCoord();
+  renderDeck();
+  renderDrills();
+  const g = S.gap || {};
+  if(typeof g.open  === 'number') $('#gapOpen').value  = g.open;
+  if(typeof g.shut  === 'number') $('#gapShut').value  = g.shut;
+  if(typeof g.after === 'number') $('#gapAfter').value = g.after;
+  gapPaint();
+  if(S.gapRoute === 'measured') gapRead(true);
+  if(S.gapRoute === 'planned'){
+    $('#gapMark').disabled = true;
+    $('#gapMark').textContent = 'Logged as a plan to run';
+    $('#doneGap').hidden = false;
+  }
+  renderVocab();
+  renderQuiz();
+  if((S.reflect||'').trim().length > 80 || S.debriefRoute) $('#doneReflect').hidden = false;
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])){
+    $('#debriefTitle').textContent = 'Mission complete, Sport Scientist';
+    $('#debriefMsg').textContent = 'Nine stations cleared. Take your vision dependency gap into the Wall Ball Toss Flight Club Challenge.';
+  }
+  if(!STORAGE_OK){
+    toast('info','Progress won\u2019t be saved','This browser is blocking storage in an embedded frame.');
+  }
+  startIntro();
+}
+boot();
+</script>
+</body>
+</html>

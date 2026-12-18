@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mission: Move! Week 17 — Kicking and Striking</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<!--
+  Mission: Move! — M/J Comprehensive Physical Education, Grade 7/8 (CPALMS 1508070)
+  Semester 2 · Unit 1.9 · Manipulative Skills: Kicking and Striking · Week 17
+
+  Self-contained interactive lesson page. Everything is inline: no frameworks,
+  no build step, no network calls except the Google Fonts link above and the
+  course-media video in CONFIG.VIDEO_URL. Safe to drop into a Canvas iframe.
+
+  Content is drawn only from the Week 17 reading
+  (wiki_content/week-17-manipulative-skills-kicking-and-striking.html).
+
+  Structure
+    1. Pilot stylesheet, byte-for-byte from lesson-s1-w1-interactive.html
+    2. Sections 15-21: new rules for this lesson only, all classes .ks- prefixed
+    3. Icon sprite, intro, HUD, station rail
+    4. Read-aloud player (first child of .wrap), lead card, video
+    5. Stations s1-s7 + s8 debrief
+    6. CONFIG / STATIONS / BADGES / helpers, then one block per station
+
+  Accessibility: every station can be cleared without performing the movement
+  and without a timer. Physical stations carry a "mark this done" route and the
+  mission log records which route was used.
+-->
+<style>
+  :root{
+    /* Optima brand palette — same tokens as the course homepage */
+    --binary-blue:#0E1C42;
+    --bitstream-blue:#55C8E8;
+    --gateway-gold:#C7922C;
+    --portal-purple:#67308F;
+    --pixel-pink:#A53E97;
+    --gamer-green:#76C043;
+    --odyssey-orange:#F78F1E;
+    --dark-bitstream:#0E5568;
+
+    --ink:#1a1d29;
+    --ink-soft:#46506b;
+    --line:#e2e6ee;
+    --paper:#eef1f6;
+    --card:#ffffff;
+
+    /* PE theme — athletic type stack.
+       Barlow Condensed does the jersey/scoreboard work (headings, chips,
+       buttons, every number); Barlow carries the reading text. */
+    --font:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --display:'Barlow Condensed','Barlow',system-ui,'Arial Narrow',Helvetica,sans-serif;
+    --mono:'Barlow Condensed','Barlow',ui-monospace,SFMono-Regular,Consolas,monospace;
+    --code:ui-monospace,SFMono-Regular,'SF Mono',Consolas,'Liberation Mono',monospace;
+    --turf:#0f7a3d;
+    --clay:#c05621;
+    --r:12px;
+    --shadow:0 4px 20px rgba(14,28,66,.10);
+    --shadow-lg:0 18px 50px rgba(14,28,66,.22);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+  }
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+  :focus-visible{outline:3px solid var(--bitstream-blue);outline-offset:3px;border-radius:6px}
+
+  /* ==========================================================
+     1. ANIMATED INTRO — the mission launch sequence
+     ========================================================== */
+  .intro{
+    position:fixed;inset:0;z-index:200;
+    background:
+      radial-gradient(900px 500px at 78% -10%, rgba(85,200,232,.22), transparent 62%),
+      radial-gradient(760px 460px at 12% 108%, rgba(199,146,44,.20), transparent 60%),
+      linear-gradient(145deg,#0a1430 0%,var(--binary-blue) 42%,var(--dark-bitstream) 100%);
+    color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:24px;overflow:hidden;
+  }
+  .intro.is-out{animation:introOut .8s cubic-bezier(.65,0,.35,1) forwards}
+  @keyframes introOut{to{opacity:0;transform:scale(1.06);visibility:hidden}}
+
+  /* grid floor */
+  .intro-grid{
+    position:absolute;left:-25%;right:-25%;bottom:-30%;height:68%;
+    background-image:
+      linear-gradient(rgba(85,200,232,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(85,200,232,.16) 1px,transparent 1px);
+    background-size:46px 46px;
+    transform:perspective(420px) rotateX(64deg);
+    mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 85%);
+    animation:gridRun 2.6s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes gridRun{to{background-position:0 46px,0 0}}
+
+  /* expanding pulse rings */
+  .ring{
+    position:absolute;top:50%;left:50%;width:150px;height:150px;margin:-75px 0 0 -75px;
+    border:2px solid rgba(85,200,232,.55);border-radius:50%;
+    animation:ringOut 3.4s cubic-bezier(.2,.7,.3,1) infinite;pointer-events:none;
+  }
+  .ring:nth-of-type(2){animation-delay:1.13s}
+  .ring:nth-of-type(3){animation-delay:2.26s}
+  @keyframes ringOut{
+    0%{transform:scale(.3);opacity:0}
+    18%{opacity:.75}
+    100%{transform:scale(5.4);opacity:0}
+  }
+
+  .intro-inner{position:relative;z-index:3;max-width:760px;width:100%}
+
+  /* EKG trace */
+  .ekg{width:100%;max-width:560px;height:72px;display:block;margin:0 auto 10px;overflow:visible}
+  .ekg path{
+    fill:none;stroke:var(--bitstream-blue);stroke-width:3;
+    stroke-linecap:round;stroke-linejoin:round;
+    filter:drop-shadow(0 0 8px rgba(85,200,232,.85));
+    stroke-dasharray:1200;stroke-dashoffset:1200;
+    animation:trace 2.1s cubic-bezier(.5,0,.3,1) .15s forwards;
+  }
+  @keyframes trace{to{stroke-dashoffset:0}}
+  .ekg-dot{
+    fill:#fff;opacity:0;
+    filter:drop-shadow(0 0 7px var(--bitstream-blue));
+    animation:dotIn .5s ease 1.9s forwards, dotBeat 1s ease-in-out 2.4s infinite;
+  }
+  @keyframes dotIn{to{opacity:1}}
+  @keyframes dotBeat{0%,100%{r:4}45%{r:7}}
+
+  .intro-eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--bitstream-blue);font-weight:700;margin-bottom:14px;
+    opacity:0;animation:riseIn .7s ease 1.5s forwards;
+  }
+  .intro-title{
+    font-size:clamp(38px,8.5vw,76px);line-height:.96;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:4px;
+  }
+  .intro-title .w{display:inline-block;opacity:0;transform:translateY(32px) rotate(-5deg);
+    animation:wordIn .85s cubic-bezier(.2,.9,.25,1) forwards}
+  .intro-title .w:nth-child(1){animation-delay:1.75s}
+  .intro-title .w:nth-child(2){animation-delay:1.92s;color:var(--gateway-gold)}
+  @keyframes wordIn{to{opacity:1;transform:none}}
+  .bang{
+    display:inline-block;color:var(--odyssey-orange);opacity:0;
+    animation:bangIn .6s cubic-bezier(.2,1.6,.4,1) 2.2s forwards;
+  }
+  @keyframes bangIn{from{opacity:0;transform:scale(2.4) rotate(14deg)}to{opacity:1;transform:none}}
+
+  .intro-sub{
+    font-size:clamp(14px,2.4vw,18px);color:rgba(255,255,255,.82);margin:16px auto 4px;max-width:520px;
+    opacity:0;animation:riseIn .8s ease 2.35s forwards;
+  }
+  .intro-unit{
+    display:inline-block;margin-top:14px;padding:6px 16px;border-radius:999px;
+    background:rgba(85,200,232,.14);border:1px solid rgba(85,200,232,.42);
+    font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--bitstream-blue);
+    opacity:0;animation:riseIn .7s ease 2.5s forwards;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+  /* counting stats */
+  .intro-stats{
+    display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:30px auto 28px;max-width:640px;
+  }
+  .istat{
+    flex:1 1 128px;min-width:118px;padding:13px 10px;border-radius:12px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
+    backdrop-filter:blur(6px);
+    opacity:0;transform:translateY(18px);animation:riseIn .7s ease forwards;
+  }
+  .istat:nth-child(1){animation-delay:2.7s}
+  .istat:nth-child(2){animation-delay:2.82s}
+  .istat:nth-child(3){animation-delay:2.94s}
+  .istat:nth-child(4){animation-delay:3.06s}
+  .istat b{display:block;font-family:var(--mono);font-size:24px;font-weight:700;color:var(--bitstream-blue);line-height:1.1}
+  .istat span{display:block;font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:5px}
+
+  .begin{
+    display:inline-flex;align-items:center;gap:11px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;font-weight:800;font-size:16px;letter-spacing:.06em;text-transform:uppercase;
+    padding:16px 38px;border-radius:999px;box-shadow:0 10px 34px rgba(247,143,30,.42);
+    opacity:0;animation:riseIn .7s ease 3.2s forwards, breathe 2.6s ease-in-out 4s infinite;
+    transition:transform .18s ease,box-shadow .18s ease;
+  }
+  .begin:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 42px rgba(247,143,30,.55)}
+  .begin:active{transform:translateY(0) scale(.99)}
+  @keyframes breathe{0%,100%{box-shadow:0 10px 34px rgba(247,143,30,.42)}50%{box-shadow:0 10px 44px rgba(247,143,30,.72)}}
+  .begin .chev{font-size:19px;animation:nudge 1.5s ease-in-out infinite}
+  @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+
+  .skip{
+    position:absolute;top:18px;right:20px;z-index:5;
+    font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.62);padding:9px 15px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.22);transition:.18s;
+  }
+  .skip:hover{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.08)}
+
+  .resume-note{
+    margin-top:18px;font-size:12.5px;color:rgba(255,255,255,.6);
+    opacity:0;animation:riseIn .6s ease 3.4s forwards;
+  }
+
+  /* ==========================================================
+     2. APP SHELL — HUD + station rail + scrolling body
+     ========================================================== */
+  .app{height:100%;display:flex;flex-direction:column;opacity:0}
+  .app.is-live{animation:appIn .9s cubic-bezier(.2,.8,.3,1) forwards}
+  @keyframes appIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+  .hud{
+    background:var(--binary-blue);color:#fff;flex:0 0 auto;
+    padding:9px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    box-shadow:0 2px 14px rgba(14,28,66,.3);z-index:30;
+  }
+  .hud-mark{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .hud-logo{
+    width:34px;height:34px;border-radius:9px;flex-shrink:0;
+    background:linear-gradient(135deg,var(--bitstream-blue),var(--dark-bitstream));
+    display:grid;place-items:center;font-size:17px;
+  }
+  .hud-name{line-height:1.15}
+  .hud-name b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .hud-name span{display:block;font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-top:1px}
+
+  .hud-prog{flex:1 1 180px;min-width:150px}
+  .hud-prog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:5px}
+  .hud-prog-top b{font-family:var(--mono);font-size:12px;color:var(--bitstream-blue);letter-spacing:0}
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--gamer-green));
+    transition:width .7s cubic-bezier(.3,.9,.3,1);
+  }
+
+  .hud-xp{
+    display:flex;align-items:center;gap:7px;flex:0 0 auto;
+    background:rgba(199,146,44,.18);border:1px solid rgba(199,146,44,.5);
+    padding:5px 13px;border-radius:999px;
+  }
+  .hud-xp b{font-family:var(--mono);font-size:14px;color:var(--gateway-gold)}
+  .hud-xp span{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+  .hud-xp.pop{animation:xpPop .55s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes xpPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  .hud-badges{display:flex;gap:5px;flex:0 0 auto}
+  .bslot{
+    width:27px;height:27px;border-radius:8px;display:grid;place-items:center;font-size:13px;
+    background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.22);
+    filter:grayscale(1);opacity:.4;transition:.4s;
+  }
+  .bslot.got{
+    filter:none;opacity:1;border:1px solid var(--gateway-gold);
+    background:rgba(199,146,44,.22);animation:badgeIn .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes badgeIn{0%{transform:scale(0) rotate(-140deg)}100%{transform:none}}
+
+  /* station rail */
+  .rail{
+    flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);
+    display:flex;gap:7px;padding:9px 18px;overflow-x:auto;scrollbar-width:thin;z-index:20;
+  }
+  .rail::-webkit-scrollbar{height:5px}
+  .rail::-webkit-scrollbar-thumb{background:#ccd3e0;border-radius:9px}
+  .chip{
+    flex:0 0 auto;display:flex;align-items:center;gap:7px;
+    padding:6px 13px 6px 7px;border-radius:999px;
+    background:var(--paper);border:1px solid var(--line);
+    font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    transition:.22s;white-space:nowrap;
+  }
+  .chip:hover{border-color:var(--bitstream-blue);color:var(--binary-blue);transform:translateY(-1px)}
+  .chip i{
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;
+    background:#dfe4ec;color:#71809b;transition:.22s;flex-shrink:0;
+  }
+  .chip.active{background:var(--binary-blue);border-color:var(--binary-blue);color:#fff}
+  .chip.active i{background:var(--bitstream-blue);color:var(--binary-blue)}
+  .chip.done i{background:var(--gamer-green);color:#fff}
+  .chip.done i::after{content:'✓'}
+  .chip.done i em{display:none}
+
+  /* scrolling lesson body */
+  .body{flex:1 1 auto;overflow-y:auto;scroll-behavior:smooth;position:relative}
+  .wrap{max-width:860px;margin:0 auto;padding:30px 22px 110px}
+
+  /* ==========================================================
+     3. LESSON TYPOGRAPHY + CONTENT BLOCKS (unchanged prose)
+     ========================================================== */
+  .lead-card{
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:16px;padding:30px 30px 26px;margin-bottom:26px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .lead-card::after{
+    content:'';position:absolute;width:260px;height:260px;right:-90px;top:-110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(85,200,232,.35),transparent 70%);
+  }
+  .lead-card h1{font-size:clamp(26px,4.4vw,36px);line-height:1.1;letter-spacing:-.02em;margin-bottom:12px;position:relative}
+  .lead-card p{font-size:16px;color:rgba(255,255,255,.86);position:relative;max-width:640px}
+
+  .station{margin:38px 0;scroll-margin-top:12px}
+  .st-head{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .st-num{
+    width:46px;height:46px;min-width:46px;border-radius:11px;display:grid;place-items:center;
+    background:var(--bitstream-blue);color:var(--binary-blue);font-weight:800;font-size:21px;
+    box-shadow:0 5px 16px rgba(85,200,232,.42);transition:.4s;
+  }
+  .station.done .st-num{background:var(--gamer-green);color:#fff;box-shadow:0 5px 16px rgba(118,192,67,.45)}
+  .st-eyebrow{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dark-bitstream);font-weight:700}
+  .st-title{font-size:clamp(20px,3.3vw,25px);font-weight:700;color:var(--binary-blue);line-height:1.18}
+
+  .station p{margin:13px 0;color:#2c3148;font-size:15.5px}
+  .term{background:rgba(199,146,44,.18);padding:1px 6px;border-radius:4px;font-weight:600;cursor:help;border-bottom:1px dotted rgba(199,146,44,.8)}
+
+  .callout{border-left:5px solid;border-radius:9px;padding:15px 19px;margin:18px 0}
+  .callout .ctitle{font-weight:700;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:7px}
+  .callout p{margin:0;font-size:15px}
+  .c-science{border-color:var(--portal-purple);background:#f5edfb}
+  .c-science .ctitle{color:#4f2370}
+  .c-know{border-color:var(--odyssey-orange);background:#fff5ea}
+  .c-know .ctitle{color:#b15c00}
+  .c-real{border-color:var(--gamer-green);background:#f1faea}
+  .c-real .ctitle{color:#4d8a1f}
+  .c-lab{border-color:var(--dark-bitstream);background:#e8f4f8}
+  .c-lab .ctitle{color:var(--dark-bitstream)}
+  .c-reflect{border-color:var(--pixel-pink);background:#fdf0fa}
+  .c-reflect .ctitle{color:var(--pixel-pink)}
+  .c-next{border-color:var(--gateway-gold);background:#fff8e8}
+  .c-next .ctitle{color:#8a6418}
+
+  /* video */
+  .vid{border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:20px 0;background:#000}
+  .vid video{width:100%;display:block}
+  .vid-ph{
+    aspect-ratio:16/9;display:grid;place-items:center;text-align:center;padding:24px;
+    background:linear-gradient(135deg,var(--binary-blue),var(--dark-bitstream));color:#fff;
+  }
+  .vid-ph b{display:block;font-size:17px;margin-bottom:6px}
+  .vid-ph span{font-size:13px;color:rgba(255,255,255,.65);max-width:380px;display:block}
+
+  /* ==========================================================
+     4. ACTIVITY FRAME — shared chrome for every activity type
+     ========================================================== */
+  .act{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin:22px 0;box-shadow:var(--shadow);overflow:hidden;position:relative;
+  }
+  .act::before{
+    content:'';position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--bitstream-blue),var(--portal-purple),var(--gateway-gold));
+  }
+  .act-head{padding:17px 21px 0;display:flex;align-items:flex-start;gap:13px;flex-wrap:wrap}
+  .act-kind{
+    font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;
+    background:var(--binary-blue);color:var(--bitstream-blue);
+    padding:5px 10px;border-radius:6px;flex:0 0 auto;margin-top:2px;
+  }
+  .act-head h3{font-size:18px;color:var(--binary-blue);line-height:1.25;flex:1 1 220px}
+  .act-head p{font-size:13.5px;color:var(--ink-soft);flex:1 1 100%;margin:2px 0 0}
+  .act-body{padding:17px 21px 21px}
+  .act-done{
+    display:flex;align-items:center;gap:8px;margin-top:14px;padding:11px 15px;border-radius:10px;
+    background:#f1faea;border:1px solid rgba(118,192,67,.42);color:#3d6f18;font-weight:700;font-size:14px;
+  }
+  .act-done[hidden]{display:none}
+  .act-done .tick{
+    width:22px;height:22px;border-radius:50%;background:var(--gamer-green);color:#fff;
+    display:grid;place-items:center;font-size:12px;animation:badgeIn .5s cubic-bezier(.2,1.6,.4,1);
+  }
+
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;padding:9px 17px;border-radius:9px;
+    background:var(--binary-blue);color:#fff;font-weight:700;font-size:13.5px;transition:.18s;
+  }
+  .btn:hover{background:var(--dark-bitstream);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--binary-blue);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--bitstream-blue);background:#f2fbfe;transform:translateY(-1px)}
+  .btn.gold{background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange))}
+  .btn.sm{padding:6px 12px;font-size:12.5px}
+
+  /* ==========================================================
+     5. TYPE A — DRAG / CLICK BUILDER  (Build Your 60-Minute Day)
+     ========================================================== */
+  .meter{margin-bottom:16px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .meter-top b{font-family:var(--mono);font-size:26px;color:var(--binary-blue);transition:color .3s}
+  .meter-top b.hit{color:var(--gamer-green)}
+  .meter-top span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+  .meter-bar{height:16px;border-radius:999px;background:#eceff4;overflow:hidden;position:relative;border:1px solid var(--line)}
+  .meter-bar i{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--odyssey-orange),var(--gateway-gold));
+    transition:width .5s cubic-bezier(.3,.9,.3,1),background .4s;
+  }
+  .meter-bar i.hit{background:linear-gradient(90deg,var(--gamer-green),#4e9e1f)}
+  .meter-note{font-size:13px;color:var(--ink-soft);margin-top:7px;min-height:20px}
+
+  .pool{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px;min-height:46px}
+  .tile{
+    display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:10px;
+    background:#fff;border:1.5px solid var(--line);font-size:13.5px;font-weight:600;color:var(--binary-blue);
+    cursor:grab;transition:.16s;user-select:none;
+  }
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.13);border-color:var(--bitstream-blue)}
+  .tile.picked{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.18);transform:translateY(-2px)}
+  .tile .min{font-family:var(--mono);font-size:12px;color:var(--ink-soft)}
+  .tile .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .tile[data-i="vig"] .dot{background:var(--pixel-pink)}
+  .tile[data-i="mod"] .dot{background:var(--odyssey-orange)}
+  .tile[data-i="light"] .dot{background:var(--bitstream-blue)}
+  .tile[data-i="sed"] .dot{background:#aeb6c6}
+  .tile.placed{cursor:pointer}
+
+  .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px}
+  .slot{
+    border:2px dashed #d3dae6;border-radius:12px;padding:11px;min-height:112px;
+    background:#fafbfd;transition:.2s;
+  }
+  .slot.over,.slot.armed{border-color:var(--portal-purple);background:#f7f1fc;transform:scale(1.015)}
+  .slot h5{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .slot .drops{display:flex;flex-direction:column;gap:6px}
+
+  .legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:13px;font-size:12px;color:var(--ink-soft)}
+  .legend span{display:flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:50%;display:block}
+
+  /* ==========================================================
+     6. TYPE B — HOTSPOT EXPLORER  (Five Systems)
+     ========================================================== */
+  .explore{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+  @media(max-width:620px){.explore{grid-template-columns:1fr}}
+  .figure{
+    position:relative;aspect-ratio:220/380;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.16),transparent 66%),#f3f6fa;
+    border-radius:14px;border:1px solid var(--line);overflow:hidden;
+  }
+  .figure svg{position:absolute;inset:0;width:100%;height:100%}
+  .hot{
+    position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--bitstream-blue);display:grid;place-items:center;
+    font-size:15px;box-shadow:0 4px 12px rgba(14,28,66,.2);transition:.2s;z-index:2;
+  }
+  .hot::after{
+    content:'';position:absolute;inset:-5px;border-radius:50%;
+    border:2px solid var(--bitstream-blue);opacity:.55;animation:hotPing 2.2s ease-out infinite;
+  }
+  .hot.seen::after{display:none}
+  .hot.seen{border-color:var(--gamer-green)}
+  .hot.on{transform:scale(1.22);border-color:var(--portal-purple);box-shadow:0 0 0 5px rgba(103,48,143,.2),0 6px 16px rgba(14,28,66,.26);z-index:3}
+  @keyframes hotPing{0%{transform:scale(.85);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+
+  .detail{
+    background:#fafbfd;border:1px solid var(--line);border-radius:14px;padding:19px;min-height:214px;
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .detail .ph{text-align:center;color:var(--ink-soft);font-size:14px}
+  .detail .ph b{display:block;font-size:30px;margin-bottom:8px}
+  .detail .pane{animation:paneIn .45s cubic-bezier(.2,.9,.3,1)}
+  @keyframes paneIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .detail .pane h4{font-size:20px;color:var(--binary-blue);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .detail .pane .role{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--portal-purple);font-weight:700;margin-bottom:9px}
+  .detail .pane p{font-size:14.5px;color:#2c3148;margin:0 0 11px}
+  .detail .pane .fact{
+    font-size:13px;color:var(--dark-bitstream);background:#e8f4f8;border-radius:8px;padding:9px 12px;
+    border-left:3px solid var(--dark-bitstream);
+  }
+  .tally{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:13px;color:var(--ink-soft)}
+  .tally .pips{display:flex;gap:4px}
+  .tally .pips i{width:10px;height:10px;border-radius:50%;background:#dde3ec;transition:.3s}
+  .tally .pips i.on{background:var(--gamer-green);transform:scale(1.18)}
+
+  /* ==========================================================
+     7. TYPE C — LIVE SIMULATOR  (Heart-Rate Zone Lab)
+     ========================================================== */
+  .sim{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:center}
+  @media(max-width:620px){.sim{grid-template-columns:1fr}}
+  .heart-stage{display:grid;place-items:center;gap:9px}
+  .heart{font-size:72px;line-height:1;transform-origin:center;will-change:transform}
+  .heart.beat{animation:beat var(--bd,1s) ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.17)}28%{transform:scale(1)}42%{transform:scale(1.1)}}
+  .bpm{font-family:var(--mono);font-size:36px;font-weight:700;color:var(--binary-blue);line-height:1}
+  .bpm small{font-size:12px;color:var(--ink-soft);letter-spacing:.12em;display:block;margin-top:3px;font-family:var(--font)}
+
+  .zones{display:flex;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin:4px 0 7px}
+  .zone{flex:1;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;letter-spacing:.04em;opacity:.34;transition:.3s;text-align:center;line-height:1.1;padding:0 3px}
+  .zone.on{opacity:1;transform:scaleY(1.1)}
+  .z1{background:#8fd4ea}.z2{background:var(--bitstream-blue)}.z3{background:var(--gamer-green)}
+  .z4{background:var(--odyssey-orange)}.z5{background:var(--pixel-pink)}
+  .zone-label{font-size:13px;color:var(--ink-soft);min-height:22px;margin-bottom:11px}
+  .zone-label b{color:var(--binary-blue)}
+
+  input[type=range]{width:100%;accent-color:var(--portal-purple);height:28px}
+  .sim-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:11px}
+  .mini{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft)}
+  .mini input{
+    width:62px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;
+    font-family:var(--mono);font-size:14px;text-align:center;
+  }
+  .readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:13px}
+  .ro{background:#fafbfd;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .ro b{display:block;font-family:var(--mono);font-size:18px;color:var(--binary-blue)}
+  .ro span{display:block;font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-soft);margin-top:3px}
+  .scen{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+
+  /* ==========================================================
+     8. TYPE D — REVEAL / FLIP CARDS  (Brain Lab)
+     ========================================================== */
+  .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px}
+  .flip{perspective:900px;aspect-ratio:1/1.08;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .62s cubic-bezier(.3,.9,.3,1);transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    border-radius:13px;padding:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    text-align:center;border:1px solid var(--line);
+  }
+  .face.front{background:linear-gradient(145deg,#fff,#f4f7fb)}
+  .face.front .ic{font-size:30px;margin-bottom:9px}
+  .face.front b{font-size:14px;color:var(--binary-blue);line-height:1.25}
+  .face.front em{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--portal-purple);font-style:normal;font-weight:700;margin-top:9px}
+  .face.back{
+    transform:rotateY(180deg);background:linear-gradient(145deg,var(--portal-purple),#4a1f6b);
+    color:#fff;border-color:transparent;justify-content:center;
+  }
+  .face.back p{font-size:12.8px;line-height:1.45;color:rgba(255,255,255,.93);margin:0}
+  .face.back b{display:block;font-size:13px;color:var(--bitstream-blue);margin-bottom:6px}
+
+  /* ==========================================================
+     9. TYPE E — SORTER  (Character Skills)
+     ========================================================== */
+  .sorter-q{
+    background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin-bottom:13px;
+  }
+  .sorter-q .count{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+  .sorter-q p{font-size:15.5px;color:#2c3148;margin:7px 0 0}
+  .buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:9px}
+  .bucket{
+    border:2px solid var(--line);border-radius:11px;padding:13px 10px;text-align:center;transition:.18s;background:#fff;
+  }
+  .bucket:hover{border-color:var(--bitstream-blue);transform:translateY(-2px);box-shadow:0 6px 16px rgba(14,28,66,.11)}
+  .bucket .ic{font-size:22px;display:block;margin-bottom:5px}
+  .bucket b{font-size:13.5px;color:var(--binary-blue);display:block}
+  .bucket.right{border-color:var(--gamer-green);background:#f1faea;animation:badgeIn .45s}
+  .bucket.wrong{border-color:#e05252;background:#fdeeee;animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}48%{transform:translateX(7px)}74%{transform:translateX(-4px)}}
+  .fb{margin-top:12px;padding:12px 15px;border-radius:10px;font-size:14px;animation:paneIn .35s}
+  .fb.ok{background:#f1faea;border-left:4px solid var(--gamer-green);color:#3d6f18}
+  .fb.no{background:#fdeeee;border-left:4px solid #e05252;color:#9b2c2c}
+
+  /* ==========================================================
+     10. TYPE F — DATA LOGGER  (Coach's Lab: resting heart rate)
+     ========================================================== */
+  .pulse-pad{
+    width:100%;max-width:260px;aspect-ratio:1;margin:0 auto;border-radius:50%;
+    background:radial-gradient(circle at 50% 42%,var(--dark-bitstream),var(--binary-blue));
+    color:#fff;display:grid;place-items:center;text-align:center;
+    box-shadow:0 12px 36px rgba(14,28,66,.3);transition:transform .08s;user-select:none;
+  }
+  .pulse-pad:active{transform:scale(.965)}
+  .pulse-pad.live{animation:padGlow 1.1s ease-in-out infinite}
+  @keyframes padGlow{0%,100%{box-shadow:0 12px 36px rgba(14,28,66,.3)}50%{box-shadow:0 12px 46px rgba(85,200,232,.55)}}
+  .pulse-pad .big{font-family:var(--mono);font-size:50px;font-weight:700;line-height:1}
+  .pulse-pad .lbl{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.66);margin-top:7px}
+  .pulse-pad .hint{font-size:12.5px;color:rgba(255,255,255,.8);margin-top:9px;max-width:180px}
+  .tap-flash{animation:tapF .22s ease}
+  @keyframes tapF{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  .log-table{width:100%;border-collapse:collapse;margin-top:15px;font-size:14px}
+  .log-table th{
+    text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-soft);padding:7px 9px;border-bottom:2px solid var(--line);
+  }
+  .log-table td{padding:9px;border-bottom:1px solid var(--line)}
+  .log-table td.num{font-family:var(--mono);font-weight:700;color:var(--binary-blue)}
+  .log-table tr.empty td{color:#aeb6c6;font-style:italic}
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-top:14px}
+
+  .scale{margin-top:16px}
+  .scale-bar{height:28px;border-radius:8px;display:flex;overflow:hidden;border:1px solid var(--line);position:relative}
+  .scale-bar div{flex:1;display:grid;place-items:center;font-size:9.5px;font-weight:800;color:#fff;letter-spacing:.05em}
+  .sc1{background:var(--gamer-green);flex:0 0 26%!important}
+  .sc2{background:var(--bitstream-blue);flex:0 0 38%!important}
+  .sc3{background:var(--odyssey-orange);flex:0 0 22%!important}
+  .sc4{background:var(--pixel-pink);flex:0 0 14%!important}
+  .needle{
+    position:absolute;top:-7px;width:3px;height:42px;background:var(--binary-blue);border-radius:2px;
+    transition:left .7s cubic-bezier(.3,.9,.3,1);transform:translateX(-50%);
+  }
+  .needle::after{
+    content:'';position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--binary-blue);
+  }
+  .scale-key{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-soft);margin-top:14px;font-family:var(--mono)}
+
+  /* ==========================================================
+     11. TYPE G — MATCHING GAME  (Words to Know)
+     ========================================================== */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:560px){.match{grid-template-columns:1fr}}
+  .mcol h5{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:9px}
+  .mcol .stack{display:flex;flex-direction:column;gap:7px}
+  .mitem{
+    padding:10px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;
+    font-size:13.5px;text-align:left;transition:.16s;line-height:1.35;
+  }
+  .mitem:hover:not(.locked){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .mitem.term-i{font-weight:700;color:var(--binary-blue)}
+  .mitem.sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .mitem.locked{border-color:var(--gamer-green);background:#f1faea;color:#3d6f18;cursor:default;opacity:.9}
+  .mitem.bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+  .match-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;flex-wrap:wrap;gap:9px}
+  .match-top .score{font-family:var(--mono);font-size:15px;color:var(--binary-blue);font-weight:700}
+
+  /* ==========================================================
+     12. TYPE H — KNOWLEDGE CHECK  (Mission Check)
+     ========================================================== */
+  .quiz-prog{display:flex;gap:5px;margin-bottom:14px}
+  .quiz-prog i{flex:1;height:5px;border-radius:999px;background:#e2e7ef;transition:.35s}
+  .quiz-prog i.on{background:var(--bitstream-blue)}
+  .quiz-prog i.ok{background:var(--gamer-green)}
+  .quiz-prog i.no{background:var(--odyssey-orange)}
+  .qtext{font-size:17px;font-weight:700;color:var(--binary-blue);margin-bottom:14px;line-height:1.35}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opt{
+    padding:12px 15px;border-radius:11px;border:1.5px solid var(--line);background:#fff;
+    text-align:left;font-size:14.5px;transition:.16s;display:flex;gap:11px;align-items:flex-start;
+  }
+  .opt:hover:not(:disabled){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .opt .k{
+    width:23px;height:23px;border-radius:6px;background:var(--paper);color:var(--ink-soft);
+    display:grid;place-items:center;font-size:11.5px;font-weight:800;flex-shrink:0;margin-top:1px;
+  }
+  .opt.right{border-color:var(--gamer-green);background:#f1faea}
+  .opt.right .k{background:var(--gamer-green);color:#fff}
+  .opt.wrong{border-color:#e05252;background:#fdeeee}
+  .opt.wrong .k{background:#e05252;color:#fff}
+  .opt:disabled{cursor:default}
+
+  /* ==========================================================
+     13. DEBRIEF
+     ========================================================== */
+  textarea{
+    width:100%;min-height:118px;padding:13px 15px;border:1.5px solid var(--line);border-radius:11px;
+    font:inherit;font-size:14.5px;resize:vertical;line-height:1.55;
+  }
+  textarea:focus{border-color:var(--bitstream-blue);outline:none;box-shadow:0 0 0 3px rgba(85,200,232,.2)}
+  .saved-tag{font-size:12px;color:var(--gamer-green);font-weight:700;opacity:0;transition:.3s}
+  .saved-tag.on{opacity:1}
+
+  .debrief{
+    background:linear-gradient(145deg,var(--binary-blue),var(--dark-bitstream));
+    color:#fff;border-radius:18px;padding:28px;margin-top:26px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;
+  }
+  .debrief::after{
+    content:'';position:absolute;width:300px;height:300px;right:-110px;bottom:-140px;border-radius:50%;
+    background:radial-gradient(circle,rgba(199,146,44,.34),transparent 70%);
+  }
+  .debrief h3{font-size:24px;margin-bottom:6px;position:relative}
+  .debrief > p{color:rgba(255,255,255,.78);font-size:15px;position:relative;max-width:560px}
+  .dstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin:20px 0;position:relative}
+  .dstat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:11px;padding:13px}
+  .dstat b{display:block;font-family:var(--mono);font-size:23px;color:var(--bitstream-blue)}
+  .dstat span{display:block;font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);margin-top:4px}
+  .debrief .acts{display:flex;flex-wrap:wrap;gap:9px;position:relative}
+  .debrief .btn.ghost{color:#fff;border-color:rgba(255,255,255,.34)}
+  .debrief .btn.ghost:hover{background:rgba(255,255,255,.12);border-color:#fff}
+
+  /* ==========================================================
+     14. TOASTS + CONFETTI
+     ========================================================== */
+  .toasts{position:fixed;right:16px;bottom:16px;z-index:150;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+  .toast{
+    background:var(--binary-blue);color:#fff;border-radius:13px;padding:13px 19px;
+    box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:13px;max-width:330px;
+    border-left:4px solid var(--gateway-gold);animation:toastIn .5s cubic-bezier(.2,1.3,.4,1);
+  }
+  .toast.out{animation:toastOut .45s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translateX(60px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateX(60px) scale(.92)}}
+  .toast .ic{font-size:24px;flex-shrink:0}
+  .toast b{display:block;font-size:14px}
+  .toast span{display:block;font-size:11.5px;color:rgba(255,255,255,.66);margin-top:1px}
+
+  .conf{position:fixed;inset:0;pointer-events:none;z-index:140;overflow:hidden}
+  .conf i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(112vh) rotate(760deg);opacity:0}}
+
+  /* ==========================================================
+     15. PE THEME LAYER
+     Everything above is structure. This block is the look:
+     athletic type, the line-icon set, and a court/track surface
+     under the lesson instead of flat paper.
+     ========================================================== */
+
+  /* ---- 15a. icon set ---------------------------------------- */
+  .sprite{display:none}
+  .ic{
+    width:1em;height:1em;display:inline-block;flex:0 0 auto;vertical-align:-.14em;
+    fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .ic.fill{fill:currentColor;stroke:none}
+
+  /* ---- 15b. type -------------------------------------------- */
+  .lead-card h1,.st-title,.act-head h3,.qtext,.debrief h3,.detail .pane h4,
+  .intro-title,.slot h5,.mcol h5,.log-table th,.bucket b,.face.front b,
+  .hud-name b,.dstat span,.ro span,.zone,.act-kind,.st-eyebrow,.chip,.btn,
+  .begin,.skip,.intro-eyebrow,.intro-unit,.istat span,.callout .ctitle,
+  .meter-top span,.hud-prog-top,.hud-xp span,.tally,.sorter-q .count,
+  .pulse-pad .lbl,.legend,.scale-bar div{
+    font-family:var(--display);
+  }
+  .st-title{font-size:clamp(23px,3.6vw,29px);letter-spacing:-.005em}
+  .lead-card h1{font-size:clamp(30px,5vw,42px);letter-spacing:.004em;text-transform:uppercase}
+  .act-head h3{font-size:21px;letter-spacing:.01em}
+  .qtext{font-size:20px}
+  .debrief h3{font-size:28px;text-transform:uppercase;letter-spacing:.02em}
+  .detail .pane h4{font-size:22px}
+  .st-eyebrow{font-size:11.5px;letter-spacing:.22em}
+
+  /* every number on the page is a scoreboard number */
+  .hud-prog-top b,.hud-xp b,.meter-top b,.bpm,.ro b,.pulse-pad .big,.istat b,
+  .log-table td.num,.scale-key,.match-top .score,.dstat b,.tile .min,
+  .mini input,.st-num,.chip i,.opt .k,.sorter-q .count{
+    font-family:var(--mono);font-variant-numeric:tabular-nums;
+  }
+  .hud-prog-top b{font-size:14px}
+  .hud-xp b{font-size:17px}
+  .meter-top b{font-size:30px}
+  .bpm{font-size:42px}
+  .ro b{font-size:21px}
+  .pulse-pad .big{font-size:58px}
+  .dstat b{font-size:27px}
+  .match-top .score{font-size:17px}
+
+  .btn,.act-kind,.chip{text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+  .btn{font-size:14.5px;border-radius:7px;padding:10px 18px}
+  .btn.sm{font-size:13px;padding:7px 13px}
+  .act-kind{
+    font-size:11px;letter-spacing:.2em;border-radius:4px;padding:6px 10px;
+    background:linear-gradient(135deg,var(--gateway-gold),var(--odyssey-orange));color:#fff;
+  }
+
+  /* ---- 15c. the surface: track + court lines ----------------- */
+  body{background:#e9edf4}
+  .body{
+    background:
+      repeating-linear-gradient(118deg,rgba(14,28,66,.021) 0 2px,transparent 2px 11px),
+      radial-gradient(1000px 520px at 50% -4%,rgba(85,200,232,.13),transparent 64%),
+      radial-gradient(780px 460px at 104% 102%,rgba(199,146,44,.10),transparent 62%),
+      #eef1f6;
+  }
+  .court{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .court svg{width:100%;height:100%;display:block}
+  .wrap{position:relative;z-index:1}
+
+  /* ---- 15d. HUD as a scoreboard ----------------------------- */
+  .hud{
+    background:
+      repeating-linear-gradient(118deg,rgba(255,255,255,.035) 0 11px,transparent 11px 26px),
+      linear-gradient(180deg,#16295c 0%,var(--binary-blue) 100%);
+    border-bottom:3px solid var(--gateway-gold);padding:10px 18px;
+  }
+  .hud-logo{
+    background:linear-gradient(140deg,var(--gateway-gold),var(--odyssey-orange));
+    color:#fff;border-radius:8px;
+  }
+  .hud-logo .ic{width:21px;height:21px;stroke-width:1.9}
+  .hud-name b{font-size:16px;text-transform:uppercase;letter-spacing:.035em;font-weight:800}
+  .hud-name span{font-size:9.5px;letter-spacing:.2em}
+  .hud-prog-top{letter-spacing:.2em;font-size:10px}
+  .bar{height:8px;background:rgba(0,0,0,.26);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+  .hud-xp{border-radius:6px;padding:5px 12px}
+  .hud-xp span{letter-spacing:.2em}
+  .bslot{border-radius:6px}
+  .bslot .ic{width:15px;height:15px;color:rgba(255,255,255,.8)}
+  .bslot.got .ic{color:var(--gateway-gold)}
+
+  /* ---- 15e. rail as lane markers ---------------------------- */
+  .rail{
+    background:linear-gradient(180deg,#fff,#f4f7fb);
+    border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(199,146,44,.35);
+  }
+  .chip{
+    border-radius:6px;font-size:13.5px;padding:7px 14px 7px 7px;
+    background:#fff;border:1px solid var(--line);
+  }
+  .chip i{border-radius:5px;font-size:12px;font-weight:800}
+  .chip.active{box-shadow:0 4px 12px rgba(14,28,66,.26)}
+
+  /* ---- 15f. jersey numbers + court lines on the cards ------- */
+  .st-num{
+    border-radius:10px 10px 15px 15px;font-size:26px;font-weight:800;
+    background:linear-gradient(165deg,#1d3570,var(--binary-blue));color:#fff;
+    border:2px solid rgba(255,255,255,.92);
+    box-shadow:0 6px 18px rgba(14,28,66,.3);
+  }
+  .station.done .st-num{
+    background:linear-gradient(165deg,#86cf52,var(--gamer-green));color:#fff;
+    box-shadow:0 6px 18px rgba(118,192,67,.45);
+  }
+  .act::before{height:5px;background:linear-gradient(90deg,var(--gateway-gold),var(--bitstream-blue) 60%,var(--portal-purple))}
+  .act::after{
+    content:'';position:absolute;right:-42px;top:-42px;width:150px;height:150px;border-radius:50%;
+    border:15px solid rgba(85,200,232,.08);pointer-events:none;
+  }
+  .act-head,.act-body{position:relative;z-index:1}
+  .lead-card{background:linear-gradient(135deg,#0a1734,var(--binary-blue) 46%,var(--dark-bitstream))}
+  .lead-card::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 15px,transparent 15px 36px);
+  }
+  .callout{border-radius:4px 10px 10px 4px}
+  .callout .ctitle{font-size:13px;letter-spacing:.18em}
+  .callout .ctitle .ic{width:17px;height:17px}
+
+  /* ---- 15g. icons inside the activities --------------------- */
+  .hot .ic{width:17px;height:17px;color:var(--binary-blue);stroke-width:1.9}
+  .hot.on .ic{color:var(--portal-purple)}
+  .hot.seen .ic{color:#3d7a18}
+  .detail .ph .ic{width:34px;height:34px;color:#9aa6bd;display:block;margin:0 auto 9px}
+  .detail .pane h4 .ic{width:23px;height:23px;color:var(--dark-bitstream)}
+  .face.front .ic{width:31px;height:31px;margin-bottom:9px;color:var(--portal-purple)}
+  .bucket .ic{width:26px;height:26px;display:block;margin:0 auto 6px;color:var(--dark-bitstream)}
+  .bucket.right .ic{color:#3d6f18}
+  .bucket.wrong .ic{color:#c23b3b}
+  .toast .tico{display:flex;flex-shrink:0}
+  .toast .tico .ic{width:24px;height:24px;color:var(--gateway-gold)}
+  .face.front .ic{display:block;margin:0 auto 9px}
+  .heart{font-size:0;color:#e0394f;display:grid;place-items:center}
+  .heart .ic{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(224,57,79,.3))}
+  @media(max-width:620px){.heart .ic{width:74px;height:74px}}
+
+  /* ---- 15h. anatomy layer under the hotspots ---------------- */
+  .figure{
+    background:
+      radial-gradient(circle at 50% 34%,rgba(85,200,232,.16),transparent 68%),
+      #f1f5fa;
+  }
+  .anat g{opacity:.45;transition:opacity .35s}
+  .anat g.seen{opacity:.72}
+  .anat g.lit,.anat g.seen.lit{opacity:1}
+  .anat .organ{fill:#fdfeff;stroke:#67748f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+  .anat g.lit .organ{stroke-width:2.7}
+  /* markers are translucent so the organ underneath stays readable */
+  .hot{width:29px;height:29px;margin:-14.5px 0 0 -14.5px;background:rgba(255,255,255,.9)}
+  .hot.on{background:#fff}
+  .anat g.lit[data-an="cardio"] .organ{fill:#ffd9df;stroke:#d8445c}
+  .anat g.lit[data-an="resp"] .organ{fill:#d8eef9;stroke:#2f8fb5}
+  .anat g.lit[data-an="nervous"] .organ{fill:#ece0f7;stroke:#7a46a8}
+  .anat g.lit[data-an="muscular"] .organ{fill:#ffe6cf;stroke:#d2731f}
+  .anat g.lit[data-an="skeletal"] .organ{fill:#f1f3f7;stroke:#5a6880}
+
+  /* ---- 15i. assorted trims ---------------------------------- */
+  .zone{font-size:11px;letter-spacing:.07em}
+  .slot{border-radius:9px}
+  .slot h5{font-size:11.5px;letter-spacing:.17em}
+  .tile{border-radius:7px}
+  .pulse-pad .lbl{letter-spacing:.24em;font-size:12px}
+  .mitem,.opt,.bucket{border-radius:8px}
+  .log-table th{font-size:11.5px;letter-spacing:.17em}
+  .debrief{border-radius:16px}
+  .debrief::before{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(118deg,rgba(255,255,255,.045) 0 15px,transparent 15px 36px);
+  }
+  .debrief > *{position:relative}
+  .copy-out{font-family:var(--code)}
+
+  /* ==========================================================
+     16. REDUCED MOTION
+     ========================================================== */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration:.01ms!important;animation-iteration-count:1!important;
+      transition-duration:.01ms!important;scroll-behavior:auto!important;
+    }
+    .intro-grid,.ring{display:none}
+    .intro-eyebrow,.intro-sub,.intro-unit,.istat,.begin,.resume-note,
+    .intro-title .w,.bang,.ekg-dot{opacity:1;transform:none}
+    .ekg path{stroke-dashoffset:0}
+    .app{opacity:1}
+  }
+
+/* ==================================================================
+   SECTION X — INLINE MANUAL ENTRY
+   Replaces the prompt()/alert() pair, which is blocked in a sandboxed
+   iframe. Used by the manual-entry button beside a live measuring pad.
+   ================================================================== */
+.manual-entry{
+  margin:14px auto 0; max-width:520px; padding:14px 16px;
+  background:rgba(85,200,232,.08); border:1px solid rgba(85,200,232,.35);
+  border-radius:14px; text-align:left;
+}
+.manual-entry label{
+  display:block; font-size:14px; line-height:1.45; margin-bottom:10px; font-weight:600;
+}
+.manual-row{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.manual-row input[type=number]{
+  flex:1 1 120px; min-width:110px; padding:10px 12px; font-size:16px;
+  border:1px solid rgba(14,28,66,.3); border-radius:10px; background:#fff;
+}
+.manual-fb{ margin:10px 0 0; font-size:14px; min-height:1.2em; color:#A53E97; font-weight:600; }
+.btn.armed{ outline:2px solid #F78F1E; outline-offset:2px; }
+  
+  /* ==================================================================
+     EVERYTHING BELOW THIS LINE IS NEW FOR WEEK 17 (Kicking and Striking).
+     Nothing above it was edited. Every new class is prefixed .ks- so it
+     cannot collide with a pilot rule.
+     ================================================================== */
+
+  /* ==================================================================
+     SECTION 15 — SEQUENCE BUILDER (station 1, kinetic chain order)
+     ================================================================== */
+  .ks-seq{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .ks-step{
+    display:flex;align-items:flex-start;gap:11px;padding:11px 13px;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;
+    text-align:left;font-size:14px;line-height:1.4;transition:.16s;width:100%;
+  }
+  .ks-step .ks-ord{
+    width:25px;height:25px;border-radius:7px;flex-shrink:0;
+    display:grid;place-items:center;font-family:var(--mono);font-size:12px;
+    font-weight:800;background:var(--paper);color:var(--ink-soft);
+  }
+  .ks-step b{color:var(--binary-blue)}
+  .ks-step:hover:not(.ks-lock){border-color:var(--bitstream-blue);transform:translateX(3px)}
+  .ks-step.ks-sel{border-color:var(--portal-purple);background:#f5edfb;box-shadow:0 0 0 3px rgba(103,48,143,.16)}
+  .ks-step.ks-lock{border-color:var(--gamer-green);background:#f1faea;cursor:default}
+  .ks-step.ks-lock .ks-ord{background:var(--gamer-green);color:#fff}
+  .ks-step.ks-bad{animation:shake .4s;border-color:#e05252;background:#fdeeee}
+
+  /* ==================================================================
+     SECTION 16 — SCHEMATIC FIGURES
+     Plan views, contact-point diagrams and flight arcs only. No human
+     figures anywhere on this page, per the course art standard.
+     ================================================================== */
+  .ks-fig{
+    position:relative;background:
+      radial-gradient(circle at 50% 36%,rgba(85,200,232,.14),transparent 68%),#f3f6fa;
+    border:1px solid var(--line);border-radius:14px;padding:12px 12px 8px;margin:16px 0;
+  }
+  .ks-fig svg{width:100%;height:auto;display:block}
+  .ks-fig figcaption{
+    font-size:12px;color:var(--ink-soft);margin-top:7px;text-align:center;line-height:1.45;
+  }
+  .ks-fig text{font-family:var(--display);font-weight:600}
+  .ks-pill{
+    display:inline-flex;align-items:center;gap:6px;font-family:var(--display);
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+    padding:4px 9px;border-radius:999px;background:#e8f4f8;color:var(--dark-bitstream);
+  }
+
+  /* ==================================================================
+     SECTION 17 — HOTSPOT DIAGRAM (station 3, striking chain)
+     ================================================================== */
+  .ks-hot{
+    position:absolute;width:30px;height:30px;border-radius:50%;
+    border:2px solid #fff;background:var(--portal-purple);color:#fff;
+    font-family:var(--mono);font-size:12.5px;font-weight:800;
+    display:grid;place-items:center;transform:translate(-50%,-50%);
+    box-shadow:0 4px 12px rgba(14,28,66,.3);transition:.18s;
+  }
+  .ks-hot:hover{transform:translate(-50%,-50%) scale(1.14)}
+  .ks-hot.ks-seen{background:var(--gamer-green)}
+  .ks-hot:focus-visible{outline:3px solid var(--odyssey-orange);outline-offset:3px}
+  .ks-panel{
+    margin-top:12px;padding:14px 17px;border-radius:12px;
+    background:#fff;border:1px solid var(--line);min-height:84px;
+    animation:paneIn .4s cubic-bezier(.2,.9,.3,1);
+  }
+  .ks-panel h4{
+    font-family:var(--display);font-size:19px;color:var(--binary-blue);
+    margin-bottom:5px;letter-spacing:.01em;
+  }
+  .ks-panel p{margin:0;font-size:14.5px;color:#2c3148}
+  .ks-panel .ks-src{
+    display:block;margin-top:9px;font-size:12.5px;color:var(--dark-bitstream);
+    background:#e8f4f8;border-left:3px solid var(--dark-bitstream);
+    border-radius:8px;padding:8px 11px;
+  }
+
+  /* ==================================================================
+     SECTION 18 — DRILL DECK (station 5) with an off-screen route
+     ================================================================== */
+  .ks-drills{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:11px}
+  .ks-drill{
+    border:1.5px solid var(--line);border-radius:13px;background:#fff;
+    padding:13px 15px 14px;transition:.18s;display:flex;flex-direction:column;gap:9px;
+  }
+  .ks-drill.ks-done{border-color:var(--gamer-green);background:#f8fcf4}
+  .ks-drill h5{
+    font-family:var(--display);font-size:16.5px;color:var(--binary-blue);
+    letter-spacing:.01em;display:flex;align-items:center;gap:8px;
+  }
+  .ks-drill h5 .ic{width:20px;height:20px;color:var(--dark-bitstream)}
+  .ks-drill p{margin:0;font-size:13.5px;color:#2c3148;line-height:1.45}
+  .ks-mini{
+    background:#f3f6fa;border:1px solid var(--line);border-radius:10px;padding:6px 8px;
+  }
+  .ks-mini svg{width:100%;height:auto;display:block}
+  .ks-count{
+    display:flex;align-items:center;gap:9px;font-family:var(--mono);
+    font-size:13px;color:var(--ink-soft);
+  }
+  .ks-count b{font-size:21px;color:var(--binary-blue);min-width:2.4em;text-align:right}
+  .ks-route{
+    font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;
+    font-family:var(--display);color:var(--dark-bitstream);
+  }
+  .ks-route.ks-off{color:var(--portal-purple)}
+
+  /* ==================================================================
+     SECTION 19 — COACH'S LAB (station 6) four-week bar comparison
+     ================================================================== */
+  .ks-weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:10px}
+  .ks-week{
+    border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;
+  }
+  .ks-week.ks-has{border-color:var(--bitstream-blue);background:#f6fcfe}
+  .ks-week .ks-wk{
+    font-family:var(--display);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
+    font-weight:700;color:var(--portal-purple);margin-bottom:4px;
+  }
+  .ks-week p{margin:0 0 9px;font-size:13.5px;color:#2c3148;line-height:1.42}
+  .ks-week input[type=number]{
+    width:100%;padding:9px 11px;font-size:16px;border:1px solid rgba(14,28,66,.3);
+    border-radius:10px;background:#fff;font-family:var(--mono);
+  }
+  .ks-bars{display:flex;align-items:flex-end;gap:13px;height:160px;margin-top:16px}
+  .ks-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px}
+  .ks-bar i{
+    display:block;width:100%;border-radius:8px 8px 3px 3px;min-height:4px;
+    background:linear-gradient(180deg,var(--bitstream-blue),var(--dark-bitstream));
+    transition:height .5s cubic-bezier(.2,.9,.3,1);
+  }
+  .ks-bar.ks-best i{background:linear-gradient(180deg,var(--gamer-green),#4d8a1f)}
+  .ks-bar span{
+    font-family:var(--display);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-soft);text-align:center;font-weight:700;
+  }
+  .ks-bar b{
+    font-family:var(--mono);font-size:13px;color:var(--binary-blue);text-align:center;
+  }
+
+  /* ==================================================================
+     SECTION 20 — INLINE "MARK THIS DONE" PANELS
+     Replaces every modal. Nothing on this page uses alert/confirm/prompt.
+     ================================================================== */
+  .ks-alt{
+    margin-top:13px;padding:12px 15px;border-radius:12px;
+    background:rgba(103,48,143,.07);border:1px solid rgba(103,48,143,.3);
+  }
+  .ks-alt h6{
+    font-family:var(--display);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+    font-weight:700;color:var(--portal-purple);margin-bottom:6px;
+  }
+  .ks-alt p{margin:0 0 10px;font-size:13.5px;color:#2c3148;line-height:1.45}
+  .ks-alt .sim-row{margin-top:0}
+
+  /* ==================================================================
+     SECTION 21 — MISSION LOG TABLE + COPY-OUT (debrief)
+     ================================================================== */
+  .ks-log{width:100%;border-collapse:collapse;margin-top:14px;font-size:13.5px}
+  .ks-log th{
+    text-align:left;font-family:var(--display);font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-soft);padding:7px 9px;
+    border-bottom:2px solid var(--line);
+  }
+  .ks-log td{padding:9px;border-bottom:1px solid var(--line);color:#2c3148}
+  .ks-log td.ks-r{font-family:var(--mono);font-size:12.5px;color:var(--dark-bitstream)}
+  .ks-log tr.ks-y td:first-child{color:var(--binary-blue);font-weight:700}
+  .ks-copy{
+    width:100%;margin-top:11px;min-height:150px;padding:11px 13px;font-family:var(--code);
+    font-size:12.5px;line-height:1.5;border:1px solid var(--line);border-radius:11px;
+    background:#fbfcfe;color:#2c3148;resize:vertical;
+  }
+  .ks-copy[hidden]{display:none}
+
+  </style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     ICON SET — line icons, PE themed, one sprite, no dependencies.
+     Referenced as <svg class="ic"><use href="#i-name"/></svg>
+     ============================================================ -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <symbol id="i-whistle" viewBox="0 0 24 24">
+    <circle cx="10" cy="13.2" r="6.8"/>
+    <circle cx="10" cy="13.2" r="2.2"/>
+    <path d="M15.6 8.5 20.2 6.2a1.4 1.4 0 0 1 2 1.3v1.2a1.4 1.4 0 0 1-1.4 1.4h-3.5"/>
+  </symbol>
+
+  <symbol id="i-stopwatch" viewBox="0 0 24 24">
+    <circle cx="12" cy="14" r="7"/>
+    <path d="M12 10.8V14l2.2 1.7"/>
+    <path d="M9.6 3.2h4.8M12 3.2V7M18.4 7.6 19.9 6.2"/>
+  </symbol>
+
+  <symbol id="i-clipboard" viewBox="0 0 24 24">
+    <rect x="4.8" y="4.6" width="14.4" height="16" rx="2.2"/>
+    <path d="M9.2 4.6V3.5A1.4 1.4 0 0 1 10.6 2.1h2.8a1.4 1.4 0 0 1 1.4 1.4v1.1Z"/>
+    <path d="M8.4 10.8h7.2M8.4 14.2h4.8"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M4 19.4h16"/>
+    <path d="M4.4 15.6 9 10.6l3.3 2.9L19.4 6"/>
+    <path d="M15.6 6h3.8v3.8"/>
+  </symbol>
+
+  <symbol id="i-brain" viewBox="0 0 24 24">
+    <path d="M12 5.4a2.9 2.9 0 0 0-5.4 1.3A2.7 2.7 0 0 0 4.9 9.4a2.7 2.7 0 0 0 1 2.1 2.8 2.8 0 0 0 .7 3.5A2.9 2.9 0 0 0 12 18.8Z"/>
+    <path d="M12 5.4a2.9 2.9 0 0 1 5.4 1.3 2.7 2.7 0 0 1 1.7 2.7 2.7 2.7 0 0 1-1 2.1 2.8 2.8 0 0 1-.7 3.5A2.9 2.9 0 0 1 12 18.8Z"/>
+    <path d="M12 5.4v13.4"/>
+  </symbol>
+
+  <symbol id="i-lungs" viewBox="0 0 24 24">
+    <path d="M12 3.4v8.2"/><path d="M9.4 7h5.2"/>
+    <path d="M12 11.3c-2.1 0-3 1.2-3.5 2.8l-1.7 5.1a1.8 1.8 0 0 0 1.5 2.3l1.7.2A2.1 2.1 0 0 0 12 19.5Z"/>
+    <path d="M12 11.3c2.1 0 3 1.2 3.5 2.8l1.7 5.1a1.8 1.8 0 0 1-1.5 2.3l-1.7.2A2.1 2.1 0 0 1 12 19.5Z"/>
+  </symbol>
+
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.4C7 16.8 3.8 13.9 3.8 10.7A4 4 0 0 1 12 8.1a4 4 0 0 1 8.2 2.6c0 3.2-3.2 6.1-8.2 9.7Z"/>
+    <path d="M4.6 12.4h3.2l1.5-2.9 2 4.6 1.5-2.6h4.4"/>
+  </symbol>
+
+  <symbol id="i-heart-solid" viewBox="0 0 24 24">
+    <path class="hs-body" d="M12 21C6.4 17 3 13.9 3 10.4A4.6 4.6 0 0 1 12 7.6a4.6 4.6 0 0 1 9 2.8C21 13.9 17.6 17 12 21Z" fill="currentColor" stroke="none"/>
+    <path d="M3.9 12.6h3.4l1.6-3.1 2.2 4.9 1.6-2.8h4.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-dumbbell" viewBox="0 0 24 24">
+    <path d="M4.2 9.4v5.2M7 7.2v9.6M17 7.2v9.6M19.8 9.4v5.2M7 12h10"/>
+  </symbol>
+
+  <symbol id="i-bone" viewBox="0 0 24 24">
+    <path d="M9.3 14.7 14.7 9.3"/>
+    <circle cx="7" cy="15.3" r="2.2"/><circle cx="8.7" cy="17" r="2.2"/>
+    <circle cx="15.3" cy="7" r="2.2"/><circle cx="17" cy="8.7" r="2.2"/>
+  </symbol>
+
+  <symbol id="i-team" viewBox="0 0 24 24">
+    <circle cx="9" cy="8.2" r="2.7"/>
+    <path d="M3.8 19.2v-1.3A4.1 4.1 0 0 1 7.9 13.8h2.2a4.1 4.1 0 0 1 4.1 4.1v1.3"/>
+    <circle cx="17.2" cy="9.4" r="2.2"/>
+    <path d="M15.4 14.2h1.6a3.5 3.5 0 0 1 3.5 3.5v1.5"/>
+  </symbol>
+
+  <symbol id="i-book" viewBox="0 0 24 24">
+    <path d="M3.8 5.3A1.8 1.8 0 0 1 5.6 3.5h4.9a1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1 1.5-1.5h4.9a1.8 1.8 0 0 1 1.8 1.8v12a1.3 1.3 0 0 1-1.3 1.3h-5.4a1.5 1.5 0 0 0-1.5 1.4 1.5 1.5 0 0 0-1.5-1.4H5.1a1.3 1.3 0 0 1-1.3-1.3Z"/>
+    <path d="M12 5v15"/>
+  </symbol>
+
+  <symbol id="i-target" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.4"/>
+    <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>
+  </symbol>
+
+  <symbol id="i-trophy" viewBox="0 0 24 24">
+    <path d="M8 3.6h8v4.8a4 4 0 0 1-8 0Z"/>
+    <path d="M8 5.2H5.5a.9.9 0 0 0-.9 1.1A3.7 3.7 0 0 0 8.2 9.6"/>
+    <path d="M16 5.2h2.5a.9.9 0 0 1 .9 1.1A3.7 3.7 0 0 1 15.8 9.6"/>
+    <path d="M12 12.4v3.4"/>
+    <path d="M8.6 20.4h6.8l-.6-2.8a1.3 1.3 0 0 0-1.3-1h-3a1.3 1.3 0 0 0-1.3 1Z"/>
+  </symbol>
+
+  <symbol id="i-flask" viewBox="0 0 24 24">
+    <path d="M10 3.2v6.2l-5 8.3a2 2 0 0 0 1.7 3.1h10.6a2 2 0 0 0 1.7-3.1l-5-8.3V3.2"/>
+    <path d="M8.8 3.2h6.4M7.4 14.8h9.2"/>
+  </symbol>
+
+  <symbol id="i-bulb" viewBox="0 0 24 24">
+    <path d="M12 3.4a5.7 5.7 0 0 1 3.4 10.2 2.2 2.2 0 0 0-.9 1.7v.4h-5v-.4a2.2 2.2 0 0 0-.9-1.7A5.7 5.7 0 0 1 12 3.4Z"/>
+    <path d="M9.3 18.2h5.4M10.4 20.8h3.2"/>
+  </symbol>
+
+  <symbol id="i-pin" viewBox="0 0 24 24">
+    <path d="M12 21.2s6.4-5.7 6.4-10.3A6.4 6.4 0 0 0 5.6 10.9C5.6 15.5 12 21.2 12 21.2Z"/>
+    <circle cx="12" cy="10.8" r="2.4"/>
+  </symbol>
+
+  <symbol id="i-pencil" viewBox="0 0 24 24">
+    <path d="M4 20.2h4.2L19.9 8.5a2.1 2.1 0 0 0-3-3L5.2 17.2Z"/>
+    <path d="M14.9 6.6l3 3"/>
+  </symbol>
+
+  <symbol id="i-flag" viewBox="0 0 24 24">
+    <path d="M6 21V3.6"/>
+    <path d="M6 4.6h11l-2 3.9 2 3.9H6"/>
+  </symbol>
+
+  <symbol id="i-speech" viewBox="0 0 24 24">
+    <path d="M21 12.8a3.4 3.4 0 0 1-3.4 3.4H10l-4.4 3.3V16A3.4 3.4 0 0 1 3 12.6V7.5A3.4 3.4 0 0 1 6.4 4.1h11.2A3.4 3.4 0 0 1 21 7.5Z"/>
+  </symbol>
+
+  <symbol id="i-compass" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.4"/>
+    <path d="M15.4 8.6 13.4 13.4 8.6 15.4 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-balance" viewBox="0 0 24 24">
+    <path d="M12 4.2v15.4M6.6 7h10.8M8.6 19.6h6.8"/>
+    <path d="M6.6 7 4 13.2h5.2ZM17.4 7l-2.6 6.2H20Z"/>
+  </symbol>
+
+  <symbol id="i-rebound" viewBox="0 0 24 24">
+    <path d="M20 12a8 8 0 1 1-2.7-6"/>
+    <path d="M20 4.2v4.6h-4.6"/>
+  </symbol>
+
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.4 14 8.4 19 10.4 14 12.4 12 17.4 10 12.4 5 10.4 10 8.4Z"/>
+    <path d="M18.4 16.2l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z"/>
+  </symbol>
+
+  <symbol id="i-sprout" viewBox="0 0 24 24">
+    <path d="M12 20.6v-7"/>
+    <path d="M12 13.6c0-3.1-2.5-5.5-5.7-5.5 0 3.1 2.5 5.5 5.7 5.5Z"/>
+    <path d="M12 13.6c0-3.5 2.5-6 5.7-6 0 3.5-2.5 6-5.7 6Z"/>
+  </symbol>
+
+  <symbol id="i-moon" viewBox="0 0 24 24">
+    <path d="M20.2 14.4A8.3 8.3 0 0 1 9.6 3.8a8.6 8.6 0 1 0 10.6 10.6Z"/>
+  </symbol>
+
+  <symbol id="i-shield" viewBox="0 0 24 24">
+    <path d="M12 3.2 19 5.8v5.5c0 4.2-2.9 7.7-7 9.7-4.1-2-7-5.5-7-9.7V5.8Z"/>
+    <path d="M9.2 12.1l2 2 3.6-3.8"/>
+  </symbol>
+
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.8" y="8.8" width="11.4" height="11.4" rx="2.1"/>
+    <path d="M5.6 15.2H5a1.2 1.2 0 0 1-1.2-1.2V5a1.2 1.2 0 0 1 1.2-1.2h9a1.2 1.2 0 0 1 1.2 1.2v.6"/>
+  </symbol>
+
+  <symbol id="i-info" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 11.2v5.2"/>
+    <circle cx="12" cy="7.9" r="1" fill="currentColor" stroke="none"/>
+  </symbol>
+
+</defs></svg>
+
+
+<!-- ============================================================
+     ANIMATED INTRO — mission launch sequence
+     ============================================================ -->
+<div class="intro" id="intro" data-ra-skip role="dialog" aria-label="Lesson intro">
+  <div class="intro-grid" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+
+  <button class="skip" id="skip">Skip intro</button>
+
+  <div class="intro-inner">
+    <svg class="ekg" viewBox="0 0 560 72" aria-hidden="true">
+      <path d="M0 36 H92 l13 -4 l11 10 l14 -30 l15 56 l14 -34 l12 2 H230 l13 -5 l10 11 l15 -31 l14 56 l13 -33 l12 2 H560"/>
+      <circle class="ekg-dot" cx="552" cy="36" r="4"/>
+    </svg>
+
+    <div class="intro-eyebrow">Optima Academy Online · Grade 7/8 Physical Education</div>
+
+    <h1 class="intro-title">
+      <span class="w">Mission:</span> <span class="w">Move</span><span class="bang">!</span>
+    </h1>
+
+    <p class="intro-sub">Power does not start where the ball leaves. It starts at the foot on the ground.</p>
+    <div class="intro-unit">Unit 1.9 · Week 17 · Manipulative Skills: Kicking and Striking</div>
+
+    <div class="intro-stats">
+      <div class="istat"><b data-to="70" data-suffix=" mph">0</b><span>Free kick</span></div>
+      <div class="istat"><b data-to="20" data-suffix=" m/s">0</b><span>Foot at contact</span></div>
+      <div class="istat"><b data-to="140" data-suffix="+">0</b><span>Pro serve mph</span></div>
+      <div class="istat"><b data-to="200" data-suffix=" ft">0</b><span>Keeper kick</span></div>
+    </div>
+
+    <button class="begin" id="begin">Begin mission <span class="chev">›</span></button>
+    <div class="resume-note" id="resumeNote" hidden></div>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     APP
+     ============================================================ -->
+<div class="app" id="app" aria-hidden="true">
+
+  <!-- ---------- HUD ---------- -->
+  <header class="hud" data-ra-skip>
+    <div class="hud-mark">
+      <div class="hud-logo" aria-hidden="true"><svg class="ic"><use href="#i-whistle"/></svg></div>
+      <div class="hud-name"><b>Mission: Move!</b><span>Unit 1.9 · Week 17</span></div>
+    </div>
+
+    <div class="hud-prog">
+      <div class="hud-prog-top"><span>Mission progress</span><b id="progTxt">0 / 8</b></div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+
+    <div class="hud-xp" id="xpBox"><b id="xpTxt">0</b><span>XP</span></div>
+
+    <div class="hud-badges" id="badges" aria-label="Badges earned"></div>
+  </header>
+
+  <!-- ---------- STATION RAIL ---------- -->
+  <nav class="rail" data-ra-skip id="rail" aria-label="Lesson stations">
+    <button class="chip" data-go="s1"><i><em>1</em></i>Powerful Kick</button>
+    <button class="chip" data-go="s2"><i><em>2</em></i>Separation</button>
+    <button class="chip" data-go="s3"><i><em>3</em></i>Striking Chain</button>
+    <button class="chip" data-go="s4"><i><em>4</em></i>Three Strokes</button>
+    <button class="chip" data-go="s5"><i><em>5</em></i>Drill Deck</button>
+    <button class="chip" data-go="s6"><i><em>6</em></i>Coach's Lab</button>
+    <button class="chip" data-go="s7"><i><em>7</em></i>Words &amp; Check</button>
+    <button class="chip" data-go="s8"><i><em>8</em></i>Debrief</button>
+  </nav>
+
+  <!-- ---------- LESSON BODY ---------- -->
+  <div class="body" id="scroller">
+
+  <!-- court markings under the lesson — fixed, decorative only -->
+  <div class="court" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="#0E1C42" stroke-opacity=".055" stroke-width="2.6">
+        <circle cx="600" cy="400" r="235"/>
+        <circle cx="600" cy="400" r="62"/>
+        <path d="M-200 400h1600"/>
+        <path d="M600 -200v1200"/>
+      </g>
+      <g fill="none" stroke="#C7922C" stroke-opacity=".085" stroke-width="2.2">
+        <path d="M-200 110h1600M-200 690h1600"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="wrap">
+      <div id="optima-read-aloud">
+      <style>
+          #optima-read-aloud { background: linear-gradient(135deg, #E8F6FB 0%, #F4F9FC 100%); border: 1px solid #C5DCE5; border-left: 5px solid #2196D0; border-radius: 8px; padding: 14px 18px; margin: 0 0 20px 0; }
+          #optima-read-aloud .ora-kicker { font-size: 11px; color: #1B6A94; letter-spacing: 0.4px; margin-bottom: 10px; }
+          #optima-read-aloud .ora-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+          #optima-read-aloud .ora-controls button { border-radius: 8px; padding: 8px 16px; font-size: 14px; cursor: pointer; font-family: inherit; transition: all 0.15s; }
+          #ora-play { background: #0E1C42; color: #FFFFFF; border: 1.5px solid #0E1C42; }
+          #ora-play:hover:enabled { background: #1B2D5E; }
+          #ora-play:disabled { background: #D0D9E8; border-color: #D0D9E8; color: #6b7a99; cursor: default; }
+          #ora-stop { background: #FFFFFF; color: #0E1C42; border: 1.5px solid #D0D9E8; }
+          #ora-stop:hover:enabled { background: #F4F6FA; border-color: #55C8E8; }
+          #ora-stop:disabled { color: #999; border-color: #E4E9F2; cursor: default; }
+          #optima-read-aloud .ora-speed { font-size: 12px; color: #6b7a99; display: flex; align-items: center; gap: 6px; }
+          #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
+          #ora-status { font-size: 12px; color: #666; }
+          .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
+      </style>
+          <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
+          <div class="ora-controls">
+              <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
+              <button id="ora-stop" type="button" aria-label="Stop reading" disabled>&#9632; Stop</button>
+              <label class="ora-speed">Speed
+                  <select id="ora-rate" aria-label="Reading speed">
+                      <option value="0.8">Slower</option>
+                      <option value="1" selected>Normal</option>
+                      <option value="1.25">Faster</option>
+                  </select>
+              </label>
+              <span id="ora-status" role="status" aria-live="polite"></span>
+          </div>
+      <script>
+      (function () {
+          "use strict";
+          var playBtn  = document.getElementById("ora-play");
+          var stopBtn  = document.getElementById("ora-stop");
+          var rateSel  = document.getElementById("ora-rate");
+          var statusEl = document.getElementById("ora-status");
+      
+          if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+              playBtn.disabled = true;
+              rateSel.disabled = true;
+              statusEl.textContent = "Read-aloud is not supported in this browser.";
+              return;
+          }
+      
+          var LABEL_PLAY   = "▶️ Listen";
+          var LABEL_PAUSE  = "⏸️ Pause";
+          var LABEL_RESUME = "▶️ Resume";
+          var BLOCK_SEL = "p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th, dt, dd, figcaption, div";
+          var SKIP_SEL  = "#optima-read-aloud, [data-ra-skip], button, script, style, select, noscript, iframe";
+      
+          var queue = [];        // [{ el, text }] — one entry per sentence
+          var idx = 0;
+          var playing = false, paused = false, stopping = false;
+          var currentBlock = null;
+          var currentUtterance = null;  // held to dodge a Chrome garbage-collection bug
+      
+          var voices = [];
+          function loadVoices() { voices = window.speechSynthesis.getVoices(); }
+          loadVoices();
+          if ("onvoiceschanged" in window.speechSynthesis) {
+              window.speechSynthesis.onvoiceschanged = loadVoices;
+          }
+          function pickVoice() {
+              if (!voices.length) loadVoices();
+              var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+              return en.filter(function (v) { return /natural/i.test(v.name); })[0]
+                  || en.filter(function (v) { return /google us english/i.test(v.name); })[0]
+                  || en.filter(function (v) { return v.default; })[0]
+                  || en[0] || null;
+          }
+      
+          function isVisible(el) {
+              return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+          }
+      
+          // Walk text nodes, attach each to its nearest block ancestor, split into sentences.
+          function collectQueue() {
+              var root = document.querySelector("[data-readaloud-root]")
+                      || document.querySelector(".canvas-frame")
+                      || document.body;
+              var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+              var items = [];   // [{ el, text }] — one entry per block, in reading order
+              var node;
+              while ((node = walker.nextNode())) {
+                  if (!/\S/.test(node.textContent)) continue;
+                  var el = node.parentElement;
+                  if (!el || el.closest(SKIP_SEL)) continue;
+                  if (!isVisible(el)) continue;
+                  var block = el.closest(BLOCK_SEL) || root;
+                  var last = items[items.length - 1];
+                  if (last && last.el === block) last.text += " " + node.textContent;
+                  else items.push({ el: block, text: node.textContent });
+              }
+              var q = [];
+              items.forEach(function (item) {
+                  var clean = item.text.replace(/\s+/g, " ").trim();
+                  if (!clean) return;
+                  var sentences = clean.match(/[^.!?]+[.!?]+[”"')\]]*\s*|[^.!?]+$/g) || [clean];
+                  sentences.forEach(function (s) {
+                      s = s.trim();
+                      if (s) q.push({ el: item.el, text: s });
+                  });
+              });
+              return q;
+          }
+      
+          function highlight(el) {
+              if (el === currentBlock) return;
+              clearHighlight();
+              currentBlock = el;
+              if (el && el !== document.body) {
+                  el.classList.add("ora-highlight");
+                  try { el.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+              }
+          }
+          function clearHighlight() {
+              if (currentBlock) currentBlock.classList.remove("ora-highlight");
+              currentBlock = null;
+          }
+      
+          function speakNext() {
+              if (idx >= queue.length) { finish("Finished reading this page."); return; }
+              var item = queue[idx];
+              highlight(item.el);
+              var u = new SpeechSynthesisUtterance(item.text);
+              u.rate = parseFloat(rateSel.value) || 1;
+              var v = pickVoice();
+              if (v) u.voice = v;
+              u.onend = function () {
+                  if (stopping) return;
+                  idx++;
+                  speakNext();
+              };
+              u.onerror = function (e) {
+                  if (stopping || e.error === "canceled" || e.error === "interrupted") return;
+                  idx++;
+                  speakNext();
+              };
+              currentUtterance = u;
+              window.speechSynthesis.speak(u);
+              statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+          }
+      
+          function finish(message) {
+              playing = false;
+              paused = false;
+              clearHighlight();
+              playBtn.textContent = LABEL_PLAY;
+              stopBtn.disabled = true;
+              statusEl.textContent = message || "";
+              currentUtterance = null;
+          }
+      
+          playBtn.addEventListener("click", function () {
+              if (playing && !paused) {
+                  window.speechSynthesis.pause();
+                  paused = true;
+                  playBtn.textContent = LABEL_RESUME;
+                  statusEl.textContent = "Paused";
+                  return;
+              }
+              if (playing && paused) {
+                  window.speechSynthesis.resume();
+                  paused = false;
+                  playBtn.textContent = LABEL_PAUSE;
+                  statusEl.textContent = "Reading… " + (idx + 1) + " / " + queue.length;
+                  return;
+              }
+              queue = collectQueue();
+              if (!queue.length) { statusEl.textContent = "Nothing to read on this page."; return; }
+              idx = 0;
+              stopping = false;
+              playing = true;
+              paused = false;
+              window.speechSynthesis.cancel();
+              playBtn.textContent = LABEL_PAUSE;
+              stopBtn.disabled = false;
+              speakNext();
+          });
+      
+          stopBtn.addEventListener("click", function () {
+              stopping = true;
+              window.speechSynthesis.cancel();
+              finish("");
+          });
+      
+          // Changing speed mid-read restarts the current sentence at the new rate.
+          rateSel.addEventListener("change", function () {
+              if (!playing || paused) return;
+              stopping = true;
+              window.speechSynthesis.cancel();
+              setTimeout(function () { stopping = false; speakNext(); }, 60);
+          });
+      
+          window.addEventListener("pagehide", function () { window.speechSynthesis.cancel(); });
+      })();
+      </script>
+      </div>
+
+    <div class="lead-card">
+      <h1>Kicking and Striking: Power From the Base</h1>
+      <p>Kicking and striking are manipulative skills that use the legs or arms — often with a tool — to launch an object. They share the same deep biomechanical principle as throwing: power comes from a kinetic chain. But for kicks the chain starts at the planted foot, not the throwing hand. For racket sports, the feet still set the foundation. The principle holds across sports — get the base right, and the rest works.</p>
+    </div>
+
+    <div class="vid" id="vidBox" data-ra-skip></div>
+
+
+    <!-- ===================== STATION 1 — ANATOMY OF A POWERFUL KICK ===================== -->
+    <section class="station" id="s1" data-station="s1">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>1</div>
+        <div>
+          <div class="st-eyebrow">Lesson 1</div>
+          <div class="st-title">Anatomy of a Powerful Kick</div>
+        </div>
+      </div>
+
+      <p>A powerful kick uses the entire leg plus rotational force from the hip and core. The six moves below are not six separate skills — they are one chain, and the order is what makes the chain work. Read them as a sequence that travels from the ground up.</p>
+
+      <figure class="ks-fig">
+        <svg viewBox="0 0 640 260" role="img" aria-label="Top-down plan view of a kick: the target line is at the top, the ball sits in the middle, the plant foot is marked about six inches to the side with its toes pointed at the target, and a dashed arc shows the kicking leg swinging back and then driving forward through the ball.">
+          <!-- target line -->
+          <line x1="40" y1="34" x2="600" y2="34" stroke="#C7922C" stroke-width="3" stroke-dasharray="9 7" opacity=".85"/>
+          <text x="40" y="24" font-size="13" fill="#8a6418" letter-spacing="1.6">TARGET</text>
+          <!-- ground grid -->
+          <g stroke="#0E1C42" stroke-opacity=".07" stroke-width="1.4">
+            <path d="M40 90h560M40 150h560M40 210h560"/>
+          </g>
+          <!-- swing path: back then forward -->
+          <path d="M470 232 C 404 236 344 206 316 168" fill="none" stroke="#A53E97" stroke-width="3.2"
+                stroke-dasharray="8 6" stroke-linecap="round"/>
+          <path d="M316 168 C 300 150 300 118 312 86" fill="none" stroke="#F78F1E" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M312 86 l-7 12 M312 86 l9 10" fill="none" stroke="#F78F1E" stroke-width="3.6" stroke-linecap="round"/>
+          <text x="486" y="248" font-size="13" fill="#A53E97">1. leg swings back</text>
+          <text x="330" y="80" font-size="13" fill="#b15c00">4. drive forward</text>
+          <!-- ball -->
+          <circle cx="306" cy="150" r="21" fill="#fff" stroke="#0E1C42" stroke-width="2.4"/>
+          <path d="M292 140l14 6 14-6M306 146v18" stroke="#0E1C42" stroke-width="1.8" fill="none"/>
+          <text x="258" y="196" font-size="13" fill="#46506b">ball</text>
+          <!-- plant foot pad + heading chevron -->
+          <rect x="232" y="132" width="26" height="40" rx="11" fill="#55C8E8" stroke="#0E5568" stroke-width="2.2"/>
+          <path d="M245 124 l-9 10 h18 Z" fill="#0E5568"/>
+          <path d="M268 152 h26" stroke="#0E5568" stroke-width="2" stroke-dasharray="4 4"/>
+          <text x="96" y="140" font-size="13" fill="#0E5568">2. plant foot,</text>
+          <text x="96" y="158" font-size="13" fill="#0E5568">about 6 inches</text>
+          <text x="96" y="176" font-size="13" fill="#0E5568">to the side</text>
+          <text x="214" y="112" font-size="12.5" fill="#0E5568">toes at target</text>
+        </svg>
+        <figcaption>Plan view from above. The plant foot sets the base; everything after it is rotation travelling up the chain.</figcaption>
+      </figure>
+
+      <div class="act" id="actSeq">
+        <div class="act-head">
+          <span class="act-kind">Build</span>
+          <h3>Put the Chain in Order</h3>
+          <p>Tap the six moves in the order they happen, starting from the ground. Get one out of place and it bounces back — nothing is graded.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="tally"><span>Placed</span><div class="pips" id="seqPips"></div><span id="seqCount">0 of 6</span></div>
+          <div class="ks-seq" id="seqPool"></div>
+          <div class="fb" id="seqFb" hidden></div>
+          <div class="sim-row">
+            <button class="btn ghost sm" id="seqReset">Start the chain over</button>
+            <button class="btn ghost sm" id="seqShow">Show me the order</button>
+          </div>
+          <div class="act-done" id="doneSeq" hidden><span class="tick">&#10003;</span><span>Station cleared — the chain runs ground-up.</span></div>
+        </div>
+      </div>
+
+      <figure class="ks-fig">
+        <svg viewBox="0 0 640 230" role="img" aria-label="Contact-point diagram. The ball is shown from behind with two contact zones marked: the laces zone in the centre, labelled power, and the inside-of-foot zone off to the side, labelled accuracy. A flight arc leaves the ball from each zone.">
+          <!-- flight arcs -->
+          <path d="M300 118 C 390 60 480 52 600 70" fill="none" stroke="#F78F1E" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M600 70 l-14 -3 M600 70 l-9 10" fill="none" stroke="#F78F1E" stroke-width="3.4" stroke-linecap="round"/>
+          <path d="M300 118 C 390 108 470 140 584 180" fill="none" stroke="#67308F" stroke-width="3.2"
+                stroke-dasharray="9 6" stroke-linecap="round"/>
+          <path d="M584 180 l-14 1 M584 180 l-6 -12" fill="none" stroke="#67308F" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- ball -->
+          <circle cx="188" cy="118" r="76" fill="#fff" stroke="#0E1C42" stroke-width="3"/>
+          <g stroke="#0E1C42" stroke-opacity=".35" stroke-width="2" fill="none">
+            <path d="M124 78 L188 100 L252 78M188 100 v62M140 174 L188 162 L236 174"/>
+          </g>
+          <!-- contact zones -->
+          <circle cx="188" cy="130" r="23" fill="#F78F1E" fill-opacity=".34" stroke="#F78F1E" stroke-width="3"/>
+          <circle cx="132" cy="140" r="19" fill="#67308F" fill-opacity=".26" stroke="#67308F" stroke-width="3"
+                  stroke-dasharray="6 5"/>
+          <text x="282" y="44" font-size="14" fill="#b15c00">Laces &#8594; power</text>
+          <text x="300" y="214" font-size="14" fill="#4f2370">Inside of the foot &#8594; accuracy</text>
+          <text x="112" y="26" font-size="13" fill="#46506b">contact point</text>
+        </svg>
+        <figcaption>Strike with the laces for power, or the inside of the foot for accuracy. Same chain, different contact point.</figcaption>
+      </figure>
+    </section>
+
+
+    <!-- ===================== STATION 2 — HIP-TO-KNEE SEPARATION ===================== -->
+    <section class="station" id="s2" data-station="s2">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>2</div>
+        <div>
+          <div class="st-eyebrow">Sport Science</div>
+          <div class="st-title">Hip-to-Knee Separation</div>
+        </div>
+      </div>
+
+      <p>Elite soccer players strike free kicks at over <strong>70 mph</strong> because the kicking foot accelerates to roughly <strong>20 meters per second</strong> at contact. That speed doesn't come from leg strength alone — it comes from a precisely timed sequence called <span class="term">hip-to-knee separation</span>. The hips begin rotating before the knee fully extends, which whips the foot through at peak speed.</p>
+
+      <p>Same biomechanical principle as a baseball pitch or tennis serve: rotate first, swing through second. The whole system is governed by <span class="term">torque</span> — rotational force generated by muscles pulling on bones acting as levers.</p>
+
+      <div class="act" id="actSep">
+        <div class="act-head">
+          <span class="act-kind">Analyze</span>
+          <h3>Time the Two Tracks</h3>
+          <p>Three athletes, three timings. Pick the one the reading describes, then watch the separation open up on the timeline.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <figure class="ks-fig" style="margin-top:0">
+            <svg viewBox="0 0 640 210" role="img" aria-label="Two timing tracks. The upper track shows when the hips rotate and the lower track shows when the knee extends. A bracket between them marks the separation gap.">
+              <g stroke="#0E1C42" stroke-opacity=".12" stroke-width="1.4">
+                <path d="M120 32v150M240 32v150M360 32v150M480 32v150M600 32v150"/>
+              </g>
+              <text x="40" y="24" font-size="12.5" fill="#46506b" letter-spacing="1.4">TIME &#8594; CONTACT</text>
+
+              <text x="40" y="76" font-size="13.5" fill="#4f2370">HIPS</text>
+              <rect x="110" y="56" width="420" height="26" rx="13" fill="#eef1f6"/>
+              <rect id="sepHip" x="110" y="56" width="150" height="26" rx="13" fill="#67308F" fill-opacity=".85"/>
+
+              <text x="40" y="140" font-size="13.5" fill="#0E5568">KNEE</text>
+              <rect x="110" y="120" width="420" height="26" rx="13" fill="#eef1f6"/>
+              <rect id="sepKnee" x="260" y="120" width="150" height="26" rx="13" fill="#55C8E8"/>
+
+              <g id="sepGap">
+                <path id="sepBracket" d="M110 100 h150" stroke="#F78F1E" stroke-width="3.4" stroke-linecap="round"/>
+                <text id="sepLabel" x="118" y="194" font-size="13.5" fill="#b15c00">separation</text>
+              </g>
+              <path d="M530 44 v114" stroke="#C7922C" stroke-width="3" stroke-dasharray="7 6"/>
+              <text x="540" y="104" font-size="13" fill="#8a6418">contact</text>
+            </svg>
+            <figcaption id="sepCap">Pick a timing below to move the tracks.</figcaption>
+          </figure>
+
+          <div class="opts" id="sepOpts"></div>
+          <div class="fb" id="sepFb" hidden></div>
+
+          <div class="readouts" id="sepReadouts" hidden>
+            <div class="ro"><b>70 mph</b><span>Elite free-kick speed</span></div>
+            <div class="ro"><b>20 m/s</b><span>Foot speed at contact</span></div>
+            <div class="ro"><b>Torque</b><span>What drives the whip</span></div>
+          </div>
+          <div class="act-done" id="doneSep" hidden><span class="tick">&#10003;</span><span>Station cleared — rotate first, swing through second.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 3 — STRIKING: HANDS, BATS, RACKETS ===================== -->
+    <section class="station" id="s3" data-station="s3">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>3</div>
+        <div>
+          <div class="st-eyebrow">Lesson 2</div>
+          <div class="st-title">Striking: Hands, Bats, Rackets</div>
+        </div>
+      </div>
+
+      <p><span class="term">Striking</span> is hitting an object with the hand, paddle, bat, or racket. It appears in volleyball, tennis, baseball, hockey, pickleball, and more. The tool and the target change, but the body chain stays the same — which is why the four checkpoints below transfer from one striking sport to the next.</p>
+
+      <div class="act" id="actStrike">
+        <div class="act-head">
+          <span class="act-kind">Explore</span>
+          <h3>Four Checkpoints, One Chain</h3>
+          <p>Open all four numbered checkpoints on the plan view. No movement required — this one is pure reading.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <figure class="ks-fig" id="strikeFig" style="margin-top:0">
+            <svg viewBox="0 0 640 300" role="img" aria-label="Top-down plan view of an athletic striking stance: two foot pads set shoulder-width apart, a curved arrow showing the hips rotating through the swing, a sight line running to the contact point, and a follow-through arc continuing past contact.">
+              <g stroke="#0E1C42" stroke-opacity=".07" stroke-width="1.4">
+                <path d="M30 80h580M30 160h580M30 240h580"/>
+              </g>
+              <!-- foot pads, shoulder width -->
+              <rect x="150" y="196" width="28" height="44" rx="12" fill="#55C8E8" stroke="#0E5568" stroke-width="2.2"/>
+              <rect x="226" y="196" width="28" height="44" rx="12" fill="#55C8E8" stroke="#0E5568" stroke-width="2.2"/>
+              <path d="M150 252 h104" stroke="#0E5568" stroke-width="2" stroke-dasharray="5 5"/>
+              <text x="140" y="276" font-size="12.5" fill="#0E5568">shoulder-width base</text>
+              <!-- hip rotation arc -->
+              <path d="M152 164 A 52 52 0 0 1 252 164" fill="none" stroke="#A53E97" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M252 164 l-11 -5 M252 164 l-2 12" fill="none" stroke="#A53E97" stroke-width="3.6" stroke-linecap="round"/>
+              <circle cx="202" cy="166" r="9" fill="#A53E97"/>
+              <!-- sight line to contact -->
+              <path d="M214 150 L404 92" stroke="#C7922C" stroke-width="2.6" stroke-dasharray="7 6"/>
+              <circle cx="414" cy="88" r="15" fill="#fff" stroke="#0E1C42" stroke-width="2.4"/>
+              <text x="396" y="58" font-size="12.5" fill="#8a6418">contact point</text>
+              <!-- follow-through -->
+              <path d="M414 88 C 492 92 540 130 560 196" fill="none" stroke="#F78F1E" stroke-width="3.6" stroke-linecap="round"/>
+              <path d="M560 196 l-12 -3 M560 196 l5 -12" fill="none" stroke="#F78F1E" stroke-width="3.6" stroke-linecap="round"/>
+              <text x="468" y="232" font-size="12.5" fill="#b15c00">follow-through</text>
+            </svg>
+            <button class="ks-hot" data-spot="feet"   style="left:27%;top:76%" aria-label="Checkpoint 1: feet positioned">1</button>
+            <button class="ks-hot" data-spot="hips"   style="left:32%;top:56%" aria-label="Checkpoint 2: hips rotate">2</button>
+            <button class="ks-hot" data-spot="eyes"   style="left:50%;top:40%" aria-label="Checkpoint 3: eyes locked on contact point">3</button>
+            <button class="ks-hot" data-spot="follow" style="left:84%;top:66%" aria-label="Checkpoint 4: follow-through">4</button>
+            <figcaption>Plan view from above. Tap a numbered checkpoint to open it.</figcaption>
+          </figure>
+
+          <div class="ks-panel" id="strikePanel">
+            <h4>Four checkpoints</h4>
+            <p>Tap 1, 2, 3 and 4 on the diagram above. Each one opens the reading's note for that link in the chain.</p>
+          </div>
+          <div class="tally"><span>Opened</span><div class="pips" id="strikePips"></div><span id="strikeCount">0 of 4</span></div>
+          <div class="act-done" id="doneStrike" hidden><span class="tick">&#10003;</span><span>Station cleared — all four checkpoints opened.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 4 — FOREHAND, BACKHAND, VOLLEY ===================== -->
+    <section class="station" id="s4" data-station="s4">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>4</div>
+        <div>
+          <div class="st-eyebrow">Lesson 3</div>
+          <div class="st-title">Forehand, Backhand, Volley</div>
+        </div>
+      </div>
+
+      <p>Three strokes cover most of what happens on a racket court. A <span class="term">forehand</span> is a strike on the dominant-hand side — the most powerful stroke for tennis, pickleball and table tennis. A <span class="term">backhand</span> is a strike on the non-dominant side: trickier, but essential for full coverage. A <span class="term">volley</span> is a strike made before the ball bounces, which takes quick reflexes and a short stroke.</p>
+
+      <figure class="ks-fig">
+        <svg viewBox="0 0 640 200" role="img" aria-label="Three schematic strokes. Forehand: the ball arrives on the dominant side of a top-down player marker. Backhand: the ball arrives on the non-dominant side. Volley: a side view showing the ball intercepted before it reaches the bounce line.">
+          <!-- FOREHAND -->
+          <text x="24" y="24" font-size="13" fill="#46506b" letter-spacing="1.4">FOREHAND</text>
+          <circle cx="92" cy="120" r="13" fill="#0E1C42"/>
+          <path d="M92 96 l-11 14 h22 Z" fill="#0E1C42"/>
+          <path d="M184 90 C 150 100 132 110 118 118" fill="none" stroke="#76C043" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M118 118 l12 -2 M118 118 l6 -11" fill="none" stroke="#76C043" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="186" cy="88" r="8" fill="#fff" stroke="#0E1C42" stroke-width="2"/>
+          <text x="40" y="168" font-size="12.5" fill="#4d8a1f">dominant side</text>
+
+          <!-- BACKHAND -->
+          <text x="236" y="24" font-size="13" fill="#46506b" letter-spacing="1.4">BACKHAND</text>
+          <circle cx="330" cy="120" r="13" fill="#0E1C42"/>
+          <path d="M330 96 l-11 14 h22 Z" fill="#0E1C42"/>
+          <path d="M238 90 C 272 100 290 110 304 118" fill="none" stroke="#A53E97" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M304 118 l-12 -2 M304 118 l-6 -11" fill="none" stroke="#A53E97" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="236" cy="88" r="8" fill="#fff" stroke="#0E1C42" stroke-width="2"/>
+          <text x="248" y="168" font-size="12.5" fill="#4f2370">non-dominant side</text>
+
+          <!-- VOLLEY (side view) -->
+          <text x="446" y="24" font-size="13" fill="#46506b" letter-spacing="1.4">VOLLEY</text>
+          <path d="M430 150 h186" stroke="#0E1C42" stroke-opacity=".3" stroke-width="2.4"/>
+          <text x="556" y="168" font-size="12" fill="#46506b">bounce line</text>
+          <path d="M616 56 C 572 78 536 100 506 112" fill="none" stroke="#55C8E8" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M506 112 l12 -3 M506 112 l5 -11" fill="none" stroke="#55C8E8" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="498" cy="116" r="8" fill="#fff" stroke="#0E1C42" stroke-width="2"/>
+          <path d="M486 100 l-26 26" stroke="#F78F1E" stroke-width="5" stroke-linecap="round"/>
+          <text x="438" y="76" font-size="12.5" fill="#b15c00">struck before</text>
+          <text x="438" y="92" font-size="12.5" fill="#b15c00">the bounce</text>
+        </svg>
+        <figcaption>Schematic only — the markers are positions, not people. The stroke is named by which side the ball arrives on, or by whether it bounces first.</figcaption>
+      </figure>
+
+      <div class="act" id="actSort">
+        <div class="act-head">
+          <span class="act-kind">Sort</span>
+          <h3>Name That Stroke</h3>
+          <p>Six descriptions, three strokes. Pick the stroke each description belongs to.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="sorter-q" id="sortQ">
+            <div class="count" id="sortCount">Card 1 of 6</div>
+            <p id="sortText">&nbsp;</p>
+          </div>
+          <div class="buckets" id="sortBuckets">
+            <button class="bucket" data-b="forehand"><svg class="ic"><use href="#i-rebound"/></svg><b>Forehand</b></button>
+            <button class="bucket" data-b="backhand"><svg class="ic"><use href="#i-compass"/></svg><b>Backhand</b></button>
+            <button class="bucket" data-b="volley"><svg class="ic"><use href="#i-spark"/></svg><b>Volley</b></button>
+          </div>
+          <div class="fb" id="sortFb" hidden></div>
+          <div class="tally"><span>Sorted</span><div class="pips" id="sortPips"></div><span id="sortScore">0 of 6</span></div>
+          <div class="sim-row"><button class="btn ghost sm" id="sortReset">Shuffle and retry</button></div>
+          <div class="act-done" id="doneSort" hidden><span class="tick">&#10003;</span><span>Station cleared — all six cards sorted.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-know">
+        <div class="ctitle"><svg class="ic"><use href="#i-bulb"/></svg>Did You Know?</div>
+        <p>A Major League Baseball hitter has about <strong>0.4 seconds</strong> to read a 95 mph fastball, decide whether to swing, choose where, and execute — all before the ball reaches the plate. Less time than it takes to blink. Hitting is one of the hardest skills in any sport: even pros are considered elite if they get a hit just 3 out of 10 times. This is why batting practice involves thousands of reps per week — the perceptual-motor pattern only becomes reliable through massive repetition called <span class="term">deliberate practice</span>.</p>
+      </div>
+
+      <figure class="ks-fig">
+        <svg viewBox="0 0 640 120" role="img" aria-label="A bar showing the 0.4 second decision window a hitter has, divided into read, decide, choose where, and execute.">
+          <rect x="30" y="38" width="580" height="34" rx="17" fill="#eef1f6"/>
+          <rect x="30" y="38" width="145" height="34" rx="17" fill="#55C8E8"/>
+          <rect x="175" y="38" width="145" height="34" fill="#0E5568" fill-opacity=".8"/>
+          <rect x="320" y="38" width="145" height="34" fill="#A53E97" fill-opacity=".8"/>
+          <rect x="465" y="38" width="145" height="34" rx="17" fill="#F78F1E"/>
+          <text x="52" y="61" font-size="13" fill="#0E1C42">read</text>
+          <text x="198" y="61" font-size="13" fill="#fff">decide</text>
+          <text x="334" y="61" font-size="13" fill="#fff">choose where</text>
+          <text x="496" y="61" font-size="13" fill="#fff">execute</text>
+          <text x="30" y="28" font-size="12.5" fill="#46506b">0.0 s</text>
+          <text x="566" y="28" font-size="12.5" fill="#46506b">0.4 s</text>
+          <text x="30" y="100" font-size="12.5" fill="#46506b">Four decisions inside one blink.</text>
+        </svg>
+        <figcaption>The whole window a hitter gets against a 95&nbsp;mph fastball.</figcaption>
+      </figure>
+    </section>
+
+
+    <!-- ===================== STATION 5 — TRY IT: DRILLS ===================== -->
+    <section class="station" id="s5" data-station="s5">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>5</div>
+        <div>
+          <div class="st-eyebrow">Try It</div>
+          <div class="st-title">Kick and Strike Drills</div>
+        </div>
+      </div>
+
+      <p>Four drills, each one isolating a different piece of the chain. Count your reps here if you are at the screen. If you are practising away from a device, or if a drill does not work for your body, use the off-screen route on the card — it clears the drill the same way, and your mission log records which route you used.</p>
+
+      <div class="act" id="actDrills">
+        <div class="act-head">
+          <span class="act-kind">Practice</span>
+          <h3>The Drill Deck</h3>
+          <p>Clear all four. There is no timer anywhere on this page.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="ks-drills" id="drillDeck"></div>
+          <div class="tally"><span>Drills cleared</span><div class="pips" id="drillPips"></div><span id="drillCount">0 of 4</span></div>
+          <div class="ks-alt">
+            <h6>Away from the screen?</h6>
+            <p>Clear the whole deck in one go. Your log will show every drill as marked off-screen rather than counted here.</p>
+            <div class="sim-row">
+              <button class="btn sm" id="drillAllOff">Mark the whole deck done off-screen</button>
+              <button class="btn ghost sm" id="drillReset">Reset the deck</button>
+            </div>
+          </div>
+          <div class="act-done" id="doneDrills" hidden><span class="tick">&#10003;</span><span>Station cleared — the drill deck is complete.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 6 — COACH'S LAB ===================== -->
+    <section class="station" id="s6" data-station="s6">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>6</div>
+        <div>
+          <div class="st-eyebrow">Coach's Lab</div>
+          <div class="st-title">Isolate the Controlling Variable</div>
+        </div>
+      </div>
+
+      <div class="callout c-lab">
+        <div class="ctitle"><svg class="ic"><use href="#i-flask"/></svg>Coach's Lab</div>
+        <p>A 4-week protocol: optimize your kick by changing one variable at a time. <strong>Week 1:</strong> kick a ball 10 times for distance, with normal technique. Measure each kick. Average the 10. Record. <strong>Week 2:</strong> same test, but consciously plant your foot 6 inches behind the ball instead of beside it. Re-measure. <strong>Week 3:</strong> plant beside (as in Week 1) but consciously rotate hips fully before the leg extends. Re-measure. <strong>Week 4:</strong> plant beside + full hip rotation + extended follow-through to shoulder height. Re-measure. Compare all four averages. Which variable produced the biggest improvement? That's your highest-leverage technique fix. This is exactly how a biomechanist isolates the controlling variable in a movement.</p>
+      </div>
+
+      <div class="act" id="actLab">
+        <div class="act-head">
+          <span class="act-kind">Lab</span>
+          <h3>Four Weeks, One Variable at a Time</h3>
+          <p>Enter each week's 10-kick average as you collect it. Numbers stay on this device. Not collected yet? Commit to the protocol instead — that clears the station too.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="ks-weeks" id="labWeeks"></div>
+          <div class="ks-bars" id="labBars" hidden></div>
+          <div class="fb" id="labFb" hidden></div>
+          <div class="sim-row">
+            <button class="btn sm" id="labCompare">Compare my four averages</button>
+            <button class="btn ghost sm" id="labClear">Clear my numbers</button>
+          </div>
+          <div class="ks-alt">
+            <h6>Not measuring yet — or measuring off-screen?</h6>
+            <p>The protocol runs over four weeks, so you may be starting it after this lesson. Commit to the four conditions now and the station clears; your log will show the lab as planned rather than measured.</p>
+            <div class="sim-row">
+              <button class="btn sm" id="labPlan">I've planned all four weeks</button>
+            </div>
+          </div>
+          <div class="act-done" id="doneLab" hidden><span class="tick">&#10003;</span><span>Station cleared — the protocol is under way.</span></div>
+        </div>
+      </div>
+
+      <div class="callout c-science">
+        <div class="ctitle"><svg class="ic"><use href="#i-chart"/></svg>Case Study</div>
+        <p><strong>Marta Vieira da Silva's free-kick record (2007 Women's World Cup):</strong> Marta scored a free kick from 25 meters at roughly 60 mph — biomechanists who analyzed the footage measured her plant-foot position (6 inches behind the ball), hip rotation (~500&deg;/sec), and follow-through reaching shoulder height. Every variable matched the elite men's kicking template, scaled to her body. Lesson: the biomechanics of powerful kicking are sex-neutral. Force = mass &times; acceleration. The technique that works for Marta works for the World Cup men's leaders too — the only differences are total mass and absolute force production.</p>
+      </div>
+
+      <div class="callout c-real">
+        <div class="ctitle"><svg class="ic"><use href="#i-pin"/></svg>Real-World Connection</div>
+        <p>Professional soccer goalkeepers can kick a ball over <strong>200 feet</strong> downfield. Tennis pros serve over <strong>140 mph</strong>. The world record for the fastest hockey slap shot is over <strong>100 mph</strong>. None of those numbers come from raw strength alone — they come from years of refining the kinetic chain. Career paths in this space include sport biomechanist, motion-capture analyst, performance technologist, and equipment designer — all of them using physics + physiology to make athletes faster, stronger, and more efficient.</p>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 7 — WORDS TO KNOW + MISSION CHECK ===================== -->
+    <section class="station" id="s7" data-station="s7">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>7</div>
+        <div>
+          <div class="st-eyebrow">Vocabulary &amp; Check</div>
+          <div class="st-title">Words to Know</div>
+        </div>
+      </div>
+
+      <p>Eight terms carry this week. Four are the core strokes and skills; four are stretch terms a biomechanist would use. Match each term to its meaning, then run the self-check.</p>
+
+      <div class="act" id="actMatch">
+        <div class="act-head">
+          <span class="act-kind">Match</span>
+          <h3>Eight Terms, Eight Meanings</h3>
+          <p>Tap a term on the left, then its meaning on the right. Wrong pairs just bounce.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="match-top"><span>Pairs locked</span><b class="score" id="matchScore">0 / 8</b></div>
+          <div class="match">
+            <div class="mcol"><h5>Term</h5><div class="stack" id="matchTerms"></div></div>
+            <div class="mcol"><h5>Meaning</h5><div class="stack" id="matchDefs"></div></div>
+          </div>
+          <div class="act-done" id="doneMatch" hidden><span class="tick">&#10003;</span><span>All eight terms locked.</span></div>
+        </div>
+      </div>
+
+      <div class="act" id="actQuiz">
+        <div class="act-head">
+          <span class="act-kind">Check</span>
+          <h3>Five Questions, Instant Feedback</h3>
+          <p>Not graded. Nothing here reaches the gradebook — it's a self-check before the Week 18 challenge.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <div class="quiz-prog" id="quizProg"></div>
+          <div id="quizStage"></div>
+          <div class="act-done" id="doneQuiz" hidden><span class="tick">&#10003;</span><span>Station cleared — Mission Check complete.</span></div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================== STATION 8 — DEBRIEF ===================== -->
+    <section class="station" id="s8" data-station="s8">
+      <div class="st-head">
+        <div class="st-num" data-ra-skip>8</div>
+        <div>
+          <div class="st-eyebrow">Debrief</div>
+          <div class="st-title">Mission Log</div>
+        </div>
+      </div>
+
+      <div class="callout c-reflect">
+        <div class="ctitle"><svg class="ic"><use href="#i-pencil"/></svg>Weekly Reflection</div>
+        <p><strong>Multi-variable design prompt:</strong> A teammate's forehand is strong but their backhand is weak. List the 4 elements of the kinetic chain (footwork, hip rotation, contact, follow-through). For each element, predict which is most likely broken on the backhand side AND design a 1-drill diagnostic that would prove or disprove your prediction. Then say: how many sessions would you run the drill before deciding whether the element actually got better?</p>
+      </div>
+
+      <div class="act" id="actReflect">
+        <div class="act-head">
+          <span class="act-kind">Reflect</span>
+          <h3>Write Your Analysis</h3>
+          <p>Draft it here — it saves as you type, on this device only. When you're happy with it, copy it into the Canvas assignment.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <textarea id="reflect" placeholder="Footwork — my prediction is… and the drill that would prove it is… Hip rotation — …"></textarea>
+          <div class="sim-row">
+            <span class="saved-tag" id="savedTag">Saved</span>
+          </div>
+          <div class="ks-alt">
+            <h6>Drafting somewhere else?</h6>
+            <p>If you are writing this on paper or straight into Canvas, mark it here instead. Your log will show the reflection as drafted off-screen.</p>
+            <div class="sim-row">
+              <button class="btn sm" id="reflectOff">I drafted my analysis elsewhere</button>
+            </div>
+          </div>
+          <div class="act-done" id="doneReflect" hidden><span class="tick">&#10003;</span><span>Station cleared — analysis drafted.</span></div>
+        </div>
+      </div>
+
+      <div class="act" id="actLog">
+        <div class="act-head">
+          <span class="act-kind">Log</span>
+          <h3>How You Cleared This Mission</h3>
+          <p>Every station, and which route you took through it.</p>
+        </div>
+        <div class="act-body" data-ra-skip>
+          <table class="ks-log"><thead><tr><th>Station</th><th>Status</th><th>Route</th></tr></thead>
+            <tbody id="logRows"></tbody></table>
+          <div class="sim-row">
+            <button class="btn sm" id="copyLog">Copy my mission log</button>
+            <span class="saved-tag" id="copyTag">Copied</span>
+          </div>
+          <textarea class="ks-copy" id="copyOut" readonly hidden aria-label="Mission log text"></textarea>
+        </div>
+      </div>
+
+      <div class="debrief">
+        <h3 id="debriefTitle">Mission in progress</h3>
+        <p id="debriefMsg">Clear every station to unlock your debrief.</p>
+        <div class="dstats" data-ra-skip>
+          <div class="dstat"><b id="dStations">0/8</b><span>Stations</span></div>
+          <div class="dstat"><b id="dXp">0</b><span>XP earned</span></div>
+          <div class="dstat"><b id="dBadges">0/8</b><span>Badges</span></div>
+          <div class="dstat"><b id="dBest">&mdash;</b><span>Best lab week</span></div>
+        </div>
+        <div class="acts">
+          <button class="btn gold" id="replay">Replay the intro</button>
+          <button class="btn ghost" id="resetAll">Reset my mission</button>
+        </div>
+      </div>
+
+      <div class="callout c-next">
+        <div class="ctitle"><svg class="ic"><use href="#i-flag"/></svg>What&#39;s Next</div>
+        <p>Next: take on the Week 18 Kicking &amp; Striking Challenge, then test your aim in Flight Club.</p>
+      </div>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+/* ==================================================================
+   CONFIG — edit this before publishing
+   ================================================================== */
+const CONFIG = {
+  // Week 17 course-media asset. Leave '' to show a labelled placeholder.
+  VIDEO_URL: 'https://github.com/optimaondemand/OAO-PE/releases/download/course-media/Mastering_Manipulative_Skills_Kicking_and_Striking.mp4',
+  STORE_KEY: 'mm_g78_s2_w17_v1'
+};
+
+/* ==================================================================
+   STATE  —  all progress is local to this browser, nothing is graded
+   ================================================================== */
+const STATIONS = ['s1','s2','s3','s4','s5','s6','s7','s8'];
+
+const BADGES = [
+  {id:'chain',   icon:'bone',      label:'Chain Builder',  note:'Ordered the kicking chain',    xp:60},
+  {id:'torque',  icon:'rebound',   label:'Torque Reader',  note:'Found the separation',         xp:60},
+  {id:'strike',  icon:'balance',   label:'Contact Scout',  note:'Opened all four checkpoints',  xp:50},
+  {id:'strokes', icon:'compass',   label:'Stroke Caller',  note:'Sorted all six descriptions',  xp:50},
+  {id:'drills',  icon:'target',    label:'Rep Collector',  note:'Cleared the drill deck',       xp:70},
+  {id:'lab',     icon:'flask',     label:'Variable Hunter',note:'Ran the 4-week protocol',      xp:70},
+  {id:'vocab',   icon:'book',      label:'Lexicon Locked', note:'Matched all eight terms',      xp:50},
+  {id:'check',   icon:'clipboard', label:'Mission Check',  note:'Finished the self-check',      xp:60}
+];
+
+let S = { done:{}, badges:[], xp:0, route:{}, seq:[], seqOrder:null, sep:null, spots:[],
+          drills:{}, lab:{}, labPlan:false, labDone:false, match:[], matchOrder:null,
+          sortOrder:null, sortAt:0, sortRight:0, quizRes:[], reflect:'', reflectOff:false,
+          started:false };
+let STORAGE_OK = true;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(CONFIG.STORE_KEY);
+    if(raw) S = Object.assign(S, JSON.parse(raw));
+  }catch(e){ STORAGE_OK = false; }
+}
+function save(){
+  if(!STORAGE_OK) return;
+  try{ localStorage.setItem(CONFIG.STORE_KEY, JSON.stringify(S)); }
+  catch(e){ STORAGE_OK = false; }
+}
+load();
+
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Icons come from the inline sprite at the top of the body, so there is
+   no font or network dependency and they inherit colour from CSS. */
+function ico(name){
+  return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+}
+
+/* ==================================================================
+   HUD / PROGRESS / BADGES / TOASTS
+   ================================================================== */
+function renderBadgeTray(){
+  const tray = $('#badges');
+  tray.innerHTML = '';
+  BADGES.forEach(b=>{
+    const el = document.createElement('div');
+    el.className = 'bslot' + (S.badges.includes(b.id) ? ' got' : '');
+    el.id = 'bslot-' + b.id;
+    el.innerHTML = ico(b.icon);
+    el.title = b.label;
+    tray.appendChild(el);
+  });
+}
+
+function toast(icon, title, sub){
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = '<div class="tico">'+ico(icon)+'</div><div><b></b><span></span></div>';
+  t.querySelector('b').textContent = title;
+  t.querySelector('span').textContent = sub;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 460); }, 3600);
+}
+
+function award(id){
+  const b = BADGES.find(x=>x.id===id);
+  if(!b || S.badges.includes(id)) return;
+  S.badges.push(id);
+  S.xp += b.xp;
+  save();
+  const slot = $('#bslot-'+id);
+  if(slot) slot.classList.add('got');
+  const box = $('#xpBox');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+  $('#xpTxt').textContent = S.xp;
+  toast(b.icon, b.label + ' earned', '+' + b.xp + ' XP · ' + b.note);
+  confetti(28);
+}
+
+function clearStation(id){
+  if(S.done[id]) return;
+  S.done[id] = true;
+  save();
+  const sec = $('#'+id);
+  if(sec) sec.classList.add('done');
+  const chip = $('.chip[data-go="'+id+'"]');
+  if(chip) chip.classList.add('done');
+  updateProgress();
+  if(STATIONS.every(x=>S.done[x])) finishMission();
+}
+
+function updateProgress(){
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  $('#progTxt').textContent = n + ' / ' + STATIONS.length;
+  $('#progBar').style.width = (n/STATIONS.length*100) + '%';
+  $('#xpTxt').textContent = S.xp;
+  $('#dStations').textContent = n + '/' + STATIONS.length;
+  $('#dXp').textContent = S.xp;
+  $('#dBadges').textContent = S.badges.length + '/' + BADGES.length;
+}
+
+function finishMission(){
+  $('#debriefTitle').textContent = 'Mission complete, Biomechanist';
+  $('#debriefMsg').textContent =
+    'Every station cleared. You can name the chain from plant foot to follow-through, you know what hip-to-knee separation buys you, ' +
+    'and you have a four-week protocol running that isolates one variable at a time. Take it into the Week 18 Kicking & Striking Challenge, ' +
+    'then test your aim in Flight Club.';
+  confetti(90);
+  toast('trophy','Mission complete','All ' + STATIONS.length + ' stations cleared');
+}
+
+function confetti(n){
+  if(REDUCED) return;
+  const colors = ['#55C8E8','#C7922C','#76C043','#F78F1E','#A53E97','#67308F'];
+  const box = document.createElement('div');
+  box.className = 'conf';
+  for(let i=0;i<n;i++){
+    const p = document.createElement('i');
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = '-20px';
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (1.7 + Math.random()*1.5) + 's';
+    p.style.animationDelay = (Math.random()*.35) + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(), 3800);
+}
+
+/* ==================================================================
+   ANIMATED INTRO
+   ================================================================== */
+function countUp(el){
+  const to = +el.dataset.to;
+  const comma = el.dataset.comma === '1';
+  const suffix = el.dataset.suffix || '';
+  if(REDUCED){ el.textContent = (comma ? to.toLocaleString() : to) + suffix; return; }
+  const dur = 1100, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1,(t-t0)/dur);
+    const e = 1 - Math.pow(1-k,3);
+    const v = Math.round(to*e);
+    el.textContent = (comma ? v.toLocaleString() : v) + suffix;
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+function enterApp(){
+  const intro = $('#intro');
+  intro.classList.add('is-out');
+  setTimeout(()=>{
+    intro.style.display = 'none';
+    const app = $('#app');
+    app.setAttribute('aria-hidden','false');
+    app.classList.add('is-live');
+    const first = $('.chip');
+    if(first) first.focus({preventScroll:true});
+  }, REDUCED ? 0 : 780);
+  S.started = true; save();
+}
+
+function startIntro(){
+  const intro = $('#intro');
+  intro.style.display = '';
+  intro.classList.remove('is-out');
+  $('#app').classList.remove('is-live');
+  $('#app').setAttribute('aria-hidden','true');
+  $$('.istat b').forEach(el=>el.textContent='0');
+  setTimeout(()=>$$('.istat b').forEach(countUp), REDUCED ? 0 : 2750);
+  const n = STATIONS.filter(x=>S.done[x]).length;
+  const note = $('#resumeNote');
+  if(n>0){ note.hidden = false; note.textContent = 'Resuming — ' + n + ' of ' + STATIONS.length + ' stations already cleared.'; }
+  else note.hidden = true;
+}
+
+$('#begin').addEventListener('click', enterApp);
+$('#skip').addEventListener('click', enterApp);
+$('#replay').addEventListener('click', ()=>{ startIntro(); $('#scroller').scrollTop = 0; });
+
+/* ==================================================================
+   VIDEO
+   ================================================================== */
+(function video(){
+  const box = $('#vidBox');
+  if(CONFIG.VIDEO_URL){
+    const v = document.createElement('video');
+    v.controls = true; v.preload = 'metadata'; v.setAttribute('playsinline','');
+    v.src = CONFIG.VIDEO_URL;
+    box.appendChild(v);
+  }else{
+    box.innerHTML =
+      '<div class="vid-ph"><div><b>'+ico('flag')+' Mastering Manipulative Skills: Kicking and Striking</b>' +
+      '<span>Set <code>CONFIG.VIDEO_URL</code> at the top of this file to the course-media link for ' +
+      '<em>Mastering_Manipulative_Skills_Kicking_and_Striking.mp4</em> and the player replaces this card.</span></div></div>';
+  }
+})();
+
+/* ==================================================================
+   STATION RAIL + SCROLL SPY
+   ================================================================== */
+$$('.chip').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    const el = $('#'+c.dataset.go);
+    if(el) el.scrollIntoView({behavior: REDUCED ? 'auto':'smooth', block:'start'});
+  });
+});
+
+(function spy(){
+  const root = $('#scroller');
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const id = e.target.dataset.station;
+      $$('.chip').forEach(c=>c.classList.toggle('active', c.dataset.go===id));
+    });
+  }, {root, rootMargin:'-15% 0px -70% 0px', threshold:0});
+  $$('.station').forEach(s=>io.observe(s));
+})();
+
+/* ==================================================================
+   SHARED HELPERS FOR THIS LESSON
+   ================================================================== */
+function shuffle(a){
+  const r = a.slice();
+  for(let i=r.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=r[i]; r[i]=r[j]; r[j]=t; }
+  return r;
+}
+function pips(box, total, got){
+  box.innerHTML = '';
+  for(let i=0;i<total;i++){
+    const i2 = document.createElement('i');
+    if(i < got) i2.className = 'on';
+    box.appendChild(i2);
+  }
+}
+/* Every station writes the route a student took into S.route, so the
+   mission log can show whether a drill was counted here or marked off
+   screen. Nothing on this page is gated on a timer. */
+function setRoute(id, txt){ S.route = S.route || {}; S.route[id] = txt; save(); }
+
+/* ==================================================================
+   STATION 1 — KINETIC CHAIN, IN ORDER
+   ================================================================== */
+const STEPS = [
+  {id:'plant',  t:'Plant the non-kicking foot',  d:'beside the ball — about 6 inches to the side, toes pointed at the target'},
+  {id:'ankle',  t:'Lock the ankle',              d:'on the kicking foot, toes pointed down'},
+  {id:'back',   t:'Swing the kicking leg back',  d:'hip extends, knee bends'},
+  {id:'drive',  t:'Drive the leg forward',       d:'hip rotation leads, knee follows, foot whips through last'},
+  {id:'strike', t:'Strike with the laces',       d:'for power, or the inside of the foot for accuracy'},
+  {id:'follow', t:'Follow through',              d:'the kicking leg keeps moving up and across after contact'}
+];
+
+function renderSeq(){
+  const pool = $('#seqPool');
+  pool.innerHTML = '';
+  const placed = S.seq || [];
+  const order = (S.seqOrder && S.seqOrder.length === STEPS.length)
+    ? S.seqOrder
+    : (S.seqOrder = shuffle(STEPS.map(s=>s.id)));
+  save();
+  order.forEach(id=>{
+    const st = STEPS.find(s=>s.id===id);
+    const pos = placed.indexOf(id);
+    const b = document.createElement('button');
+    b.className = 'ks-step' + (pos > -1 ? ' ks-lock' : '');
+    b.dataset.step = id;
+    b.innerHTML = '<span class="ks-ord">' + (pos > -1 ? (pos+1) : '&middot;') + '</span>' +
+                  '<span><b></b> <span class="ks-d"></span></span>';
+    b.querySelector('b').textContent = st.t;
+    b.querySelector('.ks-d').textContent = st.d;
+    if(pos > -1) b.disabled = true;
+    pool.appendChild(b);
+  });
+  pips($('#seqPips'), STEPS.length, placed.length);
+  $('#seqCount').textContent = placed.length + ' of ' + STEPS.length;
+  $('#doneSeq').hidden = !S.done.s1;
+}
+
+function seqClick(e){
+  const b = e.target.closest('.ks-step');
+  if(!b || b.disabled) return;
+  const placed = S.seq = S.seq || [];
+  const want = STEPS[placed.length].id;
+  const fb = $('#seqFb');
+  if(b.dataset.step === want){
+    placed.push(b.dataset.step);
+    save();
+    renderSeq();
+    if(placed.length === STEPS.length){
+      fb.hidden = false; fb.className = 'fb ok';
+      fb.textContent = 'That is the chain: the base is set first, then rotation travels up through hip, knee and foot, and the follow-through carries it out.';
+      setRoute('s1','ordered on screen');
+      award('chain');
+      clearStation('s1');
+    }else{
+      fb.hidden = false; fb.className = 'fb ok';
+      fb.textContent = 'Move ' + placed.length + ' locked in. What happens next?';
+    }
+  }else{
+    b.classList.add('ks-bad');
+    setTimeout(()=>b.classList.remove('ks-bad'), 420);
+    fb.hidden = false; fb.className = 'fb no';
+    fb.textContent = 'Not yet — something else has to happen before that one. Remember the chain starts at the planted foot, not at the ball.';
+  }
+}
+
+/* ==================================================================
+   STATION 2 — HIP-TO-KNEE SEPARATION
+   ================================================================== */
+const SEP = [
+  {id:'knee', k:'A', t:'The knee extends fully first, then the hips rotate.',
+   hip:[270,150], knee:[130,150], cap:'Knee first: the leg straightens before the hips bring any rotation into it.',
+   fb:'Backwards. The reading is explicit — the hips begin rotating before the knee fully extends.'},
+  {id:'same', k:'B', t:'The hips and the knee fire at exactly the same moment.',
+   hip:[200,150], knee:[200,150], cap:'Fired together: the two tracks overlap completely, so there is no separation at all.',
+   fb:'Close, but firing together leaves no separation — and separation is the thing that whips the foot through.'},
+  {id:'hips', k:'C', t:'The hips begin rotating before the knee fully extends.',
+   hip:[120,150], knee:[280,150], cap:'Hips lead, knee follows: the gap between the tracks is hip-to-knee separation.',
+   fb:'That is it. Rotate first, swing through second — the same sequence as a baseball pitch or a tennis serve.'}
+];
+
+function renderSep(){
+  const box = $('#sepOpts');
+  box.innerHTML = '';
+  SEP.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.dataset.sep = o.id;
+    b.innerHTML = '<span class="k"></span><span class="t"></span>';
+    b.querySelector('.k').textContent = o.k;
+    b.querySelector('.t').textContent = o.t;
+    if(S.sep){
+      b.disabled = true;
+      if(o.id === 'hips') b.classList.add('right');
+      else if(o.id === S.sep) b.classList.add('wrong');
+    }
+    box.appendChild(b);
+  });
+  if(S.sep) paintSep(SEP.find(o=>o.id===S.sep) || SEP[2]);
+  $('#sepReadouts').hidden = !S.done.s2;
+  $('#doneSep').hidden = !S.done.s2;
+}
+
+function paintSep(o){
+  $('#sepHip').setAttribute('x', o.hip[0]);
+  $('#sepHip').setAttribute('width', o.hip[1]);
+  $('#sepKnee').setAttribute('x', o.knee[0]);
+  $('#sepKnee').setAttribute('width', o.knee[1]);
+  const a = Math.min(o.hip[0], o.knee[0]), b = Math.max(o.hip[0], o.knee[0]);
+  $('#sepBracket').setAttribute('d', 'M' + a + ' 100 h' + Math.max(b-a, 2));
+  $('#sepLabel').setAttribute('x', a + 8);
+  $('#sepLabel').textContent = (b-a) < 6 ? 'no separation' : 'separation';
+  $('#sepCap').textContent = o.cap;
+}
+
+function sepClick(e){
+  const b = e.target.closest('.opt[data-sep]');
+  if(!b || b.disabled) return;
+  const o = SEP.find(x=>x.id === b.dataset.sep);
+  paintSep(o);
+  const fb = $('#sepFb');
+  fb.hidden = false;
+  if(o.id === 'hips'){
+    S.sep = o.id; save();
+    fb.className = 'fb ok'; fb.textContent = o.fb;
+    $('#sepReadouts').hidden = false;
+    setRoute('s2','timing identified');
+    award('torque');
+    clearStation('s2');
+    renderSep();
+  }else{
+    fb.className = 'fb no'; fb.textContent = o.fb;
+  }
+}
+
+/* ==================================================================
+   STATION 3 — FOUR STRIKING CHECKPOINTS
+   ================================================================== */
+const SPOTS = {
+  feet:   {n:1, h:'Feet positioned', p:'Feet positioned for balance and power transfer — shoulder-width, athletic stance.',
+           s:'Same job as the plant foot in a kick: the base comes first.'},
+  hips:   {n:2, h:'Hips rotate', p:'Hips rotate through the swing, generating most of the speed.',
+           s:'This is where hip-to-knee separation lives on the kicking side of the chain.'},
+  eyes:   {n:3, h:'Eyes locked on contact point', p:'Eyes locked on contact point — never look up early.',
+           s:'A hitter gets about 0.4 seconds to read a 95 mph fastball. Looking up early spends time you do not have.'},
+  follow: {n:4, h:'Follow-through', p:'Follow-through for accuracy and power.',
+           s:'In a kick the same move is the leg carrying up and across after contact.'}
+};
+
+function paintSpots(){
+  const seen = S.spots || [];
+  $$('.ks-hot').forEach(h=>h.classList.toggle('ks-seen', seen.includes(h.dataset.spot)));
+  pips($('#strikePips'), 4, seen.length);
+  $('#strikeCount').textContent = seen.length + ' of 4';
+  $('#doneStrike').hidden = !S.done.s3;
+}
+
+function showSpot(key){
+  const d = SPOTS[key];
+  if(!d) return;
+  const p = $('#strikePanel');
+  p.innerHTML = '<h4></h4><p></p><span class="ks-src"></span>';
+  p.querySelector('h4').textContent = d.n + '. ' + d.h;
+  p.querySelector('p').textContent = d.p;
+  p.querySelector('.ks-src').textContent = d.s;
+  const seen = S.spots = S.spots || [];
+  if(!seen.includes(key)){
+    seen.push(key); save();
+    if(seen.length === 4){
+      setRoute('s3','all four checkpoints opened');
+      award('strike');
+      clearStation('s3');
+    }
+  }
+  paintSpots();
+}
+
+/* ==================================================================
+   STATION 4 — NAME THAT STROKE
+   ================================================================== */
+const CARDS = [
+  {t:'Strike on the dominant-hand side.',                      b:'forehand'},
+  {t:'Most powerful for tennis, pickleball, table tennis.',    b:'forehand'},
+  {t:'Strike on the non-dominant side.',                       b:'backhand'},
+  {t:'Trickier but essential for full coverage.',              b:'backhand'},
+  {t:'Strike before the ball bounces.',                        b:'volley'},
+  {t:'Quick reflexes, short stroke.',                          b:'volley'}
+];
+const BNAME = {forehand:'Forehand', backhand:'Backhand', volley:'Volley'};
+
+function renderSort(){
+  if(!S.sortOrder || S.sortOrder.length !== CARDS.length){
+    S.sortOrder = shuffle(CARDS.map((c,i)=>i));
+    save();
+  }
+  const i = S.sortAt || 0;
+  const done = i >= CARDS.length;
+  $('#sortCount').textContent = done ? 'Deck complete' : ('Card ' + (i+1) + ' of ' + CARDS.length);
+  $('#sortText').textContent = done
+    ? 'All six sorted. Shuffle and retry any time.'
+    : CARDS[S.sortOrder[i]].t;
+  pips($('#sortPips'), CARDS.length, i);
+  $('#sortScore').textContent = (S.sortRight || 0) + ' of ' + CARDS.length;
+  $$('#sortBuckets .bucket').forEach(b=>{ b.disabled = done; b.classList.remove('right','wrong'); });
+  $('#doneSort').hidden = !S.done.s4;
+}
+
+function sortClick(e){
+  const b = e.target.closest('.bucket');
+  if(!b || b.disabled) return;
+  const i = S.sortAt || 0;
+  if(i >= CARDS.length) return;
+  const card = CARDS[S.sortOrder[i]];
+  const fb = $('#sortFb');
+  fb.hidden = false;
+  if(b.dataset.b === card.b){
+    b.classList.add('right');
+    S.sortRight = (S.sortRight || 0) + 1;
+    fb.className = 'fb ok';
+    fb.textContent = 'Yes — that is a ' + BNAME[card.b].toLowerCase() + '.';
+  }else{
+    b.classList.add('wrong');
+    fb.className = 'fb no';
+    fb.textContent = 'That one belongs to the ' + BNAME[card.b].toLowerCase() + '.';
+  }
+  S.sortAt = i + 1;
+  save();
+  setTimeout(()=>{
+    renderSort();
+    if(S.sortAt >= CARDS.length && !S.done.s4){
+      setRoute('s4','sorted ' + (S.sortRight||0) + ' of ' + CARDS.length + ' first try');
+      award('strokes');
+      clearStation('s4');
+    }
+  }, 620);
+}
+
+/* ==================================================================
+   STATION 5 — DRILL DECK  (counted here, or marked off-screen)
+   ================================================================== */
+const DRILLS = [
+  {id:'wall',   icon:'target', name:'Wall Pass',
+   p:'Kick at a wall, trap the return. 20 reps each foot. Track first-touch quality.',
+   goal:20, unit:'reps',
+   fig:'<svg viewBox="0 0 220 80" aria-hidden="true"><rect x="8" y="10" width="10" height="60" rx="3" fill="#0E5568"/><path d="M186 26 C 120 14 70 20 32 32" fill="none" stroke="#F78F1E" stroke-width="3" stroke-linecap="round"/><path d="M32 32 l12 -2 M32 32 l7 9" stroke="#F78F1E" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 50 C 76 62 128 66 186 56" fill="none" stroke="#55C8E8" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><circle cx="192" cy="42" r="9" fill="#fff" stroke="#0E1C42" stroke-width="2"/></svg>'},
+  {id:'cones',  icon:'pin', name:'Cone Targets',
+   p:'3 cones, 10 feet away. Hit each by kicking accurately. Score 3 = mastery.',
+   goal:3, unit:'cones',
+   fig:'<svg viewBox="0 0 220 80" aria-hidden="true"><circle cx="24" cy="46" r="9" fill="#fff" stroke="#0E1C42" stroke-width="2"/><g fill="#F78F1E"><path d="M150 58 l10 -30 l10 30Z"/><path d="M178 58 l10 -30 l10 30Z"/><path d="M122 58 l10 -30 l10 30Z"/></g><path d="M38 44 C 80 24 112 26 128 34" fill="none" stroke="#67308F" stroke-width="2.6" stroke-linecap="round"/><path d="M38 48 C 86 44 128 44 156 42" fill="none" stroke="#67308F" stroke-width="2.6" stroke-linecap="round"/><path d="M38 52 C 90 62 140 58 184 46" fill="none" stroke="#67308F" stroke-width="2.6" stroke-linecap="round"/><path d="M114 66 h86" stroke="#0E1C42" stroke-opacity=".3" stroke-width="2"/></svg>'},
+  {id:'paddle', icon:'rebound', name:'Paddle Bounce',
+   p:'Bounce a ball on a paddle 20 times without dropping. Then 30. Then 50.',
+   goal:20, unit:'bounces',
+   fig:'<svg viewBox="0 0 220 80" aria-hidden="true"><rect x="78" y="62" width="64" height="9" rx="4.5" fill="#0E5568"/><path d="M110 60 C 86 42 94 22 110 16 C 126 22 134 42 110 60" fill="none" stroke="#A53E97" stroke-width="2.8"/><path d="M110 60 C 150 44 160 24 176 18" fill="none" stroke="#55C8E8" stroke-width="2.6" stroke-dasharray="6 5"/><path d="M110 60 C 70 44 60 24 44 18" fill="none" stroke="#55C8E8" stroke-width="2.6" stroke-dasharray="6 5"/><circle cx="110" cy="14" r="8" fill="#fff" stroke="#0E1C42" stroke-width="2"/></svg>'},
+  {id:'volley', icon:'spark', name:'Wall Volley',
+   p:'Keep a ball going against a wall — 10 in a row with hand or paddle.',
+   goal:10, unit:'in a row',
+   fig:'<svg viewBox="0 0 220 80" aria-hidden="true"><rect x="8" y="8" width="10" height="64" rx="3" fill="#0E5568"/><path d="M176 20 C 120 18 66 22 30 30" fill="none" stroke="#76C043" stroke-width="3" stroke-linecap="round"/><path d="M30 46 C 80 52 132 54 176 50" fill="none" stroke="#76C043" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/><path d="M176 62 C 128 66 76 64 30 58" fill="none" stroke="#C7922C" stroke-width="2.6" stroke-linecap="round"/><circle cx="186" cy="36" r="9" fill="#fff" stroke="#0E1C42" stroke-width="2"/></svg>'}
+];
+
+function drillState(id){ return (S.drills || {})[id] || {n:0, done:false, route:''}; }
+
+function renderDrills(){
+  const deck = $('#drillDeck');
+  deck.innerHTML = '';
+  DRILLS.forEach(d=>{
+    const st = drillState(d.id);
+    const card = document.createElement('div');
+    card.className = 'ks-drill' + (st.done ? ' ks-done' : '');
+    card.innerHTML =
+      '<h5>' + ico(d.icon) + '<span class="ks-nm"></span></h5>' +
+      '<div class="ks-mini">' + d.fig + '</div>' +
+      '<p class="ks-p"></p>' +
+      '<div class="ks-count"><b></b><span class="ks-u"></span></div>' +
+      '<div class="sim-row">' +
+        '<button class="btn sm" data-add="' + d.id + '">+1</button>' +
+        '<button class="btn ghost sm" data-off="' + d.id + '">Mark done off-screen</button>' +
+      '</div>' +
+      '<div class="ks-route"></div>';
+    card.querySelector('.ks-nm').textContent = d.name;
+    card.querySelector('.ks-p').textContent = d.p;
+    card.querySelector('.ks-count b').textContent = st.n + ' / ' + d.goal;
+    card.querySelector('.ks-u').textContent = d.unit;
+    const r = card.querySelector('.ks-route');
+    if(st.done){
+      r.textContent = st.route === 'off' ? 'Cleared · marked off-screen' : 'Cleared · counted here';
+      r.className = 'ks-route' + (st.route === 'off' ? ' ks-off' : '');
+    }else{
+      r.textContent = '';
+    }
+    const add = card.querySelector('[data-add]');
+    if(st.done) add.disabled = true;
+    deck.appendChild(card);
+  });
+  const n = DRILLS.filter(d=>drillState(d.id).done).length;
+  pips($('#drillPips'), DRILLS.length, n);
+  $('#drillCount').textContent = n + ' of ' + DRILLS.length;
+  $('#doneDrills').hidden = !S.done.s5;
+}
+
+function drillTouch(){
+  const n = DRILLS.filter(d=>drillState(d.id).done).length;
+  renderDrills();
+  if(n === DRILLS.length && !S.done.s5){
+    const off = DRILLS.filter(d=>drillState(d.id).route === 'off').length;
+    setRoute('s5', off === 0 ? 'all four counted on screen'
+            : (off === DRILLS.length ? 'all four marked off-screen'
+            : (DRILLS.length - off) + ' counted, ' + off + ' marked off-screen'));
+    award('drills');
+    clearStation('s5');
+  }
+}
+
+function drillAdd(id){
+  const d = DRILLS.find(x=>x.id === id);
+  S.drills = S.drills || {};
+  const st = S.drills[id] = S.drills[id] || {n:0, done:false, route:''};
+  if(st.done) return;
+  st.n++;
+  if(st.n >= d.goal){ st.done = true; st.route = 'counted'; toast(d.icon, d.name + ' cleared', 'Counted here — ' + st.n + ' ' + d.unit); }
+  save();
+  drillTouch();
+}
+
+function drillOff(id){
+  const d = DRILLS.find(x=>x.id === id);
+  S.drills = S.drills || {};
+  const st = S.drills[id] = S.drills[id] || {n:0, done:false, route:''};
+  if(st.done) return;
+  st.done = true; st.route = 'off';
+  save();
+  toast(d.icon, d.name + ' marked done', 'Logged as practised away from the screen');
+  drillTouch();
+}
+
+/* ==================================================================
+   STATION 6 — COACH'S LAB
+   ================================================================== */
+const WEEKS = [
+  {id:'w1', lbl:'Week 1', v:'Normal technique',  p:'Kick a ball 10 times for distance, with normal technique. Measure each kick. Average the 10. Record.'},
+  {id:'w2', lbl:'Week 2', v:'Plant 6 in. behind', p:'Same test, but consciously plant your foot 6 inches behind the ball instead of beside it. Re-measure.'},
+  {id:'w3', lbl:'Week 3', v:'Full hip rotation', p:'Plant beside (as in Week 1) but consciously rotate hips fully before the leg extends. Re-measure.'},
+  {id:'w4', lbl:'Week 4', v:'All three together', p:'Plant beside + full hip rotation + extended follow-through to shoulder height. Re-measure.'}
+];
+
+function renderLab(){
+  const box = $('#labWeeks');
+  box.innerHTML = '';
+  WEEKS.forEach(w=>{
+    const val = (S.lab || {})[w.id];
+    const d = document.createElement('div');
+    d.className = 'ks-week' + (val ? ' ks-has' : '');
+    d.innerHTML =
+      '<div class="ks-wk"></div><p></p>' +
+      '<label class="mini"><span class="ks-lb"></span>' +
+      '<input type="number" min="0" step="0.1" data-wk="' + w.id + '" ' +
+      'aria-label="' + w.lbl + ' average" value="' + (val != null ? val : '') + '"></label>';
+    d.querySelector('.ks-wk').textContent = w.lbl + ' — ' + w.v;
+    d.querySelector('p').textContent = w.p;
+    d.querySelector('.ks-lb').textContent = 'Average of 10 kicks';
+    box.appendChild(d);
+  });
+  paintBars();
+  $('#doneLab').hidden = !S.done.s6;
+}
+
+function labVals(){ return WEEKS.map(w=>(S.lab || {})[w.id]).map(v=>(v == null ? null : +v)); }
+
+function paintBars(){
+  const vals = labVals();
+  const box = $('#labBars');
+  if(vals.some(v=>v == null)){ box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  const max = Math.max.apply(null, vals) || 1;
+  const best = vals.indexOf(max);
+  box.innerHTML = '';
+  WEEKS.forEach((w,i)=>{
+    const bar = document.createElement('div');
+    bar.className = 'ks-bar' + (i === best ? ' ks-best' : '');
+    bar.innerHTML = '<b></b><i style="height:' + Math.max(4, Math.round(vals[i]/max*118)) + 'px"></i><span></span>';
+    bar.querySelector('b').textContent = vals[i];
+    bar.querySelector('span').textContent = w.lbl;
+    box.appendChild(bar);
+  });
+  $('#dBest').textContent = WEEKS[best].lbl;
+}
+
+function labCompare(){
+  const vals = labVals();
+  const fb = $('#labFb');
+  fb.hidden = false;
+  if(vals.some(v=>v == null || isNaN(v))){
+    fb.className = 'fb no';
+    fb.textContent = 'Enter all four weekly averages first — the comparison only means something once every condition has been measured the same way.';
+    return;
+  }
+  paintBars();
+  const max = Math.max.apply(null, vals);
+  const best = vals.indexOf(max);
+  const gain = (max - vals[0]).toFixed(1);
+  fb.className = 'fb ok';
+  fb.textContent = best === 0
+    ? 'Your normal technique still averaged highest. That is a real result — it means the variable you changed was not the one holding you back. Run the protocol again and change a different variable.'
+    : WEEKS[best].lbl + ' (' + WEEKS[best].v.toLowerCase() + ') averaged highest, ' + gain +
+      ' above your Week 1 baseline. That is your highest-leverage technique fix — the controlling variable for your kick.';
+  S.labDone = true; save();
+  if(!S.done.s6){
+    setRoute('s6','four weeks measured and compared');
+    award('lab');
+    clearStation('s6');
+  }
+}
+
+function labPlan(){
+  S.labPlan = true; save();
+  const fb = $('#labFb');
+  fb.hidden = false; fb.className = 'fb ok';
+  fb.textContent = 'Logged as planned. Come back and enter each average as you collect it — the comparison is waiting for you.';
+  if(!S.done.s6){
+    setRoute('s6','protocol planned, measurements to come');
+    award('lab');
+    clearStation('s6');
+  }
+}
+
+/* ==================================================================
+   STATION 7a — WORDS TO KNOW
+   ================================================================== */
+const TERMS = [
+  {t:'Striking',                 d:'Hitting an object with the hand, a bat, or a racket.'},
+  {t:'Forehand',                 d:'Striking on the dominant-hand side.'},
+  {t:'Backhand',                 d:'Striking on the non-dominant side.'},
+  {t:'Volley',                   d:'Striking the ball before it bounces.'},
+  {t:'Hip-to-knee separation',   d:'Hips rotate before the knee extends, generating peak speed.'},
+  {t:'Torque',                   d:'Rotational force generated by muscles pulling on bones.'},
+  {t:'Deliberate practice',      d:'Focused, high-quality repetition aimed at improving a specific element of skill.'},
+  {t:'Plant foot',               d:'The non-kicking foot whose position determines hip rotation and power transfer.'}
+];
+let mSel = null;
+
+function renderMatch(){
+  const locked = S.match || [];
+  const tbox = $('#matchTerms'), dbox = $('#matchDefs');
+  tbox.innerHTML = ''; dbox.innerHTML = '';
+  if(!S.matchOrder){ S.matchOrder = shuffle(TERMS.map((x,i)=>i)); save(); }
+  TERMS.forEach((x,i)=>{
+    const b = document.createElement('button');
+    b.className = 'mitem term-i' + (locked.includes(i) ? ' locked' : '');
+    b.dataset.mt = i;
+    b.textContent = x.t;
+    if(locked.includes(i)) b.disabled = true;
+    tbox.appendChild(b);
+  });
+  S.matchOrder.forEach(i=>{
+    const b = document.createElement('button');
+    b.className = 'mitem' + (locked.includes(i) ? ' locked' : '');
+    b.dataset.md = i;
+    b.textContent = TERMS[i].d;
+    if(locked.includes(i)) b.disabled = true;
+    dbox.appendChild(b);
+  });
+  $('#matchScore').textContent = locked.length + ' / ' + TERMS.length;
+  $('#doneMatch').hidden = locked.length !== TERMS.length;
+}
+
+function matchClick(e){
+  const t = e.target.closest('[data-mt]'), d = e.target.closest('[data-md]');
+  if(t && !t.disabled){
+    $$('[data-mt]').forEach(x=>x.classList.remove('sel'));
+    mSel = (mSel === t.dataset.mt) ? null : t.dataset.mt;
+    if(mSel) t.classList.add('sel');
+    return;
+  }
+  if(d && !d.disabled){
+    if(mSel == null){
+      const fb = d;
+      fb.classList.add('bad');
+      setTimeout(()=>fb.classList.remove('bad'), 420);
+      return;
+    }
+    if(mSel === d.dataset.md){
+      const locked = S.match = S.match || [];
+      locked.push(+mSel);
+      mSel = null; save();
+      renderMatch();
+      if(locked.length === TERMS.length){
+        award('vocab');
+        toast('book','Lexicon locked','All eight Week 17 terms matched');
+      }
+    }else{
+      d.classList.add('bad');
+      setTimeout(()=>d.classList.remove('bad'), 420);
+    }
+  }
+}
+
+/* ==================================================================
+   STATION 7b — MISSION CHECK
+   ================================================================== */
+const QUIZ = [
+  {q:'For a kick, where does the kinetic chain start?',
+   a:['At the throwing hand','At the planted foot','At the ball','At the follow-through'], c:1,
+   why:'Kicking shares the kinetic-chain principle with throwing, but the chain starts at the planted foot, not the throwing hand.'},
+  {q:'What is hip-to-knee separation?',
+   a:['The knee extends fully before the hips move','The hips and knee fire together','The hips begin rotating before the knee fully extends','The plant foot slides away from the ball'], c:2,
+   why:'The hips begin rotating before the knee fully extends — that is what whips the foot through at peak speed.'},
+  {q:'Which contact surface does the reading give for accuracy?',
+   a:['The laces','The heel','The inside of the foot','The toe'], c:2,
+   why:'Strike with the laces for power, or the inside of the foot for accuracy.'},
+  {q:'What is a volley?',
+   a:['A strike on the dominant-hand side','A strike made before the ball bounces','A strike on the non-dominant side','A kick with the inside of the foot'], c:1,
+   why:'A volley is a strike made before the ball bounces — quick reflexes, short stroke.'},
+  {q:'About how long does an MLB hitter have to read a 95 mph fastball and execute?',
+   a:['About 0.4 seconds','About 1.5 seconds','About 4 seconds','About 0.04 seconds'], c:0,
+   why:'About 0.4 seconds — less time than it takes to blink — to read, decide, choose where, and execute.'}
+];
+
+function renderQuiz(){
+  const res = S.quizRes = S.quizRes || [];
+  const prog = $('#quizProg');
+  prog.innerHTML = '';
+  QUIZ.forEach((q,i)=>{
+    const b = document.createElement('i');
+    b.className = res[i] === 'ok' ? 'ok' : (res[i] === 'no' ? 'no' : (i === res.length ? 'on' : ''));
+    prog.appendChild(b);
+  });
+  const stage = $('#quizStage');
+  const i = res.length;
+  if(i >= QUIZ.length){
+    const right = res.filter(x=>x === 'ok').length;
+    stage.innerHTML = '<div class="fb ok"></div>';
+    stage.querySelector('.fb').textContent =
+      'Self-check complete — ' + right + ' of ' + QUIZ.length + ' right on the first try. Review anything you missed before the Week 18 challenge.';
+    $('#doneQuiz').hidden = !S.done.s7;
+    return;
+  }
+  const q = QUIZ[i];
+  stage.innerHTML = '<div class="qtext"></div><div class="opts"></div><div class="fb" hidden></div>';
+  stage.querySelector('.qtext').textContent = (i+1) + '. ' + q.q;
+  const opts = stage.querySelector('.opts');
+  q.a.forEach((txt,j)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.dataset.q = j;
+    b.innerHTML = '<span class="k"></span><span class="t"></span>';
+    b.querySelector('.k').textContent = 'ABCD'[j];
+    b.querySelector('.t').textContent = txt;
+    opts.appendChild(b);
+  });
+  $('#doneQuiz').hidden = !S.done.s7;
+}
+
+function quizClick(e){
+  const b = e.target.closest('.opt[data-q]');
+  if(!b || b.disabled) return;
+  const res = S.quizRes = S.quizRes || [];
+  const i = res.length;
+  if(i >= QUIZ.length) return;
+  const q = QUIZ[i];
+  const pick = +b.dataset.q;
+  const stage = $('#quizStage');
+  $$('.opt[data-q]', stage).forEach(o=>{
+    o.disabled = true;
+    if(+o.dataset.q === q.c) o.classList.add('right');
+    else if(+o.dataset.q === pick) o.classList.add('wrong');
+  });
+  const fb = stage.querySelector('.fb');
+  fb.hidden = false;
+  fb.className = 'fb ' + (pick === q.c ? 'ok' : 'no');
+  fb.textContent = (pick === q.c ? 'Correct. ' : 'Not quite. ') + q.why;
+  res.push(pick === q.c ? 'ok' : 'no');
+  save();
+  setTimeout(()=>{
+    renderQuiz();
+    if(S.quizRes.length >= QUIZ.length && !S.done.s7){
+      const right = S.quizRes.filter(x=>x === 'ok').length;
+      setRoute('s7', right + ' of ' + QUIZ.length + ' right first try');
+      award('check');
+      clearStation('s7');
+      renderQuiz();
+    }
+  }, 1700);
+}
+
+/* ==================================================================
+   STATION 8 — REFLECTION, MISSION LOG, RESET
+   ================================================================== */
+const LOGNAMES = {
+  s1:'1 · Anatomy of a Powerful Kick', s2:'2 · Hip-to-Knee Separation',
+  s3:'3 · Striking Checkpoints',       s4:'4 · Forehand, Backhand, Volley',
+  s5:'5 · Kick and Strike Drills',     s6:"6 · Coach's Lab",
+  s7:'7 · Words to Know & Check',      s8:'8 · Debrief'
+};
+
+function renderLog(){
+  const body = $('#logRows');
+  body.innerHTML = '';
+  STATIONS.forEach(id=>{
+    const tr = document.createElement('tr');
+    if(S.done[id]) tr.className = 'ks-y';
+    tr.innerHTML = '<td class="ks-n"></td><td class="ks-s"></td><td class="ks-r"></td>';
+    tr.querySelector('.ks-n').textContent = LOGNAMES[id];
+    tr.querySelector('.ks-s').textContent = S.done[id] ? 'Cleared' : 'Open';
+    tr.querySelector('.ks-r').textContent = (S.route || {})[id] || '—';
+    body.appendChild(tr);
+  });
+}
+
+function reflectCheck(silent){
+  const txt = (S.reflect || '').trim();
+  const ok = txt.length > 80 || S.reflectOff;
+  $('#doneReflect').hidden = !ok;
+  if(ok && !S.done.s8){
+    setRoute('s8', S.reflectOff ? 'analysis drafted off-screen' : 'analysis drafted here');
+    clearStation('s8');
+    if(!silent) toast('pencil','Analysis logged','Copy it into the Canvas assignment when you are ready');
+  }
+}
+
+function buildLogText(){
+  const cleared = STATIONS.filter(x=>S.done[x]).length;
+  const lines = [];
+  lines.push('MISSION LOG — Week 17: Manipulative Skills, Kicking and Striking');
+  lines.push('Mission: Move! · Grade 7/8 PE · Unit 1.9');
+  lines.push('================================================================');
+  lines.push('Stations cleared: ' + cleared + ' of ' + STATIONS.length);
+  lines.push('Badges earned:    ' + S.badges.length + ' of ' + BADGES.length + '    XP: ' + S.xp);
+  lines.push('');
+  lines.push('STATIONS AND ROUTES');
+  STATIONS.forEach(id=>{
+    lines.push('  ' + LOGNAMES[id] + ' — ' + (S.done[id] ? 'cleared' : 'open') +
+               ' (' + ((S.route || {})[id] || 'no route recorded') + ')');
+  });
+  lines.push('');
+  lines.push('DRILL DECK');
+  DRILLS.forEach(d=>{
+    const st = drillState(d.id);
+    lines.push('  ' + d.name + ': ' + (st.done
+      ? (st.route === 'off' ? 'marked done off-screen' : 'counted here, ' + st.n + ' ' + d.unit)
+      : st.n + ' / ' + d.goal + ' ' + d.unit));
+  });
+  lines.push('');
+  lines.push("COACH'S LAB — 4-week averages");
+  const vals = labVals();
+  if(vals.every(v=>v != null)){
+    WEEKS.forEach((w,i)=>lines.push('  ' + w.lbl + ' (' + w.v + '): ' + vals[i]));
+    const max = Math.max.apply(null, vals);
+    lines.push('  Highest-leverage variable: ' + WEEKS[vals.indexOf(max)].v);
+  }else if(S.labPlan){
+    lines.push('  Protocol planned — measurements still to come.');
+  }else{
+    lines.push('  (not recorded)');
+  }
+  lines.push('');
+  lines.push('MISSION CHECK');
+  lines.push('  First-try correct: ' + (S.quizRes || []).filter(x=>x === 'ok').length + ' of ' + QUIZ.length);
+  lines.push('');
+  lines.push('MY ANALYSIS');
+  lines.push(S.reflectOff && !(S.reflect || '').trim()
+    ? '  (drafted off-screen)'
+    : ((S.reflect || '').trim() || '  (not written yet)'));
+  return lines.join('\n');
+}
+
+function copyLog(){
+  const out = $('#copyOut');
+  out.value = buildLogText();
+  out.hidden = false;
+  out.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(out.value).then(()=>{}, ()=>{});
+  }
+  const tag = $('#copyTag');
+  tag.textContent = ok ? 'Copied' : 'Select the text above and copy it';
+  tag.classList.add('on');
+  setTimeout(()=>tag.classList.remove('on'), 2600);
+}
+
+function resetAll(){
+  try{ localStorage.removeItem(CONFIG.STORE_KEY); }catch(e){}
+  S = {done:{}, badges:[], xp:0, route:{}, seq:[], seqOrder:null, sep:null, spots:[],
+       drills:{}, lab:{}, labPlan:false, labDone:false, match:[], matchOrder:null,
+       sortOrder:null, sortAt:0, sortRight:0, quizRes:[], reflect:'', reflectOff:false, started:true};
+  save();
+  $$('.station').forEach(s=>s.classList.remove('done'));
+  $$('.chip').forEach(c=>c.classList.remove('done'));
+  $('#reflect').value = '';
+  $('#copyOut').hidden = true;
+  $('#sepFb').hidden = true; $('#seqFb').hidden = true;
+  $('#sortFb').hidden = true; $('#labFb').hidden = true;
+  $('#strikePanel').innerHTML = '<h4>Four checkpoints</h4><p>Tap 1, 2, 3 and 4 on the diagram above. Each one opens the reading\u2019s note for that link in the chain.</p>';
+  $('#debriefTitle').textContent = 'Mission in progress';
+  $('#debriefMsg').textContent = 'Clear every station to unlock your debrief.';
+  $('#dBest').textContent = '\u2014';
+  paintAll();
+  toast('rebound','Mission reset','Every station is open again');
+}
+
+/* ==================================================================
+   WIRING
+   ================================================================== */
+$('#seqPool').addEventListener('click', seqClick);
+$('#seqReset').addEventListener('click', ()=>{
+  S.seq = []; S.seqOrder = null; save();
+  $('#seqFb').hidden = true;
+  renderSeq();
+});
+$('#seqShow').addEventListener('click', ()=>{
+  S.seq = STEPS.map(s=>s.id); save();
+  renderSeq();
+  const fb = $('#seqFb');
+  fb.hidden = false; fb.className = 'fb ok';
+  fb.textContent = 'There it is, ground up: plant, lock, swing back, drive forward, strike, follow through.';
+  if(!S.done.s1){
+    setRoute('s1','order revealed');
+    award('chain');
+    clearStation('s1');
+  }
+});
+
+$('#sepOpts').addEventListener('click', sepClick);
+
+$('#strikeFig').addEventListener('click', e=>{
+  const h = e.target.closest('.ks-hot');
+  if(h) showSpot(h.dataset.spot);
+});
+
+$('#sortBuckets').addEventListener('click', sortClick);
+$('#sortReset').addEventListener('click', ()=>{
+  S.sortAt = 0; S.sortRight = 0; S.sortOrder = null; save();
+  $('#sortFb').hidden = true;
+  renderSort();
+});
+
+$('#drillDeck').addEventListener('click', e=>{
+  const a = e.target.closest('[data-add]');
+  if(a){ drillAdd(a.dataset.add); return; }
+  const o = e.target.closest('[data-off]');
+  if(o){ drillOff(o.dataset.off); }
+});
+$('#drillAllOff').addEventListener('click', ()=>{ DRILLS.forEach(d=>drillOff(d.id)); });
+$('#drillReset').addEventListener('click', ()=>{ S.drills = {}; save(); renderDrills(); });
+
+$('#labWeeks').addEventListener('input', e=>{
+  const i = e.target.closest('input[data-wk]');
+  if(!i) return;
+  S.lab = S.lab || {};
+  if(i.value === '') delete S.lab[i.dataset.wk];
+  else S.lab[i.dataset.wk] = +i.value;
+  save();
+  i.closest('.ks-week').classList.toggle('ks-has', i.value !== '');
+  paintBars();
+});
+$('#labCompare').addEventListener('click', labCompare);
+$('#labPlan').addEventListener('click', labPlan);
+$('#labClear').addEventListener('click', ()=>{
+  S.lab = {}; save();
+  $('#labFb').hidden = true;
+  renderLab();
+});
+
+$('#actMatch').addEventListener('click', matchClick);
+$('#quizStage').addEventListener('click', quizClick);
+
+let saveTimer = null;
+$('#reflect').addEventListener('input', e=>{
+  S.reflect = e.target.value;
+  save();
+  const tag = $('#savedTag');
+  tag.classList.add('on');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>tag.classList.remove('on'), 1200);
+  reflectCheck(false);
+  renderLog();
+});
+$('#reflectOff').addEventListener('click', ()=>{
+  S.reflectOff = true; save();
+  reflectCheck(false);
+  renderLog();
+});
+
+$('#copyLog').addEventListener('click', copyLog);
+$('#resetAll').addEventListener('click', resetAll);
+
+/* Keep the log and the debrief honest after every clear. */
+const _clearStation = clearStation;
+clearStation = function(id){
+  _clearStation(id);
+  renderLog();
+};
+
+function paintAll(){
+  renderSeq();
+  renderSep();
+  paintSpots();
+  renderSort();
+  renderDrills();
+  renderLab();
+  renderMatch();
+  renderQuiz();
+  renderLog();
+  updateProgress();
+}
+
+/* ==================================================================
+   BOOT
+   ================================================================== */
+function boot(){
+  renderBadgeTray();
+  STATIONS.forEach(id=>{
+    if(S.done[id]){
+      const sec = $('#'+id); if(sec) sec.classList.add('done');
+      const chip = $('.chip[data-go="'+id+'"]'); if(chip) chip.classList.add('done');
+    }
+  });
+  $('#reflect').value = S.reflect || '';
+  if((S.spots||[]).length) showSpot(S.spots[S.spots.length-1]);
+  paintAll();
+  reflectCheck(true);
+  if(STATIONS.every(x=>S.done[x])){
+    $('#debriefTitle').textContent = 'Mission complete, Biomechanist';
+    $('#debriefMsg').textContent =
+      'Every station cleared. You can name the chain from plant foot to follow-through, you know what hip-to-knee separation buys you, ' +
+      'and you have a four-week protocol running that isolates one variable at a time. Take it into the Week 18 Kicking & Striking Challenge.';
+  }
+  if(!STORAGE_OK){
+    toast('info','Progress won\u2019t be saved','This browser is blocking storage in an embedded frame.');
+  }
+  startIntro();
+}
+boot();
+</script>
+</body>
+</html>
