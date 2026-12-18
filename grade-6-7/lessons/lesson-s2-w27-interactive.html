@@ -1361,7 +1361,15 @@
           #ora-rate { font-family: inherit; font-size: 13px; color: #0E1C42; border: 1.5px solid #D0D9E8; border-radius: 6px; padding: 5px 8px; background: #FFFFFF; }
           #ora-status { font-size: 12px; color: #666; }
           .ora-highlight { background: #FDF3E3 !important; box-shadow: inset 4px 0 0 #C7922C; border-radius: 4px; transition: background 0.2s; }
-      </style>
+      
+
+    /* ================================================================
+       19. STRETCH-TERM LEGEND
+       Matches the Grade 7/8 sibling lesson, which marks its stretch
+       terms the same way. The intro prose promises two of them.
+       ================================================================ */
+    .w27-note{font-size:13px;color:var(--ink-soft);font-weight:600}
+</style>
           <div class="ora-kicker">&#128266; READ ALOUD &mdash; LISTEN TO THIS PAGE</div>
           <div class="ora-controls">
               <button id="ora-play" type="button" aria-label="Listen to this page">&#9654;&#65039; Listen</button>
@@ -1755,7 +1763,7 @@
         </div>
         <div class="act-body" data-ra-skip>
           <div class="match-top">
-            <div class="score"><span id="matchScore">0</span> / 8 locked</div>
+            <div class="score"><span id="matchScore">0</span> / 8 locked</div><span class="w27-note">Stretch terms are marked &#9733;</span>
             <button class="btn ghost sm" id="matchReset">Shuffle &amp; restart</button>
           </div>
           <div class="match">
@@ -2540,8 +2548,8 @@ const VOCAB = [
   {t:'Tempo',                d:'Speed of the beat, often measured in beats per minute.'},
   {t:'Coordination',         d:'Smooth working-together of body parts during movement.'},
   {t:'Timing',               d:'Acting at the right moment — neither early nor late.'},
-  {t:'Kinesthetic awareness',d:'Your sense of where your body is in space.'},
-  {t:'Beat induction',       d:'The brain’s ability to synchronize movement with an external rhythm.'},
+  {t:'Kinesthetic awareness ★',d:'Your sense of where your body is in space.'},
+  {t:'Beat induction ★',       d:'The brain’s ability to synchronize movement with an external rhythm.'},
   {t:'Stress management',    d:'Using tools — including rhythmic movement, dance, yoga, and aerobic activity — to lower stress and reset mentally.'}
 ];
 let mSel = null, mLocked = [];
